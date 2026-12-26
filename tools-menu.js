@@ -2300,6 +2300,13 @@ function initGlobalKeyboardShortcuts() {
                 border-color: #2A2A2A;
                 color: #F1F1F1;
             }
+            @media (max-width: 1024px), (hover: none), (pointer: coarse) {
+                .pwt-kbd-tooltip {
+                    display: none !important;
+                    opacity: 0 !important;
+                    visibility: hidden !important;
+                }
+            }
             .pwt-kbd-modal-overlay {
                 position: fixed;
                 inset: 0;
@@ -2441,7 +2448,15 @@ function initGlobalKeyboardShortcuts() {
         }
     }
 
+    function isMobileOrTablet() {
+        return Boolean(
+            window.matchMedia &&
+            window.matchMedia("(max-width: 1024px), (hover: none), (pointer: coarse)").matches
+        );
+    }
+
     function showTip(el) {
+        if (isMobileOrTablet()) return;
         const label = el.dataset.pwtTip;
         const kbd = el.dataset.pwtKbd || "";
         if (!label) return;
@@ -2475,13 +2490,16 @@ function initGlobalKeyboardShortcuts() {
         if (el.dataset.pwtTipBound === "1") return;
         el.dataset.pwtTipBound = "1";
         el.addEventListener("pointerenter", (e) => {
-            if (e.pointerType === "touch") return;
+            if (e.pointerType === "touch" || isMobileOrTablet()) return;
             if (tipShowTimer) clearTimeout(tipShowTimer);
             tipShowTimer = setTimeout(() => showTip(el), 90);
         });
         el.addEventListener("pointerleave", hideTip);
         el.addEventListener("pointerdown", hideTip);
-        el.addEventListener("focus", () => showTip(el));
+        el.addEventListener("focus", () => {
+            if (isMobileOrTablet()) return;
+            showTip(el);
+        });
         el.addEventListener("blur", hideTip);
     }
 

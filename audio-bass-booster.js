@@ -1178,7 +1178,18 @@
       playArea.appendChild(numSpan);
       playArea.appendChild(infoSpan);
 
+      const isTouchLayout = () => Boolean(
+        window.matchMedia &&
+        window.matchMedia("(max-width: 1024px), (hover: none), (pointer: coarse)").matches
+      );
+
       playArea.addEventListener("click", (e) => {
+        if (isTouchLayout()) {
+          abbSingleClickState = { trackId: null, count: 0, ts: 0 };
+          hideDblClickTooltip();
+          loadTrackAtIndex(idx, { autoPlay: true });
+          return;
+        }
         if (e.detail >= 2) {
           abbSingleClickState = { trackId: null, count: 0, ts: 0 };
           hideDblClickTooltip();
@@ -1204,6 +1215,7 @@
         }
       });
       playArea.addEventListener("dblclick", (e) => {
+        if (isTouchLayout()) return;
         e.preventDefault();
         abbSingleClickState = { trackId: null, count: 0, ts: 0 };
         hideDblClickTooltip();
