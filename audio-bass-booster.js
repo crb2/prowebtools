@@ -97,11 +97,22 @@
   let ytVideoId = "";
   let ytIsPlaying = false;
 
-  // Real-time Audio Graph
+  // Real-time Split-Band Vocal-Preserving Audio Graph (Linkwitz-Riley 4th-Order Crossover)
+  // Web Audio BiquadFilterNode lowpass/highpass Q is in dB; -3.0103 dB = exact Butterworth (Q=0.7071).
+  const LR4_BUTTERWORTH_Q_DB = 20 * Math.log10(Math.SQRT1_2);
   let audioCtx = null;
   let sourceNode = null;
-  let bassFilter = null;
-  let compressorNode = null;
+  let inputBus = null;
+  let lowLP1 = null;
+  let lowLP2 = null;
+  let highHP1 = null;
+  let highHP2 = null;
+  let bassBoostGain = null;
+  let bassFilter = null; // alias kept for safety checks
+  let compressorNode = null; // bass-band-only compressor (never ducks vocals)
+  let wetGain = null;
+  let dryGain = null;
+  let masterLimiter = null;
   let outGain = null;
   let graphReady = false;
 
@@ -129,7 +140,12 @@
   const LUCIDE_REPEAT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-repeat"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>`;
   const LUCIDE_REPEAT_1_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-repeat-1"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/><path d="M11 10h1v4"/></svg>`;
   const LUCIDE_VOLUME_2_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+  const LUCIDE_VOLUME_1_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-1"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`;
   const LUCIDE_VOLUME_X_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-x"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>`;
+  function getVolumeIconSvg(vol, muted) {
+    if (muted || !(vol > 0)) return LUCIDE_VOLUME_X_SVG;
+    return vol < 0.5 ? LUCIDE_VOLUME_1_SVG : LUCIDE_VOLUME_2_SVG;
+  }
 
   function setTip(el, label, kbd, fallbackTitle) {
     if (!el) return;
@@ -388,7 +404,7 @@
         setRangeProgress(abbVolume);
       }
       if (abbVolIcon) {
-        abbVolIcon.innerHTML = LUCIDE_VOLUME_2_SVG;
+        abbVolIcon.innerHTML = getVolumeIconSvg(restoreVol, false);
       }
       if (abbMuteBtn) {
         setTip(abbMuteBtn, "Mute", "M", "Mute (M)");
@@ -442,7 +458,7 @@
           abbPreviewAudio.muted = isMuted;
           abbPreviewAudio.volume = activeVol;
         }
-        if (abbVolIcon) abbVolIcon.innerHTML = isMuted ? LUCIDE_VOLUME_X_SVG : LUCIDE_VOLUME_2_SVG;
+        if (abbVolIcon) abbVolIcon.innerHTML = getVolumeIconSvg(Number(abbVolume ? abbVolume.value : 0.8), isMuted);
         if (abbMuteBtn) {
           const muteLabel = isMuted ? "Unmute" : "Mute";
           setTip(abbMuteBtn, muteLabel, "M", `${muteLabel} (M)`);
@@ -517,18 +533,58 @@
     if (!Ctx) return false;
     try {
       audioCtx = new Ctx();
-      bassFilter = audioCtx.createBiquadFilter();
+      const freq = Number(abbFreq ? abbFreq.value : 180) || 180;
+
+      inputBus = audioCtx.createGain();
+      inputBus.gain.value = 1;
+
+      // Bass band: 24 dB/oct Linkwitz-Riley low-pass -> linear dB boost -> bass-only compressor
+      lowLP1 = audioCtx.createBiquadFilter();
+      lowLP2 = audioCtx.createBiquadFilter();
+      lowLP1.type = "lowpass";
+      lowLP2.type = "lowpass";
+      lowLP1.frequency.value = freq;
+      lowLP2.frequency.value = freq;
+      lowLP1.Q.value = LR4_BUTTERWORTH_Q_DB;
+      lowLP2.Q.value = LR4_BUTTERWORTH_Q_DB;
+      bassFilter = lowLP1;
+
+      bassBoostGain = audioCtx.createGain();
+      bassBoostGain.gain.value = 1;
+
       compressorNode = audioCtx.createDynamicsCompressor();
+      compressorNode.threshold.value = -14;
+      compressorNode.knee.value = 12;
+      compressorNode.ratio.value = 4;
+      compressorNode.attack.value = 0.004;
+      compressorNode.release.value = 0.16;
+
+      // Vocal / Mid-High band: 24 dB/oct Linkwitz-Riley high-pass (stays untouched, never ducked!)
+      highHP1 = audioCtx.createBiquadFilter();
+      highHP2 = audioCtx.createBiquadFilter();
+      highHP1.type = "highpass";
+      highHP2.type = "highpass";
+      highHP1.frequency.value = freq;
+      highHP2.frequency.value = freq;
+      highHP1.Q.value = LR4_BUTTERWORTH_Q_DB;
+      highHP2.Q.value = LR4_BUTTERWORTH_Q_DB;
+
+      // True Original bypass path + Wet boosted sum path
+      wetGain = audioCtx.createGain();
+      dryGain = audioCtx.createGain();
+      wetGain.gain.value = 1;
+      dryGain.gain.value = 0;
+
+      // Transparent peak safety limiter (prevents digital clipping on extreme boosts)
+      masterLimiter = audioCtx.createDynamicsCompressor();
+      masterLimiter.threshold.value = -1.5;
+      masterLimiter.knee.value = 4;
+      masterLimiter.ratio.value = 12;
+      masterLimiter.attack.value = 0.002;
+      masterLimiter.release.value = 0.1;
+
       outGain = audioCtx.createGain();
-
-      bassFilter.type = "lowshelf";
-      bassFilter.frequency.value = Number(abbFreq ? abbFreq.value : 180) || 180;
-
-      compressorNode.threshold.value = -16;
-      compressorNode.knee.value = 18;
-      compressorNode.ratio.value = 3;
-      compressorNode.attack.value = 0.003;
-      compressorNode.release.value = 0.2;
+      outGain.gain.value = 1;
 
       deckList.forEach((el) => {
         const meta = deckMeta.get(el);
@@ -536,14 +592,32 @@
         const gNode = audioCtx.createGain();
         gNode.gain.value = 1;
         sNode.connect(gNode);
-        gNode.connect(bassFilter);
+        gNode.connect(inputBus);
         meta.srcNode = sNode;
         meta.gainNode = gNode;
       });
       sourceNode = deckMeta.get(abbPreviewAudio)?.srcNode || null;
 
-      bassFilter.connect(compressorNode);
-      compressorNode.connect(outGain);
+      // Bass-only path
+      inputBus.connect(lowLP1);
+      lowLP1.connect(lowLP2);
+      lowLP2.connect(bassBoostGain);
+      bassBoostGain.connect(compressorNode);
+      compressorNode.connect(wetGain);
+
+      // Vocal / mid-high path (isolated from bass compressor)
+      inputBus.connect(highHP1);
+      highHP1.connect(highHP2);
+      highHP2.connect(wetGain);
+
+      // Wet sum -> safety limiter -> output
+      wetGain.connect(masterLimiter);
+      masterLimiter.connect(outGain);
+
+      // Pure dry bypass path -> output
+      inputBus.connect(dryGain);
+      dryGain.connect(outGain);
+
       outGain.connect(audioCtx.destination);
 
       graphReady = true;
@@ -555,26 +629,45 @@
   }
 
   function applyBassParams() {
-    if (!graphReady || !bassFilter) return;
+    if (!graphReady || !lowLP1 || !lowLP2 || !highHP1 || !highHP2) return;
     const percent = Number(abbBass ? abbBass.value : 50);
-    const gainDb = isBypassed ? 0 : bassPercentToGainDb(percent);
+    const gainDb = Math.max(0, Math.min(20, bassPercentToGainDb(percent)));
     const freq = Number(abbFreq ? abbFreq.value : 180) || 180;
+    const now = audioCtx ? audioCtx.currentTime : 0;
 
-    bassFilter.frequency.value = freq;
-    bassFilter.gain.value = gainDb;
+    lowLP1.frequency.setTargetAtTime(freq, now, 0.015);
+    lowLP2.frequency.setTargetAtTime(freq, now, 0.015);
+    highHP1.frequency.setTargetAtTime(freq, now, 0.015);
+    highHP2.frequency.setTargetAtTime(freq, now, 0.015);
 
+    const bassLinear = Math.pow(10, gainDb / 20);
+    if (bassBoostGain) {
+      bassBoostGain.gain.setTargetAtTime(bassLinear, now, 0.015);
+    }
+
+    // Bass-band-only compression prevents booming low-end from clipping without ducking vocals
     if (compressorNode) {
-      if (gainDb > 10) {
-        compressorNode.threshold.value = -20;
+      if (gainDb >= 14) {
+        compressorNode.threshold.value = -16;
+        compressorNode.ratio.value = 6;
+      } else if (gainDb >= 8) {
+        compressorNode.threshold.value = -14;
         compressorNode.ratio.value = 4;
       } else {
-        compressorNode.threshold.value = -16;
-        compressorNode.ratio.value = 3;
+        compressorNode.threshold.value = -10;
+        compressorNode.ratio.value = 2.5;
       }
     }
 
+    // True A/B switch between Boosted (split-band wet) and Original (pure dry)
+    if (wetGain && dryGain) {
+      wetGain.gain.setTargetAtTime(isBypassed ? 0 : 1, now, 0.015);
+      dryGain.gain.setTargetAtTime(isBypassed ? 1 : 0, now, 0.015);
+    }
+
     if (outGain) {
-      outGain.gain.value = isBypassed ? 1 : Math.max(0.74, Math.min(1, 1 - gainDb / 34));
+      // Keep full vocal & mix loudness (no global volume cut!)
+      outGain.gain.value = 1;
     }
   }
 
@@ -1885,6 +1978,24 @@
     }
   });
 
+  // Wire inline Smooth Song Transition toggle (right side of Extreme preset button)
+  const pwtSmoothSwitchBtn = document.getElementById("pwtSmoothSwitchBtn");
+  function applySmoothSwitchUi(enabled) {
+    if (!pwtSmoothSwitchBtn) return;
+    pwtSmoothSwitchBtn.classList.toggle("is-on", enabled);
+    pwtSmoothSwitchBtn.setAttribute("aria-checked", enabled ? "true" : "false");
+    pwtSmoothSwitchBtn.setAttribute("title", enabled ? "Smooth song transition: On" : "Smooth song transition: Off");
+  }
+  if (pwtSmoothSwitchBtn) {
+    applySmoothSwitchUi(isSmoothSwitchEnabled());
+    pwtSmoothSwitchBtn.addEventListener("click", () => {
+      const next = !isSmoothSwitchEnabled();
+      try { localStorage.setItem(STORAGE_KEY_SMOOTH_SWITCH, next ? "1" : "0"); } catch {}
+      applySmoothSwitchUi(next);
+      if (!next) cancelActiveCrossfade();
+    });
+  }
+
   function loadTrackAtIndex(idx, options = {}) {
     const { autoPlay = false, restoreTime = 0, skipSave = false } = options;
     if (idx < 0 || idx >= abbQueue.length) return;
@@ -2813,7 +2924,7 @@
       } else {
         isMuted = false;
         lastUnmutedVolume = clamped;
-        if (abbVolIcon) abbVolIcon.innerHTML = LUCIDE_VOLUME_2_SVG;
+        if (abbVolIcon) abbVolIcon.innerHTML = getVolumeIconSvg(clamped, false);
         if (abbMuteBtn) {
           abbMuteBtn.setAttribute("title", "Mute");
           abbMuteBtn.setAttribute("aria-label", "Mute preview audio");
@@ -2925,31 +3036,66 @@
       const source = offline.createBufferSource();
       source.buffer = decoded;
 
-      const filter = offline.createBiquadFilter();
-      const compressor = offline.createDynamicsCompressor();
-      const gainComp = offline.createGain();
+      // Exact same split-band LR4 vocal-preserving bass boost as live preview
+      const freq = cutoffFreq || 180;
+      const clampedDb = Math.max(0, Math.min(20, Number.isFinite(bassDb) ? bassDb : 0));
 
-      filter.type = "lowshelf";
-      filter.frequency.value = cutoffFreq || 180;
-      filter.gain.value = Math.max(0, Math.min(20, Number.isFinite(bassDb) ? bassDb : 0));
+      const lp1 = offline.createBiquadFilter();
+      const lp2 = offline.createBiquadFilter();
+      lp1.type = "lowpass";
+      lp2.type = "lowpass";
+      lp1.frequency.value = freq;
+      lp2.frequency.value = freq;
+      lp1.Q.value = LR4_BUTTERWORTH_Q_DB;
+      lp2.Q.value = LR4_BUTTERWORTH_Q_DB;
 
-      if (filter.gain.value > 10) {
-        compressor.threshold.value = -20;
-        compressor.ratio.value = 4;
+      const bassGain = offline.createGain();
+      bassGain.gain.value = Math.pow(10, clampedDb / 20);
+
+      const bassComp = offline.createDynamicsCompressor();
+      if (clampedDb >= 14) {
+        bassComp.threshold.value = -16;
+        bassComp.ratio.value = 6;
+      } else if (clampedDb >= 8) {
+        bassComp.threshold.value = -14;
+        bassComp.ratio.value = 4;
       } else {
-        compressor.threshold.value = -16;
-        compressor.ratio.value = 3;
+        bassComp.threshold.value = -10;
+        bassComp.ratio.value = 2.5;
       }
-      compressor.knee.value = 18;
-      compressor.attack.value = 0.003;
-      compressor.release.value = 0.2;
+      bassComp.knee.value = 12;
+      bassComp.attack.value = 0.004;
+      bassComp.release.value = 0.16;
 
-      gainComp.gain.value = Math.max(0.74, Math.min(1, 1 - filter.gain.value / 34));
+      const hp1 = offline.createBiquadFilter();
+      const hp2 = offline.createBiquadFilter();
+      hp1.type = "highpass";
+      hp2.type = "highpass";
+      hp1.frequency.value = freq;
+      hp2.frequency.value = freq;
+      hp1.Q.value = LR4_BUTTERWORTH_Q_DB;
+      hp2.Q.value = LR4_BUTTERWORTH_Q_DB;
 
-      source.connect(filter);
-      filter.connect(compressor);
-      compressor.connect(gainComp);
-      gainComp.connect(offline.destination);
+      const limiter = offline.createDynamicsCompressor();
+      limiter.threshold.value = -1.5;
+      limiter.knee.value = 4;
+      limiter.ratio.value = 12;
+      limiter.attack.value = 0.002;
+      limiter.release.value = 0.1;
+
+      // Bass-only path
+      source.connect(lp1);
+      lp1.connect(lp2);
+      lp2.connect(bassGain);
+      bassGain.connect(bassComp);
+      bassComp.connect(limiter);
+
+      // Untouched vocal / mid-high path
+      source.connect(hp1);
+      hp1.connect(hp2);
+      hp2.connect(limiter);
+
+      limiter.connect(offline.destination);
 
       source.start(0);
       const rendered = await offline.startRendering();

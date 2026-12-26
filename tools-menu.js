@@ -2029,67 +2029,6 @@ function initNavDrawer() {
                     font-size: 0.74rem !important;
                 }
             }
-            /* Monochrome Smooth Song Switch toggle inside Menu Preferences */
-            #pwtSmoothSwitchBtn.pwt-smooth-switch {
-                position: relative !important;
-                display: inline-flex !important;
-                align-items: center !important;
-                width: 46px !important;
-                height: 26px !important;
-                min-width: 46px !important;
-                min-height: 26px !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                border-radius: 999px !important;
-                border: 1px solid #3A3A3A !important;
-                background: #141414 !important;
-                background-color: #141414 !important;
-                background-image: none !important;
-                box-shadow: none !important;
-                cursor: pointer !important;
-                flex-shrink: 0 !important;
-                transition: background-color 0.18s ease, border-color 0.18s ease !important;
-            }
-            #pwtSmoothSwitchBtn.pwt-smooth-switch.is-on {
-                background: #242424 !important;
-                background-color: #242424 !important;
-                border-color: #525252 !important;
-            }
-            #pwtSmoothSwitchBtn .pwt-smooth-thumb {
-                position: absolute !important;
-                top: 2px !important;
-                left: 2px !important;
-                width: 20px !important;
-                height: 20px !important;
-                border-radius: 50% !important;
-                background: #8A8A8A !important;
-                transition: transform 0.18s ease, background-color 0.18s ease !important;
-                pointer-events: none !important;
-            }
-            #pwtSmoothSwitchBtn.is-on .pwt-smooth-thumb {
-                transform: translateX(20px) !important;
-                background: #F1F1F1 !important;
-            }
-            html[data-theme="light"] #pwtSmoothSwitchBtn.pwt-smooth-switch,
-            body[data-theme="light"] #pwtSmoothSwitchBtn.pwt-smooth-switch {
-                background: #E5E5E5 !important;
-                background-color: #E5E5E5 !important;
-                border-color: #CCCCCC !important;
-            }
-            html[data-theme="light"] #pwtSmoothSwitchBtn.pwt-smooth-switch.is-on,
-            body[data-theme="light"] #pwtSmoothSwitchBtn.pwt-smooth-switch.is-on {
-                background: #0F0F0F !important;
-                background-color: #0F0F0F !important;
-                border-color: #0F0F0F !important;
-            }
-            html[data-theme="light"] #pwtSmoothSwitchBtn .pwt-smooth-thumb,
-            body[data-theme="light"] #pwtSmoothSwitchBtn .pwt-smooth-thumb {
-                background: #FFFFFF !important;
-            }
-            html[data-theme="light"] #pwtSmoothSwitchBtn.is-on .pwt-smooth-thumb,
-            body[data-theme="light"] #pwtSmoothSwitchBtn.is-on .pwt-smooth-thumb {
-                background: #FFFFFF !important;
-            }
         `;
         document.head.appendChild(lst);
     }
@@ -2160,50 +2099,6 @@ function initNavDrawer() {
     themeItem.appendChild(themeSlot);
     settingsSection.appendChild(themeItem);
 
-    // Smooth Song Switch Item (Audio Bass Booster — default ON, persisted in localStorage)
-    const currentTool = getCurrentToolFile();
-    if (currentTool === "audio-bass-booster.html") {
-        const SMOOTH_KEY = "pwt_audio_bass_smooth_switch";
-        let smoothEnabled = true;
-        try {
-            const savedSmooth = localStorage.getItem(SMOOTH_KEY);
-            if (savedSmooth === "0") smoothEnabled = false;
-            else if (savedSmooth === "1") smoothEnabled = true;
-        } catch (_) {}
-
-        const smoothItem = document.createElement("div");
-        smoothItem.className = "nav-drawer-item nav-drawer-item--smooth-switch";
-
-        const smoothLabel = document.createElement("span");
-        smoothLabel.className = "nav-drawer-item-label";
-        smoothLabel.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:7px;flex-shrink:0;" aria-hidden="true"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>Smooth Song Transition';
-        smoothLabel.style.cssText = "display:inline-flex;align-items:center;font-size:0.84rem;white-space:nowrap;";
-
-        const smoothBtn = document.createElement("button");
-        smoothBtn.id = "pwtSmoothSwitchBtn";
-        smoothBtn.type = "button";
-        smoothBtn.className = "pwt-smooth-switch" + (smoothEnabled ? " is-on" : "");
-        smoothBtn.setAttribute("role", "switch");
-        smoothBtn.setAttribute("aria-checked", smoothEnabled ? "true" : "false");
-        smoothBtn.setAttribute("aria-label", "Toggle smooth song transition");
-        smoothBtn.setAttribute("title", smoothEnabled ? "Smooth song transition: On" : "Smooth song transition: Off");
-        smoothBtn.innerHTML = '<span class="pwt-smooth-thumb" aria-hidden="true"></span>';
-
-        smoothBtn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            smoothEnabled = !smoothEnabled;
-            try { localStorage.setItem(SMOOTH_KEY, smoothEnabled ? "1" : "0"); } catch (_) {}
-            smoothBtn.classList.toggle("is-on", smoothEnabled);
-            smoothBtn.setAttribute("aria-checked", smoothEnabled ? "true" : "false");
-            smoothBtn.setAttribute("title", smoothEnabled ? "Smooth song transition: On" : "Smooth song transition: Off");
-            window.dispatchEvent(new CustomEvent("pwt-smooth-switch-change", { detail: { enabled: smoothEnabled } }));
-        });
-
-        smoothItem.appendChild(smoothLabel);
-        smoothItem.appendChild(smoothBtn);
-        settingsSection.appendChild(smoothItem);
-    }
-
     // Language Item
     const langItem = document.createElement("div");
     langItem.className = "nav-drawer-item nav-drawer-item--stack";
@@ -2230,6 +2125,7 @@ function initNavDrawer() {
     toolsTitle.textContent = "All Tools";
     toolsSection.appendChild(toolsTitle);
 
+    const currentTool = getCurrentToolFile();
     const baseUrl = getToolBaseUrl();
 
     // Quick Home Link
