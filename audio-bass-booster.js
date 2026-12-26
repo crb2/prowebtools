@@ -45,9 +45,11 @@
   deckList.forEach((el) => {
     deckMeta.set(el, { el, url: "", srcNode: null, gainNode: null });
   });
-  const CROSSFADE_DURATION = 3.0; // seconds
+  const CROSSFADE_DURATION = 3.0; // seconds (end-of-song auto-transition)
+  const MANUAL_CROSSFADE_DURATION = 2.0; // seconds (playlist click / prev / next transition)
   let crossfadeState = null; // { outEl, inEl, timer, rafId, startedAt, durationMs }
   let crossfadeStarting = false;
+  let crossfadeToken = 0;
   const abbPreviewMeta = document.getElementById("abbPreviewMeta");
   const abbPlayBtn = document.getElementById("abbPlayBtn");
   const abbSeek = document.getElementById("abbSeek");
@@ -689,6 +691,7 @@
 
   function cancelActiveCrossfade(preservePlayPauseFade = false) {
     if (!preservePlayPauseFade) cancelPlayPauseFade(true);
+    crossfadeToken += 1;
     crossfadeStarting = false;
     if (!crossfadeState) return;
     const st = crossfadeState;
@@ -729,14 +732,20 @@
     return null;
   }
 
-  function startCrossfadeToIndex(nextIdx, fadeSeconds) {
-    if (crossfadeState || crossfadeStarting) return;
+  function startCrossfadeToIndex(nextIdx, fadeSeconds, options = {}) {
+    const { force = false } = options;
+    if (crossfadeState || crossfadeStarting) {
+      if (!force) return;
+      cancelActiveCrossfade();
+    }
     const inEl = getIdleDeckEl();
     const outEl = abbPreviewAudio;
     const nextItem = abbQueue[nextIdx];
     if (!inEl || !outEl || !nextItem || !nextItem.file) return;
 
+    ensureAudioGraph();
     crossfadeStarting = true;
+    const myToken = ++crossfadeToken;
     const outMeta = deckMeta.get(outEl);
     const inMeta = deckMeta.get(inEl);
 
@@ -748,7 +757,7 @@
     const useGraph = Boolean(graphReady && audioCtx && outMeta && outMeta.gainNode && inMeta && inMeta.gainNode);
 
     inEl.src = nextUrl;
-    inEl.loop = false;
+    inEl.loop = Boolean(isLooping);
     inEl.muted = isMuted;
     inEl.volume = useGraph ? targetVol : 0;
 
@@ -761,8 +770,8 @@
     }
 
     const beginTransition = () => {
-      if (!crossfadeStarting) {
-        cleanupDeckElement(inEl);
+      if (myToken !== crossfadeToken || !crossfadeStarting) {
+        if (myToken === crossfadeToken) cleanupDeckElement(inEl);
         return;
       }
       // Make sure user didn't pause or change tracks while waiting to start
@@ -772,6 +781,7 @@
         return;
       }
       crossfadeStarting = false;
+      cancelPlayPauseFade(true);
 
       const remaining = Number.isFinite(outEl.duration) ? Math.max(0.35, outEl.duration - (outEl.currentTime || 0)) : fadeSeconds;
       const actualFade = Math.max(0.35, Math.min(fadeSeconds, remaining));
@@ -860,6 +870,7 @@
 
     const startPlay = () => {
       inEl.play().then(beginTransition).catch(() => {
+        if (myToken !== crossfadeToken) return;
         crossfadeStarting = false;
         cleanupDeckElement(inEl);
       });
@@ -1353,14 +1364,14 @@
 
       const isTouchLayout = () => Boolean(
         window.matchMedia &&
-        window.matchMedia("(max-width: 1024px), (hover: none), (pointer: coarse)").matches
+        window.matchMedia("(max-width: 1080px), (hover: none), (pointer: coarse)").matches
       );
 
       playArea.addEventListener("click", (e) => {
         if (isTouchLayout()) {
           abbSingleClickState = { trackId: null, count: 0, ts: 0 };
           hideDblClickTooltip();
-          loadTrackAtIndex(idx, { autoPlay: true });
+          selectTrackFromQueue(idx, { autoPlay: true });
           return;
         }
         if (e.detail >= 2) {
@@ -1392,12 +1403,12 @@
         e.preventDefault();
         abbSingleClickState = { trackId: null, count: 0, ts: 0 };
         hideDblClickTooltip();
-        loadTrackAtIndex(idx, { autoPlay: true });
+        selectTrackFromQueue(idx, { autoPlay: true });
       });
       playArea.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          loadTrackAtIndex(idx, { autoPlay: true });
+          selectTrackFromQueue(idx, { autoPlay: true });
         }
       });
 
@@ -1688,6 +1699,24 @@
     }
   }
 
+  function selectTrackFromQueue(idx, options = {}) {
+    const { autoPlay = true } = options;
+    if (idx < 0 || idx >= abbQueue.length) return;
+    if (
+      autoPlay &&
+      currentSource === "file" &&
+      abbPreviewAudio &&
+      !abbPreviewAudio.paused &&
+      idx !== abbActiveIndex &&
+      abbQueue[idx] &&
+      abbQueue[idx].file
+    ) {
+      startCrossfadeToIndex(idx, MANUAL_CROSSFADE_DURATION, { force: true });
+      return;
+    }
+    loadTrackAtIndex(idx, { autoPlay });
+  }
+
   function loadTrackAtIndex(idx, options = {}) {
     const { autoPlay = false, restoreTime = 0, skipSave = false } = options;
     if (idx < 0 || idx >= abbQueue.length) return;
@@ -1927,14 +1956,14 @@
     abbPrevBtn.addEventListener("click", () => {
       if (abbQueue.length <= 1) return;
       const prevIdx = (abbActiveIndex - 1 + abbQueue.length) % abbQueue.length;
-      loadTrackAtIndex(prevIdx, { autoPlay: abbPreviewAudio && !abbPreviewAudio.paused });
+      selectTrackFromQueue(prevIdx, { autoPlay: abbPreviewAudio && !abbPreviewAudio.paused });
     });
   }
   if (abbNextBtn) {
     abbNextBtn.addEventListener("click", () => {
       if (abbQueue.length <= 1) return;
       const nextIdx = (abbActiveIndex + 1) % abbQueue.length;
-      loadTrackAtIndex(nextIdx, { autoPlay: abbPreviewAudio && !abbPreviewAudio.paused });
+      selectTrackFromQueue(nextIdx, { autoPlay: abbPreviewAudio && !abbPreviewAudio.paused });
     });
   }
   if (abbFile) {
@@ -2148,6 +2177,54 @@
       }
     });
   }
+
+  // Bass slider lock toggle for mobile & tablet (prevents accidental touch while scrolling)
+  const abbBassLockBtn = document.getElementById("abbBassLockBtn");
+  const STORAGE_KEY_BASS_LOCKED = "pwt_audio_bass_slider_locked";
+  const LOCK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`;
+  const UNLOCK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`;
+  const touchSliderMq = window.matchMedia
+    ? window.matchMedia("(max-width: 1080px), (hover: none), (pointer: coarse)")
+    : null;
+  const isTouchSliderDevice = () => Boolean(touchSliderMq && touchSliderMq.matches);
+  let bassSliderLocked = true;
+  try {
+    const savedLock = localStorage.getItem(STORAGE_KEY_BASS_LOCKED);
+    if (savedLock === "0") bassSliderLocked = false;
+    else if (savedLock === "1") bassSliderLocked = true;
+  } catch {}
+
+  function applyBassLockUi() {
+    const activeLock = isTouchSliderDevice() && bassSliderLocked;
+    if (abbBass) {
+      abbBass.classList.toggle("is-locked", activeLock);
+      abbBass.disabled = activeLock;
+    }
+    if (abbBassLockBtn) {
+      abbBassLockBtn.classList.toggle("is-locked", bassSliderLocked);
+      abbBassLockBtn.setAttribute("aria-pressed", bassSliderLocked ? "true" : "false");
+      abbBassLockBtn.setAttribute("aria-label", bassSliderLocked ? "Unlock bass boost slider" : "Lock bass boost slider");
+      abbBassLockBtn.setAttribute("title", bassSliderLocked ? "Locked (tap to unlock slider)" : "Unlocked (tap to lock slider)");
+      abbBassLockBtn.innerHTML = bassSliderLocked ? LOCK_SVG : UNLOCK_SVG;
+    }
+  }
+
+  if (abbBassLockBtn) {
+    abbBassLockBtn.addEventListener("click", () => {
+      bassSliderLocked = !bassSliderLocked;
+      try { localStorage.setItem(STORAGE_KEY_BASS_LOCKED, bassSliderLocked ? "1" : "0"); } catch {}
+      applyBassLockUi();
+    });
+  }
+  window.addEventListener("resize", applyBassLockUi, { passive: true });
+  if (touchSliderMq) {
+    if (typeof touchSliderMq.addEventListener === "function") {
+      touchSliderMq.addEventListener("change", applyBassLockUi);
+    } else if (typeof touchSliderMq.addListener === "function") {
+      touchSliderMq.addListener(applyBassLockUi);
+    }
+  }
+  applyBassLockUi();
 
   // Bass slider input
   if (abbBass) {

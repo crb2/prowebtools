@@ -1558,6 +1558,23 @@ function initNavDrawer() {
                 min-height: 180px !important;
                 overflow-y: auto !important;
             }
+            /* Place Preferences (Appearance & Language) at bottom of side menu on all devices */
+            .nav-drawer-section--tools {
+                order: 1 !important;
+            }
+            .nav-drawer-section--preferences {
+                order: 2 !important;
+                margin-top: auto !important;
+                padding-top: 14px !important;
+                border-top: 1px solid #1B1B1B !important;
+            }
+            [data-theme="light"] .nav-drawer-section--preferences {
+                border-top-color: #E0E0E0 !important;
+            }
+            .nav-drawer-section--legal {
+                order: 3 !important;
+                margin-top: 0 !important;
+            }
             @media (max-width: 640px) {
                 .nav-drawer-section--legal {
                     text-align: center !important;
@@ -1625,7 +1642,7 @@ function initNavDrawer() {
 
     // Section 1: Settings (Appearance & Language)
     const settingsSection = document.createElement("div");
-    settingsSection.className = "nav-drawer-section";
+    settingsSection.className = "nav-drawer-section nav-drawer-section--preferences";
 
     const settingsTitle = document.createElement("div");
     settingsTitle.className = "nav-drawer-section-title";
