@@ -13,7 +13,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Audio Bass Booster Online Free | Pro Web Tools</title>
-    <meta name="description" content="Boost bass and low frequencies in audio and music files online for free. Real-time bass preview, adjustable low-shelf frequency, and high-quality MP3/WAV export.">
+    <meta name="description" content="Boost bass in MP3, WAV, M4A, and video files online for free with vocal-preserving split-band LR4 processing. Live vinyl preview, persistent playlist, smooth crossfade, and zero uploads.">
     <link rel="icon" type="image/svg+xml" href="favicon-audio-bass-booster.svg?v=2">
     <link rel="stylesheet" href="style-win7.css?v=30">
     <style>
@@ -958,6 +958,31 @@
             flex: 0 0 auto !important;
             display: inline-flex !important;
             align-items: center !important;
+        }
+        /* Auto-fit queue track number badge (circle for 1-2 digits, clean pill for 100+) */
+        .abb-queue-num {
+            flex: 0 0 auto !important;
+            width: auto !important;
+            min-width: 24px !important;
+            height: 24px !important;
+            padding: 0 6px !important;
+            box-sizing: border-box !important;
+            border-radius: 999px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            font-size: 0.72rem !important;
+            line-height: 1 !important;
+            white-space: nowrap !important;
+            font-variant-numeric: tabular-nums !important;
+        }
+        @media (max-width: 640px) {
+            .abb-queue-num {
+                min-width: 22px !important;
+                height: 22px !important;
+                padding: 0 5px !important;
+                font-size: 0.68rem !important;
+            }
         }
         [data-theme="light"] .abb-queue-item:not(.is-active) .abb-queue-item-main {
             background: transparent !important;
@@ -2449,8 +2474,12 @@
                 <p>Yes! As soon as you load a file, you can press Play and move the Bass Boost slider. The sound will immediately amplify low frequencies in real-time. Use the Bypass button to compare the boosted bass against the original audio.</p>
             </details>
             <details class="faq-item">
+                <summary>Does boosting bass reduce or bury the singer's voice?</summary>
+                <p>No. Audio Bass Booster uses a split-band Linkwitz-Riley (LR4, 24 dB/oct) crossover with a bass-only compressor so heavy bass boosts never duck vocals or reduce overall singing loudness.</p>
+            </details>
+            <details class="faq-item">
                 <summary>How does this tool keep the audio clean without distortion?</summary>
-                <p>The audio engine uses a studio-grade low-shelf biquad filter combined with a dynamic compressor and automatic output gain balancing. This boosts the low-end punch while transparently preventing digital clipping distortion, even at extreme bass levels.</p>
+                <p>The audio engine isolates bass below your chosen cutoff frequency, applies bass-only compression, keeps vocals untouched, and uses a transparent -1.5 dB safety peak limiter—matching both live preview and MP3/WAV/M4A export.</p>
             </details>
             <details class="faq-item">
                 <summary>Which Cutoff Frequency should I choose?</summary>
@@ -2469,9 +2498,9 @@
 
     <section id="abbMobileAbout" class="abb-mobile-about" aria-label="About Audio Bass Booster">
         <ul>
-            <li><strong>Live Bass Boost:</strong> Tune low-shelf gain from 0–100% (0–20 dB) with selectable 60–240 Hz cutoff and built-in anti-clipping limiter.</li>
-            <li><strong>Smooth Vinyl Player:</strong> Tap the spinning record to fade play/pause, with animated tonearm and embedded album cover art.</li>
-            <li><strong>Persistent Playlist &amp; Crossfade:</strong> Add multiple songs at once; your queue, last track, and position stay saved locally with smooth auto-crossfade.</li>
+            <li><strong>Vocal-Safe Split-Band Bass:</strong> Tune 0–100% (0–20 dB) with a 24 dB/oct LR4 crossover (60–240 Hz) and bass-only compression so vocals stay crisp and full loudness.</li>
+            <li><strong>Real-Life Vinyl Player:</strong> Tap the spinning record to fade play/pause, with a smooth groove-tracking tonearm synced to playback and seeking plus album cover art.</li>
+            <li><strong>Persistent Playlist &amp; Smooth Transition:</strong> Add multiple songs at once; your queue, last track, position, and Smooth Song Transition toggle stay saved locally.</li>
             <li><strong>100% Private &amp; Fast:</strong> Supports MP3, WAV, M4A, AAC, FLAC, OGG, and MP4 — all processing runs directly inside your browser with zero uploads.</li>
         </ul>
     </section>
