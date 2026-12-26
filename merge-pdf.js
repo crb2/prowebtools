@@ -19,7 +19,7 @@ function setMpdfFiles(list){
   if(!files.length){ mpdfSetStatus("Please select PDF files.","error"); return; }
   mpdfSelected = files; mpdfOut = null; mpdfDownloadBtn.classList.add("hidden");
   mpdfList.innerHTML = "";
-  files.forEach((f)=>{ const li=document.createElement("li"); li.textContent=f.name; mpdfList.appendChild(li); });
+  files.forEach((f)=>{ const li=document.createElement("li"); li.textContent=(window.pwtCleanFileName ? window.pwtCleanFileName(f.name) : String(f.name || "").replace(/\.[a-z0-9]{2,5}$/i, "")); mpdfList.appendChild(li); });
   mpdfSetStatus(`Loaded ${files.length} PDF file(s).`);
 }
 

@@ -1,4 +1,4 @@
-﻿﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <!-- Google tag (gtag.js) -->
@@ -17,11 +17,12 @@
     <link rel="icon" type="image/svg+xml" href="favicon-speed.svg?v=2">
     <link rel="stylesheet" href="style-win7.css?v=30">
     
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I check my internet speed accurately online?","acceptedAnswer":{"@type":"Answer","text":"Click Start (or press Enter ) to measure your live ping (latency) , download speed , and upload speed . For the most accurate reading, pause active downloads, close streaming tabs, and stay close to your Wi-Fi router or use Ethernet."}},{"@type":"Question","name":"What do Download, Upload, and Ping mean?","acceptedAnswer":{"@type":"Answer","text":"Download (Mbps) : How fast you load websites, stream 4K video, and download files. Upload (Mbps) : How fast you send files, run video calls, livestream, or upload to YouTube. Ping (ms) : Network responsiveness/latency—lower is better for online gaming, Zoom calls, and snappy browsing."}},{"@type":"Question","name":"What is a good internet speed for 4K streaming, gaming, and video calls?","acceptedAnswer":{"@type":"Answer","text":"HD streaming: 10–15 Mbps. 4K streaming: 25+ Mbps per screen. Video calls: 5–10 Mbps up/down. Online gaming: Low ping (< 30–50 ms) matters far more than huge download Mbps."}},{"@type":"Question","name":"Why is my Wi-Fi test slower than my ISP plan speed?","acceptedAnswer":{"@type":"Answer","text":"ISP plans advertise wired Ethernet speeds under ideal conditions. Walls, distance, 2.4 GHz vs 5 GHz Wi-Fi bands, older routers, VPNs, and other devices sharing your network commonly cut real-world Wi-Fi throughput."}},{"@type":"Question","name":"What is the difference between Mbps and MB/s?","acceptedAnswer":{"@type":"Answer","text":"Internet speeds are measured in mega bits per second ( Mbps ), while browser downloads show mega bytes per second ( MB/s ). Divide Mbps by 8 to estimate real download speed—for example, 100 Mbps ≈ 12.5 MB/s ."}},{"@type":"Question","name":"Why does my ping jump up and down?","acceptedAnswer":{"@type":"Answer","text":"Wi-Fi interference, background cloud backups (Google Photos, OneDrive), torrenting, or ISP congestion cause jitter and ping spikes. Testing over wired Ethernet helps isolate Wi-Fi vs ISP issues."}},{"@type":"Question","name":"Does this speed test work on 4G/5G mobile data and tablets?","acceptedAnswer":{"@type":"Answer","text":"Yes. It runs cleanly on phones and tablets to compare Wi-Fi vs mobile 4G/5G speeds—just note that speed tests transfer real data, so be mindful of limited cellular data plans."}},{"@type":"Question","name":"What keyboard shortcuts are available in Internet Speed Test?","acceptedAnswer":{"@type":"Answer","text":"Use these shortcuts to work faster: Enter : Start speed test when no input field is focused."}}]}</script>
 </head>
 <body>
     <main class="app">
         <div class="headline-bar">
-            <h1>Internet Speed Test</h1>
+            
             <div class="tools-group">
                 <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme">
                     <span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
@@ -34,6 +35,7 @@
                 </details>
             </div>
         </div>
+<h1>Internet Speed Test</h1>
         <p class="subtitle">Run a modern animated speed test for ping, download, and upload in one click.</p>
 
         <section class="card speed-card">
@@ -103,28 +105,68 @@
             <p id="speedContext" class="speed-context" aria-live="polite">Connection: Detecting... | Provider: Detecting...</p>
         </section>
 
-        <section class="faq-section">
-            <h2>Speed Test FAQ, Tips and How To Use</h2>
+        <section class="faq-section faq-section--collapsible" data-static-faq="1">
+        <details class="faq-accordion">
+            <summary class="faq-accordion-summary">
+                <span>FAQ</span>
+                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
             <div class="faq-list">
-                <details class="faq-item">
-                    <summary>How do I use this internet speed checker?</summary>
-                    <p>Select a mode button (Fast, Medium, Slow), wait for auto-detection of your connection and provider, then click Start Speed Test or press Enter. Wait until status shows completed.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>Which mode should I choose?</summary>
-                    <p>Use Fast for quick checks, Medium for balanced results, and Slow for higher accuracy. Slow mode runs more samples and usually gives more stable numbers.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>How can I get more accurate results?</summary>
-                    <p>Pause downloads, close streaming/apps, keep one device active, stay near Wi-Fi router, and run 2 to 3 tests. Use Slow mode for final comparison between providers.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>How are provider and connection type detected?</summary>
-                    <p>Connection type is read from browser network APIs and provider is estimated from your public IP network data. Some VPN, proxy, privacy DNS, or browser restrictions may show Unknown.</p>
-                </details>
+            <details class="faq-item">
+                <summary><span>How do I check my internet speed accurately online?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Click <strong>Start</strong> (or press <code>Enter</code>) to measure your live <strong>ping (latency)</strong>, <strong>download speed</strong>, and <strong>upload speed</strong>. For the most accurate reading, pause active downloads, close streaming tabs, and stay close to your Wi-Fi router or use Ethernet.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>What do Download, Upload, and Ping mean?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <ul><li><strong>Download (Mbps)</strong>: How fast you load websites, stream 4K video, and download files.</li><li><strong>Upload (Mbps)</strong>: How fast you send files, run video calls, livestream, or upload to YouTube.</li><li><strong>Ping (ms)</strong>: Network responsiveness/latency—lower is better for online gaming, Zoom calls, and snappy browsing.</li></ul>
+            </details>
+            <details class="faq-item">
+                <summary><span>What is a good internet speed for 4K streaming, gaming, and video calls?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p><strong>HD streaming:</strong> 10–15 Mbps. <strong>4K streaming:</strong> 25+ Mbps per screen. <strong>Video calls:</strong> 5–10 Mbps up/down. <strong>Online gaming:</strong> Low ping (&lt; 30–50 ms) matters far more than huge download Mbps.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Why is my Wi-Fi test slower than my ISP plan speed?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>ISP plans advertise wired Ethernet speeds under ideal conditions. Walls, distance, 2.4 GHz vs 5 GHz Wi-Fi bands, older routers, VPNs, and other devices sharing your network commonly cut real-world Wi-Fi throughput.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>What is the difference between Mbps and MB/s?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Internet speeds are measured in mega<strong>bits</strong> per second (<code>Mbps</code>), while browser downloads show mega<strong>bytes</strong> per second (<code>MB/s</code>). Divide <code>Mbps</code> by <code>8</code> to estimate real download speed—for example, <code>100 Mbps ≈ 12.5 MB/s</code>.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Why does my ping jump up and down?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Wi-Fi interference, background cloud backups (Google Photos, OneDrive), torrenting, or ISP congestion cause jitter and ping spikes. Testing over wired Ethernet helps isolate Wi-Fi vs ISP issues.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Does this speed test work on 4G/5G mobile data and tablets?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. It runs cleanly on phones and tablets to compare Wi-Fi vs mobile 4G/5G speeds—just note that speed tests transfer real data, so be mindful of limited cellular data plans.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>What keyboard shortcuts are available in Internet Speed Test?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Use these shortcuts to work faster:</p><ul><li><code>Enter</code>: Start speed test when no input field is focused.</li></ul>
+            </details>
             </div>
-        </section>
-    </main>
+        </details>
+    </section>
+    
+    <section class="pwt-mobile-about" aria-label="About Internet Speed Test">
+        <h2>About Internet Speed Test</h2>
+        <p>Check how fast your internet really is in one click with a clean, easy-to-read speed test. Measure your download speed, upload speed, and response delay (ping) on home Wi-Fi, office broadband, or 4G/5G mobile data—so you know right away whether your connection is ready for streaming, calls, or gaming.</p>
+        <h3>What Each Number Means in Plain English</h3>
+        <ul>
+            <li><strong>Download Speed (Mbps):</strong> How quickly your device pulls things in—higher numbers mean smoother HD/4K movies, faster browsing, and quicker app downloads.</li>
+            <li><strong>Upload Speed (Mbps):</strong> How quickly you send things out—important for clear video calls, backing up photos, emailing big files, and live streaming.</li>
+            <li><strong>Ping / Delay (ms):</strong> How fast your connection replies—lower numbers mean snappier web browsing and less lag during online games and voice calls.</li>
+            <li><strong>Easy Comparison:</strong> Test next to your router, in a bedroom, or on mobile data to quickly find weak Wi-Fi spots or confirm the speed your provider promised.</li>
+        </ul>
+        <h3>How to Use It</h3>
+        <ol>
+            <li>Close heavy downloads or video streams on your device for the most accurate reading.</li>
+            <li>Tap Start (or press Enter) to run your ping, download, and upload checks.</li>
+            <li>Review your results and run a second test from another room or network to compare.</li>
+        </ol>
+        <p><strong>Helpful Tip &amp; Privacy:</strong> As a quick guide: 5–10 Mbps handles smooth video calls and HD shows, 25+ Mbps handles crisp 4K streaming comfortably, and lower ping (under 40 ms) feels great for online games. Free to run anytime on phones, tablets, and desktops.</p>
+    </section>
+</main>
 
     <script src="tools-menu.js"></script>
     <script src="theme.js"></script>

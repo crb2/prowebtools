@@ -38,7 +38,7 @@ function ravSetFile(file) {
     ravPreview.style.aspectRatio = "16 / 9";
     ravPreviewWrap.classList.remove("hidden");
 
-    ravSetStatus(`Loaded: ${file.name}`);
+    ravSetStatus(`Loaded: ${(window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}`);
 }
 
 ravPreview.addEventListener("loadedmetadata", () => updatePreviewRatio(ravPreview));

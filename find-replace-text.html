@@ -14,8 +14,10 @@
 <meta name="description" content="Find and replace text quickly with live result and replace count.">
 <link rel="icon" type="image/svg+xml" href="favicon-find-replace-text.svg?v=2"><link rel="stylesheet" href="style-win7.css?v=30">
     
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I find and replace text online quickly?","acceptedAnswer":{"@type":"Answer","text":"Paste your text into the input editor, type the word or phrase to find, enter the replacement text, and view the live updated result along with the exact replacement count—ready to copy with one click."}},{"@type":"Question","name":"Can I use this tool to delete unwanted words or characters in bulk?","acceptedAnswer":{"@type":"Answer","text":"Yes. Enter the unwanted word, symbol, or phrase in the Find box and leave the Replace box empty to strip every occurrence instantly."}},{"@type":"Question","name":"Does it show how many replacements were made?","acceptedAnswer":{"@type":"Answer","text":"Yes. A live match/replace count updates as you type so you can confirm the exact number of edits before copying your cleaned text back."}},{"@type":"Question","name":"How do I avoid replacing unintended partial matches?","acceptedAnswer":{"@type":"Answer","text":"Double-check your result preview and match count—for example, replacing cat could also affect category . Include surrounding spaces or use our Regex Tester with word boundaries ( \\bcat\\b ) for exact whole-word edits."}},{"@type":"Question","name":"Can I edit code, CSV data, blog drafts, or subtitle files?","acceptedAnswer":{"@type":"Answer","text":"Yes. Plain text, HTML, Markdown, JSON, CSV rows, and SRT captions all work cleanly while preserving line breaks and formatting."}},{"@type":"Question","name":"Is my text private and kept off servers?","acceptedAnswer":{"@type":"Answer","text":"Yes. All searching and replacing runs 100% locally in your browser with zero uploads or storage."}},{"@type":"Question","name":"Does Find and Replace Text work on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. Quickly bulk-edit captions, notes, and drafts right from your phone or tablet browser."}}]}</script>
 </head><body><main class="app">
-<div class="headline-bar"><h1>Find and Replace Text</h1><div class="tools-group"><button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon sun"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="theme-track"><span class="theme-thumb"></span></span><span class="theme-icon moon"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button><details class="tools-menu"><summary class="tools-menu-trigger">All Tools</summary><div class="tools-menu-panel"></div></details></div></div>
+<div class="headline-bar"><div class="tools-group"><button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon sun"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="theme-track"><span class="theme-thumb"></span></span><span class="theme-icon moon"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button><details class="tools-menu"><summary class="tools-menu-trigger">All Tools</summary><div class="tools-menu-panel"></div></details></div></div>
+<h1>Find and Replace Text</h1>
 <p class="subtitle">Paste text, find terms, and replace instantly.</p>
 <section class="card">
 <label for="frInput">Input Text</label><textarea id="frInput" rows="9" placeholder="Paste your text here..."></textarea>
@@ -25,6 +27,63 @@
 <p id="frStatus" class="status" aria-live="polite">Ready.</p>
 <label for="frOutput" style="margin-top:12px;display:block;">Result</label><textarea id="frOutput" rows="9" placeholder="Output will appear here..."></textarea>
 </section>
+    <section class="faq-section faq-section--collapsible" data-static-faq="1">
+        <details class="faq-accordion">
+            <summary class="faq-accordion-summary">
+                <span>FAQ</span>
+                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-list">
+            <details class="faq-item">
+                <summary><span>How do I find and replace text online quickly?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Paste your text into the input editor, type the word or phrase to find, enter the replacement text, and view the live updated result along with the exact replacement count—ready to copy with one click.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Can I use this tool to delete unwanted words or characters in bulk?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. Enter the unwanted word, symbol, or phrase in the <strong>Find</strong> box and leave the <strong>Replace</strong> box empty to strip every occurrence instantly.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Does it show how many replacements were made?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. A live match/replace count updates as you type so you can confirm the exact number of edits before copying your cleaned text back.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>How do I avoid replacing unintended partial matches?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Double-check your result preview and match count—for example, replacing <code>cat</code> could also affect <code>category</code>. Include surrounding spaces or use our Regex Tester with word boundaries (<code>\bcat\b</code>) for exact whole-word edits.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Can I edit code, CSV data, blog drafts, or subtitle files?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. Plain text, HTML, Markdown, JSON, CSV rows, and SRT captions all work cleanly while preserving line breaks and formatting.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Is my text private and kept off servers?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. All searching and replacing runs 100% locally in your browser with zero uploads or storage.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Does Find and Replace Text work on mobile?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. Quickly bulk-edit captions, notes, and drafts right from your phone or tablet browser.</p>
+            </details>
+            </div>
+        </details>
+    </section>
+
+    <section class="pwt-mobile-about" aria-label="About Find and Replace Text Tool">
+        <h2>About Find and Replace Text Tool</h2>
+        <p>Swap out repeated words, fix spelling mistakes, update old dates, or clean up formatting across long text in one second. Instead of scrolling through a big document fixing one word at a time, this free online find and replace tool updates every matching word instantly.</p>
+        <h3>Simple Everyday Uses</h3>
+        <ul>
+            <li><strong>Edit Long Text Fast:</strong> Replace a name, price, email, link, or repeated typo across an entire article, list, or email draft in one click.</li>
+            <li><strong>Clear Results Immediately:</strong> See your updated text right away and copy it back to your document, website, or message app.</li>
+            <li><strong>Match Uppercase/Lowercase When Needed:</strong> Control whether the search cares about capital letters so you only change the exact matches you intend.</li>
+            <li><strong>Great for Everyone:</strong> Helpful for students editing essays, writers updating drafts, office teams cleaning lists, and creators fixing captions.</li>
+        </ul>
+        <h3>How to Use It</h3>
+        <ol>
+            <li>Paste your full text into the input area.</li>
+            <li>Enter the word or phrase you want to find and the new text you want to replace it with.</li>
+            <li>Run Replace to update every match, then copy your finished text.</li>
+        </ol>
+        <p><strong>Helpful Tip &amp; Privacy:</strong> Your writing stays strictly inside your browser on your own device—no sign-up, no limits, and zero data sent anywhere.</p>
+    </section>
 </main>
 <script src="tools-menu.js"></script><script src="theme.js"></script><script src="find-replace-text.js"></script>
 </body></html>

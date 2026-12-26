@@ -613,7 +613,7 @@ function setTrimFile(file) {
     trimPreview.style.aspectRatio = "16 / 9";
     trimPreviewWrap.classList.remove("hidden");
 
-    trimSetStatus(`Loaded: ${file.name}`);
+    trimSetStatus(`Loaded: ${(window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}`);
 }
 
 trimPreview.addEventListener("loadedmetadata", async () => {

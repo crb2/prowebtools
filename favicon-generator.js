@@ -134,7 +134,7 @@ function loadImage(file) {
         img.onload = () => {
             sourceImage = img;
             fgMeta.textContent = `Source: ${img.naturalWidth}x${img.naturalHeight}`;
-            setStatus(`Loaded: ${file.name}`);
+            setStatus(`Loaded: ${(window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}`);
             generateFavicons();
         };
         img.onerror = () => setStatus("Image could not be loaded.", "error");

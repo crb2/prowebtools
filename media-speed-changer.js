@@ -30,7 +30,7 @@ function setMscFile(file) {
   mscSelectedFile = file; mscOutBlob = null; mscDownloadBtn.classList.add("hidden");
   const isAudio = file.type.startsWith("audio/");
   mscType.textContent = isAudio ? "Detected audio input (export MP3)." : "Detected video input (export MP4).";
-  mscStatusSet(`Loaded: ${file.name}`);
+  mscStatusSet(`Loaded: ${(window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}`);
 }
 
 mscDrop.addEventListener("click", () => mscFile.click());

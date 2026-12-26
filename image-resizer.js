@@ -43,7 +43,7 @@ function setImageFile(file) {
             irMeta.textContent = `Original: ${img.width}x${img.height}`;
             irPreview.src = img.src;
             irPreviewWrap.classList.remove("hidden");
-            irSetStatus(`Loaded: ${file.name}`);
+            irSetStatus(`Loaded: ${(window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}`);
         };
         img.src = String(reader.result || "");
     };

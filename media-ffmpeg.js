@@ -1,4 +1,19 @@
 (function () {
+    function getScriptBaseUrl() {
+        try {
+            const src = document.currentScript?.src;
+            if (src) return new URL("./", src);
+        } catch (_) { }
+        try {
+            const tag = document.querySelector('script[src$="media-ffmpeg.js"], script[src*="/media-ffmpeg.js"]');
+            const src = tag?.getAttribute("src");
+            if (src) return new URL("./", new URL(src, window.location.href));
+        } catch (_) { }
+        return new URL("./", window.location.href);
+    }
+
+    const LOCAL_FFMPEG_DIR = new URL("vendor/ffmpeg/", getScriptBaseUrl()).href.replace(/\/$/, "");
+
     function hasRuntime() {
         return Boolean(window.FFmpegWASM && window.FFmpegWASM.FFmpeg);
     }
@@ -39,7 +54,7 @@
     async function ensureScripts() {
         if (hasRuntime()) return;
         const scriptSources = [
-            "vendor/ffmpeg/ffmpeg.js",
+            `${LOCAL_FFMPEG_DIR}/ffmpeg.js`,
             "https://unpkg.com/@ffmpeg/ffmpeg@0.12.15/dist/umd/ffmpeg.js",
             "https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.15/dist/umd/ffmpeg.js"
         ];
@@ -73,24 +88,24 @@
         }
 
         const coreBases = [
-            "vendor/ffmpeg",
-            "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd",
-            "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd"
+            { url: LOCAL_FFMPEG_DIR, remote: false },
+            { url: "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd", remote: true },
+            { url: "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd", remote: true }
         ];
 
         let loaded = false;
         let lastError = null;
 
-        for (const base of coreBases) {
+        for (const entry of coreBases) {
             try {
-                if (base.startsWith("http")) {
-                    const coreURL = await toBlobURL(`${base}/ffmpeg-core.js`, "text/javascript");
-                    const wasmURL = await toBlobURL(`${base}/ffmpeg-core.wasm`, "application/wasm");
+                if (entry.remote) {
+                    const coreURL = await toBlobURL(`${entry.url}/ffmpeg-core.js`, "text/javascript");
+                    const wasmURL = await toBlobURL(`${entry.url}/ffmpeg-core.wasm`, "application/wasm");
                     await ffmpeg.load({ coreURL, wasmURL });
                 } else {
                     await ffmpeg.load({
-                        coreURL: `${base}/ffmpeg-core.js`,
-                        wasmURL: `${base}/ffmpeg-core.wasm`
+                        coreURL: `${entry.url}/ffmpeg-core.js`,
+                        wasmURL: `${entry.url}/ffmpeg-core.wasm`
                     });
                 }
                 loaded = true;

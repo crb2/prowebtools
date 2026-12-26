@@ -1,4 +1,8 @@
 ﻿const fileInput = document.getElementById("videoPlayerFile");
+const closeBtn = document.getElementById("vpCloseBtn");
+const videoTitleEl = document.getElementById("vpVideoTitle");
+const ambientBtn = document.getElementById("vpAmbientBtn");
+const ambientCanvas = document.getElementById("vpAmbientCanvas");
 const dropZone = document.getElementById("videoPlayerDrop");
 const video = document.getElementById("localVideo");
 const playBtn = document.getElementById("vpPlayBtn");
@@ -31,6 +35,365 @@ let auxAudio = null;
 let userMuted = false;
 let userVolume = 1;
 const speedSteps = [0.5, 0.75, 1, 1.25, 1.5, 2];
+
+const VP_SETTINGS_KEY = "pwt_local_video_settings";
+const VP_DB_NAME = "pwt_local_video_db";
+const VP_DB_VERSION = 1;
+const VP_DB_STORE = "media";
+
+let vpRestoreCancelled = false;
+let vpPendingResumeTime = 0;
+let vpLastTimeSaveAt = 0;
+let vpCurrentFileName = "";
+let vpCaptionEnabledPref = true;
+let vpAmbientEnabled = true;
+let vpAmbientRaf = 0;
+let vpAmbientLastDraw = 0;
+const vpAmbientCtx = ambientCanvas && ambientCanvas.getContext ? ambientCanvas.getContext("2d", { alpha: false }) : null;
+let vpSubExtractToken = 0;
+
+function syncAmbientButton() {
+    if (!ambientBtn) return;
+    ambientBtn.classList.toggle("is-on", Boolean(vpAmbientEnabled));
+    ambientBtn.title = vpAmbientEnabled ? "Ambient Mode On (A)" : "Ambient Mode Off (A)";
+    ambientBtn.setAttribute("aria-pressed", vpAmbientEnabled ? "true" : "false");
+    if (ambientCanvas) {
+        ambientCanvas.classList.toggle("is-active", Boolean(vpAmbientEnabled && video && video.src));
+    }
+}
+
+function drawAmbientFrame(force = false) {
+    if (!vpAmbientEnabled || !vpAmbientCtx || !ambientCanvas || !video || !video.src) return;
+    if (video.readyState < 2 || !video.videoWidth || !video.videoHeight) return;
+    const now = performance.now();
+    if (!force && now - vpAmbientLastDraw < 100) return;
+    vpAmbientLastDraw = now;
+    try {
+        vpAmbientCtx.drawImage(video, 0, 0, ambientCanvas.width, ambientCanvas.height);
+    } catch (_) {}
+}
+
+function stopAmbientLoop() {
+    if (vpAmbientRaf) {
+        cancelAnimationFrame(vpAmbientRaf);
+        vpAmbientRaf = 0;
+    }
+}
+
+function startAmbientLoop() {
+    stopAmbientLoop();
+    if (!vpAmbientEnabled || !vpAmbientCtx || !video || !video.src || video.paused || video.ended) return;
+    const tick = () => {
+        if (!vpAmbientEnabled || video.paused || video.ended || !video.src) {
+            vpAmbientRaf = 0;
+            return;
+        }
+        drawAmbientFrame(false);
+        vpAmbientRaf = requestAnimationFrame(tick);
+    };
+    vpAmbientRaf = requestAnimationFrame(tick);
+}
+
+function clearAmbientCanvas() {
+    stopAmbientLoop();
+    if (vpAmbientCtx && ambientCanvas) {
+        try {
+            vpAmbientCtx.fillStyle = "#000000";
+            vpAmbientCtx.fillRect(0, 0, ambientCanvas.width, ambientCanvas.height);
+        } catch (_) {}
+        ambientCanvas.classList.remove("is-active");
+    }
+}
+
+function toggleAmbientMode() {
+    vpAmbientEnabled = !vpAmbientEnabled;
+    writeVpSettings({ ambientEnabled: vpAmbientEnabled });
+    syncAmbientButton();
+    if (vpAmbientEnabled && video && video.src) {
+        drawAmbientFrame(true);
+        if (!video.paused) startAmbientLoop();
+    } else {
+        stopAmbientLoop();
+    }
+}
+const VP_SUB_MAX_BYTES = 250 * 1024 * 1024; // 250 MB safety cap for in-browser FFmpeg extraction
+
+function bytesContainAscii(bytes, needle) {
+    const len = needle.length;
+    outer: for (let i = 0; i <= bytes.length - len; i++) {
+        for (let j = 0; j < len; j++) {
+            if (bytes[i + j] !== needle.charCodeAt(j)) continue outer;
+        }
+        return true;
+    }
+    return false;
+}
+
+function bytesContainSeq(bytes, seq) {
+    const len = seq.length;
+    outer: for (let i = 0; i <= bytes.length - len; i++) {
+        for (let j = 0; j < len; j++) {
+            if (bytes[i + j] !== seq[j]) continue outer;
+        }
+        return true;
+    }
+    return false;
+}
+
+async function detectEmbeddedSubtitleHint(file) {
+    if (!file || !file.size) return false;
+    const ext = (file.name || "").toLowerCase();
+    const headSize = Math.min(file.size, 4 * 1024 * 1024);
+    const chunks = [new Uint8Array(await file.slice(0, headSize).arrayBuffer())];
+    // MP4/MOV can place the moov atom at the end of the file
+    if (file.size > headSize && /\.(mp4|m4v|mov)$/i.test(ext)) {
+        const tailStart = Math.max(headSize, file.size - 4 * 1024 * 1024);
+        chunks.push(new Uint8Array(await file.slice(tailStart, file.size).arrayBuffer()));
+    }
+    const asciiMarkers = ["S_TEXT/UTF8", "S_TEXT/ASS", "S_TEXT/SSA", "S_TEXT/WEBVTT", "sbtl", "subt", "tx3g", "wvtt"];
+    const mkvSubType = [0x83, 0x81, 0x11]; // EBML TrackType = 17 (subtitle)
+    for (const buf of chunks) {
+        if (bytesContainSeq(buf, mkvSubType)) return true;
+        for (const m of asciiMarkers) {
+            if (bytesContainAscii(buf, m)) return true;
+        }
+    }
+    return false;
+}
+
+function attachVttCaptionTrack(vttText, { name = "Subtitles", lang = "", enable = true, persist = false } = {}) {
+    const clean = String(vttText || "").trim();
+    if (!clean || !clean.includes("-->")) return false;
+    const normalized = clean.startsWith("WEBVTT") ? clean : `WEBVTT\n\n${clean}`;
+    const blob = new Blob([normalized], { type: "text/vtt" });
+    const track = document.createElement("track");
+    track.kind = "subtitles";
+    track.label = name || `Caption ${captionCounter + 1}`;
+    track.srclang = lang || (captionLangSelect ? captionLangSelect.value : "en");
+    track.src = URL.createObjectURL(blob);
+    track.default = Boolean(enable);
+    video.appendChild(track);
+    captionCounter += 1;
+
+    if (persist) {
+        void idbPut("caption", { vttText: normalized, name: track.label, lang: track.srclang });
+    }
+
+    const activate = () => {
+        refreshCaptionSelector();
+        const tracks = Array.from(video.textTracks || []);
+        const idx = tracks.length - 1;
+        if (idx >= 0 && enable) {
+            applyCaptionSelection(String(idx));
+        } else {
+            syncCaptionToggleButton();
+        }
+    };
+    track.addEventListener("load", activate, { once: true });
+    setTimeout(activate, 60);
+    return true;
+}
+
+async function extractEmbeddedSubtitlesIfPresent(file, token) {
+    if (!file || !window.MediaFfmpeg || file.size > VP_SUB_MAX_BYTES) return;
+    // Wait briefly so any browser-native textTracks have a chance to register first
+    await new Promise((r) => setTimeout(r, 350));
+    if (token !== vpSubExtractToken) return;
+    if ((video.textTracks && video.textTracks.length > 0) || video.querySelector("track")) {
+        enableDefaultCaptionIfAvailable();
+        return;
+    }
+
+    let hasHint = false;
+    try {
+        hasHint = await detectEmbeddedSubtitleHint(file);
+    } catch (_) {
+        hasHint = false;
+    }
+    if (!hasHint || token !== vpSubExtractToken) return;
+    if ((video.textTracks && video.textTracks.length > 0) || video.querySelector("track")) {
+        enableDefaultCaptionIfAvailable();
+        return;
+    }
+
+    try {
+        setStatus("Detecting embedded subtitles...", "loading");
+        const ffmpeg = await window.MediaFfmpeg.ensureLoaded();
+        if (token !== vpSubExtractToken) return;
+        const ext = window.MediaFfmpeg.extFromName(file.name, "mp4");
+        const inName = `sub_in_${Date.now()}.${ext}`;
+        const outName = `sub_out_${Date.now()}.vtt`;
+        await window.MediaFfmpeg.writeFile(ffmpeg, inName, file);
+        if (token !== vpSubExtractToken) return;
+        await ffmpeg.exec(["-y", "-i", inName, "-map", "0:s:0", "-c:s", "webvtt", outName]);
+        if (token !== vpSubExtractToken) return;
+        const bytes = await window.MediaFfmpeg.readFile(ffmpeg, outName);
+        try { await ffmpeg.deleteFile?.(inName); } catch {}
+        try { await ffmpeg.deleteFile?.(outName); } catch {}
+        if (!bytes || !bytes.length) {
+            setStatus("");
+            return;
+        }
+        const vttText = new TextDecoder("utf-8").decode(bytes);
+        if (token !== vpSubExtractToken) return;
+        const attached = attachVttCaptionTrack(vttText, {
+            name: "Embedded Subtitles",
+            lang: (captionLangSelect && captionLangSelect.value) ? captionLangSelect.value : "en",
+            enable: vpCaptionEnabledPref !== false,
+            persist: true
+        });
+        setStatus(attached ? "Embedded subtitles loaded." : "", attached ? "success" : "loading");
+        if (attached) setTimeout(() => { if (statusEl && statusEl.textContent === "Embedded subtitles loaded.") setStatus(""); }, 2800);
+    } catch (_) {
+        // Silently ignore if container has image-based (PGS/VobSub) or unreadable subtitle tracks
+        if (token === vpSubExtractToken && statusEl && statusEl.textContent === "Detecting embedded subtitles...") {
+            setStatus("");
+        }
+    }
+}
+
+function readVpSettings() {
+    try {
+        const raw = localStorage.getItem(VP_SETTINGS_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (_) {
+        return {};
+    }
+}
+
+function writeVpSettings(patch) {
+    try {
+        const cur = readVpSettings();
+        const next = { ...cur, ...patch };
+        localStorage.setItem(VP_SETTINGS_KEY, JSON.stringify(next));
+    } catch (_) {}
+}
+
+function syncCustomSelectVisual(sel) {
+    if (!sel) return;
+    if (sel.closest(".pwt-select-wrap")) {
+        sel.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+}
+
+function saveCurrentPlaybackTime(force = false) {
+    if (!video || !video.src) return;
+    const now = Date.now();
+    if (!force && now - vpLastTimeSaveAt < 1000) return;
+    vpLastTimeSaveAt = now;
+    const t = Number(video.currentTime);
+    if (Number.isFinite(t) && t >= 0) {
+        writeVpSettings({ currentTime: t });
+    }
+}
+
+function openVpDb() {
+    return new Promise((resolve) => {
+        if (typeof indexedDB === "undefined") return resolve(null);
+        try {
+            const req = indexedDB.open(VP_DB_NAME, VP_DB_VERSION);
+            req.onupgradeneeded = () => {
+                const db = req.result;
+                if (!db.objectStoreNames.contains(VP_DB_STORE)) {
+                    db.createObjectStore(VP_DB_STORE);
+                }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+        } catch (_) {
+            resolve(null);
+        }
+    });
+}
+
+async function idbPut(key, value) {
+    const db = await openVpDb();
+    if (!db) return false;
+    return new Promise((resolve) => {
+        try {
+            const tx = db.transaction(VP_DB_STORE, "readwrite");
+            tx.objectStore(VP_DB_STORE).put(value, key);
+            tx.oncomplete = () => { db.close(); resolve(true); };
+            tx.onerror = () => { db.close(); resolve(false); };
+            tx.onabort = () => { db.close(); resolve(false); };
+        } catch (_) {
+            db.close();
+            resolve(false);
+        }
+    });
+}
+
+async function idbGet(key) {
+    const db = await openVpDb();
+    if (!db) return null;
+    return new Promise((resolve) => {
+        try {
+            const tx = db.transaction(VP_DB_STORE, "readonly");
+            const req = tx.objectStore(VP_DB_STORE).get(key);
+            req.onsuccess = () => { db.close(); resolve(req.result || null); };
+            req.onerror = () => { db.close(); resolve(null); };
+        } catch (_) {
+            db.close();
+            resolve(null);
+        }
+    });
+}
+
+async function idbDelete(key) {
+    const db = await openVpDb();
+    if (!db) return;
+    return new Promise((resolve) => {
+        try {
+            const tx = db.transaction(VP_DB_STORE, "readwrite");
+            tx.objectStore(VP_DB_STORE).delete(key);
+            tx.oncomplete = () => { db.close(); resolve(); };
+            tx.onerror = () => { db.close(); resolve(); };
+        } catch (_) {
+            db.close();
+            resolve();
+        }
+    });
+}
+
+function applyStoredVpSettings() {
+    const s = readVpSettings();
+    if (Number.isFinite(Number(s.volume))) {
+        userVolume = Math.max(0, Math.min(1, Number(s.volume)));
+    }
+    if (typeof s.muted === "boolean") {
+        userMuted = s.muted;
+    }
+    if (volume) {
+        volume.value = String(userVolume);
+        setRangeProgress(volume);
+    }
+    if (typeof s.loop === "boolean") {
+        video.loop = s.loop;
+    }
+    const savedSpeed = Number(s.speed);
+    if (Number.isFinite(savedSpeed) && savedSpeed > 0) {
+        const nearest = speedSteps.reduce((best, cur) => (
+            Math.abs(cur - savedSpeed) < Math.abs(best - savedSpeed) ? cur : best
+        ), speedSteps[0]);
+        video.playbackRate = nearest;
+        if (speed) speed.value = String(nearest);
+    }
+    if (captionLangSelect && typeof s.captionLang === "string" && s.captionLang) {
+        const exists = Array.from(captionLangSelect.options).some((o) => o.value === s.captionLang);
+        if (exists) captionLangSelect.value = s.captionLang;
+    }
+    if (typeof s.captionEnabled === "boolean") {
+        vpCaptionEnabledPref = s.captionEnabled;
+    }
+    if (typeof s.ambientEnabled === "boolean") {
+        vpAmbientEnabled = s.ambientEnabled;
+    }
+    syncAmbientButton();
+    applyVolumeAndMute();
+    syncButtons();
+}
 
 let audioCtx = null;
 let sourceNode = null;
@@ -94,12 +457,27 @@ function syncVideoAspectRatio() {
     video.style.setProperty("--video-aspect", ratio);
 }
 
+const VP_PLAY_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play"><polygon points="6 3 20 12 6 21 6 3"/></svg>';
+const VP_PAUSE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pause"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+const VP_VOL_MUTE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-x"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>';
+const VP_VOL_1_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-1"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
+const VP_VOL_2_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+const VP_REPEAT_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-repeat"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>';
+
+function getVpVolumeSvg() {
+    const vol = Number(volume ? volume.value : 1);
+    if (userMuted || vol <= 0) return VP_VOL_MUTE_SVG;
+    return vol < 0.5 ? VP_VOL_1_SVG : VP_VOL_2_SVG;
+}
+
 function syncButtons() {
-    playBtn.textContent = video.paused ? "\u25B6" : "\u23F8";
+    playBtn.innerHTML = video.paused ? VP_PLAY_SVG : VP_PAUSE_SVG;
     playBtn.title = video.paused ? "Play" : "Pause";
-    muteBtn.textContent = userMuted ? "\u{1F507}" : "\u{1F50A}";
+    const volSvg = getVpVolumeSvg();
+    muteBtn.innerHTML = volSvg;
     muteBtn.title = userMuted ? "Unmute" : "Mute";
-    loopBtn.textContent = video.loop ? "\u21BB" : "\u21BA";
+    loopBtn.innerHTML = VP_REPEAT_SVG;
+    loopBtn.classList.toggle("is-on", Boolean(video.loop));
     loopBtn.title = video.loop ? "Loop On" : "Loop Off";
 }
 
@@ -152,7 +530,7 @@ function applyVolumeAndMute() {
 }
 
 function applyBassValue() {
-    if (!graphReady || !bassFilter) return;
+    if (!graphReady || !bassFilter || !bass) return;
     const gainDb = bassPercentToGainDb(bass.value);
     bassFilter.gain.value = gainDb;
     if (outGain) {
@@ -255,6 +633,8 @@ function changeVolume(delta) {
     volume.value = String(userVolume);
     applyVolumeAndMute();
     setRangeProgress(volume);
+    syncButtons();
+    writeVpSettings({ volume: userVolume });
 }
 
 async function togglePlay() {
@@ -275,11 +655,13 @@ function toggleMute() {
     userMuted = !userMuted;
     applyVolumeAndMute();
     syncButtons();
+    writeVpSettings({ muted: userMuted });
 }
 
 function toggleLoop() {
     video.loop = !video.loop;
     syncButtons();
+    writeVpSettings({ loop: Boolean(video.loop) });
 }
 
 async function togglePiP() {
@@ -317,6 +699,7 @@ async function scanOutputs(options = {}) {
         return;
     }
 
+    if (!primaryOut || !secondaryOut) return;
     try {
         const devices = await navigator.mediaDevices.enumerateDevices();
         const outputs = devices.filter((d) => d.kind === "audiooutput");
@@ -397,9 +780,13 @@ function toggleCaptionTrack() {
     const showing = tracks.findIndex((t) => t.mode === "showing");
     if (showing >= 0) {
         applyCaptionSelection("off");
+        vpCaptionEnabledPref = false;
+        writeVpSettings({ captionEnabled: false });
     } else {
         const idx = activeCaptionTrack >= 0 && activeCaptionTrack < tracks.length ? activeCaptionTrack : 0;
         applyCaptionSelection(String(idx));
+        vpCaptionEnabledPref = true;
+        writeVpSettings({ captionEnabled: true });
     }
 }
 
@@ -407,6 +794,12 @@ function enableDefaultCaptionIfAvailable() {
     const tracks = Array.from(video.textTracks || []);
     if (!tracks.length) {
         activeCaptionTrack = -1;
+        syncCaptionToggleButton();
+        return;
+    }
+    if (vpCaptionEnabledPref === false) {
+        tracks.forEach((t) => { t.mode = "disabled"; });
+        if (activeCaptionTrack < 0 || activeCaptionTrack >= tracks.length) activeCaptionTrack = 0;
         syncCaptionToggleButton();
         return;
     }
@@ -560,12 +953,242 @@ async function docxToVtt(file) {
     return plainTextToVtt(result && result.value ? result.value : "");
 }
 
+const VP_CAPTION_EXT_RE = /\.(srt|vtt|ass|ssa|sub|sbv|ttml|dfxp|xml|lrc|smi|sami|txt|mpl2|rt|jss|stl)$/i;
+
+function normalizeVttHeader(text) {
+    const clean = String(text || "").replace(/^\uFEFF/, "").replace(/\r/g, "").trim();
+    if (!clean) return "WEBVTT\n\n";
+    return /^WEBVTT(?:\s|$)/i.test(clean) ? clean : `WEBVTT\n\n${clean}`;
+}
+
+function sbvToVtt(text) {
+    const blocks = String(text || "").replace(/^\uFEFF/, "").replace(/\r/g, "").trim().split(/\n{2,}/);
+    const out = ["WEBVTT", ""];
+    for (const block of blocks) {
+        const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+        if (lines.length < 2) continue;
+        const m = lines[0].match(/^(\d+:\d{2}:\d{2}\.\d{1,3})\s*,\s*(\d+:\d{2}:\d{2}\.\d{1,3})$/);
+        if (!m) continue;
+        const s = parseTimeToSeconds(m[1]);
+        const e = parseTimeToSeconds(m[2]);
+        if (!Number.isFinite(s) || !Number.isFinite(e) || e <= s) continue;
+        out.push(`${toVttTimestamp(s)} --> ${toVttTimestamp(e)}`);
+        out.push(lines.slice(1).join("\n"));
+        out.push("");
+    }
+    return out.join("\n");
+}
+
+function assToVtt(text) {
+    const lines = String(text || "").replace(/^\uFEFF/, "").replace(/\r/g, "").split("\n");
+    let startIdx = 1, endIdx = 2, textIdx = 9;
+    let inEvents = false;
+    const out = ["WEBVTT", ""];
+    for (const raw of lines) {
+        const line = raw.trim();
+        if (/^\[events\]$/i.test(line)) { inEvents = true; continue; }
+        if (/^\[.+\]$/.test(line)) { inEvents = false; continue; }
+        if (inEvents && /^format\s*:/i.test(line)) {
+            const cols = line.replace(/^format\s*:/i, "").split(",").map((c) => c.trim().toLowerCase());
+            const si = cols.indexOf("start");
+            const ei = cols.indexOf("end");
+            const ti = cols.indexOf("text");
+            if (si >= 0) startIdx = si;
+            if (ei >= 0) endIdx = ei;
+            if (ti >= 0) textIdx = ti;
+            continue;
+        }
+        if (/^dialogue\s*:/i.test(line)) {
+            const payload = line.replace(/^dialogue\s*:/i, "").trim();
+            const parts = payload.split(",");
+            if (parts.length <= textIdx) continue;
+            const s = parseTimeToSeconds(parts[startIdx]);
+            const e = parseTimeToSeconds(parts[endIdx]);
+            if (!Number.isFinite(s) || !Number.isFinite(e) || e <= s) continue;
+            const body = parts.slice(textIdx).join(",")
+                .replace(/\{[^}]*\}/g, "")
+                .replace(/\\N/g, "\n")
+                .replace(/\\n/g, "\n")
+                .replace(/\\h/g, " ")
+                .trim();
+            if (!body) continue;
+            out.push(`${toVttTimestamp(s)} --> ${toVttTimestamp(e)}`);
+            out.push(body);
+            out.push("");
+        }
+    }
+    return out.join("\n");
+}
+
+function microDvdOrSubViewerToVtt(text) {
+    const raw = String(text || "").replace(/^\uFEFF/, "").replace(/\r/g, "");
+    if (/^\d{1,2}:\d{2}:\d{2}[.,]\d{1,3}\s*,\s*\d{1,2}:\d{2}:\d{2}[.,]\d{1,3}/m.test(raw)) {
+        return sbvToVtt(raw);
+    }
+    const lines = raw.split("\n").map((l) => l.trim()).filter(Boolean);
+    let fps = 25;
+    const out = ["WEBVTT", ""];
+    for (const line of lines) {
+        const m = line.match(/^\{(\d+)\}\{(\d+)\}(.+)$/);
+        if (!m) continue;
+        const sf = Number(m[1]), ef = Number(m[2]);
+        const txt = m[3].trim();
+        if (sf === 1 && ef === 1 && /^\d+(?:\.\d+)?$/.test(txt)) {
+            fps = Number(txt) || 25;
+            continue;
+        }
+        const s = sf / fps;
+        const e = ef / fps;
+        if (!Number.isFinite(s) || !Number.isFinite(e) || e <= s) continue;
+        const body = txt.replace(/\|/g, "\n").replace(/\{[^}]*\}/g, "").trim();
+        if (!body) continue;
+        out.push(`${toVttTimestamp(s)} --> ${toVttTimestamp(e)}`);
+        out.push(body);
+        out.push("");
+    }
+    return out.join("\n");
+}
+
+function parseTtmlTime(val) {
+    if (!val) return NaN;
+    const s = String(val).trim();
+    if (/^\d+(?:\.\d+)?ms$/i.test(s)) return parseFloat(s) / 1000;
+    if (/^\d+(?:\.\d+)?s$/i.test(s)) return parseFloat(s);
+    if (/^\d+(?:\.\d+)?m$/i.test(s)) return parseFloat(s) * 60;
+    if (/^\d+(?:\.\d+)?h$/i.test(s)) return parseFloat(s) * 3600;
+    return parseTimeToSeconds(s);
+}
+
+function ttmlToVtt(text) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(String(text || "").replace(/^\uFEFF/, ""), "text/xml");
+    const nodes = Array.from(doc.querySelectorAll("p[begin]"));
+    const out = ["WEBVTT", ""];
+    for (const p of nodes) {
+        const s = parseTtmlTime(p.getAttribute("begin"));
+        let e = parseTtmlTime(p.getAttribute("end"));
+        if (!Number.isFinite(e)) {
+            const dur = parseTtmlTime(p.getAttribute("dur"));
+            e = Number.isFinite(dur) ? s + dur : s + 3;
+        }
+        if (!Number.isFinite(s) || !Number.isFinite(e) || e <= s) continue;
+        const html = (p.innerHTML || p.textContent || "").replace(/<br\s*\/?>/gi, "\n");
+        const tmp = document.createElement("div");
+        tmp.innerHTML = html;
+        const body = (tmp.textContent || "").replace(/\n{3,}/g, "\n\n").trim();
+        if (!body) continue;
+        out.push(`${toVttTimestamp(s)} --> ${toVttTimestamp(e)}`);
+        out.push(body);
+        out.push("");
+    }
+    return out.join("\n");
+}
+
+function lrcToVtt(text) {
+    const lines = String(text || "").replace(/^\uFEFF/, "").replace(/\r/g, "").split("\n");
+    const cues = [];
+    for (const line of lines) {
+        const matches = [...line.matchAll(/\[(\d{1,2}):(\d{2})(?:[.:](\d{1,3}))?\]/g)];
+        if (!matches.length) continue;
+        const lyric = line.replace(/\[[^\]]+\]/g, "").trim();
+        if (!lyric) continue;
+        for (const m of matches) {
+            const min = Number(m[1]), sec = Number(m[2]);
+            const fracRaw = m[3] || "0";
+            const frac = Number(fracRaw) / (fracRaw.length === 3 ? 1000 : fracRaw.length === 2 ? 100 : 10);
+            cues.push({ start: min * 60 + sec + frac, text: lyric });
+        }
+    }
+    cues.sort((a, b) => a.start - b.start);
+    const out = ["WEBVTT", ""];
+    for (let i = 0; i < cues.length; i++) {
+        const s = cues[i].start;
+        const e = (i + 1 < cues.length && cues[i + 1].start > s + 0.2) ? cues[i + 1].start : s + 4;
+        out.push(`${toVttTimestamp(s)} --> ${toVttTimestamp(e)}`);
+        out.push(cues[i].text);
+        out.push("");
+    }
+    return out.join("\n");
+}
+
+function samiToVtt(text) {
+    const raw = String(text || "").replace(/^\uFEFF/, "").replace(/\r/g, "");
+    const parts = raw.split(/<sync\s+start\s*=\s*(\d+)\s*>/gi);
+    const cues = [];
+    for (let i = 1; i < parts.length; i += 2) {
+        const startMs = Number(parts[i]);
+        const chunk = (parts[i + 1] || "").split(/<\/body>/i)[0];
+        const tmp = document.createElement("div");
+        tmp.innerHTML = chunk.replace(/<br\s*\/?>/gi, "\n");
+        const body = (tmp.textContent || "").replace(/\u00a0/g, " ").trim();
+        if (!Number.isFinite(startMs)) continue;
+        cues.push({ start: startMs / 1000, text: body });
+    }
+    const out = ["WEBVTT", ""];
+    for (let i = 0; i < cues.length; i++) {
+        if (!cues[i].text) continue;
+        const s = cues[i].start;
+        const e = (i + 1 < cues.length && cues[i + 1].start > s + 0.1) ? cues[i + 1].start : s + 4;
+        out.push(`${toVttTimestamp(s)} --> ${toVttTimestamp(e)}`);
+        out.push(cues[i].text);
+        out.push("");
+    }
+    return out.join("\n");
+}
+
+async function convertCaptionWithFfmpeg(file) {
+    if (!window.MediaFfmpeg) return null;
+    try {
+        const ffmpeg = await window.MediaFfmpeg.ensureLoaded();
+        const ext = window.MediaFfmpeg.extFromName(file.name, "sub");
+        const inName = `cap_in_${Date.now()}.${ext}`;
+        const outName = `cap_out_${Date.now()}.vtt`;
+        await window.MediaFfmpeg.writeFile(ffmpeg, inName, file);
+        await ffmpeg.exec(["-y", "-i", inName, "-c:s", "webvtt", outName]);
+        const bytes = await window.MediaFfmpeg.readFile(ffmpeg, outName);
+        try { await ffmpeg.deleteFile?.(inName); } catch {}
+        try { await ffmpeg.deleteFile?.(outName); } catch {}
+        if (!bytes || !bytes.length) return null;
+        return normalizeVttHeader(new TextDecoder("utf-8").decode(bytes));
+    } catch (_) {
+        return null;
+    }
+}
+
 async function convertCaptionFileToVtt(file) {
     const lower = (file.name || "").toLowerCase();
-    if (lower.endsWith(".srt")) {
-        return srtToVtt(await file.text());
+    const text = await file.text();
+    let vtt = "";
+
+    if (lower.endsWith(".vtt") || /^\uFEFF?\s*WEBVTT(?:\s|$)/i.test(text)) {
+        vtt = normalizeVttHeader(text);
+    } else if (lower.endsWith(".ass") || lower.endsWith(".ssa") || /\[events\]/i.test(text) || /^dialogue\s*:/im.test(text)) {
+        vtt = assToVtt(text);
+    } else if (lower.endsWith(".ttml") || lower.endsWith(".dfxp") || lower.endsWith(".xml") || /<tt[\s>]/i.test(text)) {
+        vtt = ttmlToVtt(text);
+    } else if (lower.endsWith(".smi") || lower.endsWith(".sami") || /<sami[\s>]/i.test(text) || /<sync\s+start=/i.test(text)) {
+        vtt = samiToVtt(text);
+    } else if (lower.endsWith(".lrc") || /^\[\d{1,2}:\d{2}(?:[.:]\d{1,3})?\]/m.test(text)) {
+        vtt = lrcToVtt(text);
+    } else if (lower.endsWith(".sbv") || /^\d+:\d{2}:\d{2}\.\d{1,3}\s*,\s*\d+:\d{2}:\d{2}\.\d{1,3}/m.test(text)) {
+        vtt = sbvToVtt(text);
+    } else if (lower.endsWith(".sub") || /^\{\d+\}\{\d+\}/m.test(text)) {
+        vtt = microDvdOrSubViewerToVtt(text);
+    } else if (lower.endsWith(".srt") || /-->/.test(text)) {
+        vtt = srtToVtt(text);
+    } else if (lower.endsWith(".txt")) {
+        vtt = plainTextToVtt(text);
     }
-    throw new Error("Unsupported caption file format. Use SRT only.");
+
+    if (vtt && vtt.includes("-->")) {
+        return vtt;
+    }
+
+    // Fallback: try local FFmpeg subtitle decoder for rare formats
+    const ffVtt = await convertCaptionWithFfmpeg(file);
+    if (ffVtt && ffVtt.includes("-->")) return ffVtt;
+
+    throw new Error("Could not read subtitles from this file. Try SRT, VTT, ASS, SSA, SUB, SBV, TTML, LRC, or SAMI.");
 }
 
 function refreshAudioTrackSelector() {
@@ -612,6 +1235,7 @@ function applyAudioTrackSelection(value) {
 }
 
 async function applyDualOutput() {
+    if (!primaryOut || !secondaryOut || !dualToggleBtn) return;
     if (!supportsSinkRouting()) {
         setStatus("Dual output is not supported in this browser. Try latest Chrome/Edge.", "error");
         return;
@@ -679,28 +1303,56 @@ async function applyDualOutput() {
     }
 }
 
-async function loadVideo(file) {
-    if (!file || !file.type.startsWith("video/")) {
-        setStatus("Please choose a valid video file.", "error");
+async function loadVideo(file, options = {}) {
+    const isRestore = Boolean(options.isRestore);
+    if (!file || (file.type && !file.type.startsWith("video/") && !/\.(mp4|webm|mov|mkv|m4v|avi|ogg|ogv)$/i.test(file.name || ""))) {
+        if (!isRestore) setStatus("Please choose a valid video file.", "error");
         return;
     }
+    // Cancel any previous embedded-subtitle extraction
+    vpSubExtractToken += 1;
+    const myExtractToken = vpSubExtractToken;
+
+    if (!isRestore) {
+        vpRestoreCancelled = true;
+        vpPendingResumeTime = 0;
+        writeVpSettings({ currentTime: 0 });
+    } else if (Number.isFinite(Number(options.resumeTime)) && Number(options.resumeTime) > 0) {
+        vpPendingResumeTime = Number(options.resumeTime);
+    }
+
     if (videoUrl) URL.revokeObjectURL(videoUrl);
     videoUrl = URL.createObjectURL(file);
+    vpCurrentFileName = file.name || "video";
+    if (playerShell) playerShell.classList.remove("hidden");
+    if (dropZone) dropZone.classList.add("hidden");
+
+    // Clear previously attached caption tracks when loading a new video
+    if (!isRestore) {
+        Array.from(video.querySelectorAll("track")).forEach((t) => {
+            if (t.src && t.src.startsWith("blob:")) {
+                try { URL.revokeObjectURL(t.src); } catch {}
+            }
+            t.remove();
+        });
+        captionCounter = 0;
+        activeCaptionTrack = -1;
+        void idbDelete("caption");
+    }
+
     video.src = videoUrl;
     video.style.setProperty("--video-aspect", "16 / 9");
     video.load();
-    video.currentTime = 0;
-    setPlaybackRate(1);
-    volume.value = "1";
-    userVolume = 1;
-    userMuted = false;
-    bass.value = "0";
-    video.loop = false;
-    captionCounter = 0;
+    if (!isRestore) {
+        video.currentTime = 0;
+    }
+
+    // Always keep user's saved settings (volume, mute, loop, speed, caption language)
+    applyStoredVpSettings();
     refreshCaptionSelector();
     refreshAudioTrackSelector();
     dualEnabled = false;
-    dualToggleBtn.textContent = "Enable Dual Output";
+    if (dualToggleBtn) dualToggleBtn.textContent = "Enable Dual Output";
     if (auxAudio) {
         auxAudio.pause();
         auxAudio.srcObject = null;
@@ -711,16 +1363,79 @@ async function loadVideo(file) {
     applyVolumeAndMute();
     if (graphReady) applyBassValue();
     setRangeProgress(volume);
-    setRangeProgress(bass);
+    if (bass) setRangeProgress(bass);
     syncTime();
     syncButtons();
-    setStatus(`Loaded: ${file.name}`, "success");
+    const cleanName = window.pwtCleanFileName ? window.pwtCleanFileName(vpCurrentFileName) : String(vpCurrentFileName || "").replace(/\.[a-z0-9]{2,5}$/i, "");
+    if (videoTitleEl) {
+        videoTitleEl.textContent = cleanName;
+        videoTitleEl.title = cleanName;
+    }
+    setStatus("");
+
+    if (!isRestore) {
+        void idbPut("video", {
+            blob: file,
+            name: file.name || "video",
+            type: file.type || "video/mp4",
+            size: file.size || 0,
+            lastModified: file.lastModified || Date.now()
+        });
+        try {
+            const playPromise = video.play();
+            if (playPromise && typeof playPromise.then === "function") {
+                playPromise.then(() => syncButtons()).catch(() => syncButtons());
+            }
+        } catch (_) {
+            syncButtons();
+        }
+        // Automatically detect & extract embedded subtitle track (CC defaults ON)
+        void extractEmbeddedSubtitlesIfPresent(file, myExtractToken);
+    }
 }
 
 function isTypingTarget(target) {
     if (!target) return false;
     const tag = (target.tagName || "").toLowerCase();
     return tag === "input" || tag === "textarea" || tag === "select" || target.isContentEditable;
+}
+
+if (closeBtn) {
+    closeBtn.addEventListener("click", () => {
+        vpSubExtractToken += 1;
+        vpRestoreCancelled = true;
+        vpPendingResumeTime = 0;
+        vpCurrentFileName = "";
+        if (videoTitleEl) {
+            videoTitleEl.textContent = "";
+            videoTitleEl.title = "";
+        }
+        video.pause();
+        if (videoUrl) {
+            URL.revokeObjectURL(videoUrl);
+            videoUrl = "";
+        }
+        Array.from(video.querySelectorAll("track")).forEach((t) => {
+            if (t.src && t.src.startsWith("blob:")) {
+                try { URL.revokeObjectURL(t.src); } catch {}
+            }
+            t.remove();
+        });
+        captionCounter = 0;
+        activeCaptionTrack = -1;
+        video.removeAttribute("src");
+        video.load();
+        clearAmbientCanvas();
+        if (playerShell) playerShell.classList.add("hidden");
+        if (dropZone) dropZone.classList.remove("hidden");
+        if (fileInput) fileInput.value = "";
+        writeVpSettings({ currentTime: 0 });
+        void idbDelete("video");
+        void idbDelete("caption");
+        setStatus("");
+        syncTime();
+        syncButtons();
+    });
 }
 
 fileInput.addEventListener("change", () => {
@@ -752,12 +1467,30 @@ dropZone.addEventListener("keydown", (e) => {
     });
 });
 
-dropZone.addEventListener("drop", (e) => {
-    const f = e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files[0] : null;
-    loadVideo(f);
+dropZone.addEventListener("drop", async (e) => {
+    const files = Array.from(e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files : []);
+    const vidFile = files.find((f) => (f.type && f.type.startsWith("video/")) || /\.(mp4|webm|mov|mkv|m4v|avi|ogg|ogv)$/i.test(f.name || ""));
+    const subFile = files.find((f) => VP_CAPTION_EXT_RE.test(f.name || ""));
+    if (vidFile) {
+        await loadVideo(vidFile);
+    }
+    if (subFile && video.src) {
+        try {
+            const vttText = await convertCaptionFileToVtt(subFile);
+            attachVttCaptionTrack(vttText, {
+                name: subFile.name,
+                lang: (captionLangSelect && captionLangSelect.value) ? captionLangSelect.value : "en",
+                enable: vpCaptionEnabledPref !== false,
+                persist: true
+            });
+        } catch (_) {}
+    }
 });
 
 playBtn.addEventListener("click", togglePlay);
+video.addEventListener("click", () => {
+    if (video.src) void togglePlay();
+});
 muteBtn.addEventListener("click", toggleMute);
 loopBtn.addEventListener("click", toggleLoop);
 
@@ -778,32 +1511,44 @@ volume.addEventListener("input", () => {
     userVolume = Math.max(0, Math.min(1, Number(volume.value)));
     applyVolumeAndMute();
     setRangeProgress(volume);
+    syncButtons();
+    writeVpSettings({ volume: userVolume });
 });
 
-bass.addEventListener("input", async () => {
-    if (!ensureAudioGraph()) return;
-    const running = await resumeGraphIfNeeded();
-    if (!running) {
+if (bass) {
+    bass.addEventListener("input", async () => {
+        if (!ensureAudioGraph()) return;
+        const running = await resumeGraphIfNeeded();
+        if (!running) {
+            applyVolumeAndMute();
+            setStatus("Bass boost is not supported on this browser/device.", "error");
+            return;
+        }
+        applyBassValue();
         applyVolumeAndMute();
-        setStatus("Bass boost is not supported on this browser/device.", "error");
-        return;
-    }
-    applyBassValue();
-    applyVolumeAndMute();
-    setRangeProgress(bass);
-    setStatus(`Bass boost set to ${Math.round(Number(bass.value) || 0)}%.`, "success");
-});
+        setRangeProgress(bass);
+        setStatus(`Bass boost set to ${Math.round(Number(bass.value) || 0)}%.`, "success");
+    });
+}
 
 speed.addEventListener("change", () => {
     const r = Number(speed.value);
     if (!Number.isFinite(r) || r <= 0) return;
     setPlaybackRate(r);
+    writeVpSettings({ speed: r });
 });
+
+if (captionLangSelect) {
+    captionLangSelect.addEventListener("change", () => {
+        writeVpSettings({ captionLang: captionLangSelect.value || "en" });
+    });
+}
 
 pipBtn.addEventListener("click", togglePiP);
 fsBtn.addEventListener("click", toggleFullscreen);
-scanOutputsBtn.addEventListener("click", scanOutputs);
-dualToggleBtn.addEventListener("click", applyDualOutput);
+if (ambientBtn) ambientBtn.addEventListener("click", toggleAmbientMode);
+if (scanOutputsBtn) scanOutputsBtn.addEventListener("click", scanOutputs);
+if (dualToggleBtn) dualToggleBtn.addEventListener("click", applyDualOutput);
 
 if (captionToggleBtn) {
     captionToggleBtn.addEventListener("click", () => {
@@ -827,36 +1572,22 @@ if (loadCaptionBtn && captionFileInput) {
         void (async () => {
         const file = captionFileInput.files && captionFileInput.files[0] ? captionFileInput.files[0] : null;
         if (!file) return;
-        if (!/\.srt$/i.test(file.name)) {
-            setStatus("Unsupported caption file. Use SRT only.", "error");
-            return;
-        }
+        captionFileInput.value = "";
         if (!video.src) {
             setStatus("Load a video first, then add captions.", "error");
             return;
         }
         try {
             const vttText = await convertCaptionFileToVtt(file);
-            const blob = new Blob([vttText], { type: "text/vtt" });
-            const label = `Caption ${captionCounter + 1}`;
-            const lang = (captionLangSelect && captionLangSelect.value) ? captionLangSelect.value : "en";
-            const track = document.createElement("track");
-            track.kind = "subtitles";
-            track.label = label;
-            track.srclang = lang;
-            track.src = URL.createObjectURL(blob);
-            track.default = false;
-            video.appendChild(track);
-            captionCounter += 1;
-            setTimeout(() => {
-                refreshCaptionSelector();
-                const tracks = Array.from(video.textTracks || []);
-                const idx = tracks.length - 1;
-                if (idx >= 0) {
-                    applyCaptionSelection(String(idx));
-                }
-            }, 40);
-            setStatus(`Caption loaded: ${file.name}`, "success");
+            attachVttCaptionTrack(vttText, {
+                name: file.name || `Caption ${captionCounter + 1}`,
+                lang: (captionLangSelect && captionLangSelect.value) ? captionLangSelect.value : "en",
+                enable: true,
+                persist: true
+            });
+            writeVpSettings({ captionLang: (captionLangSelect && captionLangSelect.value) ? captionLangSelect.value : "en", captionEnabled: true });
+            vpCaptionEnabledPref = true;
+            setStatus("");
         } catch (error) {
             setStatus(`Caption load failed: ${error.message || "Unknown error"}`, "error");
         }
@@ -864,12 +1595,33 @@ if (loadCaptionBtn && captionFileInput) {
     });
 }
 
-video.addEventListener("loadedmetadata", syncTime);
+video.addEventListener("loadedmetadata", () => {
+    if (vpPendingResumeTime > 0 && Number.isFinite(video.duration) && video.duration > 0) {
+        const clamped = Math.max(0, Math.min(Math.max(0, video.duration - 0.5), vpPendingResumeTime));
+        try { video.currentTime = clamped; } catch {}
+        vpPendingResumeTime = 0;
+    }
+    syncTime();
+});
 video.addEventListener("loadedmetadata", syncVideoAspectRatio);
+video.addEventListener("loadeddata", () => {
+    syncAmbientButton();
+    drawAmbientFrame(true);
+});
+video.addEventListener("seeked", () => drawAmbientFrame(true));
 video.addEventListener("loadedmetadata", refreshCaptionSelector);
 video.addEventListener("loadedmetadata", enableDefaultCaptionIfAvailable);
+video.addEventListener("canplay", enableDefaultCaptionIfAvailable);
 video.addEventListener("loadedmetadata", refreshAudioTrackSelector);
+if (video.textTracks && typeof video.textTracks.addEventListener === "function") {
+    video.textTracks.addEventListener("addtrack", () => {
+        refreshCaptionSelector();
+        enableDefaultCaptionIfAvailable();
+    });
+}
 video.addEventListener("timeupdate", syncTime);
+video.addEventListener("timeupdate", () => saveCurrentPlaybackTime(false));
+video.addEventListener("seeked", () => saveCurrentPlaybackTime(true));
 video.addEventListener("timeupdate", () => {
     if (!dualEnabled || !auxAudio || auxAudio.paused) return;
     const drift = Math.abs((auxAudio.currentTime || 0) - (video.currentTime || 0));
@@ -880,7 +1632,7 @@ video.addEventListener("timeupdate", () => {
     }
 });
 video.addEventListener("play", async () => {
-    if (graphReady && (Number(bass.value) || 0) > 0) {
+    if (graphReady && bass && (Number(bass.value) || 0) > 0) {
         const running = await resumeGraphIfNeeded();
         if (!running) {
             setStatus("Bass boost engine could not resume. Tap again to allow audio processing.", "error");
@@ -895,6 +1647,9 @@ video.addEventListener("play", async () => {
         await auxAudio.play().catch(() => {});
     }
     syncButtons();
+    syncAmbientButton();
+    drawAmbientFrame(true);
+    startAmbientLoop();
 });
 video.addEventListener("ratechange", () => {
     if (!dualEnabled || !auxAudio) return;
@@ -902,10 +1657,14 @@ video.addEventListener("ratechange", () => {
 });
 video.addEventListener("pause", () => {
     if (auxAudio) auxAudio.pause();
+    stopAmbientLoop();
+    drawAmbientFrame(true);
+    saveCurrentPlaybackTime(true);
     syncButtons();
 });
 video.addEventListener("ended", () => {
     if (auxAudio) auxAudio.pause();
+    stopAmbientLoop();
     syncButtons();
 });
 
@@ -914,7 +1673,9 @@ document.addEventListener("keydown", async (event) => {
 
     const key = (event.key || "").toLowerCase();
 
-    if (event.code === "Space") {
+    if (event.code === "Space" || key === "k") {
+        const tag = event.target && event.target.tagName ? event.target.tagName.toLowerCase() : "";
+        if (event.code === "Space" && (tag === "button" || tag === "a" || tag === "summary") && event.target !== playBtn) return;
         event.preventDefault();
         if (video.src) {
             await togglePlay();
@@ -925,6 +1686,19 @@ document.addEventListener("keydown", async (event) => {
     }
 
     if (!video.src) return;
+
+    if (event.key === "Escape" && closeBtn) {
+        if (document.querySelector(".nav-drawer.is-open") || document.querySelector(".pwt-kbd-modal-overlay.is-open")) return;
+        event.preventDefault();
+        closeBtn.click();
+        return;
+    }
+
+    if (event.shiftKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+        event.preventDefault();
+        changeVolume(event.key === "ArrowUp" ? 0.05 : -0.05);
+        return;
+    }
 
     if (event.ctrlKey && event.key === "ArrowUp") {
         event.preventDefault();
@@ -958,9 +1732,14 @@ document.addEventListener("keydown", async (event) => {
         await togglePiP();
         return;
     }
-    if (key === "l") {
+    if (key === "l" || key === "r") {
         event.preventDefault();
         toggleLoop();
+        return;
+    }
+    if (key === "j") {
+        event.preventDefault();
+        stepSeek(-5);
         return;
     }
     if (key === "m") {
@@ -988,20 +1767,98 @@ document.addEventListener("keydown", async (event) => {
         changeVolume(-0.05);
         return;
     }
+    if (key === "a") {
+        event.preventDefault();
+        toggleAmbientMode();
+        return;
+    }
     if (key === "c") {
         event.preventDefault();
         toggleCaptionTrack();
     }
 }, true);
 
+window.addEventListener("pagehide", () => saveCurrentPlaybackTime(true));
 window.addEventListener("beforeunload", () => {
+    saveCurrentPlaybackTime(true);
     if (videoUrl) URL.revokeObjectURL(videoUrl);
 });
 
-setStatus("Load a local video to start.");
+setStatus("");
 setRangeProgress(seek);
-setRangeProgress(volume);
-setRangeProgress(bass);
+applyStoredVpSettings();
+syncCustomSelectVisual(speed);
+syncCustomSelectVisual(captionLangSelect);
+if (bass) setRangeProgress(bass);
+
+// ==================== Video Player Keyboard Shortcuts & Hover Tooltips ====================
+window.__pwtExtraShortcuts = [
+    {
+        title: "Video Player",
+        items: [
+            ["Play / Pause", "Space / K"],
+            ["Seek backward / forward 5s", "← / →"],
+            ["Rewind 5s", "J"],
+            ["Mute / Unmute", "M"],
+            ["Volume up / down", "↑ / ↓"],
+            ["Loop On / Off", "R / L"],
+            ["Captions On / Off", "C"],
+            ["Ambient Mode On / Off", "A"],
+            ["Picture-in-Picture", "P"],
+            ["Fullscreen", "F"],
+            ["Playback speed", "+ / -"],
+            ["Close video", "Esc"]
+        ]
+    }
+];
+
+function bindVpShortcutTooltips() {
+    if (typeof window.pwtSetShortcutTip !== "function") return;
+    window.pwtSetShortcutTip(playBtn, video.paused ? "Play" : "Pause", "Space");
+    window.pwtSetShortcutTip(muteBtn, userMuted ? "Unmute" : "Mute", "M");
+    window.pwtSetShortcutTip(loopBtn, video.loop ? "Loop On" : "Loop Off", "R");
+    window.pwtSetShortcutTip(captionToggleBtn, "Captions", "C");
+    window.pwtSetShortcutTip(ambientBtn, "Ambient Mode", "A");
+    window.pwtSetShortcutTip(pipBtn, "Picture-in-Picture", "P");
+    window.pwtSetShortcutTip(fsBtn, "Fullscreen", "F");
+    window.pwtSetShortcutTip(seek, "Seek", "← / →");
+    window.pwtSetShortcutTip(volume, "Volume", "↑ / ↓");
+    window.pwtSetShortcutTip(closeBtn, "Close", "Esc");
+}
+bindVpShortcutTooltips();
+setTimeout(bindVpShortcutTooltips, 180);
+
+// Restore saved video & caption from IndexedDB on reload / reopen tab
+void (async () => {
+    const savedSettings = readVpSettings();
+    const savedVideo = await idbGet("video");
+    if (vpRestoreCancelled || !savedVideo || !savedVideo.blob) return;
+    const restoredFile = savedVideo.blob instanceof File
+        ? savedVideo.blob
+        : new File([savedVideo.blob], savedVideo.name || "video.mp4", {
+            type: savedVideo.type || "video/mp4",
+            lastModified: savedVideo.lastModified || Date.now()
+        });
+    await loadVideo(restoredFile, {
+        isRestore: true,
+        resumeTime: Number(savedSettings.currentTime) || 0
+    });
+    const savedCap = await idbGet("caption");
+    if (vpRestoreCancelled) return;
+    if (!savedCap || !savedCap.vttText) {
+        // Retry embedded subtitle detection if none was previously saved
+        void extractEmbeddedSubtitlesIfPresent(restoredFile, vpSubExtractToken);
+        return;
+    }
+    try {
+        attachVttCaptionTrack(savedCap.vttText, {
+            name: savedCap.name || `Caption ${captionCounter + 1}`,
+            lang: savedCap.lang || (captionLangSelect ? captionLangSelect.value : "en"),
+            enable: vpCaptionEnabledPref !== false,
+            persist: false
+        });
+    } catch (_) {}
+})();
 
 function runFirstInteractionScan() {
     if (firstInteractionScanDone) return;

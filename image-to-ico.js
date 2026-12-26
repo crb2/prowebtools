@@ -178,7 +178,7 @@ function renderQueue() {
     top.className = "ico-item-top";
     const name = document.createElement("p");
     name.className = "ico-item-name";
-    name.textContent = item.name;
+    name.textContent = (window.pwtCleanFileName ? window.pwtCleanFileName(item.name) : String(item.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""));
     const state = document.createElement("p");
     state.className = "ico-item-state";
     state.textContent = item.state === "done"
@@ -911,7 +911,7 @@ async function convertItem(item, announce = false) {
   item.state = "processing";
   item.progress = 6;
   renderQueue();
-  if (announce) setStatus(`Converting ${item.name}...`);
+  if (announce) setStatus(`Converting ${(window.pwtCleanFileName ? window.pwtCleanFileName(item.name) : String(item.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}...`);
   await wait(60);
 
   try {
@@ -945,7 +945,7 @@ async function convertItem(item, announce = false) {
     item.meta = `${item.size}x${item.size} | ${toKB(item.convertedIcoBlob.size)}`;
     if (item.id === appState.activeId) {
       setMeta(`Output: ${item.meta}`);
-      setStatus(`Converted ${item.name} successfully.`, "success");
+      setStatus(`Converted ${(window.pwtCleanFileName ? window.pwtCleanFileName(item.name) : String(item.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))} successfully.`, "success");
     }
   } catch (error) {
     item.state = "error";
@@ -977,7 +977,7 @@ function downloadItemIco(item) {
     return;
   }
   downloadBlob(item.convertedIcoBlob, `${safeName(item.name)}-${item.size}x${item.size}.ico`);
-  setStatus(`Downloaded ${item.name}`, "success");
+  setStatus(`Downloaded ${(window.pwtCleanFileName ? window.pwtCleanFileName(item.name) : String(item.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}`, "success");
 }
 
 function uint8Concat(chunks) {

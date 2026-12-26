@@ -284,7 +284,7 @@ function setFile(file) {
             const originalKb = (file.size || 0) / 1024;
             rciRadiusText.textContent = `Original: ${img.width}x${img.height} | ${originalKb.toFixed(1)} KB`;
             drawRoundedToCanvas();
-            rciSetStatus(`Loaded: ${file.name}`);
+            rciSetStatus(`Loaded: ${(window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}`);
         };
         img.src = String(reader.result || "");
     };

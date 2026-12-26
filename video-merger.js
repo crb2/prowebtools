@@ -19,7 +19,7 @@ function renderMergeList() {
     mergeList.innerHTML = "";
     mergeSelectedFiles.forEach((f) => {
         const li = document.createElement("li");
-        li.textContent = f.name;
+        li.textContent = (window.pwtCleanFileName ? window.pwtCleanFileName(f.name) : String(f.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""));
         mergeList.appendChild(li);
     });
 }

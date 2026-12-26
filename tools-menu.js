@@ -1355,7 +1355,316 @@ function renderFaqShortcutBlock(current) {
     `;
 }
 
+function ensureMobileOrderAndFaqCss() {
+    if (document.getElementById("pwt-faq-mobile-spacing-fix")) return;
+    const fst = document.createElement("style");
+    fst.id = "pwt-faq-mobile-spacing-fix";
+    fst.textContent = `
+        .faq-accordion:not([open]) > .faq-list {
+            display: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            height: 0 !important;
+        }
+        .faq-accordion:not([open]) > .faq-accordion-summary {
+            border-bottom: 0 !important;
+        }
+        /* Consistent compact heading directly below header across all tool pages */
+        body:not(.home-page) .headline-bar {
+            margin-bottom: 12px !important;
+        }
+        body:not(.home-page) main.app > h1 {
+            margin-top: 0;
+            margin-bottom: 0;
+            font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+            line-height: 1.2;
+        }
+        body:not(.home-page) main.app > .subtitle {
+            margin-top: 4px;
+            margin-bottom: 0;
+            font-size: 0.84rem;
+            line-height: 1.38;
+        }
+        .pwt-mobile-footer {
+            display: none !important;
+        }
+        /* Prevent legacy CSS triangles from floating beside custom .pwt-select dropdowns */
+        .select-wrap:has(.pwt-select-wrap)::after {
+            display: none !important;
+            content: none !important;
+        }
+        .select-wrap > .pwt-select-wrap {
+            width: 100% !important;
+            display: block !important;
+        }
+        .select-wrap > .pwt-select-wrap > .pwt-select-trigger {
+            width: 100% !important;
+            box-sizing: border-box !important;
+        }
+        /* Consistent balanced vertical rhythm around FAQ & SEO guide card */
+        body:not(.home-page) main.app > .faq-section.faq-section--collapsible {
+            margin-top: 16px !important;
+            margin-bottom: 16px !important;
+        }
+        /* Detailed SEO tool guide card under the FAQ across all devices */
+        body:not(.home-page) main.app > .pwt-mobile-about,
+        body:not(.home-page) main.app > .abb-mobile-about {
+            display: block !important;
+            width: calc(100% - clamp(32px, 7vw, 96px)) !important;
+            max-width: calc(100% - clamp(32px, 7vw, 96px)) !important;
+            margin: 0 auto 24px auto !important;
+            padding: 20px 24px !important;
+            border: 1px solid #262626 !important;
+            border-radius: 14px !important;
+            background: #0F0F0F !important;
+            color: #B3B3B3 !important;
+            font-size: 0.90rem !important;
+            line-height: 1.62 !important;
+            box-sizing: border-box !important;
+            text-align: left !important;
+        }
+        [data-theme="light"] body:not(.home-page) main.app > .pwt-mobile-about,
+        html[data-theme="light"] body:not(.home-page) main.app > .pwt-mobile-about,
+        body[data-theme="light"]:not(.home-page) main.app > .pwt-mobile-about,
+        [data-theme="light"] body:not(.home-page) main.app > .abb-mobile-about,
+        html[data-theme="light"] body:not(.home-page) main.app > .abb-mobile-about,
+        body[data-theme="light"]:not(.home-page) main.app > .abb-mobile-about {
+            background: #FFFFFF !important;
+            border-color: #D4D4D4 !important;
+            color: #3A3A3A !important;
+        }
+        body:not(.home-page) main.app > .pwt-mobile-about h2,
+        body:not(.home-page) main.app > .abb-mobile-about h2 {
+            margin: 0 0 8px 0 !important;
+            font-size: 1.10rem !important;
+            font-weight: 700 !important;
+            line-height: 1.3 !important;
+            color: #F1F1F1 !important;
+            letter-spacing: -0.01em !important;
+        }
+        body:not(.home-page) main.app > .pwt-mobile-about h3,
+        body:not(.home-page) main.app > .abb-mobile-about h3 {
+            margin: 14px 0 6px 0 !important;
+            font-size: 0.94rem !important;
+            font-weight: 600 !important;
+            line-height: 1.35 !important;
+            color: #F1F1F1 !important;
+        }
+        body:not(.home-page) main.app > .pwt-mobile-about p,
+        body:not(.home-page) main.app > .abb-mobile-about p {
+            margin: 0 0 8px 0 !important;
+            font-size: inherit !important;
+            line-height: inherit !important;
+            color: inherit !important;
+        }
+        body:not(.home-page) main.app > .pwt-mobile-about p:last-child,
+        body:not(.home-page) main.app > .abb-mobile-about p:last-child {
+            margin-bottom: 0 !important;
+        }
+        body:not(.home-page) main.app > .pwt-mobile-about ul,
+        body:not(.home-page) main.app > .pwt-mobile-about ol,
+        body:not(.home-page) main.app > .abb-mobile-about ul,
+        body:not(.home-page) main.app > .abb-mobile-about ol {
+            margin: 0 0 8px 0 !important;
+            padding: 0 0 0 18px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 6px !important;
+        }
+        body:not(.home-page) main.app > .pwt-mobile-about li,
+        body:not(.home-page) main.app > .abb-mobile-about li {
+            color: inherit !important;
+            font-size: inherit !important;
+            line-height: inherit !important;
+        }
+        body:not(.home-page) main.app > .pwt-mobile-about li strong,
+        body:not(.home-page) main.app > .abb-mobile-about li strong {
+            color: #F1F1F1 !important;
+            font-weight: 600 !important;
+        }
+        [data-theme="light"] body:not(.home-page) main.app > .pwt-mobile-about h2,
+        [data-theme="light"] body:not(.home-page) main.app > .pwt-mobile-about h3,
+        [data-theme="light"] body:not(.home-page) main.app > .pwt-mobile-about li strong,
+        [data-theme="light"] body:not(.home-page) main.app > .abb-mobile-about h2,
+        [data-theme="light"] body:not(.home-page) main.app > .abb-mobile-about h3,
+        [data-theme="light"] body:not(.home-page) main.app > .abb-mobile-about li strong,
+        html[data-theme="light"] body:not(.home-page) main.app > .pwt-mobile-about h2,
+        html[data-theme="light"] body:not(.home-page) main.app > .pwt-mobile-about h3,
+        html[data-theme="light"] body:not(.home-page) main.app > .pwt-mobile-about li strong,
+        html[data-theme="light"] body:not(.home-page) main.app > .abb-mobile-about h2,
+        html[data-theme="light"] body:not(.home-page) main.app > .abb-mobile-about h3,
+        html[data-theme="light"] body:not(.home-page) main.app > .abb-mobile-about li strong {
+            color: #0F0F0F !important;
+        }
+        @media (max-width: 640px) {
+            body:not(.home-page),
+            body:not(.home-page) main.app {
+                height: auto !important;
+                min-height: 0 !important;
+            }
+            /* Mobile-only order: Header -> Tool -> FAQ -> Heading -> Subtitle -> Extra About */
+            body:not(.home-page) main.app {
+                display: flex !important;
+                flex-direction: column !important;
+                padding-bottom: 10px !important;
+            }
+            body:not(.home-page) main.app > .headline-bar {
+                order: 1 !important;
+            }
+            body:not(.home-page) main.app > *:not(.headline-bar):not(.faq-section):not(h1):not(.subtitle):not(.abb-mobile-about):not(.pwt-mobile-about) {
+                order: 2 !important;
+            }
+            body:not(.home-page) main.app > .faq-section {
+                order: 3 !important;
+            }
+            body:not(.home-page) main.app > h1 {
+                order: 4 !important;
+                margin: 14px auto 4px auto !important;
+                font-size: 1.25rem !important;
+                line-height: 1.25 !important;
+                box-sizing: border-box !important;
+            }
+            body:not(.home-page) main.app > .subtitle {
+                order: 5 !important;
+                margin: 0 auto 12px auto !important;
+                font-size: 0.84rem !important;
+                line-height: 1.45 !important;
+                box-sizing: border-box !important;
+            }
+            body:not(.home-page) main.app > .abb-mobile-about,
+            body:not(.home-page) main.app > .pwt-mobile-about {
+                order: 6 !important;
+            }
+            body:not(.home-page) main.app > .pwt-mobile-about {
+                display: block !important;
+                width: calc(100% - clamp(32px, 7vw, 96px)) !important;
+                max-width: calc(100% - clamp(32px, 7vw, 96px)) !important;
+                margin: 0 auto 4px auto !important;
+                padding: 15px 14px !important;
+                font-size: 0.82rem !important;
+                line-height: 1.55 !important;
+                box-sizing: border-box !important;
+            }
+            html body:not(.home-page) main.app > section#abbMobileAbout.abb-mobile-about {
+                margin: 0 auto 4px auto !important;
+                padding: 15px 14px !important;
+                font-size: 0.82rem !important;
+                line-height: 1.55 !important;
+            }
+            body:not(.home-page) main.app > .pwt-mobile-about h2,
+            body:not(.home-page) main.app > .abb-mobile-about h2 {
+                font-size: 1.00rem !important;
+                margin-bottom: 6px !important;
+            }
+            body:not(.home-page) main.app > .pwt-mobile-about h3,
+            body:not(.home-page) main.app > .abb-mobile-about h3 {
+                font-size: 0.89rem !important;
+                margin: 12px 0 5px 0 !important;
+            }
+            body:not(.home-page) .pwt-mobile-footer {
+                display: flex !important;
+                flex-direction: column !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 6px !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 12px 16px 14px !important;
+                box-sizing: border-box !important;
+                background: #181818 !important;
+                border-top: 1px solid #2A2A2A !important;
+                color: #8E8E8E !important;
+                text-align: center !important;
+                font-size: 0.78rem !important;
+                line-height: 1.4 !important;
+            }
+            [data-theme="light"] body:not(.home-page) .pwt-mobile-footer,
+            html[data-theme="light"] body:not(.home-page) .pwt-mobile-footer,
+            body[data-theme="light"]:not(.home-page) .pwt-mobile-footer {
+                background: #E6E6E6 !important;
+                border-top-color: #CCCCCC !important;
+                color: #525252 !important;
+            }
+            body:not(.home-page) .pwt-mobile-footer-links {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                align-items: center !important;
+                justify-content: center !important;
+                gap: 6px 14px !important;
+            }
+            body:not(.home-page) .pwt-mobile-footer-links a {
+                color: #D4D4D4 !important;
+                text-decoration: none !important;
+                font-size: 0.78rem !important;
+                font-weight: 500 !important;
+                white-space: nowrap !important;
+            }
+            body:not(.home-page) .pwt-mobile-footer-links a:hover,
+            body:not(.home-page) .pwt-mobile-footer-links a:active {
+                color: #FFFFFF !important;
+                text-decoration: underline !important;
+            }
+            [data-theme="light"] body:not(.home-page) .pwt-mobile-footer-links a,
+            html[data-theme="light"] body:not(.home-page) .pwt-mobile-footer-links a,
+            body[data-theme="light"]:not(.home-page) .pwt-mobile-footer-links a {
+                color: #1F1F1F !important;
+            }
+            [data-theme="light"] body:not(.home-page) .pwt-mobile-footer-links a:hover,
+            [data-theme="light"] body:not(.home-page) .pwt-mobile-footer-links a:active,
+            html[data-theme="light"] body:not(.home-page) .pwt-mobile-footer-links a:hover,
+            html[data-theme="light"] body:not(.home-page) .pwt-mobile-footer-links a:active,
+            body[data-theme="light"]:not(.home-page) .pwt-mobile-footer-links a:hover,
+            body[data-theme="light"]:not(.home-page) .pwt-mobile-footer-links a:active {
+                color: #000000 !important;
+            }
+            body:not(.home-page) .pwt-mobile-footer-copy {
+                margin: 0 !important;
+                font-size: 0.74rem !important;
+                color: #8E8E8E !important;
+            }
+            [data-theme="light"] body:not(.home-page) .pwt-mobile-footer-copy,
+            html[data-theme="light"] body:not(.home-page) .pwt-mobile-footer-copy,
+            body[data-theme="light"]:not(.home-page) .pwt-mobile-footer-copy {
+                color: #5E5E5E !important;
+            }
+            [data-theme="light"] body:not(.home-page) main.app > .pwt-mobile-about,
+            html[data-theme="light"] body:not(.home-page) main.app > .pwt-mobile-about {
+                background: #FFFFFF !important;
+                border-color: #D4D4D4 !important;
+                color: #3A3A3A !important;
+            }
+            .pwt-mobile-about ul {
+                margin: 0 !important;
+                padding: 0 0 0 16px !important;
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 6px !important;
+            }
+            .pwt-mobile-about li strong {
+                color: #F1F1F1 !important;
+            }
+            [data-theme="light"] .pwt-mobile-about li strong,
+            html[data-theme="light"] .pwt-mobile-about li strong {
+                color: #0F0F0F !important;
+            }
+            body:not(.home-page) main.app > .faq-section.faq-section--collapsible {
+                margin-top: 12px !important;
+                margin-bottom: 0 !important;
+            }
+            body:not(.home-page) main.app > .faq-section.faq-section--collapsible:has(.faq-accordion:not([open])) {
+                margin-top: 12px !important;
+                margin-bottom: 0 !important;
+            }
+            .faq-accordion:not([open]) > .faq-accordion-summary {
+                padding: 12px 14px !important;
+            }
+        }
+    `;
+    document.head.appendChild(fst);
+}
+
 function buildGlobalFaq() {
+    ensureMobileOrderAndFaqCss();
     if (document.body?.hasAttribute("data-skip-global-faq")) return;
 
     const appRoot = document.querySelector("main.app") || document.querySelector("main");
@@ -1367,6 +1676,7 @@ function buildGlobalFaq() {
     const tips = getFaqTips(toolType);
     const shortcutsBlock = renderFaqShortcutBlock(current);
     const existingFaq = appRoot.querySelector(".faq-section");
+    const isStaticBaked = Boolean(existingFaq && existingFaq.hasAttribute("data-static-faq"));
     const faq = existingFaq || document.createElement("section");
     faq.className = "faq-section faq-section--collapsible";
 
@@ -1393,43 +1703,44 @@ function buildGlobalFaq() {
 
     const chevronSvg = '<svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
-    const customItems = FAQ_CONTENT_BY_TOOL[current];
-    const resolvedItems = Array.isArray(customItems) && customItems.length > 0
-        ? customItems
-        : [
-            {
-                q: `How to use ${title} online for free?`,
-                a: `<p>Open the tool, add your input file or text, choose output settings, then process and download the result.</p><p>Quick tip: test with a small sample first, then run your full file for faster troubleshooting.</p>`
-            },
-            {
-                q: `What are the best settings for ${title}?`,
-                a: `<p>${getFaqBestSettingText(toolType)}</p>`
-            },
-            {
-                q: `Is ${title} safe to use? Are files uploaded?`,
-                a: `<p>Most tasks run directly in your browser. If any network step is required, the page flow indicates it clearly.</p>`
-            },
-            {
-                q: `Why is ${title} not working or stuck?`,
-                a: `<p>Try a smaller input, switch output format, refresh the page, then retry. For large files, keep enough free memory and close heavy tabs.</p>`
-            },
-            {
-                q: `Can I use ${title} on mobile?`,
-                a: `<p>Yes. The tool works on modern mobile browsers, and desktop usually performs faster for very large files.</p>`
-            },
-            {
-                q: `Pro tips to get better results with ${title}`,
-                a: `<ul><li>${tips[0]}</li><li>${tips[1]}</li><li>${tips[2]}</li></ul>`
-            }
-        ];
+    if (!isStaticBaked) {
+        const customItems = FAQ_CONTENT_BY_TOOL[current];
+        const resolvedItems = Array.isArray(customItems) && customItems.length > 0
+            ? customItems
+            : [
+                {
+                    q: `How to use ${title} online for free?`,
+                    a: `<p>Open the tool, add your input file or text, choose output settings, then process and download the result.</p><p>Quick tip: test with a small sample first, then run your full file for faster troubleshooting.</p>`
+                },
+                {
+                    q: `What are the best settings for ${title}?`,
+                    a: `<p>${getFaqBestSettingText(toolType)}</p>`
+                },
+                {
+                    q: `Is ${title} safe to use? Are files uploaded?`,
+                    a: `<p>Most tasks run directly in your browser. If any network step is required, the page flow indicates it clearly.</p>`
+                },
+                {
+                    q: `Why is ${title} not working or stuck?`,
+                    a: `<p>Try a smaller input, switch output format, refresh the page, then retry. For large files, keep enough free memory and close heavy tabs.</p>`
+                },
+                {
+                    q: `Can I use ${title} on mobile?`,
+                    a: `<p>Yes. The tool works on modern mobile browsers, and desktop usually performs faster for very large files.</p>`
+                },
+                {
+                    q: `Pro tips to get better results with ${title}`,
+                    a: `<ul><li>${tips[0]}</li><li>${tips[1]}</li><li>${tips[2]}</li></ul>`
+                }
+            ];
 
-    const itemsHtml = resolvedItems.map((entry) => `
+        const itemsHtml = resolvedItems.map((entry) => `
                 <details class="faq-item">
                     <summary><span>${entry.q}</span>${chevronSvg}</summary>
                     ${entry.a}
                 </details>`).join("");
 
-    faq.innerHTML = `
+        faq.innerHTML = `
         <details class="faq-accordion"${savedState.sectionOpen ? " open" : ""}>
             <summary class="faq-accordion-summary">
                 <span>FAQ</span>
@@ -1441,92 +1752,61 @@ function buildGlobalFaq() {
             </div>
         </details>
     `;
+    }
 
-    // Sync valid SEO FAQPage JSON-LD structured data matching visible FAQ items (single block, no duplicates)
+    // Apply saved outer accordion open state for static-baked FAQs too
+    const bakedAccordion = faq.querySelector(".faq-accordion");
+    if (bakedAccordion && isStaticBaked) {
+        bakedAccordion.open = Boolean(savedState.sectionOpen);
+    }
+
+    // Sync valid SEO FAQPage JSON-LD structured data matching visible FAQ items (only if missing)
     try {
-        const stripHtmlToText = (html) => {
-            const tmp = document.createElement("div");
-            tmp.innerHTML = html;
-            return (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
-        };
-        const schemaEntities = [];
-        faq.querySelectorAll(".faq-item").forEach((det) => {
-            const sum = det.querySelector("summary");
-            if (!sum) return;
-            const qText = (sum.textContent || "").replace(/\s+/g, " ").trim();
-            const clone = det.cloneNode(true);
-            const sumClone = clone.querySelector("summary");
-            if (sumClone) sumClone.remove();
-            const aText = stripHtmlToText(clone.innerHTML);
-            if (qText && aText) {
-                schemaEntities.push({
-                    "@type": "Question",
-                    "name": qText,
-                    "acceptedAnswer": {
-                        "@type": "Answer",
-                        "text": aText
-                    }
-                });
-            }
-        });
-        if (schemaEntities.length > 0) {
-            document.querySelectorAll('script[type="application/ld+json"]').forEach((sc) => {
-                if (sc.id === "pwt-faq-jsonld") return;
-                try {
-                    const parsed = JSON.parse(sc.textContent || "{}");
-                    if (parsed && parsed["@type"] === "FAQPage") sc.remove();
-                } catch (_) {}
+        if (!document.getElementById("pwt-faq-jsonld")) {
+            const stripHtmlToText = (html) => {
+                const tmp = document.createElement("div");
+                tmp.innerHTML = html;
+                return (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
+            };
+            const schemaEntities = [];
+            faq.querySelectorAll(".faq-item").forEach((det) => {
+                const sum = det.querySelector("summary");
+                if (!sum) return;
+                const qText = (sum.textContent || "").replace(/\s+/g, " ").trim();
+                const clone = det.cloneNode(true);
+                const sumClone = clone.querySelector("summary");
+                if (sumClone) sumClone.remove();
+                const aText = stripHtmlToText(clone.innerHTML);
+                if (qText && aText) {
+                    schemaEntities.push({
+                        "@type": "Question",
+                        "name": qText,
+                        "acceptedAnswer": {
+                            "@type": "Answer",
+                            "text": aText
+                        }
+                    });
+                }
             });
-            let ldScript = document.getElementById("pwt-faq-jsonld");
-            if (!ldScript) {
-                ldScript = document.createElement("script");
+            if (schemaEntities.length > 0) {
+                document.querySelectorAll('script[type="application/ld+json"]').forEach((sc) => {
+                    try {
+                        const parsed = JSON.parse(sc.textContent || "{}");
+                        if (parsed && parsed["@type"] === "FAQPage") sc.remove();
+                    } catch (_) {}
+                });
+                const ldScript = document.createElement("script");
                 ldScript.id = "pwt-faq-jsonld";
                 ldScript.type = "application/ld+json";
                 document.head.appendChild(ldScript);
+                ldScript.textContent = JSON.stringify({
+                    "@context": "https://schema.org",
+                    "@type": "FAQPage",
+                    "mainEntity": schemaEntities
+                });
             }
-            ldScript.textContent = JSON.stringify({
-                "@context": "https://schema.org",
-                "@type": "FAQPage",
-                "mainEntity": schemaEntities
-            });
         }
     } catch (_) {}
-
-    // Ensure closed FAQ accordion never leaves phantom spacing or stale scroll area on mobile
-    if (!document.getElementById("pwt-faq-mobile-spacing-fix")) {
-        const fst = document.createElement("style");
-        fst.id = "pwt-faq-mobile-spacing-fix";
-        fst.textContent = `
-            .faq-accordion:not([open]) > .faq-list {
-                display: none !important;
-                padding: 0 !important;
-                margin: 0 !important;
-                height: 0 !important;
-            }
-            .faq-accordion:not([open]) > .faq-accordion-summary {
-                border-bottom: 0 !important;
-            }
-            @media (max-width: 640px) {
-                body:not(.home-page),
-                body:not(.home-page) main.app {
-                    height: auto !important;
-                    min-height: 0 !important;
-                }
-                .faq-section.faq-section--collapsible {
-                    margin-top: 12px !important;
-                    margin-bottom: 14px !important;
-                }
-                .faq-section.faq-section--collapsible:has(.faq-accordion:not([open])) {
-                    margin-top: 10px !important;
-                    margin-bottom: 10px !important;
-                }
-                .faq-accordion:not([open]) > .faq-accordion-summary {
-                    padding: 12px 14px !important;
-                }
-            }
-        `;
-        document.head.appendChild(fst);
-    }
 
     // Wire outer FAQ dropdown persistence
     const accordion = faq.querySelector(".faq-accordion");
@@ -1562,12 +1842,43 @@ function buildGlobalFaq() {
         });
     });
 
-    if (!existingFaq) appRoot.appendChild(faq);
+    if (!existingFaq) {
+        const aboutSection = appRoot.querySelector(":scope > .pwt-mobile-about, :scope > .abb-mobile-about");
+        if (aboutSection) {
+            appRoot.insertBefore(faq, aboutSection);
+        } else {
+            appRoot.appendChild(faq);
+        }
+    }
 }
 
 function buildToolsFooter() {
-    // Remove any existing tool footer elements since legal links and copyright live in the side menu drawer
+    // Remove any legacy desktop tool footer elements (legal links live in the side menu drawer on tablet/desktop)
     document.querySelectorAll(".tools-footer-nav, .tools-footer-legal-global").forEach((el) => el.remove());
+
+    if (!document.body || document.body.classList.contains("home-page")) return;
+    if (document.querySelector(".pwt-mobile-footer")) return;
+
+    const baseUrl = getToolBaseUrl();
+    const year = new Date().getFullYear();
+    const footer = document.createElement("footer");
+    footer.className = "pwt-mobile-footer";
+    footer.setAttribute("aria-label", "Footer");
+    footer.innerHTML = `
+        <nav class="pwt-mobile-footer-links" aria-label="Legal links">
+            <a href="${new URL("./about-us/", baseUrl).href}">About Us</a>
+            <a href="${new URL("./privacy-policy/", baseUrl).href}">Privacy Policy</a>
+            <a href="${new URL("./terms-and-conditions/", baseUrl).href}" aria-label="Terms and Conditions">Terms</a>
+        </nav>
+        <p class="pwt-mobile-footer-copy">&copy; ${year} ProwebTools. All rights reserved.</p>
+    `;
+
+    const mainApp = document.querySelector("main.app");
+    if (mainApp && mainApp.parentNode) {
+        mainApp.insertAdjacentElement("afterend", footer);
+    } else {
+        document.body.appendChild(footer);
+    }
 }
 function getToolBaseUrl() {
     try {
@@ -1781,7 +2092,7 @@ function initFloatingScrollButton() {
                     box-sizing: border-box !important;
                 }
             }
-            @media (max-width: 640px) {
+        @media (max-width: 640px) {
                 .floating-scroll-btn {
                     width: 38px !important;
                     height: 38px !important;
@@ -1923,7 +2234,7 @@ function initNavDrawer() {
             .mobile-header-theme-btn {
                 display: none !important;
             }
-            @media (max-width: 640px) {
+        @media (max-width: 640px) {
                 html body .headline-bar .tools-group {
                     display: inline-flex !important;
                     align-items: center !important;
@@ -3159,6 +3470,310 @@ function initGlobalKeyboardShortcuts() {
 
     bindGlobalTips();
 
+    // ==================== Per-Tool Keyboard Shortcuts & Hover Tooltips ====================
+    function getNormalizedToolKey() {
+        const raw = (window.location.pathname || "").toLowerCase().replace(/\/index\.html$/, "").replace(/\.html$/, "").replace(/^\/+|\/+$/g, "");
+        const slug = raw.split("/").pop() || "";
+        const aliasMap = {
+            "avif-to-png-converter": "avif-to-png",
+            "compress-image-to-2mb": "compress-image-2mb",
+            "image-to-ico-converter": "image-to-ico",
+            "internet-speed-test": "speed",
+            "local-video-player": "video",
+            "remove-audio-from-video": "remove-audio-video",
+            "video-to-audio-converter": "convert",
+            "what-is-my-ip-address": "ip",
+            "youtube-tags-finder": "bulk",
+            "youtube-thumbnail-device-preview": "preview",
+            "bass-booster": "audio-bass-booster"
+        };
+        return aliasMap[slug] || slug;
+    }
+
+    const TOOL_SHORTCUT_DEFS = {
+        "ai-background-remover": {
+            title: "Background Remover",
+            actions: [
+                { key: "u", label: "Upload image", kbd: "U", sel: "#abrFile", type: "file" },
+                { key: "r", label: "Remove background", kbd: "R", sel: "#abrRunBtn" },
+                { key: "d", label: "Download PNG", kbd: "D", sel: "#abrDownloadBtn" }
+            ]
+        },
+        "aspect-ratio-calculator": {
+            title: "Aspect Ratio Calculator",
+            actions: [
+                { key: "u", label: "Upload image", kbd: "U", sel: "#arImageInput", type: "file" },
+                { key: "s", label: "Swap ratio sides", kbd: "S", sel: "#arSwap" },
+                { key: "r", label: "Reset", kbd: "R", sel: "#arReset" }
+            ]
+        },
+        "avif-to-png": {
+            title: "AVIF to PNG Converter",
+            actions: [
+                { key: "u", label: "Upload AVIF", kbd: "U", sel: "#a2pFile", type: "file" },
+                { key: "r", label: "Convert to PNG", kbd: "R", sel: "#a2pRunBtn" },
+                { key: "d", label: "Download PNG", kbd: "D", sel: "#a2pDownloadBtn" }
+            ]
+        },
+        "base64-encoder-decoder": {
+            title: "Base64 Encoder / Decoder",
+            actions: [
+                { key: "e", label: "Encode", kbd: "E", sel: "#b64Encode" },
+                { key: "g", label: "Decode", kbd: "G", sel: "#b64Decode" },
+                { key: "s", label: "Swap", kbd: "S", sel: "#b64Swap" },
+                { key: "c", label: "Copy output", kbd: "C", sel: "#b64Copy" }
+            ]
+        },
+        "birthdate-calculator": {
+            title: "Birthdate Calculator",
+            actions: [
+                { key: "r", label: "Calculate age", kbd: "R", sel: "#bdCalcBtn" },
+                { key: "t", label: "Use today", kbd: "T", sel: "#bdTodayBtn" }
+            ]
+        },
+        "bulk": {
+            title: "YouTube Tags Finder",
+            actions: [
+                { key: "c", label: "Copy tags", kbd: "C", sel: "#copyTagsBtn" }
+            ]
+        },
+        "case-converter": {
+            title: "Case Converter",
+            actions: [
+                { key: "s", label: "Sentence case", kbd: "S", sel: "#ccSentence" }
+            ]
+        },
+        "compress-image-2mb": {
+            title: "Compress Image to 2MB",
+            actions: [
+                { key: "u", label: "Upload image", kbd: "U", sel: "#c2File", type: "file" },
+                { key: "r", label: "Compress to 2MB", kbd: "R", sel: "#c2RunBtn" },
+                { key: "d", label: "Download image", kbd: "D", sel: "#c2DownloadBtn" }
+            ]
+        },
+        "compress-jpg": {
+            title: "JPG Compressor",
+            actions: [
+                { key: "u", label: "Upload JPG", kbd: "U", sel: "#cjpgFile", type: "file" },
+                { key: "r", label: "Compress JPG", kbd: "R", sel: "#cjpgRunBtn" },
+                { key: "d", label: "Download JPG", kbd: "D", sel: "#cjpgDownloadBtn" }
+            ]
+        },
+        "compress-pdf": {
+            title: "PDF Compressor",
+            actions: [
+                { key: "u", label: "Upload PDF", kbd: "U", sel: "#pdfFile", type: "file" },
+                { key: "r", label: "Compress PDF", kbd: "R", sel: "#pdfRunBtn" },
+                { key: "d", label: "Download PDF", kbd: "D", sel: "#pdfDownloadBtn" }
+            ]
+        },
+        "compress-png": {
+            title: "PNG Compressor",
+            actions: [
+                { key: "u", label: "Upload PNG", kbd: "U", sel: "#cpngFile", type: "file" },
+                { key: "r", label: "Compress PNG", kbd: "R", sel: "#cpngRunBtn" },
+                { key: "d", label: "Download PNG", kbd: "D", sel: "#cpngDownloadBtn" }
+            ]
+        },
+        "convert": {
+            title: "Video to Audio Converter",
+            actions: [
+                { key: "u", label: "Upload video", kbd: "U", sel: "#videoFile", type: "file" },
+                { key: " ", code: "Space", altKey: "k", label: "Play / Pause preview", kbd: "Space / K", sel: "#previewPlayBtn" },
+                { key: "m", label: "Mute preview", kbd: "M", sel: "#previewVolumeBtn" },
+                { key: "r", label: "Convert to audio", kbd: "R", sel: "#convertBtn" },
+                { key: "d", label: "Download audio", kbd: "D", sel: "#downloadBtn" }
+            ]
+        },
+        "favicon-generator": {
+            title: "Favicon Generator",
+            actions: [
+                { key: "u", label: "Upload logo", kbd: "U", sel: "#fgFile", type: "file" },
+                { key: "g", label: "Generate favicons", kbd: "G", sel: "#fgGenerateBtn" },
+                { key: "d", label: "Download all PNG", kbd: "D", sel: "#fgDownloadAllBtn" },
+                { key: "i", label: "Download ICO", kbd: "I", sel: "#fgDownloadIcoBtn" },
+                { key: "c", label: "Copy HTML tags", kbd: "C", sel: "#fgCopyCodeBtn" }
+            ]
+        },
+        "find-replace-text": {
+            title: "Find & Replace Text",
+            actions: [
+                { key: "r", label: "Replace text", kbd: "R", sel: "#frRunBtn" },
+                { key: "c", label: "Copy result", kbd: "C", sel: "#frCopyBtn" }
+            ]
+        },
+        "image-resizer": {
+            title: "Image Resizer",
+            actions: [
+                { key: "u", label: "Upload image", kbd: "U", sel: "#irFile", type: "file" },
+                { key: "r", label: "Resize image", kbd: "R", sel: "#irRunBtn" },
+                { key: "d", label: "Download image", kbd: "D", sel: "#irDownloadBtn" }
+            ]
+        },
+        "image-to-ico": {
+            title: "Image to ICO Converter",
+            actions: [
+                { key: "u", label: "Upload images", kbd: "U", sel: "#icoFile", type: "file" },
+                { key: "r", label: "Convert selected", kbd: "R", sel: "#icoRunBtn" },
+                { key: "a", label: "Convert all", kbd: "A", sel: "#icoRunAllBtn" },
+                { key: "d", label: "Download ZIP", kbd: "D", sel: "#icoZipBtn" }
+            ]
+        },
+        "ip": {
+            title: "What Is My IP",
+            actions: [
+                { key: "r", label: "Refresh IP", kbd: "R", sel: "#refreshIpBtn" },
+                { key: "4", label: "Copy IPv4", kbd: "4", sel: "#copyIpv4Btn" },
+                { key: "6", label: "Copy IPv6", kbd: "6", sel: "#copyIpv6Btn" }
+            ]
+        },
+        "json-formatter-validator": {
+            title: "JSON Formatter & Validator",
+            actions: [
+                { key: "b", label: "Beautify JSON", kbd: "B", sel: "#jsonBeautify" },
+                { key: "m", label: "Minify JSON", kbd: "M", sel: "#jsonMinify" },
+                { key: "v", label: "Validate JSON", kbd: "V", sel: "#jsonValidate" },
+                { key: "c", label: "Copy output", kbd: "C", sel: "#jsonCopy" },
+                { key: "d", label: "Download .json", kbd: "D", sel: "#jsonDownload" }
+            ]
+        },
+        "media-speed-changer": {
+            title: "Media Speed Changer",
+            actions: [
+                { key: "u", label: "Upload media", kbd: "U", sel: "#mscFile", type: "file" },
+                { key: "r", label: "Change speed", kbd: "R", sel: "#mscRunBtn" },
+                { key: "d", label: "Download output", kbd: "D", sel: "#mscDownloadBtn" }
+            ]
+        },
+        "merge-pdf": {
+            title: "Merge PDF",
+            actions: [
+                { key: "u", label: "Upload PDFs", kbd: "U", sel: "#mpdfFiles", type: "file" },
+                { key: "r", label: "Merge PDF", kbd: "R", sel: "#mpdfRunBtn" },
+                { key: "d", label: "Download PDF", kbd: "D", sel: "#mpdfDownloadBtn" }
+            ]
+        },
+        "password-generator": {
+            title: "Password Generator",
+            actions: [
+                { key: "g", label: "Generate passwords", kbd: "G", sel: "#pgGenerate" },
+                { key: "c", label: "Copy all", kbd: "C", sel: "#pgCopy" }
+            ]
+        },
+        "preview": {
+            title: "YouTube Thumbnail Preview",
+            actions: [
+                { key: "u", label: "Upload thumbnail", kbd: "U", sel: "#tvpFileInput", type: "file" },
+                { key: "s", label: "Shuffle preview", kbd: "S", sel: "#tvpShuffleBtn" },
+                { key: "r", label: "Reset", kbd: "R", sel: "#tvpResetBtn" }
+            ]
+        },
+        "regex-tester": {
+            title: "Regex Tester",
+            actions: [
+                { key: "r", label: "Run test", kbd: "R", sel: "#rtRun" },
+                { key: "c", label: "Copy replace preview", kbd: "C", sel: "#rtCopy" }
+            ]
+        },
+        "remove-audio-video": {
+            title: "Remove Audio from Video",
+            actions: [
+                { key: "u", label: "Upload video", kbd: "U", sel: "#ravFile", type: "file" },
+                { key: "r", label: "Remove audio", kbd: "R", sel: "#ravConvertBtn" },
+                { key: "d", label: "Download silent video", kbd: "D", sel: "#ravDownloadBtn" }
+            ]
+        },
+        "round-corners-image": {
+            title: "Round Corners Image",
+            actions: [
+                { key: "u", label: "Upload image", kbd: "U", sel: "#rciFile", type: "file" },
+                { key: "r", label: "Apply rounded corners", kbd: "R", sel: "#rciRunBtn" },
+                { key: "d", label: "Download PNG", kbd: "D", sel: "#rciDownloadBtn" }
+            ]
+        },
+        "speed": {
+            title: "Internet Speed Test",
+            actions: [
+                { key: "s", altKey: "r", label: "Start speed test", kbd: "S / R", sel: "#startSpeedBtn" },
+                { key: "c", label: "Copy results", kbd: "C", sel: "#copySpeedBtn" }
+            ]
+        },
+        "uuid-generator": {
+            title: "UUID Generator",
+            actions: [
+                { key: "g", label: "Generate UUIDs", kbd: "G", sel: "#uuidGenerate" },
+                { key: "c", label: "Copy all", kbd: "C", sel: "#uuidCopy" },
+                { key: "d", label: "Download TXT", kbd: "D", sel: "#uuidDownload" },
+                { key: "v", label: "Validate", kbd: "V", sel: "#uuidCheck" }
+            ]
+        },
+        "video-merger": {
+            title: "Video Merger",
+            actions: [
+                { key: "u", label: "Upload videos", kbd: "U", sel: "#mergeFiles", type: "file" },
+                { key: "r", label: "Merge videos", kbd: "R", sel: "#mergeRunBtn" },
+                { key: "d", label: "Download video", kbd: "D", sel: "#mergeDownloadBtn" }
+            ]
+        },
+        "video-trimmer": {
+            title: "Video Trimmer",
+            actions: [
+                { key: "u", label: "Upload video", kbd: "U", sel: "#trimFile", type: "file" },
+                { key: " ", code: "Space", altKey: "k", label: "Play / Pause preview", kbd: "Space / K", sel: "#trimPlayBtn" },
+                { key: "r", label: "Trim video", kbd: "R", sel: "#trimRunBtn" },
+                { key: "d", label: "Download trimmed video", kbd: "D", sel: "#trimDownloadBtn" }
+            ]
+        }
+    };
+
+    const currentToolKey = getNormalizedToolKey();
+    const activeToolDef = TOOL_SHORTCUT_DEFS[currentToolKey] || null;
+    if (activeToolDef) {
+        const items = activeToolDef.actions
+            .filter((a) => document.querySelector(a.sel))
+            .map((a) => [a.label, a.kbd]);
+
+        if (items.length) {
+            const existing = Array.isArray(window.__pwtExtraShortcuts) ? window.__pwtExtraShortcuts : [];
+            window.__pwtExtraShortcuts = [{ title: activeToolDef.title, items }, ...existing];
+        }
+
+        const bindToolTips = () => {
+            activeToolDef.actions.forEach((a) => {
+                const el = document.querySelector(a.sel);
+                if (!el) return;
+                if (a.type === "file") {
+                    const drop = document.querySelector(".drop-zone");
+                    if (drop) bindShortcutTip(drop, a.label, a.kbd);
+                } else {
+                    bindShortcutTip(el, a.label, a.kbd);
+                }
+            });
+        };
+        bindToolTips();
+        setTimeout(bindToolTips, 180);
+
+        document.addEventListener("keydown", (e) => {
+            if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey || isEditableTarget(e.target)) return;
+            const key = (e.key || "").toLowerCase();
+            const tgt = e.target;
+            const tag = tgt && tgt.tagName ? tgt.tagName.toLowerCase() : "";
+            for (const a of activeToolDef.actions) {
+                const matches = (a.code && e.code === a.code) || key === a.key || (a.altKey && key === a.altKey);
+                if (!matches) continue;
+                if (a.code === "Space" && (tag === "button" || tag === "a" || tag === "summary")) return;
+                const el = document.querySelector(a.sel);
+                if (!el) continue;
+                if (el.disabled || el.classList.contains("hidden")) continue;
+                const style = window.getComputedStyle(el);
+                if (a.type !== "file" && (style.display === "none" || style.visibility === "hidden")) continue;
+                e.preventDefault();
+                el.click();
+                return;
+            }
+        });
+    }
+
     // Shortcut cheat-sheet modal (opened with ?)
     let modalOverlay = null;
     function getShortcutSections() {
@@ -3323,6 +3938,173 @@ function initGlobalKeyboardShortcuts() {
     });
 }
 
+function initGlobalRangeSliders() {
+    if (!document.getElementById("pwt-global-slider-style")) {
+        const sst = document.createElement("style");
+        sst.id = "pwt-global-slider-style";
+        sst.textContent = `
+            input[type="range"]:not(.rci-color-hue) {
+                --pwt-s-fill: #0F0F0F;
+                --pwt-s-rest: #DCDCDC;
+                --pwt-s-border: #C4C4C4;
+                --pwt-s-thumb: #0F0F0F;
+                --pwt-s-thumb-border: #FFFFFF;
+                -webkit-appearance: none !important;
+                appearance: none !important;
+                background: transparent !important;
+                background-color: transparent !important;
+                background-image: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                box-shadow: none !important;
+                outline: none !important;
+                padding: 0 !important;
+                height: 26px !important;
+                cursor: pointer;
+                vertical-align: middle;
+                accent-color: #0F0F0F;
+            }
+            html[data-theme="dark"] input[type="range"]:not(.rci-color-hue),
+            body[data-theme="dark"] input[type="range"]:not(.rci-color-hue),
+            html:not([data-theme="light"]) input[type="range"]:not(.rci-color-hue) {
+                --pwt-s-fill: #F1F1F1;
+                --pwt-s-rest: #1B1B1B;
+                --pwt-s-border: #2E2E2E;
+                --pwt-s-thumb: #F1F1F1;
+                --pwt-s-thumb-border: #0F0F0F;
+                accent-color: #F1F1F1;
+            }
+            html[data-theme="light"] input[type="range"]:not(.rci-color-hue),
+            body[data-theme="light"] input[type="range"]:not(.rci-color-hue) {
+                --pwt-s-fill: #0F0F0F;
+                --pwt-s-rest: #DCDCDC;
+                --pwt-s-border: #C4C4C4;
+                --pwt-s-thumb: #0F0F0F;
+                --pwt-s-thumb-border: #FFFFFF;
+                accent-color: #0F0F0F;
+            }
+            input[type="range"]:not(.rci-color-hue):focus,
+            input[type="range"]:not(.rci-color-hue):focus-visible {
+                background: transparent !important;
+                background-color: transparent !important;
+                background-image: none !important;
+                border: none !important;
+                box-shadow: none !important;
+                outline: none !important;
+            }
+            input[type="range"]:not(.rci-color-hue)::-webkit-slider-runnable-track {
+                height: 9px !important;
+                border-radius: 999px !important;
+                background: linear-gradient(
+                    90deg,
+                    var(--pwt-s-fill) 0%,
+                    var(--pwt-s-fill) var(--progress, 0%),
+                    var(--pwt-s-rest) var(--progress, 0%),
+                    var(--pwt-s-rest) 100%
+                ) !important;
+                border: 1px solid var(--pwt-s-border) !important;
+                box-shadow: none !important;
+            }
+            input[type="range"]:not(.rci-color-hue)::-webkit-slider-thumb {
+                -webkit-appearance: none !important;
+                appearance: none !important;
+                width: 19px !important;
+                height: 19px !important;
+                margin-top: -6px !important;
+                border-radius: 50% !important;
+                background: var(--pwt-s-thumb) !important;
+                border: 1.5px solid var(--pwt-s-thumb-border) !important;
+                box-shadow: none !important;
+                cursor: pointer !important;
+                transition: transform 0.12s ease !important;
+            }
+            input[type="range"]:not(.rci-color-hue)::-webkit-slider-thumb:hover {
+                transform: scale(1.12);
+            }
+            input[type="range"]:not(.rci-color-hue)::-moz-range-track {
+                height: 9px !important;
+                border-radius: 999px !important;
+                background: var(--pwt-s-rest) !important;
+                border: 1px solid var(--pwt-s-border) !important;
+                box-shadow: none !important;
+            }
+            input[type="range"]:not(.rci-color-hue)::-moz-range-progress {
+                height: 9px !important;
+                border-radius: 999px !important;
+                background: var(--pwt-s-fill) !important;
+                border: 1px solid var(--pwt-s-border) !important;
+            }
+            input[type="range"]:not(.rci-color-hue)::-moz-range-thumb {
+                width: 19px !important;
+                height: 19px !important;
+                border-radius: 50% !important;
+                background: var(--pwt-s-thumb) !important;
+                border: 1.5px solid var(--pwt-s-thumb-border) !important;
+                box-shadow: none !important;
+                cursor: pointer !important;
+                transition: transform 0.12s ease !important;
+            }
+            @media (max-width: 1080px), (hover: none), (pointer: coarse) {
+                input[type="range"]:not(.rci-color-hue) {
+                    height: 28px !important;
+                }
+                input[type="range"]:not(.rci-color-hue)::-webkit-slider-runnable-track {
+                    height: 10px !important;
+                }
+                input[type="range"]:not(.rci-color-hue)::-webkit-slider-thumb {
+                    width: 20px !important;
+                    height: 20px !important;
+                    margin-top: -6px !important;
+                }
+                input[type="range"]:not(.rci-color-hue)::-moz-range-track,
+                input[type="range"]:not(.rci-color-hue)::-moz-range-progress {
+                    height: 10px !important;
+                }
+                input[type="range"]:not(.rci-color-hue)::-moz-range-thumb {
+                    width: 20px !important;
+                    height: 20px !important;
+                }
+            }
+        `;
+        document.head.appendChild(sst);
+    }
+
+    const syncProgress = (el) => {
+        if (!el || el.type !== "range" || el.classList.contains("rci-color-hue")) return;
+        const min = Number.isFinite(Number(el.min)) ? Number(el.min) : 0;
+        const max = Number.isFinite(Number(el.max)) ? Number(el.max) : 100;
+        const val = Number.isFinite(Number(el.value)) ? Number(el.value) : min;
+        const pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+        el.style.setProperty("--progress", `${pct}%`);
+    };
+
+    const syncAll = () => {
+        document.querySelectorAll('input[type="range"]:not(.rci-color-hue)').forEach(syncProgress);
+    };
+
+    syncAll();
+    document.addEventListener("input", (e) => syncProgress(e.target), true);
+    document.addEventListener("change", (e) => syncProgress(e.target), true);
+    document.addEventListener("timeupdate", () => {
+        document.querySelectorAll('input[type="range"].preview-seek, input[type="range"]#trimSeek, input[type="range"]#vpSeek, input[type="range"]#abbSeek').forEach(syncProgress);
+    }, true);
+    window.addEventListener("load", syncAll);
+    setTimeout(syncAll, 250);
+}
+
+// Shared helper: strip file extensions & tidy underscores for UI display across all tools
+window.pwtCleanFileName = function (rawName) {
+    let s = String(rawName || "").trim();
+    if (!s) return "";
+    // Remove common trailing file extension (e.g. .mp3, .wav, .mp4, .png, .jpg, .pdf, .srt, .avif, etc.)
+    s = s.replace(/\.[a-z0-9]{2,5}$/i, "");
+    // Also strip leftover stacked double-extensions like .tar.gz or .mp3.mp4
+    s = s.replace(/\.(mp3|wav|m4a|aac|flac|ogg|opus|wma|mp4|mkv|mov|webm|avi|png|jpe?g|webp|avif|gif|bmp|ico|svg|pdf|srt|vtt)$/i, "");
+    // Replace underscores with spaces and collapse whitespace
+    s = s.replace(/_+/g, " ").replace(/\s+/g, " ").trim();
+    return s || String(rawName || "").trim();
+};
+
 function initToolsPage() {
     normalizeCleanUrl();
     preventClicksAfterTextSelection();
@@ -3337,6 +4119,7 @@ function initToolsPage() {
     initModernSelects();
     initGlobalDropOverlay();
     initPersistentResizeHandles();
+    initGlobalRangeSliders();
     initGlobalKeyboardShortcuts();
     initHeaderScrollBehavior();
     initFloatingScrollButton();
