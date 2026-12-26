@@ -13,6 +13,7 @@
   const abbNextBtn = document.getElementById("abbNextBtn");
   const abbCloseTrackBtn = document.getElementById("abbCloseTrackBtn");
   const abbQueuePanel = document.getElementById("abbQueuePanel");
+  const abbQueueToggleBtn = document.getElementById("abbQueueToggleBtn");
   const abbQueueList = document.getElementById("abbQueueList");
   const abbQueueCount = document.getElementById("abbQueueCount");
   const abbAddMoreBtn = document.getElementById("abbAddMoreBtn");
@@ -620,13 +621,17 @@
     // Immediate visual response: button switches to Play, vinyl slows/stops, tonearm lifts
     updatePlayButton(false);
 
+    // Brief silent flush after reaching 0 so mobile Bluetooth A2DP / compressor buffers drain cleanly
+    const PAUSE_SILENT_FLUSH_MS = 120;
+
     if (useGraph) {
       const now = audioCtx.currentTime;
-      const startGain = Math.max(0.0001, Math.min(1, meta.gainNode.gain.value || 1));
+      const startGain = Math.max(0, Math.min(1, Number.isFinite(meta.gainNode.gain.value) ? meta.gainNode.gain.value : 1));
       try {
         meta.gainNode.gain.cancelScheduledValues(now);
         meta.gainNode.gain.setValueAtTime(startGain, now);
-        meta.gainNode.gain.linearRampToValueAtTime(0.0001, now + PAUSE_FADE_OUT_SEC);
+        meta.gainNode.gain.linearRampToValueAtTime(0, now + PAUSE_FADE_OUT_SEC);
+        meta.gainNode.gain.setValueAtTime(0, now + PAUSE_FADE_OUT_SEC + 0.01);
       } catch {}
     } else {
       const startVol = Math.max(0, Math.min(targetVol, el.volume || targetVol));
@@ -639,6 +644,8 @@
         el.volume = isMuted ? 0 : startVol * eased;
         if (t < 1) {
           st.rafId = requestAnimationFrame(step);
+        } else {
+          el.volume = 0;
         }
       };
       st.rafId = requestAnimationFrame(step);
@@ -647,19 +654,21 @@
     st.timer = setTimeout(() => {
       if (playPauseFadeState !== st) return;
       playPauseFadeState = null;
-      try { el.pause(); } catch {}
-      if (useGraph && meta.gainNode && audioCtx) {
+      if (useGraph && meta && meta.gainNode && audioCtx) {
         try {
           const now = audioCtx.currentTime;
           meta.gainNode.gain.cancelScheduledValues(now);
-          meta.gainNode.gain.setValueAtTime(1, now);
+          meta.gainNode.gain.setValueAtTime(0, now);
         } catch {}
+      } else {
+        el.volume = 0;
       }
-      const liveTarget = isMuted ? 0 : (Number(abbVolume ? abbVolume.value : 0.8) || 0.8);
-      el.muted = isMuted;
-      el.volume = liveTarget;
+      // Pause while held at true digital silence; do NOT snap gain back to 1 here
+      // (snapping gain back immediately after pause causes a 1ms pop/distortion on Bluetooth earbuds).
+      // Gain/volume is smoothly restored when playback resumes in smoothPlay() / play event.
+      try { el.pause(); } catch {}
       if (abbQueue.length > 0) savePlaybackMetaToDb();
-    }, Math.round(PAUSE_FADE_OUT_SEC * 1000) + 30);
+    }, Math.round(PAUSE_FADE_OUT_SEC * 1000) + PAUSE_SILENT_FLUSH_MS);
   }
 
   function cleanupDeckElement(el) {
@@ -2178,6 +2187,30 @@
     });
   }
 
+  // Persistent Playlist & Queue dropdown (stays open/closed across reloads and reopened tabs)
+  const STORAGE_KEY_QUEUE_COLLAPSED = "pwt_audio_bass_queue_collapsed";
+  let queueCollapsed = false;
+  try {
+    queueCollapsed = localStorage.getItem(STORAGE_KEY_QUEUE_COLLAPSED) === "1";
+  } catch {}
+
+  function applyQueueCollapsedUi() {
+    if (abbQueuePanel) abbQueuePanel.classList.toggle("is-collapsed", queueCollapsed);
+    if (abbQueueToggleBtn) {
+      abbQueueToggleBtn.setAttribute("aria-expanded", queueCollapsed ? "false" : "true");
+      abbQueueToggleBtn.setAttribute("title", queueCollapsed ? "Expand playlist" : "Collapse playlist");
+    }
+  }
+
+  if (abbQueueToggleBtn) {
+    abbQueueToggleBtn.addEventListener("click", () => {
+      queueCollapsed = !queueCollapsed;
+      try { localStorage.setItem(STORAGE_KEY_QUEUE_COLLAPSED, queueCollapsed ? "1" : "0"); } catch {}
+      applyQueueCollapsedUi();
+    });
+  }
+  applyQueueCollapsedUi();
+
   // Bass slider lock toggle for mobile & tablet (prevents accidental touch while scrolling)
   const abbBassLockBtn = document.getElementById("abbBassLockBtn");
   const STORAGE_KEY_BASS_LOCKED = "pwt_audio_bass_slider_locked";
@@ -2457,6 +2490,25 @@
     el.addEventListener("play", () => {
       if (el !== abbPreviewAudio) return;
       if (playPauseFadeState && playPauseFadeState.mode === "out" && playPauseFadeState.el === el) return;
+      // If playback resumed externally (e.g. Bluetooth earbud / lock-screen button) after smoothPause(),
+      // smoothly restore deck gain/volume from 0 instead of staying silent or popping.
+      if (!playPauseFadeState && !crossfadeState) {
+        const meta = deckMeta.get(el);
+        const liveTarget = isMuted ? 0 : (Number(abbVolume ? abbVolume.value : 0.8) || 0.8);
+        el.muted = isMuted;
+        el.volume = liveTarget;
+        if (graphReady && audioCtx && meta && meta.gainNode && meta.gainNode.gain.value < 0.99) {
+          try {
+            const now = audioCtx.currentTime;
+            const startG = Math.max(0.0001, Math.min(1, meta.gainNode.gain.value || 0.0001));
+            meta.gainNode.gain.cancelScheduledValues(now);
+            meta.gainNode.gain.setValueAtTime(startG, now);
+            meta.gainNode.gain.linearRampToValueAtTime(1, now + 0.18);
+          } catch {
+            meta.gainNode.gain.value = 1;
+          }
+        }
+      }
       updatePlayButton(true);
     });
 

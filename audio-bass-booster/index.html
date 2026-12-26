@@ -860,6 +860,56 @@
             justify-content: space-between !important;
             gap: 8px !important;
         }
+        /* Collapsible Playlist & Queue dropdown (theme-matched, transparent header trigger) */
+        #abbQueueToggleBtn.abb-queue-toggle {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            width: auto !important;
+            min-width: 0 !important;
+            height: auto !important;
+            min-height: 0 !important;
+            padding: 2px 4px 2px 0 !important;
+            margin: 0 !important;
+            border: none !important;
+            border-radius: 6px !important;
+            background: transparent !important;
+            background-color: transparent !important;
+            background-image: none !important;
+            box-shadow: none !important;
+            color: #F1F1F1 !important;
+            cursor: pointer !important;
+            text-align: left !important;
+            white-space: nowrap !important;
+            transition: opacity 0.15s ease !important;
+        }
+        #abbQueueToggleBtn.abb-queue-toggle:hover {
+            opacity: 0.8 !important;
+            background: transparent !important;
+            border: none !important;
+        }
+        [data-theme="light"] #abbQueueToggleBtn.abb-queue-toggle {
+            color: #0F0F0F !important;
+            background: transparent !important;
+            border: none !important;
+        }
+        #abbQueueToggleBtn .abb-queue-chevron {
+            width: 14px !important;
+            height: 14px !important;
+            flex-shrink: 0 !important;
+            stroke: currentColor !important;
+            transition: transform 0.18s ease !important;
+        }
+        #abbQueuePanel.is-collapsed #abbQueueToggleBtn .abb-queue-chevron {
+            transform: rotate(-90deg) !important;
+        }
+        #abbQueuePanel.is-collapsed .abb-queue-head {
+            margin-bottom: 0 !important;
+        }
+        #abbQueuePanel.is-collapsed #abbQueueList,
+        #abbQueuePanel.is-collapsed .pwt-resize-handle {
+            display: none !important;
+        }
         .abb-queue-actions {
             width: auto !important;
             flex: 0 0 auto !important;
@@ -2051,10 +2101,11 @@
 
             <div id="abbQueuePanel" class="abb-queue-panel">
                 <div class="abb-queue-head">
-                    <span class="abb-queue-title">
-                        Playlist &amp; Queue
+                    <button id="abbQueueToggleBtn" type="button" class="abb-queue-title abb-queue-toggle" aria-expanded="true" aria-controls="abbQueueList" title="Collapse playlist">
+                        <svg class="abb-queue-chevron" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        <span class="abb-queue-title-label">Playlist &amp; Queue</span>
                         <span id="abbQueueCount" class="abb-queue-count">0</span>
-                    </span>
+                    </button>
                     <div class="abb-queue-actions">
                         <button id="abbAddMoreBtn" type="button" class="abb-queue-btn mode-btn">
                             <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -2159,6 +2210,6 @@
 <script src="../tools-menu.js"></script>
 <script src="../theme.js"></script>
 <script src="../media-ffmpeg.js"></script>
-<script src="../audio-bass-booster.js?v=26"></script>
+<script src="../audio-bass-booster.js?v=28"></script>
 </body>
 </html>

@@ -1575,7 +1575,100 @@ function initNavDrawer() {
                 order: 3 !important;
                 margin-top: 0 !important;
             }
+            /* Mobile-only single-icon dark/light theme button left of hamburger menu */
+            .mobile-header-theme-btn {
+                display: none !important;
+            }
             @media (max-width: 640px) {
+                html body .headline-bar .tools-group {
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    gap: 6px !important;
+                }
+                html body .headline-bar .tools-group > #mobileHeaderThemeBtn.mobile-header-theme-btn {
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    width: 38px !important;
+                    height: 42px !important;
+                    min-width: 38px !important;
+                    min-height: 42px !important;
+                    padding: 0 !important;
+                    margin: 0 !important;
+                    border-radius: 10px !important;
+                    border: none !important;
+                    background: transparent !important;
+                    background-color: transparent !important;
+                    background-image: none !important;
+                    color: #F1F1F1 !important;
+                    cursor: pointer !important;
+                    box-shadow: none !important;
+                    flex-shrink: 0 !important;
+                    transition: transform 0.15s ease, opacity 0.15s ease !important;
+                }
+                html body .headline-bar .tools-group > #mobileHeaderThemeBtn.mobile-header-theme-btn:hover {
+                    background: transparent !important;
+                    background-color: transparent !important;
+                    border: none !important;
+                    opacity: 0.78 !important;
+                }
+                html body .headline-bar .tools-group > #mobileHeaderThemeBtn.mobile-header-theme-btn:active {
+                    transform: scale(0.92) !important;
+                }
+                html[data-theme="light"] body .headline-bar .tools-group > #mobileHeaderThemeBtn.mobile-header-theme-btn,
+                body[data-theme="light"] .headline-bar .tools-group > #mobileHeaderThemeBtn.mobile-header-theme-btn {
+                    background: transparent !important;
+                    background-color: transparent !important;
+                    background-image: none !important;
+                    border: none !important;
+                    color: #19191A !important;
+                }
+                html[data-theme="light"] body .headline-bar .tools-group > #mobileHeaderThemeBtn.mobile-header-theme-btn:hover,
+                body[data-theme="light"] .headline-bar .tools-group > #mobileHeaderThemeBtn.mobile-header-theme-btn:hover {
+                    background: transparent !important;
+                    background-color: transparent !important;
+                    border: none !important;
+                }
+                #mobileHeaderThemeBtn svg {
+                    width: 20px !important;
+                    height: 20px !important;
+                    stroke: currentColor !important;
+                    display: block;
+                }
+                #mobileHeaderThemeBtn .mht-moon {
+                    display: none !important;
+                }
+                #mobileHeaderThemeBtn .mht-sun {
+                    display: block !important;
+                }
+                html[data-theme="light"] #mobileHeaderThemeBtn .mht-sun,
+                body[data-theme="light"] #mobileHeaderThemeBtn .mht-sun {
+                    display: none !important;
+                }
+                html[data-theme="light"] #mobileHeaderThemeBtn .mht-moon,
+                body[data-theme="light"] #mobileHeaderThemeBtn .mht-moon {
+                    display: block !important;
+                }
+                /* Keep Menu drawer close button a crisp square on mobile */
+                html body .nav-drawer-close {
+                    width: 36px !important;
+                    height: 36px !important;
+                    min-width: 36px !important;
+                    min-height: 36px !important;
+                    max-width: 36px !important;
+                    max-height: 36px !important;
+                    padding: 0 !important;
+                    aspect-ratio: 1 / 1 !important;
+                    border-radius: 9px !important;
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    flex-shrink: 0 !important;
+                }
+                /* Move Appearance row out of side menu on mobile only */
+                .nav-drawer-item--appearance {
+                    display: none !important;
+                }
                 .nav-drawer-section--legal {
                     text-align: center !important;
                 }
@@ -1651,7 +1744,7 @@ function initNavDrawer() {
 
     // Theme Item
     const themeItem = document.createElement("div");
-    themeItem.className = "nav-drawer-item";
+    themeItem.className = "nav-drawer-item nav-drawer-item--appearance";
 
     const themeLabel = document.createElement("span");
     themeLabel.className = "nav-drawer-item-label";
@@ -1800,7 +1893,21 @@ function initNavDrawer() {
         langSlot.appendChild(existingLangWrap);
     }
 
-    // Now place the 3-line hamburger trigger button into headerTools
+    // Mobile-only single-icon theme button (placed left of hamburger menu)
+    const mobileThemeBtn = document.createElement("button");
+    mobileThemeBtn.id = "mobileHeaderThemeBtn";
+    mobileThemeBtn.type = "button";
+    mobileThemeBtn.className = "mobile-header-theme-btn";
+    mobileThemeBtn.setAttribute("data-theme-toggle", "");
+    const initDark = (document.documentElement.getAttribute("data-theme") || "dark") !== "light";
+    mobileThemeBtn.classList.toggle("is-dark", initDark);
+    mobileThemeBtn.setAttribute("aria-label", initDark ? "Switch to light mode" : "Switch to dark mode");
+    mobileThemeBtn.innerHTML =
+        '<svg class="mht-icon mht-sun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>' +
+        '<svg class="mht-icon mht-moon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+
+    // Place mobile single-icon theme button left of the 3-line hamburger trigger button
+    headerTools.appendChild(mobileThemeBtn);
     headerTools.appendChild(triggerBtn);
 
     function openDrawer() {
