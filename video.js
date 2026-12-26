@@ -1,5 +1,7 @@
 ﻿const fileInput = document.getElementById("videoPlayerFile");
 const closeBtn = document.getElementById("vpCloseBtn");
+const settingsBtn = document.getElementById("vpSettingsBtn");
+const settingsPopover = document.getElementById("vpSettingsPopover");
 const videoTitleEl = document.getElementById("vpVideoTitle");
 const ambientBtn = document.getElementById("vpAmbientBtn");
 const ambientCanvas = document.getElementById("vpAmbientCanvas");
@@ -169,7 +171,7 @@ function attachVttCaptionTrack(vttText, { name = "Subtitles", lang = "", enable 
     const track = document.createElement("track");
     track.kind = "subtitles";
     track.label = name || `Caption ${captionCounter + 1}`;
-    track.srclang = lang || (captionLangSelect ? captionLangSelect.value : "en");
+    track.srclang = lang || "en";
     track.src = URL.createObjectURL(blob);
     track.default = Boolean(enable);
     video.appendChild(track);
@@ -238,7 +240,7 @@ async function extractEmbeddedSubtitlesIfPresent(file, token) {
         if (token !== vpSubExtractToken) return;
         const attached = attachVttCaptionTrack(vttText, {
             name: "Embedded Subtitles",
-            lang: (captionLangSelect && captionLangSelect.value) ? captionLangSelect.value : "en",
+            lang: "",
             enable: vpCaptionEnabledPref !== false,
             persist: true
         });
@@ -404,6 +406,7 @@ let graphReady = false;
 let captionCounter = 0;
 let firstInteractionScanDone = false;
 let activeCaptionTrack = -1;
+let vpSyncingCaptionSelect = false;
 
 function setStatus(text, mode = "loading") {
     statusEl.textContent = text;
@@ -735,10 +738,80 @@ async function scanOutputs(options = {}) {
     }
 }
 
+function getCaptionTrackLabel(track, idx) {
+    const raw = String((track && track.label) || "").trim();
+    if (raw) {
+        // Clean DownSub / YouTube-style filenames like:
+        // "[Hindi (auto-generated)] Shararat - 8K Video... [DownSub.com].srt" -> "Hindi (auto)"
+        const bracketMatch = raw.match(/^\s*\[([^\]()]+?)(?:\s*\((auto-generated|auto)\))?\]/i);
+        if (bracketMatch && bracketMatch[1]) {
+            const langName = bracketMatch[1].trim();
+            const isAuto = Boolean(bracketMatch[2]);
+            if (langName && langName.length <= 28 && !/^downsub/i.test(langName)) {
+                return isAuto ? `${langName} (auto)` : langName;
+            }
+        }
+        let cleaned = window.pwtCleanFileName ? window.pwtCleanFileName(raw) : raw.replace(/\.[a-z0-9]{2,5}$/i, "");
+        cleaned = cleaned.replace(/\s*\[DownSub\.com\]\s*/ig, " ").replace(/\s+/g, " ").trim();
+        if (cleaned) return cleaned;
+    }
+    const lang = String((track && track.language) || "").trim();
+    if (lang) return lang.toUpperCase();
+    return `Caption ${idx + 1}`;
+}
+
+function syncCaptionSelectValue() {
+    if (!captionLangSelect) return;
+    const tracks = Array.from(video.textTracks || []);
+    vpSyncingCaptionSelect = true;
+    try {
+        if (!tracks.length) {
+            captionLangSelect.value = "none";
+            captionLangSelect.disabled = true;
+        } else {
+            const showing = tracks.findIndex((t) => t.mode === "showing");
+            captionLangSelect.disabled = false;
+            captionLangSelect.value = showing >= 0 ? String(showing) : "off";
+        }
+        syncCustomSelectVisual(captionLangSelect);
+    } finally {
+        vpSyncingCaptionSelect = false;
+    }
+}
+
 function refreshCaptionSelector() {
     const tracks = Array.from(video.textTracks || []);
+    if (captionLangSelect) {
+        vpSyncingCaptionSelect = true;
+        try {
+            captionLangSelect.innerHTML = "";
+            if (!tracks.length) {
+                const noneOpt = document.createElement("option");
+                noneOpt.value = "none";
+                noneOpt.textContent = "None";
+                captionLangSelect.appendChild(noneOpt);
+                captionLangSelect.value = "none";
+                captionLangSelect.disabled = true;
+            } else {
+                const offOpt = document.createElement("option");
+                offOpt.value = "off";
+                offOpt.textContent = "Off";
+                captionLangSelect.appendChild(offOpt);
+                tracks.forEach((t, i) => {
+                    const opt = document.createElement("option");
+                    opt.value = String(i);
+                    opt.textContent = getCaptionTrackLabel(t, i);
+                    captionLangSelect.appendChild(opt);
+                });
+                captionLangSelect.disabled = false;
+            }
+        } finally {
+            vpSyncingCaptionSelect = false;
+        }
+    }
     if (!tracks.length) {
         activeCaptionTrack = -1;
+        syncCaptionSelectValue();
         syncCaptionToggleButton();
         return;
     }
@@ -748,6 +821,7 @@ function refreshCaptionSelector() {
     } else if (activeCaptionTrack < 0 || activeCaptionTrack >= tracks.length) {
         activeCaptionTrack = 0;
     }
+    syncCaptionSelectValue();
     syncCaptionToggleButton();
 }
 
@@ -756,17 +830,20 @@ function applyCaptionSelection(value) {
     tracks.forEach((t) => {
         t.mode = "disabled";
     });
-    if (value === "off") {
+    if (value === "off" || value === "none") {
+        syncCaptionSelectValue();
         syncCaptionToggleButton();
         return;
     }
     const idx = Number(value);
     if (!Number.isFinite(idx) || !tracks[idx]) {
+        syncCaptionSelectValue();
         syncCaptionToggleButton();
         return;
     }
     tracks[idx].mode = "showing";
     activeCaptionTrack = idx;
+    syncCaptionSelectValue();
     syncCaptionToggleButton();
 }
 
@@ -800,6 +877,7 @@ function enableDefaultCaptionIfAvailable() {
     if (vpCaptionEnabledPref === false) {
         tracks.forEach((t) => { t.mode = "disabled"; });
         if (activeCaptionTrack < 0 || activeCaptionTrack >= tracks.length) activeCaptionTrack = 0;
+        syncCaptionSelectValue();
         syncCaptionToggleButton();
         return;
     }
@@ -809,6 +887,7 @@ function enableDefaultCaptionIfAvailable() {
         t.mode = i === target ? "showing" : "disabled";
     });
     activeCaptionTrack = target;
+    syncCaptionSelectValue();
     syncCaptionToggleButton();
 }
 
@@ -1303,6 +1382,90 @@ async function applyDualOutput() {
     }
 }
 
+function isOpaqueVideoName(name) {
+    const s = String(name || "").trim();
+    if (!s) return true;
+    return /^\d{5,}$/.test(s) || /^(video|media|file|untitled)$/i.test(s);
+}
+
+function sanitizeTitleCandidate(raw) {
+    const cleaned = String(raw || "")
+        .replace(/[\u0000-\u001F\u007F]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    if (!cleaned || cleaned.length < 2 || cleaned.length > 220) return "";
+    if (/^\d{5,}$/.test(cleaned)) return "";
+    // Reject strings with excessive replacement characters (binary false positive)
+    const badChars = (cleaned.match(/\uFFFD/g) || []).length;
+    if (badChars > 0) return "";
+    return cleaned;
+}
+
+function findMp4TitleInBytes(bytes) {
+    // Look for iTunes metadata atom: ©nam -> data -> UTF-8 string
+    for (let i = 0; i + 24 < bytes.length; i++) {
+        if (bytes[i] === 0xA9 && bytes[i + 1] === 0x6E && bytes[i + 2] === 0x61 && bytes[i + 3] === 0x6D) {
+            // Check data child atom at offset +8 (typical: [size][data][typeFlag][locale][text])
+            const d = i + 8;
+            if (d + 16 <= bytes.length &&
+                bytes[d] === 0x64 && bytes[d + 1] === 0x61 && bytes[d + 2] === 0x74 && bytes[d + 3] === 0x61) {
+                const atomSize = (
+                    ((bytes[d - 4] << 24) >>> 0) +
+                    (bytes[d - 3] << 16) +
+                    (bytes[d - 2] << 8) +
+                    bytes[d - 1]
+                );
+                const textStart = d + 12;
+                const textLen = atomSize - 16;
+                if (textLen >= 2 && textLen <= 220 && textStart + textLen <= bytes.length) {
+                    const text = new TextDecoder("utf-8", { fatal: false }).decode(bytes.subarray(textStart, textStart + textLen));
+                    const ok = sanitizeTitleCandidate(text);
+                    if (ok) return ok;
+                }
+            }
+        }
+    }
+    return "";
+}
+
+function findMkvTitleInBytes(bytes) {
+    // Matroska Segment Info Title element ID: 0x7BA9 followed by 1-byte VINT length
+    for (let i = 0; i + 5 < bytes.length; i++) {
+        if (bytes[i] === 0x7B && bytes[i + 1] === 0xA9) {
+            const vint = bytes[i + 2];
+            if (vint >= 0x82 && vint <= 0xF8) {
+                const len = vint & 0x7F;
+                const start = i + 3;
+                if (len >= 2 && len <= 120 && start + len <= bytes.length) {
+                    const text = new TextDecoder("utf-8", { fatal: false }).decode(bytes.subarray(start, start + len));
+                    const ok = sanitizeTitleCandidate(text);
+                    if (ok) return ok;
+                }
+            }
+        }
+    }
+    return "";
+}
+
+async function extractEmbeddedVideoTitle(file) {
+    if (!file || typeof file.slice !== "function" || !file.size) return "";
+    const CHUNK = 2 * 1024 * 1024;
+    const ranges = file.size <= CHUNK * 2
+        ? [[0, file.size]]
+        : [[0, CHUNK], [file.size - CHUNK, file.size]];
+    for (const [start, end] of ranges) {
+        try {
+            const buf = await file.slice(start, end).arrayBuffer();
+            const bytes = new Uint8Array(buf);
+            const mp4 = findMp4TitleInBytes(bytes);
+            if (mp4) return mp4;
+            const mkv = findMkvTitleInBytes(bytes);
+            if (mkv) return mkv;
+        } catch (_) {}
+    }
+    return "";
+}
+
 async function loadVideo(file, options = {}) {
     const isRestore = Boolean(options.isRestore);
     if (!file || (file.type && !file.type.startsWith("video/") && !/\.(mp4|webm|mov|mkv|m4v|avi|ogg|ogv)$/i.test(file.name || ""))) {
@@ -1367,9 +1530,12 @@ async function loadVideo(file, options = {}) {
     syncTime();
     syncButtons();
     const cleanName = window.pwtCleanFileName ? window.pwtCleanFileName(vpCurrentFileName) : String(vpCurrentFileName || "").replace(/\.[a-z0-9]{2,5}$/i, "");
+    const savedDisplayTitle = typeof options.displayTitle === "string" ? sanitizeTitleCandidate(options.displayTitle) : "";
+    const opaqueName = isOpaqueVideoName(cleanName);
+    const initialTitle = savedDisplayTitle || (opaqueName ? "Local Video" : cleanName);
     if (videoTitleEl) {
-        videoTitleEl.textContent = cleanName;
-        videoTitleEl.title = cleanName;
+        videoTitleEl.textContent = initialTitle;
+        videoTitleEl.title = initialTitle;
     }
     setStatus("");
 
@@ -1377,6 +1543,7 @@ async function loadVideo(file, options = {}) {
         void idbPut("video", {
             blob: file,
             name: file.name || "video",
+            displayTitle: initialTitle !== "Local Video" ? initialTitle : "",
             type: file.type || "video/mp4",
             size: file.size || 0,
             lastModified: file.lastModified || Date.now()
@@ -1392,6 +1559,26 @@ async function loadVideo(file, options = {}) {
         // Automatically detect & extract embedded subtitle track (CC defaults ON)
         void extractEmbeddedSubtitlesIfPresent(file, myExtractToken);
     }
+
+    // Android photo/media picker reports numeric IDs like "1001297988" as file.name.
+    // Check embedded MP4/MKV metadata title so the real title displays when available.
+    if (opaqueName && !savedDisplayTitle) {
+        void extractEmbeddedVideoTitle(file).then((embeddedTitle) => {
+            if (!embeddedTitle || myExtractToken !== vpSubExtractToken) return;
+            if (videoTitleEl) {
+                videoTitleEl.textContent = embeddedTitle;
+                videoTitleEl.title = embeddedTitle;
+            }
+            void idbPut("video", {
+                blob: file,
+                name: file.name || "video",
+                displayTitle: embeddedTitle,
+                type: file.type || "video/mp4",
+                size: file.size || 0,
+                lastModified: file.lastModified || Date.now()
+            });
+        });
+    }
 }
 
 function isTypingTarget(target) {
@@ -1402,6 +1589,7 @@ function isTypingTarget(target) {
 
 if (closeBtn) {
     closeBtn.addEventListener("click", () => {
+        if (typeof closeVpSettingsPopover === "function") closeVpSettingsPopover();
         vpSubExtractToken += 1;
         vpRestoreCancelled = true;
         vpPendingResumeTime = 0;
@@ -1423,6 +1611,7 @@ if (closeBtn) {
         });
         captionCounter = 0;
         activeCaptionTrack = -1;
+        refreshCaptionSelector();
         video.removeAttribute("src");
         video.load();
         clearAmbientCanvas();
@@ -1479,7 +1668,7 @@ dropZone.addEventListener("drop", async (e) => {
             const vttText = await convertCaptionFileToVtt(subFile);
             attachVttCaptionTrack(vttText, {
                 name: subFile.name,
-                lang: (captionLangSelect && captionLangSelect.value) ? captionLangSelect.value : "en",
+                lang: "",
                 enable: vpCaptionEnabledPref !== false,
                 persist: true
             });
@@ -1540,7 +1729,18 @@ speed.addEventListener("change", () => {
 
 if (captionLangSelect) {
     captionLangSelect.addEventListener("change", () => {
-        writeVpSettings({ captionLang: captionLangSelect.value || "en" });
+        if (vpSyncingCaptionSelect) return;
+        const val = captionLangSelect.value;
+        if (!val || val === "none") return;
+        if (val === "off") {
+            applyCaptionSelection("off");
+            vpCaptionEnabledPref = false;
+            writeVpSettings({ captionEnabled: false });
+        } else {
+            applyCaptionSelection(val);
+            vpCaptionEnabledPref = true;
+            writeVpSettings({ captionEnabled: true });
+        }
     });
 }
 
@@ -1581,11 +1781,11 @@ if (loadCaptionBtn && captionFileInput) {
             const vttText = await convertCaptionFileToVtt(file);
             attachVttCaptionTrack(vttText, {
                 name: file.name || `Caption ${captionCounter + 1}`,
-                lang: (captionLangSelect && captionLangSelect.value) ? captionLangSelect.value : "en",
+                lang: "",
                 enable: true,
                 persist: true
             });
-            writeVpSettings({ captionLang: (captionLangSelect && captionLangSelect.value) ? captionLangSelect.value : "en", captionEnabled: true });
+            writeVpSettings({ captionEnabled: true });
             vpCaptionEnabledPref = true;
             setStatus("");
         } catch (error) {
@@ -1788,8 +1988,77 @@ setStatus("");
 setRangeProgress(seek);
 applyStoredVpSettings();
 syncCustomSelectVisual(speed);
-syncCustomSelectVisual(captionLangSelect);
+refreshCaptionSelector();
 if (bass) setRangeProgress(bass);
+
+// ==================== Settings Gear Popover ====================
+function positionVpSettingsPopover() {
+    if (!settingsBtn || !settingsPopover || settingsPopover.hidden) return;
+    const rect = settingsBtn.getBoundingClientRect();
+    const controlsEl = document.querySelector(".player-controls");
+    const anchorTop = controlsEl ? Math.min(rect.top, controlsEl.getBoundingClientRect().top) : rect.top;
+    const vw = window.innerWidth || document.documentElement.clientWidth;
+    const vh = window.innerHeight || document.documentElement.clientHeight;
+    const popW = Math.min(200, vw - 16);
+    settingsPopover.style.width = `${popW}px`;
+    const popH = settingsPopover.offsetHeight || 190;
+    let left = controlsEl ? controlsEl.getBoundingClientRect().right - popW : rect.right - popW;
+    if (left < 8) left = 8;
+    if (left + popW > vw - 8) left = Math.max(8, vw - popW - 8);
+    settingsPopover.style.left = `${Math.round(left)}px`;
+    const spaceAbove = anchorTop - 10;
+    if (spaceAbove >= popH || spaceAbove >= vh - rect.bottom - 10) {
+        settingsPopover.style.bottom = `${Math.round(vh - anchorTop + 8)}px`;
+        settingsPopover.style.top = "auto";
+    } else {
+        settingsPopover.style.top = `${Math.round(rect.bottom + 8)}px`;
+        settingsPopover.style.bottom = "auto";
+    }
+}
+
+function closeVpSettingsPopover() {
+    if (!settingsPopover || !settingsBtn) return;
+    settingsPopover.hidden = true;
+    settingsBtn.classList.remove("is-open");
+    settingsBtn.setAttribute("aria-expanded", "false");
+}
+
+function toggleVpSettingsPopover() {
+    if (!settingsPopover || !settingsBtn) return;
+    if (settingsPopover.hidden) {
+        settingsPopover.hidden = false;
+        settingsBtn.classList.add("is-open");
+        settingsBtn.setAttribute("aria-expanded", "true");
+        positionVpSettingsPopover();
+    } else {
+        closeVpSettingsPopover();
+    }
+}
+
+if (settingsBtn && settingsPopover) {
+    settingsBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleVpSettingsPopover();
+    });
+    settingsPopover.addEventListener("click", (e) => {
+        e.stopPropagation();
+    });
+    document.addEventListener("click", (e) => {
+        if (settingsPopover.hidden) return;
+        const target = e.target;
+        if (target && (settingsPopover.contains(target) || settingsBtn.contains(target) || (target.closest && target.closest(".pwt-select-menu")))) {
+            return;
+        }
+        closeVpSettingsPopover();
+    });
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !settingsPopover.hidden && !document.querySelector(".pwt-select-menu.is-open")) {
+            closeVpSettingsPopover();
+        }
+    });
+    window.addEventListener("resize", positionVpSettingsPopover);
+    window.addEventListener("scroll", positionVpSettingsPopover, true);
+}
 
 // ==================== Video Player Keyboard Shortcuts & Hover Tooltips ====================
 window.__pwtExtraShortcuts = [
@@ -1841,7 +2110,8 @@ void (async () => {
         });
     await loadVideo(restoredFile, {
         isRestore: true,
-        resumeTime: Number(savedSettings.currentTime) || 0
+        resumeTime: Number(savedSettings.currentTime) || 0,
+        displayTitle: savedVideo.displayTitle || ""
     });
     const savedCap = await idbGet("caption");
     if (vpRestoreCancelled) return;
@@ -1853,7 +2123,7 @@ void (async () => {
     try {
         attachVttCaptionTrack(savedCap.vttText, {
             name: savedCap.name || `Caption ${captionCounter + 1}`,
-            lang: savedCap.lang || (captionLangSelect ? captionLangSelect.value : "en"),
+            lang: savedCap.lang || "",
             enable: vpCaptionEnabledPref !== false,
             persist: false
         });

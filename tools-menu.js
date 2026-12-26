@@ -2675,11 +2675,18 @@ function initModernSelects() {
         }
     }
 
-    // Prevent closed custom select menus from inflating document scrollHeight below FAQ
+    // Prevent closed custom select menus from inflating document scrollHeight below FAQ,
+    // and ensure long option labels truncate cleanly with checkmark always visible.
     if (!document.getElementById("pwt-select-scroll-fix")) {
         const pst = document.createElement("style");
         pst.id = "pwt-select-scroll-fix";
-        pst.textContent = `.pwt-select-menu:not(.is-open) { display: none !important; }`;
+        pst.textContent = [
+            `.pwt-select-menu:not(.is-open) { display: none !important; }`,
+            `.pwt-select-menu { box-sizing: border-box !important; overflow-x: hidden !important; }`,
+            `.pwt-select-option { width: 100% !important; max-width: 100% !important; min-width: 0 !important; box-sizing: border-box !important; overflow: hidden !important; }`,
+            `.pwt-select-option-text { flex: 1 1 auto !important; min-width: 0 !important; overflow: hidden !important; text-overflow: ellipsis !important; white-space: nowrap !important; }`,
+            `.pwt-select-check { flex: 0 0 14px !important; }`,
+        ].join("\n");
         document.head.appendChild(pst);
     }
 
@@ -2803,8 +2810,8 @@ function initModernSelects() {
             }
             closeOpenMenu(false);
             rebuildOptions();
-            positionMenu(trigger, menu);
             menu.classList.add("is-open");
+            positionMenu(trigger, menu);
             menu.setAttribute("aria-hidden", "false");
             trigger.classList.add("is-open");
             trigger.setAttribute("aria-expanded", "true");

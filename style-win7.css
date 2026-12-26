@@ -6756,6 +6756,10 @@ html {
 
 .pwt-select-option {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    overflow: hidden;
     padding: 9px 11px !important;
     border-radius: 8px !important;
     background: transparent !important;
