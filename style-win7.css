@@ -6729,6 +6729,10 @@ html {
     transform: translateY(0) scale(1);
 }
 
+.pwt-select-menu:not(.is-open) {
+    display: none !important;
+}
+
 .pwt-select-menu::-webkit-scrollbar {
     width: 6px;
 }
@@ -6928,6 +6932,13 @@ html {
     padding: 14px 18px 18px;
     display: grid;
     gap: 10px;
+}
+
+.faq-accordion:not([open]) > .faq-list {
+    display: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    height: 0 !important;
 }
 
 .faq-item > summary {

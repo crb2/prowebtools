@@ -1148,12 +1148,58 @@ function buildGlobalFaq() {
         </details>
     `;
 
+    // Ensure closed FAQ accordion never leaves phantom spacing or stale scroll area on mobile
+    if (!document.getElementById("pwt-faq-mobile-spacing-fix")) {
+        const fst = document.createElement("style");
+        fst.id = "pwt-faq-mobile-spacing-fix";
+        fst.textContent = `
+            .faq-accordion:not([open]) > .faq-list {
+                display: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                height: 0 !important;
+            }
+            .faq-accordion:not([open]) > .faq-accordion-summary {
+                border-bottom: 0 !important;
+            }
+            @media (max-width: 640px) {
+                body:not(.home-page),
+                body:not(.home-page) main.app {
+                    height: auto !important;
+                    min-height: 0 !important;
+                }
+                .faq-section.faq-section--collapsible {
+                    margin-top: 12px !important;
+                    margin-bottom: 14px !important;
+                }
+                .faq-section.faq-section--collapsible:has(.faq-accordion:not([open])) {
+                    margin-top: 10px !important;
+                    margin-bottom: 10px !important;
+                }
+                .faq-accordion:not([open]) > .faq-accordion-summary {
+                    padding: 12px 14px !important;
+                }
+            }
+        `;
+        document.head.appendChild(fst);
+    }
+
     // Wire outer FAQ dropdown persistence
     const accordion = faq.querySelector(".faq-accordion");
     if (accordion) {
         accordion.addEventListener("toggle", () => {
             savedState.sectionOpen = accordion.open;
             persistFaqState();
+            // Recalculate floating scroll button & clamp scroll when closing FAQ on mobile
+            requestAnimationFrame(() => {
+                if (!accordion.open) {
+                    const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+                    if ((window.pageYOffset || document.documentElement.scrollTop) > maxScroll) {
+                        window.scrollTo(0, maxScroll);
+                    }
+                }
+                window.dispatchEvent(new Event("resize"));
+            });
         });
     }
 
@@ -1369,6 +1415,47 @@ function initFloatingScrollButton() {
     btn.className = "floating-scroll-btn hidden";
     btn.setAttribute("aria-label", "Scroll page");
     btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>';
+
+    if (!document.getElementById("pwt-scroll-btn-circle-fix")) {
+        const sst = document.createElement("style");
+        sst.id = "pwt-scroll-btn-circle-fix";
+        sst.textContent = `
+            @media (max-width: 1024px) {
+                .floating-scroll-btn {
+                    width: 42px !important;
+                    height: 42px !important;
+                    min-width: 42px !important;
+                    min-height: 42px !important;
+                    max-width: 42px !important;
+                    max-height: 42px !important;
+                    padding: 0 !important;
+                    border-radius: 50% !important;
+                    aspect-ratio: 1 / 1 !important;
+                    display: inline-flex !important;
+                    align-items: center !important;
+                    justify-content: center !important;
+                    box-sizing: border-box !important;
+                }
+            }
+            @media (max-width: 640px) {
+                .floating-scroll-btn {
+                    width: 38px !important;
+                    height: 38px !important;
+                    min-width: 38px !important;
+                    min-height: 38px !important;
+                    max-width: 38px !important;
+                    max-height: 38px !important;
+                    right: 10px !important;
+                    bottom: 12px !important;
+                }
+                .floating-scroll-btn svg {
+                    width: 17px !important;
+                    height: 17px !important;
+                }
+            }
+        `;
+        document.head.appendChild(sst);
+    }
 
     document.body.appendChild(btn);
 
@@ -1733,6 +1820,14 @@ function initModernSelects() {
             menu.style.bottom = "auto";
             menu.style.top = `${Math.round(rect.bottom + gap)}px`;
         }
+    }
+
+    // Prevent closed custom select menus from inflating document scrollHeight below FAQ
+    if (!document.getElementById("pwt-select-scroll-fix")) {
+        const pst = document.createElement("style");
+        pst.id = "pwt-select-scroll-fix";
+        pst.textContent = `.pwt-select-menu:not(.is-open) { display: none !important; }`;
+        document.head.appendChild(pst);
     }
 
     function enhanceSelect(select) {
