@@ -935,6 +935,105 @@
             .abb-vol-wrap {
                 display: none !important;
             }
+            /* Slightly taller, easier-to-grab sliders on mobile & tablet only */
+            #abbBass, #abbSeek,
+            input[type="range"]#abbBass,
+            input[type="range"]#abbSeek {
+                height: 28px !important;
+            }
+            #abbBass::-webkit-slider-runnable-track,
+            #abbSeek::-webkit-slider-runnable-track {
+                height: 10px !important;
+            }
+            #abbBass::-webkit-slider-thumb,
+            #abbSeek::-webkit-slider-thumb {
+                width: 20px !important;
+                height: 20px !important;
+                margin-top: -6px !important;
+            }
+            #abbBass::-moz-range-track,
+            #abbSeek::-moz-range-track,
+            #abbBass::-moz-range-progress,
+            #abbSeek::-moz-range-progress {
+                height: 10px !important;
+            }
+            #abbBass::-moz-range-thumb,
+            #abbSeek::-moz-range-thumb {
+                width: 20px !important;
+                height: 20px !important;
+            }
+        }
+        /* Slightly larger inner circular song poster on desktop */
+        .abb-vinyl-wrap {
+            position: relative !important;
+            overflow: visible !important;
+            margin-top: 12px !important;
+            cursor: pointer !important;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            transition: transform 0.14s ease;
+        }
+        .abb-vinyl-wrap:active {
+            transform: scale(0.975);
+        }
+        .abb-vinyl-label {
+            width: 70px !important;
+            height: 70px !important;
+        }
+
+        /* Upper-side animated turntable tonearm (scales cleanly on all devices) */
+        .abb-tonearm {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            overflow: visible;
+            pointer-events: none;
+            z-index: 4;
+        }
+        .abb-tonearm-pivot-base {
+            position: static;
+        }
+        .abb-tonearm-arm {
+            transform-box: view-box;
+            transform-origin: 88px 8px;
+            transform: rotate(22deg);
+            transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+        .abb-vinyl-wrap.is-playing .abb-tonearm-arm,
+        .abb-vinyl-wrap:has(.abb-vinyl-disc.is-spinning) .abb-tonearm-arm {
+            transform: rotate(0deg);
+            animation: abbTonearmSway 6.5s ease-in-out 0.95s infinite alternate;
+        }
+        @keyframes abbTonearmSway {
+            0% { transform: rotate(0.5deg); }
+            50% { transform: rotate(-2.8deg); }
+            100% { transform: rotate(-4.5deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .abb-vinyl-wrap.is-playing .abb-tonearm-arm,
+            .abb-vinyl-wrap:has(.abb-vinyl-disc.is-spinning) .abb-tonearm-arm {
+                animation: none !important;
+                transform: rotate(-1.5deg);
+            }
+        }
+        [data-theme="light"] .abb-tonearm .ta-pivot-outer {
+            fill: #2A2A2A;
+            stroke: #666666;
+        }
+        [data-theme="light"] .abb-tonearm .ta-rod {
+            stroke: #2A2A2A;
+        }
+        [data-theme="light"] .abb-tonearm .ta-rod-shine {
+            stroke: #A3A3A3;
+        }
+        [data-theme="light"] .abb-tonearm .ta-head {
+            fill: #1A1A1A;
+            stroke: #4A4A4A;
+        }
+        [data-theme="light"] .abb-tonearm .ta-stylus {
+            fill: #0F0F0F;
         }
         @media (min-width: 641px) and (max-width: 1024px) {
             .abb-vinyl-wrap,
@@ -944,8 +1043,8 @@
                 flex: 0 0 196px !important;
             }
             .abb-vinyl-label {
-                width: 96px !important;
-                height: 96px !important;
+                width: 122px !important;
+                height: 122px !important;
             }
         }
 
@@ -1021,8 +1120,37 @@
                 flex: 0 0 min(248px, 74vw) !important;
             }
             .abb-vinyl-label {
-                width: min(122px, 36vw) !important;
-                height: min(122px, 36vw) !important;
+                width: min(156px, 46vw) !important;
+                height: min(156px, 46vw) !important;
+            }
+            /* Mobile-only classic vinyl center collar & spindle hole (shown over song poster) */
+            .abb-vinyl-label:has(.abb-vinyl-poster:not(.hidden))::before {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                width: 28px;
+                height: 28px;
+                border-radius: 50%;
+                background: radial-gradient(circle at 35% 30%, #F4F4F4 0%, #DFDFDF 68%, #C4C4C4 100%);
+                border: 1px solid rgba(0, 0, 0, 0.28);
+                z-index: 3;
+                pointer-events: none;
+            }
+            .abb-vinyl-label:has(.abb-vinyl-poster:not(.hidden))::after {
+                content: "";
+                position: absolute;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+                width: 6px;
+                height: 6px;
+                border-radius: 50%;
+                background: #0F0F0F;
+                border: 1px solid rgba(255, 255, 255, 0.25);
+                z-index: 4;
+                pointer-events: none;
             }
             .abb-player-main {
                 display: flex !important;
@@ -1228,14 +1356,14 @@
                 height: 16px !important;
             }
             .abb-preset-row {
-                gap: 6px !important;
+                gap: 7px !important;
             }
             .abb-preset-btn {
                 flex: 0 0 auto !important;
-                min-height: 30px !important;
-                height: 30px !important;
-                padding: 0 10px !important;
-                font-size: 0.74rem !important;
+                min-height: 34px !important;
+                height: 34px !important;
+                padding: 0 13px !important;
+                font-size: 0.79rem !important;
                 font-weight: 600 !important;
                 line-height: 1 !important;
                 white-space: nowrap !important;
@@ -1313,7 +1441,7 @@
             <div id="abbYtAudioHost" style="display:none;" aria-hidden="true"></div>
             
             <div class="abb-player-body">
-                <div id="abbVinylWrap" class="abb-vinyl-wrap" aria-hidden="true">
+                <div id="abbVinylWrap" class="abb-vinyl-wrap" role="button" tabindex="0" aria-label="Play or pause song">
                     <div id="abbVinylDisc" class="abb-vinyl-disc">
                         <div class="abb-vinyl-grooves"></div>
                         <div class="abb-vinyl-label">
@@ -1323,6 +1451,27 @@
                             </span>
                         </div>
                     </div>
+                    <svg class="abb-tonearm" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <!-- Fixed pivot gimbal mount at upper-right above disk -->
+                        <circle class="ta-pivot-outer" cx="88" cy="8" r="7.5" fill="#1F1F1F" stroke="#525252" stroke-width="1.4"/>
+                        <circle cx="88" cy="8" r="4.2" fill="#2E2E2E" stroke="#7A7A7A" stroke-width="0.9"/>
+                        <!-- Animated pivoting tonearm sweeping across upper vinyl grooves -->
+                        <g class="abb-tonearm-arm">
+                            <!-- Counterweight tail -->
+                            <rect x="91" y="5.1" width="6.5" height="5.8" rx="1.6" fill="#2B2B2B" stroke="#6B6B6B" stroke-width="0.9"/>
+                            <!-- Tonearm metallic tube (slight classic S-bend) -->
+                            <path class="ta-rod" d="M 88 8 L 62 9.2 L 50 11.8" stroke="#CFCFCF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path class="ta-rod-shine" d="M 87.5 7.2 L 62 8.4 L 50.5 10.9" stroke="#F5F5F5" stroke-width="0.85" stroke-linecap="round" opacity="0.85"/>
+                            <!-- Headshell & cartridge -->
+                            <g transform="translate(49.5, 12) rotate(-12)">
+                                <rect class="ta-head" x="-8.5" y="-2.7" width="9.8" height="5.4" rx="1.4" fill="#1A1A1A" stroke="#8C8C8C" stroke-width="0.9"/>
+                                <line x1="-6.8" y1="0" x2="-1.2" y2="0" stroke="#F1F1F1" stroke-width="0.9" stroke-linecap="round"/>
+                                <circle class="ta-stylus" cx="-7.5" cy="1.8" r="1.15" fill="#F1F1F1"/>
+                            </g>
+                            <!-- Pivot center cap -->
+                            <circle cx="88" cy="8" r="2.1" fill="#F1F1F1"/>
+                        </g>
+                    </svg>
                 </div>
                 <div class="abb-player-main">
                     <div class="abb-controls-row">
@@ -1425,7 +1574,6 @@
         </div>
 
         <p id="abbStatus" class="status" aria-live="polite">Load an audio file to start.</p>
-        <p id="abbMeta" class="note"></p>
     </section>
 
     <section class="faq-section">
@@ -1462,6 +1610,6 @@
 <script src="../tools-menu.js"></script>
 <script src="../theme.js"></script>
 <script src="../media-ffmpeg.js"></script>
-<script src="../audio-bass-booster.js?v=18"></script>
+<script src="../audio-bass-booster.js?v=22"></script>
 </body>
 </html>

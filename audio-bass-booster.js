@@ -141,6 +141,8 @@
     }
     if (abbVinylDisc) {
       abbVinylDisc.classList.toggle("is-spinning", Boolean(isPlaying));
+      const wrap = abbVinylDisc.closest(".abb-vinyl-wrap");
+      if (wrap) wrap.classList.toggle("is-playing", Boolean(isPlaying));
     }
   }
 
@@ -491,8 +493,173 @@
     return arr;
   }
 
+  const PLAY_FADE_IN_SEC = 0.45;
+  const PAUSE_FADE_OUT_SEC = 0.42;
+  let playPauseFadeState = null; // { mode: "in"|"out", el, timer, rafId }
+
+  function cancelPlayPauseFade(restoreGain = true) {
+    if (!playPauseFadeState) return;
+    const st = playPauseFadeState;
+    playPauseFadeState = null;
+    if (st.timer) clearTimeout(st.timer);
+    if (st.rafId) cancelAnimationFrame(st.rafId);
+    if (restoreGain && st.el) {
+      const meta = deckMeta.get(st.el);
+      if (meta && meta.gainNode && audioCtx) {
+        try {
+          const now = audioCtx.currentTime;
+          meta.gainNode.gain.cancelScheduledValues(now);
+          meta.gainNode.gain.setValueAtTime(1, now);
+        } catch {}
+      }
+      const targetVol = isMuted ? 0 : (Number(abbVolume ? abbVolume.value : 0.8) || 0.8);
+      st.el.muted = isMuted;
+      st.el.volume = targetVol;
+    }
+  }
+
+  async function smoothPlay(el) {
+    if (!el || !el.src) return;
+    const meta = deckMeta.get(el);
+    const useGraph = Boolean(graphReady && audioCtx && meta && meta.gainNode);
+    const targetVol = isMuted ? 0 : (Number(abbVolume ? abbVolume.value : 0.8) || 0.8);
+    const reversingFadeOut = Boolean(playPauseFadeState && playPauseFadeState.mode === "out" && playPauseFadeState.el === el && !el.paused);
+
+    // Cancel any previous fade WITHOUT snapping gain so reversals stay seamless
+    cancelPlayPauseFade(false);
+
+    if (audioCtx && audioCtx.state === "suspended") {
+      try { await audioCtx.resume(); } catch {}
+    }
+
+    const st = { mode: "in", el, timer: null, rafId: null };
+    playPauseFadeState = st;
+
+    if (useGraph) {
+      const now = audioCtx.currentTime;
+      const startGain = reversingFadeOut
+        ? Math.max(0.0001, Math.min(1, meta.gainNode.gain.value || 0.0001))
+        : 0.0001;
+      try {
+        meta.gainNode.gain.cancelScheduledValues(now);
+        meta.gainNode.gain.setValueAtTime(startGain, now);
+        meta.gainNode.gain.linearRampToValueAtTime(1, now + PLAY_FADE_IN_SEC);
+      } catch {
+        meta.gainNode.gain.value = 1;
+      }
+      el.muted = isMuted;
+      el.volume = targetVol;
+    } else {
+      const startVol = reversingFadeOut ? Math.max(0, Math.min(targetVol, el.volume || 0)) : 0;
+      el.muted = isMuted;
+      el.volume = startVol;
+      const startTime = performance.now();
+      const durMs = Math.round(PLAY_FADE_IN_SEC * 1000);
+      const step = () => {
+        if (playPauseFadeState !== st) return;
+        const t = Math.max(0, Math.min(1, (performance.now() - startTime) / durMs));
+        const eased = Math.sin(t * Math.PI * 0.5);
+        const liveTarget = isMuted ? 0 : (Number(abbVolume ? abbVolume.value : 0.8) || 0.8);
+        el.volume = startVol + (liveTarget - startVol) * eased;
+        if (t < 1) {
+          st.rafId = requestAnimationFrame(step);
+        }
+      };
+      st.rafId = requestAnimationFrame(step);
+    }
+
+    updatePlayButton(true);
+    try {
+      if (el.paused) await el.play();
+    } catch {
+      cancelPlayPauseFade(true);
+      updatePlayButton(false);
+      abbStatusSet("Playback was blocked by browser. Click Play again.", "error");
+      return;
+    }
+
+    st.timer = setTimeout(() => {
+      if (playPauseFadeState !== st) return;
+      playPauseFadeState = null;
+      if (useGraph && meta.gainNode && audioCtx) {
+        try {
+          const now = audioCtx.currentTime;
+          meta.gainNode.gain.cancelScheduledValues(now);
+          meta.gainNode.gain.setValueAtTime(1, now);
+        } catch {}
+      }
+      const liveTarget = isMuted ? 0 : (Number(abbVolume ? abbVolume.value : 0.8) || 0.8);
+      el.muted = isMuted;
+      el.volume = liveTarget;
+    }, Math.round(PLAY_FADE_IN_SEC * 1000) + 40);
+  }
+
+  function smoothPause(el) {
+    if (!el || el.paused) return;
+    cancelActiveCrossfade(true);
+    const meta = deckMeta.get(el);
+    const useGraph = Boolean(graphReady && audioCtx && meta && meta.gainNode);
+    const targetVol = isMuted ? 0 : (Number(abbVolume ? abbVolume.value : 0.8) || 0.8);
+
+    // If already fading out, keep letting it finish smoothly
+    if (playPauseFadeState && playPauseFadeState.mode === "out" && playPauseFadeState.el === el) {
+      return;
+    }
+    cancelPlayPauseFade(false);
+
+    const st = { mode: "out", el, timer: null, rafId: null };
+    playPauseFadeState = st;
+
+    // Immediate visual response: button switches to Play, vinyl slows/stops, tonearm lifts
+    updatePlayButton(false);
+
+    if (useGraph) {
+      const now = audioCtx.currentTime;
+      const startGain = Math.max(0.0001, Math.min(1, meta.gainNode.gain.value || 1));
+      try {
+        meta.gainNode.gain.cancelScheduledValues(now);
+        meta.gainNode.gain.setValueAtTime(startGain, now);
+        meta.gainNode.gain.linearRampToValueAtTime(0.0001, now + PAUSE_FADE_OUT_SEC);
+      } catch {}
+    } else {
+      const startVol = Math.max(0, Math.min(targetVol, el.volume || targetVol));
+      const startTime = performance.now();
+      const durMs = Math.round(PAUSE_FADE_OUT_SEC * 1000);
+      const step = () => {
+        if (playPauseFadeState !== st) return;
+        const t = Math.max(0, Math.min(1, (performance.now() - startTime) / durMs));
+        const eased = Math.cos(t * Math.PI * 0.5);
+        el.volume = isMuted ? 0 : startVol * eased;
+        if (t < 1) {
+          st.rafId = requestAnimationFrame(step);
+        }
+      };
+      st.rafId = requestAnimationFrame(step);
+    }
+
+    st.timer = setTimeout(() => {
+      if (playPauseFadeState !== st) return;
+      playPauseFadeState = null;
+      try { el.pause(); } catch {}
+      if (useGraph && meta.gainNode && audioCtx) {
+        try {
+          const now = audioCtx.currentTime;
+          meta.gainNode.gain.cancelScheduledValues(now);
+          meta.gainNode.gain.setValueAtTime(1, now);
+        } catch {}
+      }
+      const liveTarget = isMuted ? 0 : (Number(abbVolume ? abbVolume.value : 0.8) || 0.8);
+      el.muted = isMuted;
+      el.volume = liveTarget;
+      if (abbQueue.length > 0) savePlaybackMetaToDb();
+    }, Math.round(PAUSE_FADE_OUT_SEC * 1000) + 30);
+  }
+
   function cleanupDeckElement(el) {
     if (!el) return;
+    if (playPauseFadeState && playPauseFadeState.el === el) {
+      cancelPlayPauseFade(false);
+    }
     const meta = deckMeta.get(el);
     try {
       el.pause();
@@ -515,7 +682,8 @@
     el.volume = targetVol;
   }
 
-  function cancelActiveCrossfade() {
+  function cancelActiveCrossfade(preservePlayPauseFade = false) {
+    if (!preservePlayPauseFade) cancelPlayPauseFade(true);
     crossfadeStarting = false;
     if (!crossfadeState) return;
     const st = crossfadeState;
@@ -615,7 +783,7 @@
 
       const sizeMb = formatSizeMb(nextItem.size);
       const cleanName = formatSongTitle(nextItem.name);
-      if (abbMeta) abbMeta.textContent = `Loaded: ${cleanName} (${sizeMb})`;
+      if (abbMeta) abbMeta.textContent = "";
       if (abbPreviewMeta) abbPreviewMeta.textContent = cleanName;
       if (abbSeek) {
         abbSeek.max = String(Number.isFinite(inEl.duration) && inEl.duration > 0 ? inEl.duration : (nextItem.duration || 100));
@@ -1552,7 +1720,7 @@
 
     const sizeMb = formatSizeMb(item.size);
     const cleanName = formatSongTitle(item.name);
-    if (abbMeta) abbMeta.textContent = `Loaded: ${cleanName} (${sizeMb})`;
+    if (abbMeta) abbMeta.textContent = "";
     if (abbStatus) abbStatus.textContent = "";
     if (abbDrop) abbDrop.classList.add("hidden");
 
@@ -2203,11 +2371,13 @@
 
     el.addEventListener("play", () => {
       if (el !== abbPreviewAudio) return;
+      if (playPauseFadeState && playPauseFadeState.mode === "out" && playPauseFadeState.el === el) return;
       updatePlayButton(true);
     });
 
     el.addEventListener("pause", () => {
       if (el !== abbPreviewAudio) return;
+      if (playPauseFadeState && playPauseFadeState.mode === "out" && playPauseFadeState.el === el) return;
       cancelActiveCrossfade();
       updatePlayButton(false);
       if (abbQueue.length > 0) savePlaybackMetaToDb();
@@ -2244,6 +2414,21 @@
 
   deckList.forEach(bindPreviewAudioListeners);
 
+  // Click / touch on spinning vinyl disk to smoothly play or pause
+  const abbVinylWrap = document.getElementById("abbVinylWrap");
+  if (abbVinylWrap) {
+    abbVinylWrap.addEventListener("click", (e) => {
+      e.preventDefault();
+      if (abbPlayBtn) abbPlayBtn.click();
+    });
+    abbVinylWrap.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (abbPlayBtn) abbPlayBtn.click();
+      }
+    });
+  }
+
   if (abbPlayBtn) {
     abbPlayBtn.addEventListener("click", async () => {
       if (currentSource === "youtube") {
@@ -2263,19 +2448,11 @@
 
       if (!abbPreviewAudio || !abbPreviewAudio.src) return;
       ensureAudioGraph();
-      if (audioCtx && audioCtx.state === "suspended") {
-        try {
-          await audioCtx.resume();
-        } catch {}
-      }
-      if (abbPreviewAudio.paused) {
-        try {
-          await abbPreviewAudio.play();
-        } catch {
-          abbStatusSet("Playback was blocked by browser. Click Play again.", "error");
-        }
+      const fadingOut = Boolean(playPauseFadeState && playPauseFadeState.mode === "out" && playPauseFadeState.el === abbPreviewAudio);
+      if (abbPreviewAudio.paused || fadingOut) {
+        await smoothPlay(abbPreviewAudio);
       } else {
-        abbPreviewAudio.pause();
+        smoothPause(abbPreviewAudio);
       }
     });
   }
