@@ -48,6 +48,14 @@
   });
   const CROSSFADE_DURATION = 3.0; // seconds (end-of-song auto-transition)
   const MANUAL_CROSSFADE_DURATION = 2.0; // seconds (playlist click / prev / next transition)
+  const STORAGE_KEY_SMOOTH_SWITCH = "pwt_audio_bass_smooth_switch";
+  const isSmoothSwitchEnabled = () => {
+    try {
+      return localStorage.getItem(STORAGE_KEY_SMOOTH_SWITCH) !== "0";
+    } catch {
+      return true;
+    }
+  };
   let crossfadeState = null; // { outEl, inEl, timer, rafId, startedAt, durationMs }
   let crossfadeStarting = false;
   let crossfadeToken = 0;
@@ -132,6 +140,149 @@
     }
   }
 
+  // Real-life turntable tonearm tracking controller (critically-damped smooth motion):
+  // Paused/rest: +26deg (min_head_r = 52.40 > 50.0 rim -> completely outside the vinyl disk)
+  // 0% start:    +14.8deg (1st outermost groove, stylus_r = 47.19 vs groove ring 47.58)
+  // 100% end:    -1.5deg (innermost groove, stylus_r = 34.27, min_head_r = 33.36 > 31.5 poster)
+  const TONEARM_REST_DEG = 26;
+  const TONEARM_OUTER_DEG = 14.8;
+  const TONEARM_INNER_DEG = -1.5;
+  let tonearmIsPlaying = false;
+  let tonearmRafId = null;
+  let tonearmCurrentDeg = TONEARM_REST_DEG;
+  let tonearmVelocity = 0;
+  let tonearmTargetOverride = null; // used for smooth seeking while paused
+  let tonearmLastTs = 0;
+  let tonearmStartTs = 0;
+
+  function getTonearmProgress() {
+    if (abbSeek && abbSeek.matches(":active") && Number.isFinite(Number(abbSeek.max)) && Number(abbSeek.max) > 0) {
+      return Math.max(0, Math.min(1, (Number(abbSeek.value) || 0) / Number(abbSeek.max)));
+    }
+    if (abbPreviewAudio && Number.isFinite(abbPreviewAudio.duration) && abbPreviewAudio.duration > 0) {
+      return Math.max(0, Math.min(1, (abbPreviewAudio.currentTime || 0) / abbPreviewAudio.duration));
+    }
+    if (abbSeek && Number.isFinite(Number(abbSeek.max)) && Number(abbSeek.max) > 0) {
+      return Math.max(0, Math.min(1, (Number(abbSeek.value) || 0) / Number(abbSeek.max)));
+    }
+    return 0;
+  }
+
+  function progressToTonearmDeg(p) {
+    const clamped = Math.max(0, Math.min(1, Number.isFinite(p) ? p : 0));
+    return TONEARM_OUTER_DEG + (TONEARM_INNER_DEG - TONEARM_OUTER_DEG) * clamped;
+  }
+
+  function getTonearmTargetDeg(nowTs) {
+    if (!tonearmIsPlaying) {
+      return tonearmTargetOverride !== null ? tonearmTargetOverride : TONEARM_REST_DEG;
+    }
+    const base = progressToTonearmDeg(getTonearmProgress());
+    const t = (nowTs - tonearmStartTs) * 0.001;
+    // Realistic subtle record-groove wobble (clamped strictly inside vinyl & outside poster)
+    const wobble = Math.sin(t * 2.2) * 0.25 + Math.sin(t * 5.1) * 0.09;
+    return Math.max(TONEARM_INNER_DEG, Math.min(TONEARM_OUTER_DEG, base + wobble));
+  }
+
+  function startTonearmLoop() {
+    if (tonearmRafId) return;
+    const arm = document.querySelector(".abb-tonearm-arm");
+    if (arm) arm.style.transition = "none";
+    tonearmLastTs = performance.now();
+    tonearmRafId = requestAnimationFrame(tonearmTick);
+  }
+
+  function smoothDampTonearm(current, target, velocity, smoothTime, dt) {
+    const omega = 2 / Math.max(0.01, smoothTime);
+    const x = omega * dt;
+    const exp = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+    const change = current - target;
+    const temp = (velocity + omega * change) * dt;
+    const nextVel = (velocity - omega * temp) * exp;
+    const nextVal = target + (change + temp) * exp;
+    return [nextVal, nextVel];
+  }
+
+  function syncTonearmToSeek(explicitProgress) {
+    const arm = document.querySelector(".abb-tonearm-arm");
+    if (!arm) return;
+    const p = Number.isFinite(explicitProgress) ? explicitProgress : getTonearmProgress();
+    const target = Math.max(TONEARM_INNER_DEG, Math.min(TONEARM_OUTER_DEG, progressToTonearmDeg(p)));
+    const reduceMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (reduceMotion) {
+      tonearmCurrentDeg = target;
+      tonearmVelocity = 0;
+      arm.style.transition = "transform 0.35s ease";
+      arm.style.transform = `rotate(${target.toFixed(3)}deg)`;
+      return;
+    }
+    if (!tonearmIsPlaying) {
+      // Smoothly glide needle to the seeked groove even while paused
+      tonearmTargetOverride = target;
+    }
+    startTonearmLoop();
+  }
+
+  function tonearmTick(nowTs) {
+    const arm = document.querySelector(".abb-tonearm-arm");
+    if (!arm) {
+      tonearmRafId = null;
+      return;
+    }
+    const dt = Math.max(0.001, Math.min(0.05, (nowTs - tonearmLastTs) * 0.001));
+    tonearmLastTs = nowTs;
+
+    const target = getTonearmTargetDeg(nowTs);
+    const draggingSeek = Boolean(abbSeek && abbSeek.matches(":active"));
+    // Frame-rate-independent weighted mechanical arm smoothness:
+    // - Play drop-in / Pause lift-off: velvety 0.28s smoothTime
+    // - Forward / backward seek drag: silky 0.16s smoothTime
+    // - Normal playing groove tracking: calm 0.24s smoothTime
+    const smoothTime = !tonearmIsPlaying
+      ? (tonearmTargetOverride !== null ? 0.18 : 0.28)
+      : (draggingSeek ? 0.16 : 0.24);
+
+    const [nextDeg, nextVel] = smoothDampTonearm(tonearmCurrentDeg, target, tonearmVelocity, smoothTime, dt);
+    tonearmCurrentDeg = Math.max(TONEARM_INNER_DEG, Math.min(TONEARM_REST_DEG + 1, nextDeg));
+    tonearmVelocity = nextVel;
+    arm.style.transform = `rotate(${tonearmCurrentDeg.toFixed(3)}deg)`;
+
+    // Stop rAF once settled while paused (zero idle CPU usage)
+    if (!tonearmIsPlaying && Math.abs(target - tonearmCurrentDeg) < 0.025 && Math.abs(tonearmVelocity) < 0.04) {
+      tonearmCurrentDeg = target;
+      tonearmVelocity = 0;
+      arm.style.transform = `rotate(${target.toFixed(3)}deg)`;
+      tonearmRafId = null;
+      return;
+    }
+    tonearmRafId = requestAnimationFrame(tonearmTick);
+  }
+
+  function setTonearmPlaying(playing) {
+    const next = Boolean(playing);
+    if (next === tonearmIsPlaying) return;
+    tonearmIsPlaying = next;
+    tonearmTargetOverride = null;
+    const arm = document.querySelector(".abb-tonearm-arm");
+    if (!arm) return;
+    const reduceMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (reduceMotion) {
+      if (tonearmRafId) {
+        cancelAnimationFrame(tonearmRafId);
+        tonearmRafId = null;
+      }
+      const target = next ? progressToTonearmDeg(getTonearmProgress()) : TONEARM_REST_DEG;
+      tonearmCurrentDeg = target;
+      tonearmVelocity = 0;
+      arm.style.transition = "transform 0.5s ease";
+      arm.style.transform = `rotate(${target.toFixed(2)}deg)`;
+      return;
+    }
+    if (next) tonearmStartTs = performance.now();
+    // Always reuse the same critically-damped rAF loop for seamless mid-motion Play <-> Pause reversals
+    startTonearmLoop();
+  }
+
   function updatePlayButton(isPlaying) {
     if (!abbPlayBtn) return;
     const iconSpan = abbPlayBtn.querySelector(".abb-btn-icon");
@@ -152,6 +303,7 @@
       const wrap = abbVinylDisc.closest(".abb-vinyl-wrap");
       if (wrap) wrap.classList.toggle("is-playing", Boolean(isPlaying));
     }
+    setTonearmPlaying(isPlaying);
   }
 
   function setLoopMode(nextMode, persist = true) {
@@ -1713,6 +1865,7 @@
     if (idx < 0 || idx >= abbQueue.length) return;
     if (
       autoPlay &&
+      isSmoothSwitchEnabled() &&
       currentSource === "file" &&
       abbPreviewAudio &&
       !abbPreviewAudio.paused &&
@@ -1725,6 +1878,12 @@
     }
     loadTrackAtIndex(idx, { autoPlay });
   }
+
+  window.addEventListener("pwt-smooth-switch-change", (e) => {
+    if (e && e.detail && e.detail.enabled === false) {
+      cancelActiveCrossfade();
+    }
+  });
 
   function loadTrackAtIndex(idx, options = {}) {
     const { autoPlay = false, restoreTime = 0, skipSave = false } = options;
@@ -2470,8 +2629,8 @@
         abbTime.textContent = `${formatTime(el.currentTime)} / ${formatTime(el.duration)}`;
       }
 
-      // Smooth equal-power crossfade into next song before current track ends
-      if (currentSource === "file" && !el.paused && !crossfadeState && !crossfadeStarting) {
+      // Smooth equal-power crossfade into next song before current track ends (when enabled in Menu)
+      if (isSmoothSwitchEnabled() && currentSource === "file" && !el.paused && !crossfadeState && !crossfadeStarting) {
         const dur = el.duration;
         const cur = el.currentTime || 0;
         if (Number.isFinite(dur) && dur > 1.5) {
@@ -2510,6 +2669,11 @@
         }
       }
       updatePlayButton(true);
+    });
+
+    el.addEventListener("seeked", () => {
+      if (el !== abbPreviewAudio) return;
+      syncTonearmToSeek();
     });
 
     el.addEventListener("pause", () => {
@@ -2604,9 +2768,11 @@
         if (ytPlayer && typeof ytPlayer.getDuration === "function" && typeof ytPlayer.seekTo === "function") {
           const dur = ytPlayer.getDuration() || 0;
           if (dur > 0) {
-            const target = (next / (Number(abbSeek.max) || 100)) * dur;
+            const ratio = next / (Number(abbSeek.max) || 100);
+            const target = ratio * dur;
             ytPlayer.seekTo(target, true);
             if (abbTime) abbTime.textContent = `${formatTime(target)} / ${formatTime(dur)}`;
+            syncTonearmToSeek(ratio, true);
           }
         }
         return;
@@ -2615,6 +2781,10 @@
       if (abbPreviewAudio) {
         cancelActiveCrossfade();
         abbPreviewAudio.currentTime = next;
+        const maxVal = Number(abbSeek.max) || abbPreviewAudio.duration || 0;
+        if (maxVal > 0) {
+          syncTonearmToSeek(next / maxVal, true);
+        }
       }
     });
   }

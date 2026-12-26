@@ -1204,25 +1204,18 @@
         .abb-tonearm-arm {
             transform-box: view-box;
             transform-origin: 88px 8px;
-            transform: rotate(22deg);
-            transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+            transform: rotate(26deg);
+            transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform;
         }
         .abb-vinyl-wrap.is-playing .abb-tonearm-arm,
         .abb-vinyl-wrap:has(.abb-vinyl-disc.is-spinning) .abb-tonearm-arm {
-            transform: rotate(0deg);
-            animation: abbTonearmSway 6.5s ease-in-out 0.95s infinite alternate;
-        }
-        @keyframes abbTonearmSway {
-            0% { transform: rotate(0.5deg); }
-            50% { transform: rotate(-2.8deg); }
-            100% { transform: rotate(-4.5deg); }
+            transform: rotate(14.8deg);
         }
         @media (prefers-reduced-motion: reduce) {
             .abb-vinyl-wrap.is-playing .abb-tonearm-arm,
             .abb-vinyl-wrap:has(.abb-vinyl-disc.is-spinning) .abb-tonearm-arm {
-                animation: none !important;
-                transform: rotate(-1.5deg);
+                transform: rotate(3deg);
             }
         }
         [data-theme="light"] .abb-tonearm .ta-pivot-outer {
@@ -1682,6 +1675,9 @@
             .abb-player-body {
                 gap: 12px !important;
             }
+            .abb-vinyl-wrap {
+                margin-top: 18px !important;
+            }
             .abb-vinyl-wrap,
             .abb-vinyl-disc {
                 width: min(248px, 74vw) !important;
@@ -1748,35 +1744,40 @@
                 order: 2 !important;
                 display: grid !important;
                 grid-template-columns: minmax(36px, 1fr) auto auto auto minmax(36px, 1fr) !important;
-                grid-template-rows: auto auto auto !important;
+                grid-template-rows: auto auto !important;
                 align-items: center !important;
                 column-gap: 8px !important;
-                row-gap: 6px !important;
+                row-gap: 8px !important;
                 margin-top: 2px !important;
                 width: 100% !important;
             }
             .abb-controls-row #abbSeek {
                 grid-column: 1 / -1 !important;
                 grid-row: 1 !important;
-                order: 1 !important;
-                width: 100% !important;
+                order: 2 !important;
+                justify-self: end !important;
+                align-self: center !important;
+                width: calc(100% - 78px) !important;
                 margin: 0 !important;
             }
             .abb-controls-row .abb-time {
                 grid-column: 1 / -1 !important;
-                grid-row: 2 !important;
-                order: 2 !important;
+                grid-row: 1 !important;
+                order: 1 !important;
                 justify-self: start !important;
+                align-self: center !important;
                 width: auto !important;
                 text-align: left !important;
-                font-size: 0.74rem !important;
+                font-size: 0.72rem !important;
+                font-variant-numeric: tabular-nums !important;
                 line-height: 1 !important;
-                margin: -4px 0 2px 0 !important;
+                white-space: nowrap !important;
+                margin: 0 !important;
                 min-width: 0 !important;
             }
             .abb-controls-row #abbLoopBtn {
                 grid-column: 1 !important;
-                grid-row: 3 !important;
+                grid-row: 2 !important;
                 justify-self: start !important;
                 order: 3 !important;
                 width: 36px !important;
@@ -1788,7 +1789,7 @@
             }
             .abb-controls-row #abbPrevBtn {
                 grid-column: 2 !important;
-                grid-row: 3 !important;
+                grid-row: 2 !important;
                 justify-self: center !important;
                 order: 4 !important;
                 width: 40px !important;
@@ -1800,7 +1801,7 @@
             }
             .abb-controls-row #abbPlayBtn {
                 grid-column: 3 !important;
-                grid-row: 3 !important;
+                grid-row: 2 !important;
                 justify-self: center !important;
                 order: 5 !important;
                 width: 48px !important;
@@ -1812,7 +1813,7 @@
             }
             .abb-controls-row #abbNextBtn {
                 grid-column: 4 !important;
-                grid-row: 3 !important;
+                grid-row: 2 !important;
                 justify-self: center !important;
                 order: 6 !important;
                 width: 40px !important;
@@ -1824,7 +1825,7 @@
             }
             .abb-controls-row #abbBypassBtn {
                 grid-column: 5 !important;
-                grid-row: 3 !important;
+                grid-row: 2 !important;
                 justify-self: end !important;
                 order: 7 !important;
                 height: 34px !important;
@@ -2215,6 +2216,6 @@
 <script src="tools-menu.js"></script>
 <script src="theme.js"></script>
 <script src="media-ffmpeg.js"></script>
-<script src="audio-bass-booster.js?v=28"></script>
+<script src="audio-bass-booster.js?v=35"></script>
 </body>
 </html>

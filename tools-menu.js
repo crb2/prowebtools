@@ -999,6 +999,290 @@ const FAQ_SHORTCUTS_BY_TOOL = {
     ],
     "convert.html": [
         "<code>Esc</code>: Close open format and volume panels quickly."
+    ],
+    "audio-bass-booster.html": [
+        "<code>Space</code> / <code>K</code>: Play or pause preview with smooth fade.",
+        "<code>←</code> / <code>→</code> (or <code>J</code> / <code>L</code>): Seek backward or forward 5 seconds.",
+        "<code>P</code> / <code>N</code>: Previous or next song in the playlist.",
+        "<code>M</code>: Mute or unmute audio.",
+        "<code>Shift + ↑</code> / <code>Shift + ↓</code>: Raise or lower volume.",
+        "<code>R</code>: Cycle repeat mode (Off, Repeat All, Repeat One).",
+        "<code>B</code>: Toggle between Boosted and Original sound."
+    ]
+};
+
+const FAQ_CONTENT_BY_TOOL = {
+    "ai-background-remover.html": [
+        { q: "How do I remove the background from an image online for free?", a: "<p>Upload a JPG, PNG, or WebP photo using drag-and-drop or the file picker. The tool runs locally in your browser to detect the foreground subject and isolate it cleanly. Preview the cutout on a transparent checkerboard or solid background color, adjust any settings, and download a crisp transparent PNG with no watermark.</p>" },
+        { q: "Are my photos uploaded to a server or kept private?", a: "<p>Your images stay on your device. Background removal runs client-side inside your web browser, so sensitive portraits, ID photos, and unreleased product shots are never uploaded to third-party servers.</p>" },
+        { q: "Which image types work best with AI Background Remover?", a: "<p>Clear subjects with distinct edges—such as portraits, products, logos, cars, and pets—produce the cleanest cutouts. High-resolution images with good lighting and contrast between subject and background yield sharper hair, fur, and shadow boundaries than heavily compressed or dark photos.</p>" },
+        { q: "What output format do I get after removing the background?", a: "<p>Exports are saved as transparent <strong>PNG</strong> files, which preserve full alpha transparency for pasting onto YouTube thumbnails, e-commerce listings, slides, social media designs, or websites. You can also preview against custom solid backgrounds before exporting.</p>" },
+        { q: "Can I use this background remover for e-commerce product photos and thumbnails?", a: "<p>Yes. It is ideal for isolating products for Amazon, Shopify, Etsy, and Flipkart white-background listings, as well as cutting out faces and objects for YouTube thumbnails, profile pictures, and stickers.</p>" },
+        { q: "Why is part of the subject missing or the background still visible?", a: "<p>Subjects that blend closely into the background color, motion blur, or complex transparent objects (like glass or water) can confuse edge detection. Try a higher-resolution, brighter photo with stronger subject contrast, or crop closer to the main subject before running again.</p>" },
+        { q: "Does AI Background Remover work on mobile phones and tablets?", a: "<p>Yes. It works on modern iOS Safari and Android Chrome browsers. Because image processing uses device memory, very large photos finish faster on desktop or newer phones with extra free RAM.</p>" },
+        { q: "Is there a watermark, signup, or daily image limit?", a: "<p>No. You can remove backgrounds for free with no account required, no watermark added to exports, and no subscription paywall.</p>" }
+    ],
+    "aspect-ratio-calculator.html": [
+        { q: "How do I calculate an aspect ratio online?", a: "<p>Enter your original width and height (<code>W1</code> and <code>H1</code>), or pick a common preset like <code>16:9</code>, <code>9:16</code>, <code>4:3</code>, <code>1:1</code>, or <code>21:9</code>. Then enter either your target width (<code>W2</code>) or target height (<code>H2</code>) to instantly calculate the exact proportional dimension without stretching or cropping.</p>" },
+        { q: "What are the most common aspect ratios for YouTube, Instagram, and TikTok?", a: "<ul><li><strong>16:9</strong> (1920×1080, 1280×720, 3840×2160): YouTube videos, thumbnails, TVs, and presentations.</li><li><strong>9:16</strong> (1080×1920): YouTube Shorts, Instagram Reels, TikTok, and Stories.</li><li><strong>4:5</strong> (1080×1350): Instagram portrait feed posts.</li><li><strong>1:1</strong> (1080×1080): Square posts, avatars, and album covers.</li><li><strong>4:3 / 3:2</strong>: Classic displays, tablets, and DSLR photography.</li></ul>" },
+        { q: "What is the difference between aspect ratio and resolution?", a: "<p><strong>Aspect ratio</strong> is the proportional relationship between width and height (for example <code>16:9</code>). <strong>Resolution</strong> is the exact pixel count (for example <code>1920×1080</code> or <code>3840×2160</code>). Two images can share the same aspect ratio while having very different resolutions.</p>" },
+        { q: "How do I resize an image or video without distortion?", a: "<p>Always keep the aspect ratio locked. Calculate the missing dimension here, then pass the exact width and height into our Image Resizer or video editor so faces, logos, and text stay properly proportioned.</p>" },
+        { q: "Why do decimal pixel values appear when scaling?", a: "<p>Some target widths do not divide evenly by the original ratio. For sharp web graphics and video encoders (especially H.264/MP4), round the final width and height to the nearest <strong>even integer</strong> to prevent soft edges or encoder errors.</p>" },
+        { q: "Can I preview how an aspect ratio actually looks?", a: "<p>Yes. The live visual preview scales dynamically as you adjust values, and you can press fullscreen preview to inspect framing for thumbnails, banners, monitors, or ultrawide screens.</p>" },
+        { q: "Does this aspect ratio calculator work on mobile and offline?", a: "<p>Yes. All calculations run instantly in JavaScript right in your browser with zero server requests, so it is fast on phones, tablets, and desktops—even on slow connections.</p>" }
+    ],
+    "audio-bass-booster.html": [
+        { q: "How do I bass boost an MP3 or song online for free?", a: "<p>Drag and drop one or multiple audio or video files (MP3, WAV, M4A, AAC, FLAC, OGG, or MP4) into the tool. Play your song right away using the spinning vinyl preview, adjust the <strong>Bass Boost</strong> slider or click a preset (Flat, Light, Standard, Heavy, Extreme), choose your output format, and click <strong>Download Boosted Audio</strong>.</p>" },
+        { q: "Can I hear the bass boost live before downloading?", a: "<p>Yes. Playback runs through a real-time Web Audio low-shelf biquad filter with an anti-clipping limiter. Move the Bass Boost slider or change the Cutoff Frequency while listening, and click the <strong>Boosted / Original</strong> button anytime to A/B compare your boosted sound against the original track.</p>" },
+        { q: "Which Cutoff Frequency should I choose (60 Hz, 120 Hz, 180 Hz, or 240 Hz)?", a: "<ul><li><strong>60 Hz</strong>: Deep sub-bass rumble, trap beats, and 808 kicks.</li><li><strong>120 Hz</strong>: Tight, punchy kick drums and electronic dance music.</li><li><strong>180 Hz (Standard)</strong>: Balanced, warm bass recommended for most songs, Bollywood/pop, and car audio.</li><li><strong>240 Hz</strong>: Thicker low-midrange warmth for older recordings or small phone/laptop speakers.</li></ul>" },
+        { q: "How does this tool boost bass without distortion or clipping?", a: "<p>Every track passes through a studio-grade low-shelf EQ filter paired with a dynamic compressor/limiter and automatic output gain compensation. This strengthens low frequencies while suppressing harsh digital clipping even at higher boost percentages.</p>" },
+        { q: "Does the playlist save my songs, volume, and settings when I reload?", a: "<p>Yes. Your uploaded playlist queue, track order (including drag-and-drop reordering), last played song, bass boost percentage/dB, cutoff frequency, repeat mode, volume, and dropdown state are stored locally in your browser via IndexedDB and localStorage.</p>" },
+        { q: "Which export format is best: MP3, WAV, or M4A?", a: "<p><strong>MP3</strong> works universally on phones, car stereos, Bluetooth speakers, and media players. <strong>WAV</strong> exports fastest with uncompressed lossless studio quality (larger file size). <strong>M4A (AAC)</strong> balances compact size with crisp modern audio fidelity.</p>" },
+        { q: "Are my songs uploaded to a server?", a: "<p>No. All playback, real-time bass filtering, crossfading, and file rendering run 100% locally inside your browser. Your music files are never uploaded anywhere and stay completely private.</p>" },
+        { q: "Can I use Audio Bass Booster on mobile and tablet with Bluetooth earbuds?", a: "<p>Yes. Tap the vinyl record to play/pause with smooth volume fading, single-tap any song in the queue to switch with crossfade, and use the slider lock icon to prevent accidental bass changes while scrolling.</p>" }
+    ],
+    "audio-volume-booster.html": [
+        { q: "How do I increase the volume of an audio file online for free?", a: "<p>Upload your quiet audio or video file (MP3, WAV, M4A, AAC, FLAC, OGG, or MP4), select your desired volume gain percentage, preview the result if available, and export the louder file directly from your browser.</p>" },
+        { q: "How much should I boost quiet audio without distortion?", a: "<p>Start around <strong>125%–150%</strong> (+2 to +3.5 dB) for podcasts, lectures, and voice notes, or <strong>150%–200%</strong> for very quiet recordings. Boosting beyond 250%–300% can raise background hiss or introduce clipping on loud peaks.</p>" },
+        { q: "Why does boosting volume sometimes make audio crackle or clip?", a: "<p>When digital peaks exceed <code>0 dBFS</code>, waveforms flatten and sound harsh. Keep gain moderate, lower it slightly if drums or vocals distort, and prefer exporting to WAV or high-bitrate MP3/M4A.</p>" },
+        { q: "What audio and video formats are supported?", a: "<p>You can load common audio files like MP3, WAV, M4A, AAC, FLAC, and OGG, as well as video containers like MP4 and WebM to extract and amplify quiet audio tracks.</p>" },
+        { q: "Are my audio recordings kept private?", a: "<p>Yes. Processing runs locally inside your browser whenever supported, so private voice memos, meetings, interviews, and music tracks do not leave your device.</p>" },
+        { q: "Is this tool useful for quiet YouTube videos, podcasts, and lectures?", a: "<p>Yes. It is designed to fix soft smartphone recordings, whisper-quiet classroom lectures, screen recordings, and low-volume background music before uploading or sharing.</p>" },
+        { q: "Can I boost audio volume on mobile?", a: "<p>Yes. It works in modern mobile browsers on Android and iOS. For very long recordings or multi-hundred-megabyte files, desktop browsers process faster due to larger available memory.</p>" }
+    ],
+    "avif-to-png.html": [
+        { q: "How do I convert AVIF to PNG online for free?", a: "<p>Drag and drop your <code>.avif</code> image (or select it from your device), wait for instant browser decoding, preview the result, and download a standard <code>.png</code> file that opens everywhere.</p>" },
+        { q: "Why convert AVIF images to PNG?", a: "<p>While AVIF offers tiny web file sizes, many older image editors, presentation tools, upload portals, WordPress themes, and Windows/Mac apps still reject <code>.avif</code> files. PNG provides universal compatibility and lossless visual quality.</p>" },
+        { q: "Does converting AVIF to PNG reduce image quality or lose transparency?", a: "<p>No. PNG is a lossless format and preserves full alpha-channel transparency, crisp edges, and exact color fidelity from the decoded AVIF image. Because PNG is lossless, the output file size is typically larger than the original AVIF.</p>" },
+        { q: "Why is my PNG file larger than the original AVIF?", a: "<p>AVIF uses modern lossy/HEIF-style compression tailored for small downloads, whereas PNG stores lossless pixel data. Larger file size is completely normal when converting from a highly compressed format to lossless PNG.</p>" },
+        { q: "Are my AVIF images uploaded to a server?", a: "<p>No. Decoding and PNG encoding run 100% locally in your browser using HTML5 Canvas, so your images stay completely private on your device.</p>" },
+        { q: "What if an AVIF image fails to open or looks blank?", a: "<p>Verify your browser is up to date (Chrome, Edge, Firefox, and Safari 16+ natively decode AVIF). Animated AVIF sequences or corrupted downloads may not decode properly—re-saving or updating your browser usually resolves it.</p>" },
+        { q: "Can I convert AVIF to PNG on iPhone and Android?", a: "<p>Yes. Modern mobile browsers decode AVIF directly, letting you quickly turn saved web images into PNGs ready for editing or sharing.</p>" }
+    ],
+    "base64-encoder-decoder.html": [
+        { q: "How do I encode or decode Base64 text online?", a: "<p>Paste plain text into the input box and click <strong>Encode</strong> to convert it into a Base64 string—or paste a Base64 string and click <strong>Decode</strong> to recover the original UTF-8 text. Copy the output in one click.</p>" },
+        { q: "Does this Base64 tool support UTF-8, emojis, and non-English text?", a: "<p>Yes. Unlike basic <code>btoa()</code>/<code>atob()</code> snippets that throw errors on Unicode characters, this tool properly handles UTF-8 text including emojis, accented characters, Hindi, Arabic, Chinese, Japanese, and symbols.</p>" },
+        { q: "What is Base64 commonly used for in web development?", a: "<p>Developers use Base64 to safely transmit binary or special-character data over text-based protocols—including HTTP Basic Auth headers, JWT token payloads, email MIME attachments, JSON APIs, and inline CSS/HTML data URIs (<code>data:image/png;base64,...</code>).</p>" },
+        { q: "Is Base64 encryption or safe for hiding passwords?", a: "<p><strong>No.</strong> Base64 is strictly an encoding format, not encryption. Anyone can decode a Base64 string instantly with zero key. Never store plaintext secrets or passwords in Base64 expecting security—use proper encryption or hashing (such as SHA-256/bcrypt/Argon2).</p>" },
+        { q: "Why does Base64 often end with = or ==?", a: "<p>Base64 encodes data in 3-byte (24-bit) chunks mapped into 4 ASCII characters. When input length is not divisible by 3, one or two <code>=</code> padding characters are appended so decoders know the exact original byte count.</p>" },
+        { q: "Why did my Base64 string fail to decode?", a: "<p>Check for missing characters, accidental whitespace or line breaks, missing <code>=</code> padding, or URL-safe Base64 characters (<code>-</code> and <code>_</code> instead of <code>+</code> and <code>/</code>). Fixing those usually restores clean decoding.</p>" },
+        { q: "Is the text I paste kept private?", a: "<p>Yes. All encoding and decoding execute purely inside your browser memory with zero network uploads or logging, making it safe for local debugging and developer workflows.</p>" }
+    ],
+    "birthdate-calculator.html": [
+        { q: "How do I calculate my exact age from my birthdate?", a: "<p>Select your date of birth (and optionally a custom target/as-of date). The calculator instantly displays your exact age broken down into <strong>years, months, days</strong>, along with total months, total weeks, total days lived, and a countdown to your next birthday.</p>" },
+        { q: "Does the birthdate calculator account for leap years?", a: "<p>Yes. Calendar math properly accounts for 28-, 29-, 30-, and 31-day months as well as February 29 leap-year birthdays so your day count stays accurate.</p>" },
+        { q: "Can I calculate age on a past or future date?", a: "<p>Yes. Change the reference/target date field to find how old someone was on a historical date, how old they will be at retirement or a future event, or the exact age difference between two milestones.</p>" },
+        { q: "How accurate is this tool for official forms, exams, and job applications?", a: "<p>It computes standard Gregorian calendar elapsed age using the exact month lengths of your date range. Always double-check whether an official form counts age inclusively or strictly as completed years.</p>" },
+        { q: "What happens if someone is born on February 29 (Leap Day)?", a: "<p>Leap-year birthdays are handled accurately when counting total days lived. In non-leap years, next-birthday countdowns align with standard February/March rollovers.</p>" },
+        { q: "Is my date of birth stored or sent anywhere?", a: "<p>No. Every calculation happens locally inside your browser—your birthdate is never transmitted to a server or saved online.</p>" },
+        { q: "Can I use the Birthdate Calculator on mobile?", a: "<p>Yes. It works smoothly on Android and iOS browsers using your phone's native date picker for quick input.</p>" }
+    ],
+    "bulk.html": [
+        { q: "How do I find YouTube tags from any video URL?", a: "<p>Paste a YouTube video URL (standard <code>youtube.com/watch?v=...</code>, <code>youtu.be/...</code>, or Shorts link) and fetch the video's publicly embedded keyword tags. Review them cleanly and copy individual tags or the entire comma-separated list in one click.</p>" },
+        { q: "Why do some YouTube videos show no tags?", a: "<p>Adding tags on YouTube is optional. Many creators skip tags completely or rely primarily on their title, thumbnail, description, and spoken captions for discovery. If no tags were set on a video, none can be returned.</p>" },
+        { q: "Do YouTube tags still help with YouTube SEO?", a: "<p>Tags play a supporting role—especially for common misspellings, alternate phrasing, and niche product/model names. However, YouTube emphasizes <strong>title, thumbnail click-through rate, viewer retention, and descriptions</strong> as the primary ranking signals.</p>" },
+        { q: "How many tags should I add to my YouTube video?", a: "<p>YouTube limits the total tags field to <strong>500 characters</strong>. Aim for 8–15 highly relevant, specific keywords (starting with your exact main topic) instead of stuffing unrelated popular tags, which can hurt algorithmic targeting.</p>" },
+        { q: "Can I copy tags directly into YouTube Studio?", a: "<p>Yes. Use the copy button to grab comma-separated tags formatted ready to paste directly into the Tags box inside YouTube Studio under Video Details → Show More.</p>" },
+        { q: "Is using a YouTube Tag Finder safe and legal?", a: "<p>Yes. The tool only reads publicly visible video metadata for competitive keyword research and brainstorming. Always tailor tags to accurately describe your own video content.</p>" },
+        { q: "Does it work on mobile phones and tablets?", a: "<p>Yes. Paste any link copied from the YouTube app to extract and copy tags right from your phone browser.</p>" }
+    ],
+    "case-converter.html": [
+        { q: "How do I convert text case online for free?", a: "<p>Paste or type your text into the editor and click any case button—such as <strong>Sentence case</strong>, <strong>lower case</strong>, <strong>UPPER CASE</strong>, <strong>Capitalized Case</strong>, <strong>Inverse Case</strong>, or <strong>Alternating Case</strong>—to transform the entire block instantly and copy it with one click.</p>" },
+        { q: "What is the difference between Sentence case and Capitalized Case?", a: "<p><strong>Sentence case</strong> capitalizes only the first letter of each sentence (ideal for paragraphs, emails, and descriptions). <strong>Capitalized Case (Title-style)</strong> capitalizes the first letter of every word (useful for headings, YouTube titles, blog headlines, and buttons).</p>" },
+        { q: "Does Case Converter fix text accidentally typed with Caps Lock on?", a: "<p>Yes. Simply paste your ALL-CAPS text and click <strong>Sentence case</strong>, <strong>lower case</strong>, or <strong>Inverse Case</strong> to fix it in one second without retyping.</p>" },
+        { q: "Can I convert large articles, code snippets, or CSV lists?", a: "<p>Yes. Because transformations run instantaneously in JavaScript inside your browser, even long blog posts, essays, transcripts, and lists convert in milliseconds while preserving line breaks.</p>" },
+        { q: "Does this tool preserve punctuation, numbers, and emojis?", a: "<p>Yes. Numbers, symbols, punctuation, spacing, and emojis remain intact—only alphabetic characters change casing according to the selected mode.</p>" },
+        { q: "Is my pasted text private or uploaded anywhere?", a: "<p>No. Everything stays completely inside your browser tab. No text is uploaded, logged, or stored on any external server.</p>" },
+        { q: "Can I use Case Converter on mobile?", a: "<p>Yes. The editor and conversion buttons are fully mobile-friendly for quick fixes on emails, social captions, and messages.</p>" }
+    ],
+    "compress-image-2mb.html": [
+        { q: "How do I compress an image to 2MB or less automatically?", a: "<p>Upload your JPG, PNG, or WebP photo. The tool automatically calculates the optimal compression quality (and gently adjusts dimensions only if needed) so the exported image lands cleanly <strong>under 2 MB</strong> while keeping visual sharpness high.</p>" },
+        { q: "Why do websites require images under 2MB?", a: "<p>Government portals, job applications, university admission forms, passport/visa uploads, real estate listings, and email attachments frequently enforce strict 2MB upload limits to keep servers fast and storage manageable.</p>" },
+        { q: "Will compressing an image to 2MB noticeably reduce quality?", a: "<p>Usually no. A 2MB file easily holds crisp, high-resolution photos. Smart iterative compression trims invisible redundancy first so faces, text, and fine details stay clear and readable.</p>" },
+        { q: "What if my image is already smaller than 2MB?", a: "<p>You can still export a clean, optimized copy or keep your original file untouched if it already meets the website's upload limit.</p>" },
+        { q: "Are my ID documents, photos, or certificates uploaded to a server?", a: "<p>No. Compression runs 100% locally inside your browser—private documents, signatures, and portraits never leave your device.</p>" },
+        { q: "What if the output still misses a stricter limit like 500KB or 200KB?", a: "<p>For smaller targets, resize the image dimensions down first with our Image Resizer or lower quality inside our Compress JPG tool until it matches the portal's exact KB requirement.</p>" },
+        { q: "Does it work on Android and iPhone cameras?", a: "<p>Yes. Modern phone photos are often 4–12 MB; upload directly from your gallery to shrink them under 2MB on mobile in seconds.</p>" }
+    ],
+    "compress-jpg.html": [
+        { q: "How do I compress a JPG image online without losing quality?", a: "<p>Upload your JPEG/JPG photo, drag the <strong>Quality</strong> slider (75–85% is the sweet spot), optionally cap width/height for web use, preview the estimated output size, and download your smaller JPG instantly.</p>" },
+        { q: "What is the best JPG quality setting for websites and SEO?", a: "<p>For web pages, blogs, and Core Web Vitals (LCP speed), <strong>75%–82% quality</strong> typically cuts file size by 50–75% with almost no visible difference. Use <strong>85%–92%</strong> for photography portfolios or print-bound exports.</p>" },
+        { q: "Why does JPG compression improve SEO and page load speed?", a: "<p>Smaller images transfer dramatically faster on mobile networks, improving Largest Contentful Paint (LCP), reducing bounce rates, saving bandwidth, and helping pages rank better in Google search.</p>" },
+        { q: "Does resizing help shrink large JPG photos even more?", a: "<p>Yes. A 4000×3000 phone photo rarely needs full width on a blog or website. Resizing it to <code>1200–1920px</code> wide combined with moderate JPG compression often reduces file size by 80–90%.</p>" },
+        { q: "Are EXIF metadata and GPS location stripped?", a: "<p>Browser re-encoding naturally strips unnecessary camera metadata and GPS tags, both trimming extra kilobytes and protecting your location privacy when sharing photos publicly.</p>" },
+        { q: "Are my JPG files uploaded to a remote server?", a: "<p>No. Compression executes entirely in your browser on your own device—zero uploads, zero watermarks, and instant downloads.</p>" },
+        { q: "Should I use JPG or PNG for a photo?", a: "<p>Use <strong>JPG</strong> for photographs, real-world scenes, and gradients. Use <strong>PNG</strong> only for screenshots, sharp UI graphics, text overlays, logos, or images that need transparent backgrounds.</p>" }
+    ],
+    "compress-pdf.html": [
+        { q: "How do I compress a PDF file online for free?", a: "<p>Upload your PDF document, select a compression level or quality setting, run optimization, compare the before/after file size, and download your smaller PDF ready for email or portal uploads.</p>" },
+        { q: "How does PDF compression reduce file size?", a: "<p>PDF compression optimizes embedded images, removes redundant internal objects, and re-saves pages more efficiently. Image-heavy scanned PDFs shrink dramatically, while plain-text PDFs already tend to be compact.</p>" },
+        { q: "Which compression level should I choose so text stays readable?", a: "<p>Start with <strong>medium / balanced</strong> compression and check text clarity at 100% zoom—especially on resumes, legal contracts, invoices, and scanned certificates. Only increase compression if the file still exceeds your upload limit.</p>" },
+        { q: "Are confidential PDFs safe? Are files uploaded?", a: "<p>Yes. Optimization runs directly in your browser wherever supported, keeping resumes, bank statements, contracts, and tax documents private on your device.</p>" },
+        { q: "Why didn't my PDF get much smaller?", a: "<p>PDFs that are already mostly vector text, fonts, or previously compressed images have very little extra data to strip. Scanned documents and photo-heavy slide decks see the largest reductions.</p>" },
+        { q: "Can I merge and compress PDFs together?", a: "<p>Yes. Use our Merge PDF tool first to combine pages in the exact reading order, then compress the final combined PDF so it stays under your email or portal limit.</p>" },
+        { q: "Does PDF compression work on mobile phones?", a: "<p>Yes. Modern Android and iOS browsers can compress standard-sized PDFs directly. For very large 50+ page scanned files, desktop browsers provide smoother performance.</p>" }
+    ],
+    "compress-png.html": [
+        { q: "How do I compress a PNG image online for free?", a: "<p>Upload your <code>.png</code> file, optionally scale down width/height for web display, run metadata-free re-encoding, and download your optimized PNG while keeping sharp edges and transparency.</p>" },
+        { q: "Does Compress PNG preserve transparent backgrounds?", a: "<p>Yes. Unlike JPG conversion, PNG preserves full alpha-channel transparency so logos, icons, stickers, UI assets, and cutouts stay cleanly transparent.</p>" },
+        { q: "Why is my PNG still large after compressing?", a: "<p>PNG is lossless, so complex photographs or gradients with millions of colors naturally stay large in PNG format. For photos without transparency, switching to <strong>JPG</strong> or <strong>WebP</strong> shrinks file size dramatically.</p>" },
+        { q: "When should I use PNG instead of JPG?", a: "<p>Choose PNG for logos, app icons, screenshots with crisp text, diagrams, flat illustrations, and any image requiring a transparent background.</p>" },
+        { q: "Does metadata stripping help reduce PNG size?", a: "<p>Yes. Removing embedded software chunks, color profiles, and extra metadata shaves unnecessary bytes without altering a single visible pixel.</p>" },
+        { q: "Are my PNG designs uploaded to a server?", a: "<p>No. Everything runs locally inside your browser—unreleased logos, UI mockups, and client screenshots stay completely private.</p>" },
+        { q: "Does Compress PNG work on mobile?", a: "<p>Yes. You can quickly optimize screenshots and saved graphics directly from your phone or tablet browser.</p>" }
+    ],
+    "convert.html": [
+        { q: "How do I convert video to audio (MP3, WAV, M4A) online for free?", a: "<p>Drag and drop your video file (MP4, MKV, MOV, WebM, AVI, and more), pick your output format (<strong>MP3</strong>, <strong>WAV</strong>, <strong>M4A</strong>, <strong>AAC</strong>, <strong>OGG</strong>, or <strong>FLAC</strong>), optionally tweak volume or bitrate, and click Convert to extract and download your audio.</p>" },
+        { q: "Which audio format should I choose: MP3, WAV, M4A, or FLAC?", a: "<ul><li><strong>MP3</strong>: Universal compatibility on phones, car stereos, and speakers.</li><li><strong>M4A / AAC</strong>: Better efficiency and crisp sound at smaller file sizes (ideal for Apple &amp; mobile).</li><li><strong>WAV</strong>: Uncompressed studio-quality master for video editing or mixing.</li><li><strong>FLAC</strong>: Lossless compression with smaller size than WAV.</li></ul>" },
+        { q: "Can I extract audio from large MP4, MKV, or MOV videos?", a: "<p>Yes. Conversion runs locally in your browser using client-side FFmpeg/WebAssembly, so you are not blocked by server upload limits. Actual max file size depends on your device's available RAM—desktop handles multi-hundred-MB videos fastest.</p>" },
+        { q: "Are my videos uploaded to a server during conversion?", a: "<p>No. Audio extraction takes place locally inside your browser memory, keeping personal videos, recordings, and copyrighted projects completely private on your device.</p>" },
+        { q: "What bitrate should I select for MP3?", a: "<p>Use <strong>128 kbps</strong> for podcasts and speech, <strong>192 kbps</strong> for balanced everyday music, or <strong>320 kbps</strong> for maximum MP3 fidelity.</p>" },
+        { q: "Why is conversion slow or stuck on my device?", a: "<p>Client-side video decoding uses your CPU and RAM. Close heavy background tabs, try exporting a shorter clip, or switch to desktop Chrome/Edge if processing a very long HD/4K file on mobile.</p>" },
+        { q: "Does it work on Android and iPhone?", a: "<p>Yes. Modern mobile browsers support extraction on short-to-medium clips; for hour-long podcasts or 4K videos, a laptop or desktop finishes much faster.</p>" }
+    ],
+    "favicon-generator.html": [
+        { q: "How do I generate a favicon pack (ICO and PNG) from one image?", a: "<p>Upload a clean square logo or icon image (PNG, JPG, WebP, or SVG). The tool generates standard multi-size favicon PNG files and a combined <code>favicon.ico</code> directly in your browser—ready to drop into your website root folder.</p>" },
+        { q: "Which favicon sizes are best for modern websites and browsers?", a: "<ul><li><strong>16×16 &amp; 32×32</strong>: Desktop browser tabs and bookmarks.</li><li><strong>48×48</strong>: Windows shortcuts and Google search results favicon display.</li><li><strong>180×180</strong>: Apple Touch Icon (iPhone/iPad home screen).</li><li><strong>192×192 &amp; 512×512</strong>: Android Chrome, PWAs, and app manifests.</li></ul>" },
+        { q: "How do I add generated favicons to my HTML website?", a: "<p>Upload the files to your site root and add <code>&lt;link rel=&quot;icon&quot; href=&quot;/favicon.ico&quot;&gt;</code> plus PNG/Apple touch icon links inside your <code>&lt;head&gt;</code> tag. Remember to add a cache-busting query like <code>?v=2</code> when replacing an old icon.</p>" },
+        { q: "Should I upload a square logo with padding?", a: "<p>Yes. Start with a high-resolution square source (at least <code>512×512px</code>) with a bold, simple shape. Fine text and tiny details disappear when shrunk down to <code>16×16px</code> browser tabs.</p>" },
+        { q: "Does Google display my favicon in search results?", a: "<p>Google shows favicons that are square (1:1), crawlable, at least <code>48×48px</code> (or SVG), and linked cleanly in your homepage <code>&lt;head&gt;</code>. Keep it high-contrast and recognizable at tiny scale.</p>" },
+        { q: "Are my brand logos uploaded to any server?", a: "<p>No. All PNG and ICO generation runs locally inside your browser—unreleased logos and brand assets stay strictly private.</p>" },
+        { q: "Why isn't my new favicon showing up right away?", a: "<p>Browsers cache favicons aggressively. Do a hard refresh (<code>Ctrl + Shift + R</code>), open an incognito tab, or append <code>?v=2</code> to your icon <code>href</code> URL.</p>" }
+    ],
+    "find-replace-text.html": [
+        { q: "How do I find and replace text online quickly?", a: "<p>Paste your text into the input editor, type the word or phrase to find, enter the replacement text, and view the live updated result along with the exact replacement count—ready to copy with one click.</p>" },
+        { q: "Can I use this tool to delete unwanted words or characters in bulk?", a: "<p>Yes. Enter the unwanted word, symbol, or phrase in the <strong>Find</strong> box and leave the <strong>Replace</strong> box empty to strip every occurrence instantly.</p>" },
+        { q: "Does it show how many replacements were made?", a: "<p>Yes. A live match/replace count updates as you type so you can confirm the exact number of edits before copying your cleaned text back.</p>" },
+        { q: "How do I avoid replacing unintended partial matches?", a: "<p>Double-check your result preview and match count—for example, replacing <code>cat</code> could also affect <code>category</code>. Include surrounding spaces or use our Regex Tester with word boundaries (<code>\\bcat\\b</code>) for exact whole-word edits.</p>" },
+        { q: "Can I edit code, CSV data, blog drafts, or subtitle files?", a: "<p>Yes. Plain text, HTML, Markdown, JSON, CSV rows, and SRT captions all work cleanly while preserving line breaks and formatting.</p>" },
+        { q: "Is my text private and kept off servers?", a: "<p>Yes. All searching and replacing runs 100% locally in your browser with zero uploads or storage.</p>" },
+        { q: "Does Find and Replace Text work on mobile?", a: "<p>Yes. Quickly bulk-edit captions, notes, and drafts right from your phone or tablet browser.</p>" }
+    ],
+    "image-resizer.html": [
+        { q: "How do I resize an image to exact pixel dimensions online?", a: "<p>Upload your image (JPG, PNG, or WebP), enter your exact target width and height in pixels, choose your export format and quality, and download the resized file directly from your browser.</p>" },
+        { q: "How do I resize an image without stretching or squishing it?", a: "<p>Keep the aspect ratio locked when changing width or height. If you need a totally different ratio (like 16:9 to 1:1), calculate proportional dimensions with our Aspect Ratio Calculator or crop cleanly first.</p>" },
+        { q: "Which output format should I pick: JPG, PNG, or WebP?", a: "<ul><li><strong>JPG</strong>: Smallest compatible format for photos and thumbnails.</li><li><strong>PNG</strong>: Best for logos, screenshots, sharp text, and transparent backgrounds.</li><li><strong>WebP</strong>: Modern ultra-small format ideal for fast websites and Core Web Vitals.</li></ul>" },
+        { q: "What are the recommended pixel sizes for YouTube, Instagram, and LinkedIn?", a: "<p><strong>YouTube Thumbnail:</strong> <code>1280×720</code> (16:9). <strong>Instagram Post:</strong> <code>1080×1080</code> or <code>1080×1350</code>. <strong>Reels/Shorts/TikTok:</strong> <code>1080×1920</code>. <strong>Web Hero Image:</strong> <code>1600–1920px</code> wide.</p>" },
+        { q: "Does upscaling a tiny image make it sharper?", a: "<p>Enlarging a low-resolution image adds pixels but cannot recreate missing real detail, so it may look soft or blurry. Always start with the largest original image available and scale down when possible.</p>" },
+        { q: "Are my images uploaded to a server?", a: "<p>No. Resizing and encoding run entirely in your browser on your device—no uploads, no accounts, and no watermarks.</p>" },
+        { q: "Does Image Resizer work on mobile phones?", a: "<p>Yes. Resize camera photos straight from Android or iOS galleries before uploading to portals or social platforms.</p>" }
+    ],
+    "ip.html": [
+        { q: "What is my public IP address and how do I check it?", a: "<p>Simply open this page and your public IPv4 and/or IPv6 address displays automatically—along with clean copy controls—so you can quickly share or verify your active network connection.</p>" },
+        { q: "What is the difference between IPv4 and IPv6?", a: "<p><strong>IPv4</strong> uses four dot-separated numbers (like <code>203.0.113.42</code>) and has ~4.3 billion addresses globally. <strong>IPv6</strong> uses longer colon-separated hexadecimal blocks (like <code>2001:db8::1</code>) to support practically unlimited internet-connected devices.</p>" },
+        { q: "What is the difference between a public IP and a private/local IP?", a: "<p>Your <strong>public IP</strong> is assigned by your ISP and visible to websites you visit. Your <strong>private IP</strong> (like <code>192.168.1.x</code> or <code>10.0.0.x</code>) is only used inside your home Wi-Fi or office router network.</p>" },
+        { q: "Can someone find my exact street address from my IP address?", a: "<p>No. A public IP generally reveals only your ISP and approximate city or region—not your exact home address, name, or phone number.</p>" },
+        { q: "Why does my IP address change when I restart my router or switch to mobile data?", a: "<p>Most home broadband and mobile carriers assign <strong>dynamic IPs</strong> that rotate periodically or whenever you reconnect. Switching from Wi-Fi to 4G/5G immediately gives you a different carrier IP address.</p>" },
+        { q: "How do I verify my VPN or proxy is working?", a: "<p>Check your IP address before turning on your VPN, connect to your VPN server, and refresh this page. If the displayed IP changes to your VPN's region/address, your traffic is routing properly.</p>" },
+        { q: "Why is only IPv4 or only IPv6 showing?", a: "<p>Some ISPs, Wi-Fi routers, or VPNs support only IPv4 or prefer IPv6. Seeing just one address simply means your current network connection is only exposing that protocol publicly.</p>" }
+    ],
+    "json-formatter-validator.html": [
+        { q: "How do I format and validate JSON online?", a: "<p>Paste raw or minified JSON into the editor to beautify (pretty-print with indentation), minify into a compact single line, or validate syntax. Any syntax error is flagged with its location so you can fix it immediately.</p>" },
+        { q: "What are the most common JSON syntax errors?", a: "<ul><li>Trailing commas after the last item in an object or array.</li><li>Using single quotes (<code>'key'</code>) instead of double quotes (<code>&quot;key&quot;</code>).</li><li>Missing quotes around object keys.</li><li>Unescaped line breaks or quotes inside strings.</li><li>Comments (<code>//</code> or <code>/* */</code>), which standard JSON does not allow.</li></ul>" },
+        { q: "When should I minify JSON vs beautify JSON?", a: "<p><strong>Beautify</strong> JSON for human reading, debugging API responses, and reviewing config files. <strong>Minify</strong> JSON to strip whitespace for production payloads, network transfers, and storage size reduction.</p>" },
+        { q: "Is my sensitive API response or config JSON uploaded anywhere?", a: "<p>No. Parsing, validation, formatting, and minifying execute purely in your browser tab. Still, avoid pasting live production API keys or secrets into any shared browser window.</p>" },
+        { q: "Can it validate large nested JSON files?", a: "<p>Yes. Modern browser JSON engines parse multi-megabyte API responses and nested arrays quickly with clean indentation and fast copy output.</p>" },
+        { q: "Why does JSON reject JavaScript objects?", a: "<p>JavaScript object syntax is looser than strict RFC 8259 JSON. Keys must always be wrapped in double quotes, strings cannot use single quotes, and values like <code>undefined</code> or trailing commas are invalid in JSON.</p>" },
+        { q: "Does JSON Formatter work on mobile?", a: "<p>Yes. You can inspect, format, and copy API snippets comfortably from tablets and phones as well as desktops.</p>" }
+    ],
+    "media-speed-changer.html": [
+        { q: "How do I change the playback speed of audio or video online?", a: "<p>Upload your audio or video file (MP3, WAV, M4A, MP4, WebM, MOV, etc.), pick your desired speed multiplier (for example <code>0.5x</code> slow motion, <code>1.25x</code>, <code>1.5x</code>, or <code>2x</code> fast), process it in your browser, and download the sped-up or slowed-down output.</p>" },
+        { q: "What speeds are best for podcasts, lectures, reels, and slow motion?", a: "<ul><li><strong>0.5x–0.75x</strong>: Slow-motion sports clips, guitar/dance practice, or transcription.</li><li><strong>1.25x–1.5x</strong>: Faster lectures, tutorials, podcasts, and voice notes.</li><li><strong>1.75x–2.0x</strong>: Timelapse highlights, sped-up TikToks/Reels, and quick review.</li></ul>" },
+        { q: "Does changing speed keep audio in sync with video?", a: "<p>Yes. Both video frame timing and audio stream speed are scaled together so speech and motion remain synchronized in the exported file.</p>" },
+        { q: "Does speeding up audio make voices sound like a chipmunk?", a: "<p>Modern audio time-stretching preserves natural pitch whenever pitch-preservation filtering is applied, keeping speech clear and intelligible at speeds like <code>1.25x</code>–<code>1.75x</code>.</p>" },
+        { q: "Are my videos and recordings uploaded to a server?", a: "<p>No. Processing runs locally inside your browser on your own device, so private lectures, drafts, and videos never leave your computer or phone.</p>" },
+        { q: "Why does rendering take longer for HD or long videos?", a: "<p>Re-encoding video frames happens inside your browser CPU/memory. Close extra tabs, try a shorter clip first, or use a desktop browser for large 1080p/4K files.</p>" },
+        { q: "Can I use Media Speed Changer on mobile?", a: "<p>Yes. It works on modern Android and iOS browsers for short clips and audio notes; longer videos run faster on desktop.</p>" }
+    ],
+    "merge-pdf.html": [
+        { q: "How do I merge multiple PDF files into one online for free?", a: "<p>Select or drag and drop two or more PDF files, arrange them in the exact reading order you want, click <strong>Merge PDF</strong>, and download a single combined PDF document with no watermark and no signup.</p>" },
+        { q: "Is there a limit to how many PDFs I can combine?", a: "<p>There is no artificial paywall limit. Because merging happens locally in your browser memory, practical limits depend on your device's free RAM—most users smoothly combine dozens of documents in seconds.</p>" },
+        { q: "Are my merged PDF files kept private?", a: "<p>Yes. PDF combining executes client-side inside your browser, keeping tax forms, resumes, IDs, contracts, and bank statements private on your device.</p>" },
+        { q: "Does merging PDFs reduce text sharpness or link quality?", a: "<p>No. Pages are copied structurally into the new PDF container rather than screenshot-rasterized, preserving sharp vector text, margins, and embedded image quality.</p>" },
+        { q: "Why can't one of my PDFs be merged?", a: "<p>Password-protected (encrypted) or corrupted PDFs cannot be combined until unlocked or re-saved cleanly. Remove password protection first, then retry merging.</p>" },
+        { q: "Can I reduce the file size after merging?", a: "<p>Yes. Once combined, run the final PDF through our Compress PDF tool if it exceeds email attachment or portal upload size limits.</p>" },
+        { q: "Does Merge PDF work on mobile phones and tablets?", a: "<p>Yes. Select multiple PDFs from your Files app (iOS) or file manager (Android) to combine and save directly on mobile.</p>" }
+    ],
+    "password-generator.html": [
+        { q: "How do I generate a strong random password online?", a: "<p>Pick your desired length (16+ characters recommended), check which character sets to include (uppercase, lowercase, numbers, symbols), copy the generated password, and check the instant strength indicator.</p>" },
+        { q: "What makes a password truly strong and hard to crack?", a: "<p><strong>Length and randomness</strong> matter most. A unique 16–24 character random password combining letters, numbers, and symbols creates astronomically more combinations than a short word with swapped characters like <code>P@ssw0rd1</code>.</p>" },
+        { q: "Are generated passwords stored, logged, or sent over the internet?", a: "<p>No. Passwords are generated 100% locally inside your browser using cryptographically strong randomness (<code>crypto.getRandomValues</code>). Nothing is transmitted, logged, or saved on any server.</p>" },
+        { q: "Why should every account have a unique password?", a: "<p>If one website suffers a data breach, attackers automatically test those leaked credentials against email, banking, and social accounts (credential stuffing). Unique passwords stop a single leak from spreading.</p>" },
+        { q: "Should I avoid ambiguous characters like O, 0, l, and 1?", a: "<p>If you need to type a password manually (such as a Wi-Fi key or server login), excluding look-alike characters prevents typos. For password managers with auto-fill, keep all character sets enabled for maximum entropy.</p>" },
+        { q: "What password length is best for email, banking, and admin logins?", a: "<p>Use at least <strong>16–20 characters</strong> for critical accounts (email, banking, cloud storage, domain registrars) and pair them with two-factor authentication (2FA) or passkeys whenever available.</p>" },
+        { q: "Can I use Password Generator on mobile?", a: "<p>Yes. Generate and copy strong passwords directly from your phone browser with one tap—no app install needed.</p>" }
+    ],
+    "regex-tester.html": [
+        { q: "How do I test a regular expression (regex) online live?", a: "<p>Enter your regex pattern, toggle flags (<code>g</code>, <code>i</code>, <code>m</code>, <code>s</code>, etc.), paste sample test text, and inspect highlighted matches, capture groups, and live replace preview instantly as you type.</p>" },
+        { q: "What do common regex flags mean (g, i, m, s)?", a: "<ul><li><strong><code>g</code> (global)</strong>: Find all matches instead of stopping after the first.</li><li><strong><code>i</code> (case-insensitive)</strong>: Ignore uppercase vs lowercase differences.</li><li><strong><code>m</code> (multiline)</strong>: Make <code>^</code> and <code>$</code> match start/end of every line.</li><li><strong><code>s</code> (dotAll)</strong>: Let <code>.</code> match newline characters.</li></ul>" },
+        { q: "Why is my regex matching more text than expected?", a: "<p>Quantifiers like <code>.*</code> and <code>.+</code> are <strong>greedy</strong> by default, matching as much text as possible. Add <code>?</code> (<code>.*?</code> or <code>.+?</code>) to make them lazy, or use negated character classes like <code>[^&quot;]+</code>.</p>" },
+        { q: "How do I test capture groups and replacements?", a: "<p>Wrap sub-patterns in parentheses <code>(...)</code> to capture values, then reference them in the replace preview using <code>$1</code>, <code>$2</code>, and so on—perfect for refactoring CSV lines, logs, or URLs.</p>" },
+        { q: "Which regex flavor does this tester use?", a: "<p>It runs native <strong>JavaScript (ECMAScript)</strong> RegExp directly inside your browser, matching how patterns behave in Node.js, Chrome, Firefox, and Safari.</p>" },
+        { q: "Why did my pattern freeze or run slowly (catastrophic backtracking)?", a: "<p>Nested quantifiers like <code>(a+)+$</code> can cause exponential backtracking on long non-matching strings. Simplify overlapping repetitions and anchor patterns specifically before running on huge logs.</p>" },
+        { q: "Is my sample text or log data uploaded anywhere?", a: "<p>No. Everything evaluates locally inside your browser tab with zero server transmission.</p>" }
+    ],
+    "remove-audio-video.html": [
+        { q: "How do I remove audio from a video online without losing quality?", a: "<p>Upload your video (MP4, MOV, WebM, MKV, etc.), start removal, and download the clean muted video file. Removing the audio track copies/strips sound without degrading the video picture quality.</p>" },
+        { q: "Why remove audio from a video instead of just muting it in an editor?", a: "<p>Stripping the audio stream permanently removes background noise, accidental conversations, wind, or copyrighted music—and even trims a few megabytes off the final file size for cleaner uploading to social media or websites.</p>" },
+        { q: "Does removing audio preserve original resolution and frame rate?", a: "<p>Yes. Stream-copy removal keeps your original video resolution (720p, 1080p, 4K) and FPS intact while completing much faster than full re-encoding.</p>" },
+        { q: "Are my personal videos uploaded to a server?", a: "<p>No. Audio track removal executes locally inside your browser, so raw footage and sensitive recordings stay completely private on your device.</p>" },
+        { q: "Which video formats are supported?", a: "<p>Common formats including <strong>MP4</strong>, <strong>MOV</strong>, <strong>WebM</strong>, <strong>MKV</strong>, and <strong>AVI</strong> are supported. MP4 outputs offer maximum compatibility across YouTube, Instagram, WhatsApp, and web HTML5 background videos.</p>" },
+        { q: "Is this useful for HTML5 website background videos?", a: "<p>Yes. Browsers require background hero videos to be muted for autoplay—stripping the unused audio track reduces file size and guarantees clean silent playback.</p>" },
+        { q: "Does it work on mobile phones?", a: "<p>Yes. Short and medium phone clips process directly in mobile browsers; very large HD/4K videos finish faster on desktop.</p>" }
+    ],
+    "round-corners-image.html": [
+        { q: "How do I round the corners of an image online for free?", a: "<p>Upload your image (PNG, JPG, or WebP), drag the corner radius slider to curve all corners smoothly, preview the clean cutout, and export as a <strong>transparent PNG</strong> so rounded corners blend seamlessly onto any background.</p>" },
+        { q: "Can I turn a square photo into a perfect circle?", a: "<p>Yes. Start with a square image (1:1 aspect ratio) and increase the corner radius to half the width/height (or 100% radius) to create a crisp circular avatar for Discord, YouTube, LinkedIn, or resumes.</p>" },
+        { q: "Why should I export rounded-corner images as PNG?", a: "<p>JPG does not support transparency, so clipped corners would fill with solid white or black. <strong>PNG</strong> keeps the outside corners fully transparent so the image floats cleanly on dark or light designs.</p>" },
+        { q: "Does rounding corners reduce image sharpness?", a: "<p>No. The tool applies smooth anti-aliased clipping at your image's full resolution without blurring faces, text, or UI screenshots.</p>" },
+        { q: "What corner radius looks best for thumbnails, cards, and UI mockups?", a: "<p>Use <strong>12px–24px</strong> for subtle modern cards and screenshots, <strong>32px–64px</strong> for app icons and bold YouTube graphics, or full radius on square photos for circular profile pictures.</p>" },
+        { q: "Are my images uploaded anywhere?", a: "<p>No. Clipping and PNG export run 100% locally inside your browser—zero uploads, zero watermarks, and instant downloads.</p>" },
+        { q: "Does Round Corners Image work on mobile?", a: "<p>Yes. Quickly round screenshots, wallpapers, and avatars right inside your mobile browser.</p>" }
+    ],
+    "speed.html": [
+        { q: "How do I check my internet speed accurately online?", a: "<p>Click <strong>Start</strong> (or press <code>Enter</code>) to measure your live <strong>ping (latency)</strong>, <strong>download speed</strong>, and <strong>upload speed</strong>. For the most accurate reading, pause active downloads, close streaming tabs, and stay close to your Wi-Fi router or use Ethernet.</p>" },
+        { q: "What do Download, Upload, and Ping mean?", a: "<ul><li><strong>Download (Mbps)</strong>: How fast you load websites, stream 4K video, and download files.</li><li><strong>Upload (Mbps)</strong>: How fast you send files, run video calls, livestream, or upload to YouTube.</li><li><strong>Ping (ms)</strong>: Network responsiveness/latency—lower is better for online gaming, Zoom calls, and snappy browsing.</li></ul>" },
+        { q: "What is a good internet speed for 4K streaming, gaming, and video calls?", a: "<p><strong>HD streaming:</strong> 10–15 Mbps. <strong>4K streaming:</strong> 25+ Mbps per screen. <strong>Video calls:</strong> 5–10 Mbps up/down. <strong>Online gaming:</strong> Low ping (&lt; 30–50 ms) matters far more than huge download Mbps.</p>" },
+        { q: "Why is my Wi-Fi test slower than my ISP plan speed?", a: "<p>ISP plans advertise wired Ethernet speeds under ideal conditions. Walls, distance, 2.4 GHz vs 5 GHz Wi-Fi bands, older routers, VPNs, and other devices sharing your network commonly cut real-world Wi-Fi throughput.</p>" },
+        { q: "What is the difference between Mbps and MB/s?", a: "<p>Internet speeds are measured in mega<strong>bits</strong> per second (<code>Mbps</code>), while browser downloads show mega<strong>bytes</strong> per second (<code>MB/s</code>). Divide <code>Mbps</code> by <code>8</code> to estimate real download speed—for example, <code>100 Mbps ≈ 12.5 MB/s</code>.</p>" },
+        { q: "Why does my ping jump up and down?", a: "<p>Wi-Fi interference, background cloud backups (Google Photos, OneDrive), torrenting, or ISP congestion cause jitter and ping spikes. Testing over wired Ethernet helps isolate Wi-Fi vs ISP issues.</p>" },
+        { q: "Does this speed test work on 4G/5G mobile data and tablets?", a: "<p>Yes. It runs cleanly on phones and tablets to compare Wi-Fi vs mobile 4G/5G speeds—just note that speed tests transfer real data, so be mindful of limited cellular data plans.</p>" }
+    ],
+    "uuid-generator.html": [
+        { q: "What is a UUID v4 and how do I generate one?", a: "<p>A <strong>UUID v4</strong> (Universally Unique Identifier) is a standardized 128-bit random ID formatted like <code>550e8400-e29b-41d4-a716-446655440000</code>. Generate one or bulk batches instantly, toggle formatting options if available, and copy them with one click.</p>" },
+        { q: "Can two generated UUID v4 values ever collide?", a: "<p>Practically never. UUID v4 contains 122 random bits (over <code>5.3 × 10³⁶</code> possible values). You would need to generate trillions of IDs per second for years to reach even a tiny chance of a duplicate.</p>" },
+        { q: "Are generated UUIDs cryptographically random and private?", a: "<p>Yes. UUIDs are generated directly inside your browser using the Web Crypto API (<code>crypto.randomUUID</code> / <code>crypto.getRandomValues</code>) with zero server calls or logging.</p>" },
+        { q: "How do I validate an existing UUID?", a: "<p>Paste any ID into the validator field to check whether it follows the canonical <code>8-4-4-4-12</code> hexadecimal structure and valid version/variant bits.</p>" },
+        { q: "When should developers use UUIDs instead of auto-increment integer IDs?", a: "<p>UUIDs shine in distributed microservices, client-generated IDs, offline-first apps, merged databases, and public URLs where you don't want to expose sequential record counts or risk ID collisions across servers.</p>" },
+        { q: "Can I generate UUIDs in bulk for database seeding or testing?", a: "<p>Yes. Set your desired batch count to produce dozens or hundreds of unique IDs instantly for SQL inserts, JSON mock fixtures, CSV imports, and unit tests.</p>" },
+        { q: "Are UUIDs case-sensitive?", a: "<p>Standard UUID strings use lowercase hexadecimal characters (<code>0-9</code>, <code>a-f</code>), though parsers treat uppercase and lowercase identically per RFC 4122/9562.</p>" }
+    ],
+    "video-merger.html": [
+        { q: "How do I merge multiple videos into one MP4 online for free?", a: "<p>Select or drag and drop two or more video clips, arrange them in the exact playback sequence you want, click <strong>Merge Videos</strong>, and download a single combined MP4 file with zero watermark.</p>" },
+        { q: "Do all video clips need the same resolution or format?", a: "<p>Clips with matching resolution, orientation (all landscape or all portrait), and frame rate merge fastest and cleanest. Mixed formats or resolutions can take longer to normalize into one uniform MP4 output.</p>" },
+        { q: "Are my video clips uploaded to a server?", a: "<p>No. Video merging runs locally inside your browser via client-side FFmpeg/WebAssembly, keeping private footage, vlogs, and raw recordings completely on your device.</p>" },
+        { q: "Why is video merging slow or running out of memory?", a: "<p>Combining HD/4K clips inside a browser tab uses substantial RAM and CPU. Close heavy background tabs, merge fewer or shorter clips at once, or switch to a desktop browser for large exports.</p>" },
+        { q: "Does merging videos keep audio in sync?", a: "<p>Yes. Audio tracks are concatenated alongside their matching video segments so dialogue and sound effects stay aligned across transitions.</p>" },
+        { q: "Can I trim clips before merging them?", a: "<p>Yes. Use our Video Trimmer to cut unwanted starts/ends first so your final merged MP4 is tight, fast to render, and ready to upload to YouTube or Reels.</p>" },
+        { q: "Does Video Merger work on mobile?", a: "<p>Short clips work on modern mobile browsers, though desktop Chrome/Edge is strongly recommended for merging long or 1080p/4K videos.</p>" }
+    ],
+    "video-trimmer.html": [
+        { q: "How do I trim a video online for free?", a: "<p>Upload your video file, drag the start and end trim handles (or enter exact timestamps) to select the clip you want to keep, preview the range, and export your cleanly cut video right from your browser.</p>" },
+        { q: "Does trimming a video reduce picture quality?", a: "<p>No. Stream-trimming cuts cleanly around the selected segment without adding unnecessary compression artifacts or watermarks, keeping your resolution and clarity sharp.</p>" },
+        { q: "Are my video files uploaded anywhere?", a: "<p>No. Trimming runs client-side inside your browser memory, so personal videos, screen recordings, and private footage never leave your device.</p>" },
+        { q: "Why might the start of a trimmed clip be off by a split second?", a: "<p>Video formats store full frames (keyframes) every 1–5 seconds. Fast stream-copy trimming snaps to the nearest keyframe; re-encoding modes provide exact frame-accurate cuts at slightly slower export speed.</p>" },
+        { q: "What video formats are supported?", a: "<p>Most common formats work, including <strong>MP4</strong>, <strong>MOV</strong>, <strong>WebM</strong>, and <strong>MKV</strong>. Exporting as MP4 ensures smooth playback on YouTube, WhatsApp, Instagram, Windows, Mac, Android, and iPhone.</p>" },
+        { q: "Can I cut clips for YouTube Shorts, Instagram Reels, or WhatsApp Status?", a: "<p>Yes. Quickly slice highlight segments under 30–60 seconds from longer recordings before posting or sharing.</p>" },
+        { q: "Does Video Trimmer work on mobile phones?", a: "<p>Yes. Touch-friendly trim controls work on modern Android and iOS browsers; desktop handles long HD/4K videos much faster.</p>" }
+    ],
+    "video.html": [
+        { q: "How do I play local video files directly in my browser?", a: "<p>Drag and drop a local video file (MP4, WebM, MOV, MKV if supported by your browser) or click to pick a file from your device. It plays immediately in a clean custom monochrome player with full controls and zero uploads.</p>" },
+        { q: "Are my local videos uploaded to any server?", a: "<p>No. Playback uses a local browser object URL straight from your hard drive or phone storage—your videos remain 100% private and use zero internet bandwidth.</p>" },
+        { q: "What features are included in the Local Video Player?", a: "<p>Enjoy a clean distraction-free interface with play/pause, timeline scrubbing, volume/mute control, playback speed, dual audio / track controls where supported, fullscreen mode, and smooth responsive controls on desktop and mobile.</p>" },
+        { q: "Why does an MKV or AVI video play with no sound or fail to load?", a: "<p>Web browsers support common codecs like <strong>H.264/MP4</strong>, <strong>AAC</strong>, and <strong>VP9/WebM</strong> natively, but some MKV/AVI containers use AC3/DTS/HEVC codecs that browsers cannot decode directly. Convert the audio or video first if a file stays silent.</p>" },
+        { q: "Can I play very large 4K or multi-GB movies?", a: "<p>Yes. Because the file streams directly from disk via a local object URL rather than uploading or buffering into RAM, even multi-GB local MP4 files start playing instantly.</p>" },
+        { q: "Does it work offline after loading?", a: "<p>Yes. Once the page is loaded, local video playback requires zero internet connection.</p>" },
+        { q: "Can I use Local Video Player on mobile and tablet?", a: "<p>Yes. Pick any video from your phone gallery or Files app for clean custom-themed playback with fullscreen support.</p>" }
     ]
 };
 
@@ -1107,6 +1391,42 @@ function buildGlobalFaq() {
 
     const chevronSvg = '<svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
+    const customItems = FAQ_CONTENT_BY_TOOL[current];
+    const resolvedItems = Array.isArray(customItems) && customItems.length > 0
+        ? customItems
+        : [
+            {
+                q: `How to use ${title} online for free?`,
+                a: `<p>Open the tool, add your input file or text, choose output settings, then process and download the result.</p><p>Quick tip: test with a small sample first, then run your full file for faster troubleshooting.</p>`
+            },
+            {
+                q: `What are the best settings for ${title}?`,
+                a: `<p>${getFaqBestSettingText(toolType)}</p>`
+            },
+            {
+                q: `Is ${title} safe to use? Are files uploaded?`,
+                a: `<p>Most tasks run directly in your browser. If any network step is required, the page flow indicates it clearly.</p>`
+            },
+            {
+                q: `Why is ${title} not working or stuck?`,
+                a: `<p>Try a smaller input, switch output format, refresh the page, then retry. For large files, keep enough free memory and close heavy tabs.</p>`
+            },
+            {
+                q: `Can I use ${title} on mobile?`,
+                a: `<p>Yes. The tool works on modern mobile browsers, and desktop usually performs faster for very large files.</p>`
+            },
+            {
+                q: `Pro tips to get better results with ${title}`,
+                a: `<ul><li>${tips[0]}</li><li>${tips[1]}</li><li>${tips[2]}</li></ul>`
+            }
+        ];
+
+    const itemsHtml = resolvedItems.map((entry) => `
+                <details class="faq-item">
+                    <summary><span>${entry.q}</span>${chevronSvg}</summary>
+                    ${entry.a}
+                </details>`).join("");
+
     faq.innerHTML = `
         <details class="faq-accordion"${savedState.sectionOpen ? " open" : ""}>
             <summary class="faq-accordion-summary">
@@ -1114,39 +1434,61 @@ function buildGlobalFaq() {
                 ${chevronSvg}
             </summary>
             <div class="faq-list">
-                <details class="faq-item">
-                    <summary><span>How to use ${title} online for free?</span>${chevronSvg}</summary>
-                    <p>Open the tool, add your input file or text, choose output settings, then process and download the result.</p>
-                    <p>Quick tip: test with a small sample first, then run your full file for faster troubleshooting.</p>
-                </details>
-                <details class="faq-item">
-                    <summary><span>What are the best settings for ${title}?</span>${chevronSvg}</summary>
-                    <p>${getFaqBestSettingText(toolType)}</p>
-                </details>
-                <details class="faq-item">
-                    <summary><span>Is ${title} safe to use? Are files uploaded?</span>${chevronSvg}</summary>
-                    <p>Most tasks run in your browser. If any network step is required, the page flow indicates it clearly.</p>
-                </details>
-                <details class="faq-item">
-                    <summary><span>Why is ${title} not working or stuck?</span>${chevronSvg}</summary>
-                    <p>Try a smaller input, switch output format, refresh the page, then retry. For large files, keep enough free memory and close heavy tabs.</p>
-                </details>
-                <details class="faq-item">
-                    <summary><span>Can I use ${title} on mobile?</span>${chevronSvg}</summary>
-                    <p>Yes. The tool works on modern mobile browsers, but desktop usually performs better for large files and long processing jobs.</p>
-                </details>
-                <details class="faq-item">
-                    <summary><span>Pro tips to get better results with ${title}</span>${chevronSvg}</summary>
-                    <ul>
-                        <li>${tips[0]}</li>
-                        <li>${tips[1]}</li>
-                        <li>${tips[2]}</li>
-                    </ul>
-                </details>
-                ${shortcutsBlock.replace("</summary>", `${chevronSvg}</summary>`)}
+                ${itemsHtml}
+                ${shortcutsBlock.replace("<summary>What keyboard shortcuts are available in this tool?</summary>", `<summary><span>What keyboard shortcuts are available in ${title}?</span>${chevronSvg}</summary>`)}
             </div>
         </details>
     `;
+
+    // Sync valid SEO FAQPage JSON-LD structured data matching visible FAQ items (single block, no duplicates)
+    try {
+        const stripHtmlToText = (html) => {
+            const tmp = document.createElement("div");
+            tmp.innerHTML = html;
+            return (tmp.textContent || tmp.innerText || "").replace(/\s+/g, " ").trim();
+        };
+        const schemaEntities = [];
+        faq.querySelectorAll(".faq-item").forEach((det) => {
+            const sum = det.querySelector("summary");
+            if (!sum) return;
+            const qText = (sum.textContent || "").replace(/\s+/g, " ").trim();
+            const clone = det.cloneNode(true);
+            const sumClone = clone.querySelector("summary");
+            if (sumClone) sumClone.remove();
+            const aText = stripHtmlToText(clone.innerHTML);
+            if (qText && aText) {
+                schemaEntities.push({
+                    "@type": "Question",
+                    "name": qText,
+                    "acceptedAnswer": {
+                        "@type": "Answer",
+                        "text": aText
+                    }
+                });
+            }
+        });
+        if (schemaEntities.length > 0) {
+            document.querySelectorAll('script[type="application/ld+json"]').forEach((sc) => {
+                if (sc.id === "pwt-faq-jsonld") return;
+                try {
+                    const parsed = JSON.parse(sc.textContent || "{}");
+                    if (parsed && parsed["@type"] === "FAQPage") sc.remove();
+                } catch (_) {}
+            });
+            let ldScript = document.getElementById("pwt-faq-jsonld");
+            if (!ldScript) {
+                ldScript = document.createElement("script");
+                ldScript.id = "pwt-faq-jsonld";
+                ldScript.type = "application/ld+json";
+                document.head.appendChild(ldScript);
+            }
+            ldScript.textContent = JSON.stringify({
+                "@context": "https://schema.org",
+                "@type": "FAQPage",
+                "mainEntity": schemaEntities
+            });
+        }
+    } catch (_) {}
 
     // Ensure closed FAQ accordion never leaves phantom spacing or stale scroll area on mobile
     if (!document.getElementById("pwt-faq-mobile-spacing-fix")) {
@@ -1687,6 +2029,67 @@ function initNavDrawer() {
                     font-size: 0.74rem !important;
                 }
             }
+            /* Monochrome Smooth Song Switch toggle inside Menu Preferences */
+            #pwtSmoothSwitchBtn.pwt-smooth-switch {
+                position: relative !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                width: 46px !important;
+                height: 26px !important;
+                min-width: 46px !important;
+                min-height: 26px !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border-radius: 999px !important;
+                border: 1px solid #3A3A3A !important;
+                background: #141414 !important;
+                background-color: #141414 !important;
+                background-image: none !important;
+                box-shadow: none !important;
+                cursor: pointer !important;
+                flex-shrink: 0 !important;
+                transition: background-color 0.18s ease, border-color 0.18s ease !important;
+            }
+            #pwtSmoothSwitchBtn.pwt-smooth-switch.is-on {
+                background: #242424 !important;
+                background-color: #242424 !important;
+                border-color: #525252 !important;
+            }
+            #pwtSmoothSwitchBtn .pwt-smooth-thumb {
+                position: absolute !important;
+                top: 2px !important;
+                left: 2px !important;
+                width: 20px !important;
+                height: 20px !important;
+                border-radius: 50% !important;
+                background: #8A8A8A !important;
+                transition: transform 0.18s ease, background-color 0.18s ease !important;
+                pointer-events: none !important;
+            }
+            #pwtSmoothSwitchBtn.is-on .pwt-smooth-thumb {
+                transform: translateX(20px) !important;
+                background: #F1F1F1 !important;
+            }
+            html[data-theme="light"] #pwtSmoothSwitchBtn.pwt-smooth-switch,
+            body[data-theme="light"] #pwtSmoothSwitchBtn.pwt-smooth-switch {
+                background: #E5E5E5 !important;
+                background-color: #E5E5E5 !important;
+                border-color: #CCCCCC !important;
+            }
+            html[data-theme="light"] #pwtSmoothSwitchBtn.pwt-smooth-switch.is-on,
+            body[data-theme="light"] #pwtSmoothSwitchBtn.pwt-smooth-switch.is-on {
+                background: #0F0F0F !important;
+                background-color: #0F0F0F !important;
+                border-color: #0F0F0F !important;
+            }
+            html[data-theme="light"] #pwtSmoothSwitchBtn .pwt-smooth-thumb,
+            body[data-theme="light"] #pwtSmoothSwitchBtn .pwt-smooth-thumb {
+                background: #FFFFFF !important;
+            }
+            html[data-theme="light"] #pwtSmoothSwitchBtn.is-on .pwt-smooth-thumb,
+            body[data-theme="light"] #pwtSmoothSwitchBtn.is-on .pwt-smooth-thumb {
+                background: #FFFFFF !important;
+            }
         `;
         document.head.appendChild(lst);
     }
@@ -1757,6 +2160,50 @@ function initNavDrawer() {
     themeItem.appendChild(themeSlot);
     settingsSection.appendChild(themeItem);
 
+    // Smooth Song Switch Item (Audio Bass Booster — default ON, persisted in localStorage)
+    const currentTool = getCurrentToolFile();
+    if (currentTool === "audio-bass-booster.html") {
+        const SMOOTH_KEY = "pwt_audio_bass_smooth_switch";
+        let smoothEnabled = true;
+        try {
+            const savedSmooth = localStorage.getItem(SMOOTH_KEY);
+            if (savedSmooth === "0") smoothEnabled = false;
+            else if (savedSmooth === "1") smoothEnabled = true;
+        } catch (_) {}
+
+        const smoothItem = document.createElement("div");
+        smoothItem.className = "nav-drawer-item nav-drawer-item--smooth-switch";
+
+        const smoothLabel = document.createElement("span");
+        smoothLabel.className = "nav-drawer-item-label";
+        smoothLabel.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle;margin-right:7px;flex-shrink:0;" aria-hidden="true"><path d="M2 10v3"/><path d="M6 6v11"/><path d="M10 3v18"/><path d="M14 8v7"/><path d="M18 5v13"/><path d="M22 10v3"/></svg>Smooth Song Transition';
+        smoothLabel.style.cssText = "display:inline-flex;align-items:center;font-size:0.84rem;white-space:nowrap;";
+
+        const smoothBtn = document.createElement("button");
+        smoothBtn.id = "pwtSmoothSwitchBtn";
+        smoothBtn.type = "button";
+        smoothBtn.className = "pwt-smooth-switch" + (smoothEnabled ? " is-on" : "");
+        smoothBtn.setAttribute("role", "switch");
+        smoothBtn.setAttribute("aria-checked", smoothEnabled ? "true" : "false");
+        smoothBtn.setAttribute("aria-label", "Toggle smooth song transition");
+        smoothBtn.setAttribute("title", smoothEnabled ? "Smooth song transition: On" : "Smooth song transition: Off");
+        smoothBtn.innerHTML = '<span class="pwt-smooth-thumb" aria-hidden="true"></span>';
+
+        smoothBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            smoothEnabled = !smoothEnabled;
+            try { localStorage.setItem(SMOOTH_KEY, smoothEnabled ? "1" : "0"); } catch (_) {}
+            smoothBtn.classList.toggle("is-on", smoothEnabled);
+            smoothBtn.setAttribute("aria-checked", smoothEnabled ? "true" : "false");
+            smoothBtn.setAttribute("title", smoothEnabled ? "Smooth song transition: On" : "Smooth song transition: Off");
+            window.dispatchEvent(new CustomEvent("pwt-smooth-switch-change", { detail: { enabled: smoothEnabled } }));
+        });
+
+        smoothItem.appendChild(smoothLabel);
+        smoothItem.appendChild(smoothBtn);
+        settingsSection.appendChild(smoothItem);
+    }
+
     // Language Item
     const langItem = document.createElement("div");
     langItem.className = "nav-drawer-item nav-drawer-item--stack";
@@ -1783,7 +2230,6 @@ function initNavDrawer() {
     toolsTitle.textContent = "All Tools";
     toolsSection.appendChild(toolsTitle);
 
-    const currentTool = getCurrentToolFile();
     const baseUrl = getToolBaseUrl();
 
     // Quick Home Link
