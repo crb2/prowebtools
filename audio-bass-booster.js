@@ -94,6 +94,11 @@
   let outGain = null;
   let graphReady = false;
 
+  function resetExportButtonState() {
+    if (abbDownloadBtn) abbDownloadBtn.classList.add("hidden");
+    if (abbRunBtn) abbRunBtn.classList.remove("hidden");
+  }
+
   function abbStatusSet(msg, mode = "loading") {
     if (!abbStatus) return;
     abbStatus.textContent = msg;
@@ -779,7 +784,7 @@
       abbPendingRestoreTime = 0;
       abbOutBlob = null;
       abbOutputExt = abbFormat ? abbFormat.value : "mp3";
-      if (abbDownloadBtn) abbDownloadBtn.classList.add("hidden");
+      resetExportButtonState();
 
       const sizeMb = formatSizeMb(nextItem.size);
       const cleanName = formatSongTitle(nextItem.name);
@@ -1699,7 +1704,7 @@
     abbPendingRestoreTime = restoreTime > 0 ? restoreTime : 0;
     abbOutBlob = null;
     abbOutputExt = abbFormat ? abbFormat.value : "mp3";
-    if (abbDownloadBtn) abbDownloadBtn.classList.add("hidden");
+    resetExportButtonState();
 
     cancelActiveCrossfade();
     if (abbPreviewAudio) {
@@ -1867,7 +1872,7 @@
     if (abbDrop) abbDrop.classList.remove("hidden");
     if (abbMeta) abbMeta.textContent = "";
     if (abbStatus) abbStatus.textContent = "Load an audio file to start.";
-    if (abbDownloadBtn) abbDownloadBtn.classList.add("hidden");
+    resetExportButtonState();
     if (abbFile) abbFile.value = "";
     renderQueueUi();
     clearQueueDb();
@@ -2007,7 +2012,7 @@
     if (abbTime) abbTime.textContent = "0:00 / 0:00";
     updatePlayButton(false);
     if (abbPreviewCard) abbPreviewCard.classList.remove("hidden");
-    if (abbDownloadBtn) abbDownloadBtn.classList.add("hidden");
+    resetExportButtonState();
     if (abbMeta) abbMeta.textContent = "";
 
     if (abbPreviewMeta) {
@@ -2149,6 +2154,7 @@
     abbBass.addEventListener("input", () => {
       abbSetBassProgress();
       saveSettings();
+      resetExportButtonState();
       if (isBypassed) {
         isBypassed = false;
         if (abbBypassBtn) {
@@ -2261,6 +2267,7 @@
   if (abbFreq) {
     abbFreq.addEventListener("change", () => {
       saveSettings();
+      resetExportButtonState();
       applyBassParams();
     });
   }
@@ -2269,6 +2276,7 @@
   if (abbFormat) {
     abbFormat.addEventListener("change", () => {
       saveSettings();
+      resetExportButtonState();
     });
   }
 
@@ -2714,7 +2722,10 @@
         // Auto trigger download
         downloadBoostedFile();
 
-        if (abbDownloadBtn) abbDownloadBtn.classList.remove("hidden");
+        if (abbDownloadBtn) {
+          abbDownloadBtn.classList.remove("hidden");
+          abbRunBtn.classList.add("hidden");
+        }
         const outMb = (finalBlob.size / 1024 / 1024).toFixed(2);
         abbStatusSet(`Bass boosted export ready (${finalExt.toUpperCase()} | ${outMb} MB)!`, "success");
       } catch (err) {

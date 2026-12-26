@@ -1507,6 +1507,80 @@ function initNavDrawer() {
     // Ensure language selector is constructed
     ensureLanguageSelector();
 
+    // Ensure drawer language selector & list always fill full drawer width on mobile & tablet
+    if (!document.getElementById("pwt-drawer-lang-fix")) {
+        const lst = document.createElement("style");
+        lst.id = "pwt-drawer-lang-fix";
+        lst.textContent = `
+            .nav-drawer-lang-slot,
+            .nav-drawer-lang-slot .language-wrap,
+            .nav-drawer-lang-slot .language-menu,
+            .nav-drawer-lang-slot .language-menu-trigger,
+            .nav-drawer-lang-slot .language-menu-panel {
+                width: 100% !important;
+                max-width: 100% !important;
+                min-width: 0 !important;
+                box-sizing: border-box !important;
+            }
+            .nav-drawer-lang-slot .language-menu-trigger {
+                min-height: 40px !important;
+                padding: 8px 12px !important;
+                font-size: 0.9rem !important;
+                justify-content: space-between !important;
+            }
+            .nav-drawer-lang-slot .language-menu-trigger::after {
+                content: "" !important;
+                width: 8px !important;
+                height: 8px !important;
+                border-right: 2px solid currentColor !important;
+                border-bottom: 2px solid currentColor !important;
+                transform: rotate(45deg) translateY(-2px) !important;
+                transition: transform 0.18s ease !important;
+                flex-shrink: 0 !important;
+                opacity: 0.8 !important;
+            }
+            .nav-drawer-lang-slot .language-menu[open] .language-menu-trigger::after {
+                transform: rotate(-135deg) translateY(-1px) !important;
+            }
+            .nav-drawer-lang-slot .language-menu-option {
+                width: 100% !important;
+                min-height: 38px !important;
+                padding: 8px 10px !important;
+                font-size: 0.88rem !important;
+            }
+            .nav-drawer-lang-slot .language-option-label {
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+            }
+            .nav-drawer-lang-slot .language-menu-panel {
+                max-height: min(55vh, 360px) !important;
+                min-height: 180px !important;
+                overflow-y: auto !important;
+            }
+            @media (max-width: 640px) {
+                .nav-drawer-section--legal {
+                    text-align: center !important;
+                }
+                .nav-drawer-legal-links {
+                    justify-content: center !important;
+                    align-items: center !important;
+                    gap: 6px 12px !important;
+                }
+                .nav-drawer-legal-links a {
+                    font-size: 0.74rem !important;
+                    white-space: nowrap !important;
+                }
+                .nav-drawer .footer-note {
+                    text-align: center !important;
+                    margin-top: 10px !important;
+                    font-size: 0.74rem !important;
+                }
+            }
+        `;
+        document.head.appendChild(lst);
+    }
+
     // Create 3-line hamburger trigger button with Lucide SVG icon
     const triggerBtn = document.createElement("button");
     triggerBtn.type = "button";

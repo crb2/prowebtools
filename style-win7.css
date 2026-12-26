@@ -5299,9 +5299,14 @@ html {
 }
 
 .nav-drawer-lang-slot .language-menu-trigger {
-    width: 100%;
-    box-sizing: border-box;
-    justify-content: space-between;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 40px !important;
+    padding: 8px 12px !important;
+    font-size: 0.9rem !important;
+    box-sizing: border-box !important;
+    justify-content: space-between !important;
     background: #0A0A0A;
     border: 1px solid #2A2A2A;
     color: #fbfbfb;
@@ -5310,8 +5315,10 @@ html {
 .nav-drawer-lang-slot .language-menu-panel {
     position: static !important;
     width: 100% !important;
-    min-height: 380px !important;
-    max-height: min(70vh, 480px) !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    min-height: 180px !important;
+    max-height: min(55vh, 360px) !important;
     margin-top: 8px !important;
     box-sizing: border-box !important;
     box-shadow: none !important;
@@ -6367,7 +6374,7 @@ html {
     color: #F1F1F1 !important;
 }
 
-[data-theme="light"] button:not(.theme-switch):not(.rci-bg-swatch):not(.tools-menu-trigger):not(.language-menu-trigger):not(.language-menu-option):not(.nav-drawer-trigger):not(.nav-drawer-close):not(.floating-scroll-btn):not(.tvp-segment button):not(.tvp-grid-actions button) {
+[data-theme="light"] button:not(.theme-switch):not(.rci-bg-swatch):not(.tools-menu-trigger):not(.download-btn):not(.top-nav a):not(.tvp-segment button):not(.tvp-grid-actions button):not(.language-menu-trigger):not(.language-menu-option):not(.nav-drawer-trigger):not(.nav-drawer-close):not(.floating-scroll-btn):not(.abb-preset-btn):not(.abb-ctrl-btn):not(.abb-vol-btn):not(.scroll-nav-btn):not(.cc-pill-btn):not(.cc-lang-option):not(.ar-preset-item):not(.anim-tab):not(.anim-card):not(.trim-toggle):not(.custom-format-option):not(.custom-format-trigger):not(.cc-lang-trigger):not(.pwt-select-trigger):not(.pwt-select-option):not(.abb-close-btn):not(.abb-queue-btn):not(.abb-queue-item-main):not(.abb-queue-icon-btn) {
     background: #0F0F0F !important;
     border-color: #0F0F0F !important;
     color: #F1F1F1 !important;
@@ -7535,19 +7542,43 @@ html {
 }
 
 [data-theme="light"] .abb-queue-item-main {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 7px !important;
+    padding: 3px 4px 3px 2px !important;
     background: transparent !important;
     border: 0 !important;
     color: #0F0F0F !important;
+    text-align: left !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+}
+
+[data-theme="light"] .abb-queue-item-main .abb-queue-info {
+    align-items: flex-start !important;
+    text-align: left !important;
 }
 
 [data-theme="light"] .abb-queue-item.is-active .abb-queue-item-main {
     color: #F1F1F1 !important;
 }
 
+[data-theme="light"] .abb-queue-item:not(.is-active) .abb-queue-size {
+    color: #555555 !important;
+}
+
 [data-theme="light"] .abb-queue-icon-btn {
     background: #F2F2F2 !important;
     border: 1px solid #D4D4D4 !important;
     color: #0F0F0F !important;
+    border-radius: 7px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
 }
 
 [data-theme="light"] .abb-queue-item.is-active .abb-queue-icon-btn {
