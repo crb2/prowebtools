@@ -144,7 +144,7 @@ function loadFile(file) {
             outputBlob = null;
             abrDownloadBtn.disabled = true;
             abrMeta.textContent = `Image: ${image.naturalWidth}x${image.naturalHeight}`;
-            setStatus(`Loaded: ${file.name}`);
+            setStatus(`Loaded: ${(window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}`);
             processImage();
         };
         image.onerror = () => setStatus("Could not load this image.", "error");

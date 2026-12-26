@@ -19,7 +19,7 @@ function c2SetStatus(msg, mode = "loading") {
 function setC2File(file){
   if(!file || !file.type.startsWith("image/")){ c2SetStatus("Please select image file.","error"); return; }
   c2FileObj=file; c2Out=null; c2DownloadBtn.classList.add("hidden");
-  const r=new FileReader(); r.onload=()=>{ const img=new Image(); img.onload=()=>{ c2Img=img; c2Meta.textContent=`Original: ${(file.size/1024/1024).toFixed(2)} MB`; c2SetStatus(`Loaded: ${file.name}`); }; img.src=String(r.result||""); }; r.readAsDataURL(file);
+  const r=new FileReader(); r.onload=()=>{ const img=new Image(); img.onload=()=>{ c2Img=img; c2Meta.textContent=`Original: ${(file.size/1024/1024).toFixed(2)} MB`; c2SetStatus(`Loaded: ${(window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}`); }; img.src=String(r.result||""); }; r.readAsDataURL(file);
 }
 
 c2Drop.addEventListener("click",()=>c2File.click());

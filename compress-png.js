@@ -21,7 +21,7 @@ cpngScale.addEventListener("input",()=>{cpngScaleText.textContent=`${cpngScale.v
 function setCpngFile(file){
   if(!file || !file.type.startsWith("image/")){cpngStatusSet("Please choose an image file.","error");return;}
   cpngFileObj=file; cpngOutBlob=null; cpngDownloadBtn.classList.add("hidden");
-  const r=new FileReader(); r.onload=()=>{const img=new Image(); img.onload=()=>{cpngImage=img; cpngMeta.textContent=`Original: ${img.width}x${img.height} | ${(file.size/1024).toFixed(1)} KB`; if(cpngPreview){cpngPreview.src=String(r.result||"");} if(cpngPreviewWrap){cpngPreviewWrap.classList.remove("hidden");} cpngStatusSet(`Loaded: ${file.name}`);}; img.src=String(r.result||"");}; r.readAsDataURL(file);
+  const r=new FileReader(); r.onload=()=>{const img=new Image(); img.onload=()=>{cpngImage=img; cpngMeta.textContent=`Original: ${img.width}x${img.height} | ${(file.size/1024).toFixed(1)} KB`; if(cpngPreview){cpngPreview.src=String(r.result||"");} if(cpngPreviewWrap){cpngPreviewWrap.classList.remove("hidden");} cpngStatusSet(`Loaded: ${(window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}`);}; img.src=String(r.result||"");}; r.readAsDataURL(file);
 }
 
 cpngDrop.addEventListener("click",()=>cpngFile.click());

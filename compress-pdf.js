@@ -58,7 +58,7 @@ function setPdfFile(file) {
     }
     pdfMeta.textContent = `Original size: ${fmtBytes(file.size)}`;
     updateEstimate();
-    pdfSetStatus(`Loaded: ${file.name}`);
+    pdfSetStatus(`Loaded: ${(window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}`);
 }
 
 pdfLevel.addEventListener("input", updateEstimate);

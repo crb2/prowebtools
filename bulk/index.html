@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <!-- Google tag (gtag.js) -->
@@ -17,11 +17,12 @@
     <link rel="icon" type="image/svg+xml" href="../favicon-bulk.svg?v=2">
     <link rel="stylesheet" href="../style-win7.css?v=30">
     
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I find YouTube tags from any video URL?","acceptedAnswer":{"@type":"Answer","text":"Paste a YouTube video URL (standard youtube.com/watch?v=... , youtu.be/... , or Shorts link) and fetch the video's publicly embedded keyword tags. Review them cleanly and copy individual tags or the entire comma-separated list in one click."}},{"@type":"Question","name":"Why do some YouTube videos show no tags?","acceptedAnswer":{"@type":"Answer","text":"Adding tags on YouTube is optional. Many creators skip tags completely or rely primarily on their title, thumbnail, description, and spoken captions for discovery. If no tags were set on a video, none can be returned."}},{"@type":"Question","name":"Do YouTube tags still help with YouTube SEO?","acceptedAnswer":{"@type":"Answer","text":"Tags play a supporting role—especially for common misspellings, alternate phrasing, and niche product/model names. However, YouTube emphasizes title, thumbnail click-through rate, viewer retention, and descriptions as the primary ranking signals."}},{"@type":"Question","name":"How many tags should I add to my YouTube video?","acceptedAnswer":{"@type":"Answer","text":"YouTube limits the total tags field to 500 characters . Aim for 8–15 highly relevant, specific keywords (starting with your exact main topic) instead of stuffing unrelated popular tags, which can hurt algorithmic targeting."}},{"@type":"Question","name":"Can I copy tags directly into YouTube Studio?","acceptedAnswer":{"@type":"Answer","text":"Yes. Use the copy button to grab comma-separated tags formatted ready to paste directly into the Tags box inside YouTube Studio under Video Details → Show More."}},{"@type":"Question","name":"Is using a YouTube Tag Finder safe and legal?","acceptedAnswer":{"@type":"Answer","text":"Yes. The tool only reads publicly visible video metadata for competitive keyword research and brainstorming. Always tailor tags to accurately describe your own video content."}},{"@type":"Question","name":"Does it work on mobile phones and tablets?","acceptedAnswer":{"@type":"Answer","text":"Yes. Paste any link copied from the YouTube app to extract and copy tags right from your phone browser."}}]}</script>
 </head>
 <body>
     <main class="app">
         <div class="headline-bar">
-            <h1>YouTube Tags Finder</h1>
+            
             <div class="tools-group">
                 <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme">
                     <span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
@@ -34,6 +35,7 @@
                 </details>
             </div>
         </div>
+<h1>YouTube Tags Finder</h1>
         <p class="subtitle">Paste a YouTube video URL and extract tags used in that video.</p>
 
         <form id="tagsForm" class="card">
@@ -64,7 +66,64 @@
             <p id="tagsCount" class="single-preview-size"></p>
             <div id="tagsList" class="tags-list"></div>
         </section>
-    </main>
+        <section class="faq-section faq-section--collapsible" data-static-faq="1">
+        <details class="faq-accordion">
+            <summary class="faq-accordion-summary">
+                <span>FAQ</span>
+                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-list">
+            <details class="faq-item">
+                <summary><span>How do I find YouTube tags from any video URL?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Paste a YouTube video URL (standard <code>youtube.com/watch?v=...</code>, <code>youtu.be/...</code>, or Shorts link) and fetch the video's publicly embedded keyword tags. Review them cleanly and copy individual tags or the entire comma-separated list in one click.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Why do some YouTube videos show no tags?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Adding tags on YouTube is optional. Many creators skip tags completely or rely primarily on their title, thumbnail, description, and spoken captions for discovery. If no tags were set on a video, none can be returned.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Do YouTube tags still help with YouTube SEO?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Tags play a supporting role—especially for common misspellings, alternate phrasing, and niche product/model names. However, YouTube emphasizes <strong>title, thumbnail click-through rate, viewer retention, and descriptions</strong> as the primary ranking signals.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>How many tags should I add to my YouTube video?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>YouTube limits the total tags field to <strong>500 characters</strong>. Aim for 8–15 highly relevant, specific keywords (starting with your exact main topic) instead of stuffing unrelated popular tags, which can hurt algorithmic targeting.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Can I copy tags directly into YouTube Studio?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. Use the copy button to grab comma-separated tags formatted ready to paste directly into the Tags box inside YouTube Studio under Video Details → Show More.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Is using a YouTube Tag Finder safe and legal?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. The tool only reads publicly visible video metadata for competitive keyword research and brainstorming. Always tailor tags to accurately describe your own video content.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Does it work on mobile phones and tablets?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. Paste any link copied from the YouTube app to extract and copy tags right from your phone browser.</p>
+            </details>
+            </div>
+        </details>
+    </section>
+
+    <section class="pwt-mobile-about" aria-label="About YouTube Tags Finder">
+        <h2>About YouTube Tags Finder</h2>
+        <p>See the hidden keyword tags used on any public YouTube video in seconds. This free YouTube tags finder helps creators, marketers, and beginners understand how popular videos describe their topic so you can pick better, more searchable tags for your own uploads.</p>
+        <h3>How Creators Use This Tool</h3>
+        <ul>
+            <li><strong>Spot Working Keywords:</strong> Inspect the public tags behind top-ranking videos and Shorts in your niche to discover words viewers actually search for.</li>
+            <li><strong>Save Time Writing Tags:</strong> Copy single tags you like or grab the whole comma-separated list ready to paste straight into YouTube Studio.</li>
+            <li><strong>Build Better Search Reach:</strong> Combine clear main keywords with helpful related phrases and common spellings so YouTube understands what your video is about.</li>
+            <li><strong>Quick &amp; Mobile Friendly:</strong> Look up video ideas easily from your phone, tablet, or computer before hitting Publish.</li>
+        </ul>
+        <h3>How to Use It</h3>
+        <ol>
+            <li>Copy the link of any public YouTube video or Short you want to inspect.</li>
+            <li>Paste the link into the search box and run the tag lookup.</li>
+            <li>Review the extracted tags and copy the most relevant ones to use in your own video settings.</li>
+        </ol>
+        <p><strong>Helpful Tip &amp; Privacy:</strong> Use tags as inspiration rather than copying unrelated keywords—YouTube rewards tags that honestly match your video title, description, and topic. Keep your final tag list focused and under YouTube’s 500-character limit.</p>
+    </section>
+</main>
 
     <script src="../tools-menu.js"></script>
     <script src="../theme.js"></script>

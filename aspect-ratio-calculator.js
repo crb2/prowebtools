@@ -140,7 +140,7 @@ function loadImageFile(file) {
         if (!w || !h) {
             setSampleVisibility(true);
             updateAspectText();
-            setStatus(`Image loaded: ${file.name}`, "success");
+            setStatus(`Image loaded: ${(window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}`, "success");
             return;
         }
 
@@ -161,13 +161,13 @@ function loadImageFile(file) {
         updateResultText();
         updateAspectText();
         saveUserState();
-        setStatus(`Image loaded: ${file.name} (${w} x ${h})`, "success");
+        setStatus(`Image loaded: ${(window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))} (${w} x ${h})`, "success");
     };
 
     probe.onerror = () => {
         setSampleVisibility(true);
         updateAspectText();
-        setStatus(`Image loaded: ${file.name}`, "success");
+        setStatus(`Image loaded: ${(window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}`, "success");
     };
 
     probe.src = uploadedImageUrl;

@@ -13,102 +13,77 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>About Us - ProwebTools</title>
-    <meta name="description" content="Discover ProwebTools, a professional platform of free online tools for image, video, PDF, and text workflows built for creators, students, and developers.">
+    <meta name="description" content="Learn about ProwebTools, a free privacy-first collection of browser-based audio, video, image, PDF, text, YouTube, and network tools built for everyday users.">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://prowebtools.in/about-us/">
     <link rel="icon" type="image/svg+xml" href="../favicon-index.svg?v=2">
     <link rel="stylesheet" href="../style-win7.css?v=30">
     <style>
-        .content {
-            position: relative;
-            display: inline-flex;
-            flex-direction: column;
-            align-items: flex-start;
-            line-height: 1.2;
-            gap: 8px;
-            width: 100%;
+        .legal-heading {
+            width: calc(100% - clamp(32px, 7vw, 96px));
+            max-width: calc(100% - clamp(32px, 7vw, 96px));
+            margin: 0 auto 4px auto !important;
+            font-size: clamp(1.4rem, 2.6vw, 1.95rem) !important;
+            line-height: 1.2 !important;
+            color: #F1F1F1;
+            box-sizing: border-box;
         }
-        .title {
-            margin: 0;
-            background: transparent;
-            display: inline-block;
-            font-size: clamp(1.42rem, 3.1vw, 2.2rem);
-            font-weight: 900;
-            letter-spacing: clamp(-1.75px, -0.25vw, -3.5px);
-            text-shadow: none !important;
-            position: relative;
-            overflow: visible;
-            border-radius: 0;
-            padding: 0.12em 0.12em 0.16em;
-            isolation: isolate;
-            line-height: 1.22;
-            max-width: 100%;
-            text-decoration: none;
-            color: inherit;
-        }
-
-        .title::after {
-            content: none;
-        }
-
-        .title .title-text {
-            position: relative;
-            z-index: 2;
-            color: #ffffff;
-            display: inline-block;
-            padding: 0.06em 0.08em 0.1em;
-            white-space: nowrap;
-            background: linear-gradient(90deg,
-                    #F1F1F1 0%,
-                    #B3B3B3 50%,
-                    #F1F1F1 100%);
-            background-size: 200% 100%;
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            -webkit-text-stroke: 0 transparent;
-            text-shadow: none !important;
-            filter: none !important;
-            animation: titleFlow 16s linear infinite;
-        }
-
-        .page-headline h1 {
-            margin: 0;
-            padding: 0;
-            padding-left: 0.2em;
-        }
-
-        [data-theme="dark"] .title {
-            background: transparent;
-        }
-
-        [data-theme="dark"] .title .title-text {
-            -webkit-text-stroke: 0 transparent;
-            text-shadow: none !important;
-            filter: none;
-        }
-
-        @keyframes titleFlow {
-            0% { background-position: 0% 50%; }
-            100% { background-position: -200% 50%; }
+        .legal-subtitle {
+            width: calc(100% - clamp(32px, 7vw, 96px));
+            max-width: calc(100% - clamp(32px, 7vw, 96px));
+            margin: 0 auto 14px auto !important;
+            font-size: 0.90rem !important;
+            line-height: 1.45 !important;
+            color: #9E9E9E;
+            box-sizing: border-box;
         }
         .legal-shell {
-            margin-top: 20px;
-            border: 1px solid #1B1B1B;
-            border-radius: 16px;
-            padding: 18px;
+            width: calc(100% - clamp(32px, 7vw, 96px));
+            max-width: calc(100% - clamp(32px, 7vw, 96px));
+            margin: 0 auto 24px auto;
+            border: 1px solid #262626;
+            border-radius: 14px;
+            padding: 24px 28px;
             background: #0F0F0F;
+            color: #B3B3B3;
+            font-size: 0.93rem;
+            line-height: 1.66;
+            box-sizing: border-box;
         }
-        .legal-shell p { line-height: 1.6; color: #B3B3B3; }
-        .legal-shell h2 { margin-top: 18px; color: #F1F1F1; }
+        .legal-shell h2 {
+            margin: 22px 0 8px 0;
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: #F1F1F1;
+            line-height: 1.3;
+        }
+        .legal-shell h2:first-child { margin-top: 0; }
+        .legal-shell p { margin: 0 0 10px 0; color: inherit; }
+        .legal-shell p:last-child { margin-bottom: 0; }
+        .legal-shell ul {
+            margin: 0 0 12px 0;
+            padding: 0 0 0 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        .legal-shell li strong { color: #F1F1F1; font-weight: 600; }
+        .legal-shell a { color: #F1F1F1; text-decoration: underline; text-underline-offset: 2px; }
+        .legal-updated {
+            display: inline-block;
+            margin-bottom: 14px !important;
+            font-size: 0.84rem;
+            color: #8E8E8E !important;
+        }
         .site-footer {
-            margin-top: 36px;
+            margin-top: auto;
             border: 0;
             border-top: 1px solid #2A2A2A;
             padding: 20px clamp(16px, 3.5vw, 48px);
             background: #181818;
             display: flex;
             justify-content: space-between;
+            align-items: center;
             flex-wrap: wrap;
             gap: 10px;
         }
@@ -117,37 +92,85 @@
             text-decoration: none;
             color: #F1F1F1;
             background: #0F0F0F;
-            border: 1px solid #1B1B1B;
+            border: 1px solid #262626;
             border-radius: 999px;
-            padding: 8px 12px;
+            padding: 8px 14px;
             font-size: 0.84rem;
-            font-weight: 700;
+            font-weight: 600;
         }
-        .footer-note { margin: 0; color: #B3B3B3; font-size: 0.84rem; font-weight: 600; }
-        [data-theme="dark"] .legal-shell { border-color: #1B1B1B; background: #0F0F0F; }
-        [data-theme="dark"] .site-footer { border-top-color: #2A2A2A; background: #181818; }
-        [data-theme="dark"] .footer-links a { color: #F1F1F1; border-color: #1B1B1B; background: #0F0F0F; }
-        [data-theme="dark"] .footer-note, [data-theme="dark"] .legal-shell p { color: #B3B3B3; }
-        .headline-bar { align-items: flex-end; }
-        @media (max-width: 640px) {
-            .title {
-                font-size: clamp(1.04rem, 5.3vw, 1.38rem);
-                padding: 0;
-            }
+        .footer-note { margin: 0; color: #B3B3B3; font-size: 0.84rem; font-weight: 500; }
 
-            .title .title-text {
-                padding: 0.08em 0.1em 0.13em;
+        [data-theme="light"] .legal-heading,
+        html[data-theme="light"] .legal-heading,
+        body[data-theme="light"] .legal-heading,
+        [data-theme="light"] .legal-shell h2,
+        html[data-theme="light"] .legal-shell h2,
+        [data-theme="light"] .legal-shell li strong,
+        html[data-theme="light"] .legal-shell li strong,
+        [data-theme="light"] .legal-shell a,
+        html[data-theme="light"] .legal-shell a { color: #0F0F0F; }
+        [data-theme="light"] .legal-subtitle,
+        html[data-theme="light"] .legal-subtitle,
+        [data-theme="light"] .legal-updated,
+        html[data-theme="light"] .legal-updated { color: #525252 !important; }
+        [data-theme="light"] .legal-shell,
+        html[data-theme="light"] .legal-shell {
+            background: #FFFFFF;
+            border-color: #D4D4D4;
+            color: #3A3A3A;
+        }
+        [data-theme="light"] .site-footer,
+        html[data-theme="light"] .site-footer {
+            background: #E6E6E6;
+            border-top-color: #CCCCCC;
+        }
+        [data-theme="light"] .footer-links a,
+        html[data-theme="light"] .footer-links a {
+            background: #FFFFFF;
+            border-color: #CCCCCC;
+            color: #0F0F0F;
+        }
+        [data-theme="light"] .footer-note,
+        html[data-theme="light"] .footer-note { color: #3A3A3A; }
+
+        @media (max-width: 640px) {
+            body.legal-page main.app > .headline-bar { order: 1 !important; }
+            body.legal-page main.app > h1.legal-heading {
+                order: 2 !important;
+                margin: 4px auto 4px auto !important;
+                font-size: 1.32rem !important;
             }
+            body.legal-page main.app > p.legal-subtitle {
+                order: 3 !important;
+                margin: 0 auto 12px auto !important;
+                font-size: 0.84rem !important;
+            }
+            body.legal-page main.app > section.legal-shell {
+                order: 4 !important;
+                padding: 16px 14px;
+                font-size: 0.85rem;
+                line-height: 1.58;
+                margin-bottom: 6px !important;
+            }
+            .legal-shell h2 { font-size: 1.02rem; margin-top: 18px; }
+            body.legal-page .site-footer {
+                order: 99 !important;
+                margin-top: 10px;
+                padding: 14px 16px 16px;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 8px;
+            }
+            body.legal-page .footer-links { justify-content: center; gap: 6px 10px; }
+            body.legal-page .footer-links a { padding: 6px 11px; font-size: 0.78rem; }
+            body.legal-page .footer-note { font-size: 0.76rem; }
         }
     </style>
 </head>
-<body data-skip-global-faq>
+<body class="legal-page" data-skip-global-faq>
     <main class="app">
         <div class="headline-bar">
-            <div class="content page-headline">
-                <a class="title" href="../" aria-label="Go to ProwebTools home"><span class="title-text">ProwebTools</span></a>
-                <h1>About Us</h1>
-            </div>
             <div class="tools-group">
                 <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme">
                     <span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
@@ -161,22 +184,38 @@
             </div>
         </div>
 
+        <h1 class="legal-heading">About Us</h1>
+        <p class="legal-subtitle">Simple, fast, privacy-first online tools that run right in your browser.</p>
+
         <section class="legal-shell">
-            <p>ProwebTools is a professional, browser-based platform built to deliver fast and reliable online tools for image editing, video utilities, PDF tasks, and developer text workflows. We created this website for people who want practical results without installing heavy software. Whether you are a content creator downloading thumbnails, a student converting files, a marketer preparing assets, or a developer formatting data, our goal is to help you complete the job in minutes with a clean and focused interface.</p>
+            <p class="legal-updated"><strong>Last updated:</strong> December 27, 2026</p>
+            <p><strong>ProwebTools</strong> (<a href="https://prowebtools.in/">prowebtools.in</a>) is a free, browser-based collection of practical everyday tools designed for anyone who wants quick results without installing heavy software, creating accounts, or dealing with cluttered ads and watermarks.</p>
+
+            <h2>What You Can Do on ProwebTools</h2>
+            <ul>
+                <li><strong>Audio Tools:</strong> Boost deep bass while keeping voices clear with our live vinyl preview player and saved playlist (Audio Bass Booster), or adjust audio and video loudness from 0% to 1000% and export clean audio-only files (Audio Volume Booster).</li>
+                <li><strong>Image Tools:</strong> Remove backgrounds, compress JPG and PNG photos, shrink images under 2MB for forms, resize pictures, round corners, convert AVIF to PNG, create website favicons, convert images to ICO icons, and calculate aspect ratios.</li>
+                <li><strong>Video Tools:</strong> Trim and merge clips, remove unwanted audio tracks, extract audio from videos, change playback speed, and watch local video files with subtitle support directly in your browser.</li>
+                <li><strong>PDF &amp; Text Utilities:</strong> Merge and compress PDF documents, change text case, find and replace words, format and validate JSON, test text patterns (regex), encode or decode Base64, generate strong passwords and unique IDs, and calculate exact ages.</li>
+                <li><strong>Creator &amp; Network Tools:</strong> Preview YouTube thumbnails across devices, look up public YouTube video tags, test internet download/upload speed and ping, and check your public IPv4/IPv6 address.</li>
+            </ul>
+
             <h2>Our Mission</h2>
-            <p>Our mission is simple: make everyday digital work easier, faster, and more accessible for everyone. We design tools that reduce friction, save time, and work smoothly across desktop and mobile devices. By combining performance-first engineering with clear user experience patterns, ProwebTools turns complex tasks into straightforward steps that any user can follow.</p>
-            <h2>What Makes ProwebTools Different</h2>
-            <p>We focus on speed, usability, and privacy-aware workflows. Most tools are designed to run directly in your browser, helping you stay in control of your files. We continuously improve page speed, search visibility, and accessibility so users can quickly find the right tool and use it confidently. This commitment makes ProwebTools a trusted destination for free online image tools, video tools, PDF tools, and utility solutions.</p>
-            <h2>Who We Serve</h2>
-            <p>ProwebTools supports creators, freelancers, agencies, teachers, students, and small businesses that need dependable web tools every day. Our platform is built for real workflows: preparing social media content, optimizing documents, converting formats, cleaning text, and solving small technical tasks that keep projects moving.</p>
-            <h2>Quality and Growth</h2>
-            <p>We treat quality as an ongoing responsibility. Our team regularly updates existing tools, improves compatibility, and launches new features based on user feedback and evolving search trends. As we grow, we remain committed to transparent communication, practical innovation, and professional standards that help you work smarter online.</p>
+            <p>We believe useful online tools should be easy to understand, fast to open, and respectful of your privacy. Every page is written in clear, friendly language so students, creators, small business owners, and professionals can get their task done in seconds on a phone, tablet, or computer.</p>
+
+            <h2>Privacy-First by Design</h2>
+            <p>Whenever possible, our tools process your audio, video, images, PDFs, and text directly on your own device inside your web browser—no file uploads, no waiting in server queues, and no watermarks. Only tools that inherently need the internet (such as checking your IP address, running a speed test, or fetching public YouTube tags) make network requests to complete your request.</p>
+
+            <h2>Continuous Improvement</h2>
+            <p>We regularly improve compatibility across modern Android, iOS, tablet, and desktop browsers, refine dark and light mode readability, and add new tools based on real everyday needs. To learn how we handle data and cookies, please read our <a href="../privacy-policy/">Privacy Policy</a> and <a href="../terms-and-conditions/">Terms and Conditions</a>.</p>
+
             <h2>Contact</h2>
-            <p>We value your thoughts and suggestions because they help us prioritize improvements that matter. If you have inquiries, feature requests, or partnership proposals, please reach us through the official channels on this website.</p>
+            <p>Have a question, bug report, or tool suggestion? Reach out through the official channels available on <a href="https://prowebtools.in/">prowebtools.in</a>.</p>
         </section>
 
         <footer class="site-footer">
             <div class="footer-links">
+                <a href="../">Home</a>
                 <a href="../privacy-policy/">Privacy Policy</a>
                 <a href="../terms-and-conditions/">Terms and Conditions</a>
             </div>

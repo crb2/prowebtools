@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <!-- Google tag (gtag.js) -->
@@ -25,16 +25,18 @@
         .rt-matchlist{margin-top:10px;max-height:180px;overflow:auto;border:1px solid #2A2A2A;border-radius:10px;padding:10px;background:rgba(255,255,255,.45)}
         @media (max-width:900px){.rt-grid{grid-template-columns:1fr}}
     </style>
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I test a regular expression (regex) online live?","acceptedAnswer":{"@type":"Answer","text":"Enter your regex pattern, toggle flags ( g , i , m , s , etc.), paste sample test text, and inspect highlighted matches, capture groups, and live replace preview instantly as you type."}},{"@type":"Question","name":"What do common regex flags mean (g, i, m, s)?","acceptedAnswer":{"@type":"Answer","text":"g (global) : Find all matches instead of stopping after the first. i (case-insensitive) : Ignore uppercase vs lowercase differences. m (multiline) : Make ^ and $ match start/end of every line. s (dotAll) : Let . match newline characters."}},{"@type":"Question","name":"Why is my regex matching more text than expected?","acceptedAnswer":{"@type":"Answer","text":"Quantifiers like .* and .+ are greedy by default, matching as much text as possible. Add ? ( .*? or .+? ) to make them lazy, or use negated character classes like [^\"]+ ."}},{"@type":"Question","name":"How do I test capture groups and replacements?","acceptedAnswer":{"@type":"Answer","text":"Wrap sub-patterns in parentheses (...) to capture values, then reference them in the replace preview using $1 , $2 , and so on—perfect for refactoring CSV lines, logs, or URLs."}},{"@type":"Question","name":"Which regex flavor does this tester use?","acceptedAnswer":{"@type":"Answer","text":"It runs native JavaScript (ECMAScript) RegExp directly inside your browser, matching how patterns behave in Node.js, Chrome, Firefox, and Safari."}},{"@type":"Question","name":"Why did my pattern freeze or run slowly (catastrophic backtracking)?","acceptedAnswer":{"@type":"Answer","text":"Nested quantifiers like (a+)+$ can cause exponential backtracking on long non-matching strings. Simplify overlapping repetitions and anchor patterns specifically before running on huge logs."}},{"@type":"Question","name":"Is my sample text or log data uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Everything evaluates locally inside your browser tab with zero server transmission."}}]}</script>
 </head>
 <body>
 <main class="app">
     <div class="headline-bar">
-        <h1>Regex Tester</h1>
+        
         <div class="tools-group">
             <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span><span class="theme-icon moon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button>
             <details class="tools-menu"><summary class="tools-menu-trigger">All Tools</summary><div class="tools-menu-panel"></div></details>
         </div>
     </div>
+<h1>Regex Tester</h1>
     <p class="subtitle">Try patterns quickly and inspect all matches with index positions.</p>
     <section class="card">
         <div class="convert-grid fixed-two-col">
@@ -59,6 +61,63 @@
         </div>
         <p id="rtStatus" class="status" aria-live="polite">Enter a pattern and click Run Test.</p>
         <div id="rtMatches" class="rt-matchlist">No matches yet.</div>
+    </section>
+    <section class="faq-section faq-section--collapsible" data-static-faq="1">
+        <details class="faq-accordion">
+            <summary class="faq-accordion-summary">
+                <span>FAQ</span>
+                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-list">
+            <details class="faq-item">
+                <summary><span>How do I test a regular expression (regex) online live?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Enter your regex pattern, toggle flags (<code>g</code>, <code>i</code>, <code>m</code>, <code>s</code>, etc.), paste sample test text, and inspect highlighted matches, capture groups, and live replace preview instantly as you type.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>What do common regex flags mean (g, i, m, s)?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <ul><li><strong><code>g</code> (global)</strong>: Find all matches instead of stopping after the first.</li><li><strong><code>i</code> (case-insensitive)</strong>: Ignore uppercase vs lowercase differences.</li><li><strong><code>m</code> (multiline)</strong>: Make <code>^</code> and <code>$</code> match start/end of every line.</li><li><strong><code>s</code> (dotAll)</strong>: Let <code>.</code> match newline characters.</li></ul>
+            </details>
+            <details class="faq-item">
+                <summary><span>Why is my regex matching more text than expected?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Quantifiers like <code>.*</code> and <code>.+</code> are <strong>greedy</strong> by default, matching as much text as possible. Add <code>?</code> (<code>.*?</code> or <code>.+?</code>) to make them lazy, or use negated character classes like <code>[^&quot;]+</code>.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>How do I test capture groups and replacements?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Wrap sub-patterns in parentheses <code>(...)</code> to capture values, then reference them in the replace preview using <code>$1</code>, <code>$2</code>, and so on—perfect for refactoring CSV lines, logs, or URLs.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Which regex flavor does this tester use?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>It runs native <strong>JavaScript (ECMAScript)</strong> RegExp directly inside your browser, matching how patterns behave in Node.js, Chrome, Firefox, and Safari.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Why did my pattern freeze or run slowly (catastrophic backtracking)?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Nested quantifiers like <code>(a+)+$</code> can cause exponential backtracking on long non-matching strings. Simplify overlapping repetitions and anchor patterns specifically before running on huge logs.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Is my sample text or log data uploaded anywhere?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>No. Everything evaluates locally inside your browser tab with zero server transmission.</p>
+            </details>
+            </div>
+        </details>
+    </section>
+
+    <section class="pwt-mobile-about" aria-label="About Text Pattern &amp; Regex Tester">
+        <h2>About Text Pattern &amp; Regex Tester</h2>
+        <p>Test and double-check text search patterns (also called regular expressions or regex) right in your browser with instant visual highlights. Instead of guessing whether a search rule catches the right words, emails, phone numbers, or dates, see every match light up clearly in real time.</p>
+        <h3>What Makes It Easy to Use</h3>
+        <ul>
+            <li><strong>Instant Live Highlighting:</strong> Every matching piece of text lights up right away as you type so you can see immediately if your pattern works.</li>
+            <li><strong>Catch Mistakes Early:</strong> Helpful feedback lets you notice typos or missed matches before pasting a rule into your spreadsheet, editor, or app.</li>
+            <li><strong>Simple Flag Controls:</strong> Easily switch common options like ignoring capital letters or finding all matches instead of just the first one.</li>
+            <li><strong>Works Anywhere:</strong> Clean, fast layout on desktop, tablet, and mobile—no account or setup required.</li>
+        </ul>
+        <h3>How to Use It</h3>
+        <ol>
+            <li>Paste a sample block of text into the test area.</li>
+            <li>Type the search pattern you want to check and pick any options you need.</li>
+            <li>Review the highlighted matches in real time and tweak your pattern until it matches only what you want.</li>
+        </ol>
+        <p><strong>Helpful Tip &amp; Privacy:</strong> All pattern testing runs privately inside your browser—nothing you paste is uploaded anywhere, so you can safely test real notes or sample text.</p>
     </section>
 </main>
 <script src="../tools-menu.js"></script>

@@ -777,7 +777,8 @@ async function showSelectedFile(file) {
     const minuteText = shownDuration ? formatMinutesSeconds(shownDuration) : "unknown duration";
     const isLinkedSource = Boolean(selectedOriginalMeta);
     const localName = resolveLocalDisplayName(file);
-    const finalDisplayName = isLinkedSource ? cleanDisplayName(selectedDisplayName || file.name) : localName;
+    const rawDisplayName = isLinkedSource ? cleanDisplayName(selectedDisplayName || file.name) : localName;
+    const finalDisplayName = window.pwtCleanFileName ? window.pwtCleanFileName(rawDisplayName) : rawDisplayName;
     fileStatsInput.value = finalDisplayName;
     fileStatsInput.title = fileStatsInput.value;
     updateFileNameHint(finalDisplayName, isLinkedSource);
@@ -896,14 +897,24 @@ function loadScript(src) {
     });
 }
 
+function getConvertLocalFfmpegDir() {
+    try {
+        const tag = document.querySelector('script[src$="convert.js"], script[src*="/convert.js"]');
+        const src = tag?.getAttribute("src");
+        if (src) return new URL("vendor/ffmpeg/", new URL("./", new URL(src, window.location.href))).href.replace(/\/$/, "");
+    } catch (_) {}
+    return new URL("vendor/ffmpeg/", window.location.href).href.replace(/\/$/, "");
+}
+
 async function ensureFfmpegScripts() {
     if (hasFfmpegGlobals()) {
         return;
     }
 
+    const localFfmpegDir = getConvertLocalFfmpegDir();
     const sources = [
         {
-            ffmpeg: "vendor/ffmpeg/ffmpeg.js"
+            ffmpeg: `${localFfmpegDir}/ffmpeg.js`
         },
         {
             ffmpeg: "https://unpkg.com/@ffmpeg/ffmpeg@0.12.15/dist/umd/ffmpeg.js"
@@ -1102,25 +1113,26 @@ async function ensureFfmpegLoaded() {
         setStatus(`Converting... ${pct}%`);
     });
 
+    const localFfmpegDir = getConvertLocalFfmpegDir();
     const bases = [
-        "vendor/ffmpeg",
-        "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd",
-        "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd"
+        { url: localFfmpegDir, remote: false },
+        { url: "https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd", remote: true },
+        { url: "https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/umd", remote: true }
     ];
     let loaded = false;
     let lastError = null;
 
-    for (const base of bases) {
+    for (const entry of bases) {
         try {
-            if (base.startsWith("http")) {
+            if (entry.remote) {
                 await ffmpeg.load({
-                    coreURL: await toBlobURLFromPath(`${base}/ffmpeg-core.js`, "text/javascript"),
-                    wasmURL: await toBlobURLFromPath(`${base}/ffmpeg-core.wasm`, "application/wasm")
+                    coreURL: await toBlobURLFromPath(`${entry.url}/ffmpeg-core.js`, "text/javascript"),
+                    wasmURL: await toBlobURLFromPath(`${entry.url}/ffmpeg-core.wasm`, "application/wasm")
                 });
             } else {
                 await ffmpeg.load({
-                    coreURL: `${base}/ffmpeg-core.js`,
-                    wasmURL: `${base}/ffmpeg-core.wasm`
+                    coreURL: `${entry.url}/ffmpeg-core.js`,
+                    wasmURL: `${entry.url}/ffmpeg-core.wasm`
                 });
             }
             loaded = true;

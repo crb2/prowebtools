@@ -13,90 +13,164 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Privacy Policy - ProwebTools</title>
-    <meta name="description" content="Read the ProwebTools Privacy Policy to understand how data, files, cookies, and analytics are handled across our free online tools.">
+    <meta name="description" content="Read the ProwebTools Privacy Policy to learn how local file processing, browser storage, cookies, Google Analytics, and network-based tools handle your data.">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://prowebtools.in/privacy-policy/">
     <link rel="icon" type="image/svg+xml" href="../favicon-index.svg?v=2">
     <link rel="stylesheet" href="../style-win7.css?v=30">
     <style>
-        .content {
-            position: relative;
-            display: inline-flex;
+        .legal-heading {
+            width: calc(100% - clamp(32px, 7vw, 96px));
+            max-width: calc(100% - clamp(32px, 7vw, 96px));
+            margin: 0 auto 4px auto !important;
+            font-size: clamp(1.4rem, 2.6vw, 1.95rem) !important;
+            line-height: 1.2 !important;
+            color: #F1F1F1;
+            box-sizing: border-box;
+        }
+        .legal-subtitle {
+            width: calc(100% - clamp(32px, 7vw, 96px));
+            max-width: calc(100% - clamp(32px, 7vw, 96px));
+            margin: 0 auto 14px auto !important;
+            font-size: 0.90rem !important;
+            line-height: 1.45 !important;
+            color: #9E9E9E;
+            box-sizing: border-box;
+        }
+        .legal-shell {
+            width: calc(100% - clamp(32px, 7vw, 96px));
+            max-width: calc(100% - clamp(32px, 7vw, 96px));
+            margin: 0 auto 24px auto;
+            border: 1px solid #262626;
+            border-radius: 14px;
+            padding: 24px 28px;
+            background: #0F0F0F;
+            color: #B3B3B3;
+            font-size: 0.93rem;
+            line-height: 1.66;
+            box-sizing: border-box;
+        }
+        .legal-shell h2 {
+            margin: 22px 0 8px 0;
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: #F1F1F1;
+            line-height: 1.3;
+        }
+        .legal-shell h2:first-child { margin-top: 0; }
+        .legal-shell p { margin: 0 0 10px 0; color: inherit; }
+        .legal-shell p:last-child { margin-bottom: 0; }
+        .legal-shell ul {
+            margin: 0 0 12px 0;
+            padding: 0 0 0 20px;
+            display: flex;
             flex-direction: column;
-            align-items: flex-start;
-            line-height: 1.2;
-            gap: 8px;
-            width: 100%;
+            gap: 7px;
         }
-        .title {
-            margin: 0;
-            background: transparent;
+        .legal-shell li strong { color: #F1F1F1; font-weight: 600; }
+        .legal-shell a { color: #F1F1F1; text-decoration: underline; text-underline-offset: 2px; }
+        .legal-updated {
             display: inline-block;
-            font-size: clamp(1.42rem, 3.1vw, 2.2rem);
-            font-weight: 900;
-            letter-spacing: clamp(-1.75px, -0.25vw, -3.5px);
-            text-shadow: none !important;
-            position: relative;
-            overflow: visible;
-            border-radius: 0;
-            padding: 0.12em 0.12em 0.16em;
-            isolation: isolate;
-            line-height: 1.22;
-            max-width: 100%;
-            text-decoration: none;
-            color: inherit;
+            margin-bottom: 14px !important;
+            font-size: 0.84rem;
+            color: #8E8E8E !important;
         }
-
-        .title::after {
-            content: none;
+        .site-footer {
+            margin-top: auto;
+            border: 0;
+            border-top: 1px solid #2A2A2A;
+            padding: 20px clamp(16px, 3.5vw, 48px);
+            background: #181818;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
         }
-
-        .title .title-text {
-            position: relative;
-            z-index: 2;
-            color: #ffffff;
-            display: inline-block;
-            padding: 0.06em 0.08em 0.1em;
-            white-space: nowrap;
-            background: linear-gradient(90deg, #F1F1F1 0%, #B3B3B3 50%, #F1F1F1 100%);
-            background-size: 200% 100%;
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            -webkit-text-stroke: 0 transparent;
-            text-shadow: none !important;
-            filter: none !important;
-            animation: titleFlow 16s linear infinite;
-        }
-        .page-headline h1 { margin: 0; padding: 0; padding-left: 0.2em; }
-        [data-theme="dark"] .title { background: transparent; }
-        [data-theme="dark"] .title .title-text { -webkit-text-stroke: 0 transparent; text-shadow: none !important; filter: none; }
-        @keyframes titleFlow { 0% { background-position: 0% 50%; } 100% { background-position: -200% 50%; } }
-        .legal-shell { margin-top: 20px; border: 1px solid #1B1B1B; border-radius: 16px; padding: 18px; background: #0F0F0F; }
-        .legal-shell p { line-height: 1.6; color: #B3B3B3; }
-        .legal-shell h2 { margin-top: 18px; color: #F1F1F1; }
-        .site-footer { margin-top: 36px; border: 0; border-top: 1px solid #2A2A2A; padding: 20px clamp(16px, 3.5vw, 48px); background: #181818; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
         .footer-links { display: flex; gap: 8px; flex-wrap: wrap; }
-        .footer-links a { text-decoration: none; color: #F1F1F1; background: #0F0F0F; border: 1px solid #1B1B1B; border-radius: 999px; padding: 8px 12px; font-size: 0.84rem; font-weight: 700; }
-        .footer-note { margin: 0; color: #B3B3B3; font-size: 0.84rem; font-weight: 600; }
-        [data-theme="dark"] .legal-shell { border-color: #1B1B1B; background: #0F0F0F; }
-        [data-theme="dark"] .site-footer { border-top-color: #2A2A2A; background: #181818; }
-        [data-theme="dark"] .footer-links a { color: #F1F1F1; border-color: #1B1B1B; background: #0F0F0F; }
-        [data-theme="dark"] .footer-note, [data-theme="dark"] .legal-shell p { color: #B3B3B3; }
-        .headline-bar { align-items: flex-end; }
+        .footer-links a {
+            text-decoration: none;
+            color: #F1F1F1;
+            background: #0F0F0F;
+            border: 1px solid #262626;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+        .footer-note { margin: 0; color: #B3B3B3; font-size: 0.84rem; font-weight: 500; }
+
+        [data-theme="light"] .legal-heading,
+        html[data-theme="light"] .legal-heading,
+        body[data-theme="light"] .legal-heading,
+        [data-theme="light"] .legal-shell h2,
+        html[data-theme="light"] .legal-shell h2,
+        [data-theme="light"] .legal-shell li strong,
+        html[data-theme="light"] .legal-shell li strong,
+        [data-theme="light"] .legal-shell a,
+        html[data-theme="light"] .legal-shell a { color: #0F0F0F; }
+        [data-theme="light"] .legal-subtitle,
+        html[data-theme="light"] .legal-subtitle,
+        [data-theme="light"] .legal-updated,
+        html[data-theme="light"] .legal-updated { color: #525252 !important; }
+        [data-theme="light"] .legal-shell,
+        html[data-theme="light"] .legal-shell {
+            background: #FFFFFF;
+            border-color: #D4D4D4;
+            color: #3A3A3A;
+        }
+        [data-theme="light"] .site-footer,
+        html[data-theme="light"] .site-footer {
+            background: #E6E6E6;
+            border-top-color: #CCCCCC;
+        }
+        [data-theme="light"] .footer-links a,
+        html[data-theme="light"] .footer-links a {
+            background: #FFFFFF;
+            border-color: #CCCCCC;
+            color: #0F0F0F;
+        }
+        [data-theme="light"] .footer-note,
+        html[data-theme="light"] .footer-note { color: #3A3A3A; }
+
         @media (max-width: 640px) {
-            .title { font-size: clamp(1.04rem, 5.3vw, 1.38rem); padding: 0; }
-            .title .title-text { padding: 0.08em 0.1em 0.13em; }
+            body.legal-page main.app > .headline-bar { order: 1 !important; }
+            body.legal-page main.app > h1.legal-heading {
+                order: 2 !important;
+                margin: 4px auto 4px auto !important;
+                font-size: 1.32rem !important;
+            }
+            body.legal-page main.app > p.legal-subtitle {
+                order: 3 !important;
+                margin: 0 auto 12px auto !important;
+                font-size: 0.84rem !important;
+            }
+            body.legal-page main.app > section.legal-shell {
+                order: 4 !important;
+                padding: 16px 14px;
+                font-size: 0.85rem;
+                line-height: 1.58;
+                margin-bottom: 6px !important;
+            }
+            .legal-shell h2 { font-size: 1.02rem; margin-top: 18px; }
+            body.legal-page .site-footer {
+                order: 99 !important;
+                margin-top: 10px;
+                padding: 14px 16px 16px;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 8px;
+            }
+            body.legal-page .footer-links { justify-content: center; gap: 6px 10px; }
+            body.legal-page .footer-links a { padding: 6px 11px; font-size: 0.78rem; }
+            body.legal-page .footer-note { font-size: 0.76rem; }
         }
     </style>
 </head>
-<body data-skip-global-faq>
+<body class="legal-page" data-skip-global-faq>
     <main class="app">
         <div class="headline-bar">
-            <div class="content page-headline">
-                <a class="title" href="../" aria-label="Go to ProwebTools home"><span class="title-text">ProwebTools</span></a>
-                <h1>Privacy Policy</h1>
-            </div>
             <div class="tools-group">
                 <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme">
                     <span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
@@ -110,26 +184,56 @@
             </div>
         </div>
 
+        <h1 class="legal-heading">Privacy Policy</h1>
+        <p class="legal-subtitle">Clear, plain-English details about how your files, preferences, and visits are handled.</p>
+
         <section class="legal-shell">
-            <p><strong>Effective date:</strong> April 17, 2026</p>
-            <h2>Scope of This Policy</h2>
-            <p>This Privacy Policy explains how ProwebTools collects, uses, and protects information when you access our free online tools for image, video, PDF, and text processing. We are committed to a privacy-aware experience and we design our platform to minimize unnecessary data collection.</p>
-            <h2>Information We May Collect</h2>
-            <p>When you use ProwebTools, we may collect limited technical information such as browser type, device category, language, approximate location based on IP, and interaction events that help us improve performance. If you voluntarily contact us through a feedback form, we may collect the details you provide, such as name, email address, and message content.</p>
-            <h2>How We Use Information</h2>
-            <p>We use information to operate and secure the website, analyze usage trends, fix errors, prevent abuse, and improve tool quality. We may also use aggregated analytics to understand which pages and keywords bring value to users, so we can improve navigation and SEO discoverability for relevant services.</p>
-            <h2>File Processing and Storage</h2>
-            <p>Many ProwebTools features process files directly in your browser session. For tools that require server-side actions, files are handled only for the requested function and are not retained longer than necessary for processing, security, or legal obligations. We do not sell uploaded file data.</p>
-            <h2>Cookies and Third-Party Services</h2>
-            <p>We may use cookies or local storage for preferences, analytics, and core functionality. We may also use trusted third-party services such as analytics or embedded providers, and those services operate under their own privacy policies and terms.</p>
-            <h2>Your Choices and Rights</h2>
-            <p>You can control cookies through browser settings, avoid submitting personal details in optional forms, and stop using services at any time. Depending on your jurisdiction, you may have rights to access, update, or request deletion of personal data shared with us through direct communication channels.</p>
-            <h2>Policy Updates</h2>
-            <p>We may update this Privacy Policy to reflect legal, technical, or operational changes. Updated versions will be posted on this page with a revised effective date.</p>
+            <p class="legal-updated"><strong>Effective date:</strong> December 27, 2026</p>
+            <p>This Privacy Policy explains how <strong>ProwebTools</strong> (<a href="https://prowebtools.in/">prowebtools.in</a>) handles information when you visit our website or use our free online audio, video, image, PDF, text, creator, and network tools. We designed our platform to collect as little personal information as possible.</p>
+
+            <h2>1. Local File Processing (No Uploads for Client-Side Tools)</h2>
+            <p>Our file and text utilities—including Audio Bass Booster, Audio Volume Booster, JPG/PNG/2MB/PDF compressors, Image Resizer, AVIF to PNG, Image to ICO, Favicon Generator, Round Corners, AI Background Remover, Video Trimmer, Video Merger, Remove Audio, Video to Audio Converter, Media Speed Changer, Local Video Player, JSON Formatter, Regex Tester, Base64, Case Converter, Find &amp; Replace, Password Generator, UUID Generator, and Age Calculator—process your files and text directly inside your web browser on your own device.</p>
+            <p>Your personal photos, documents, passwords, videos, and music files are not uploaded to or stored on ProwebTools servers during client-side processing, and we never sell or rent user files.</p>
+
+            <h2>2. Browser Storage &amp; Saved Preferences</h2>
+            <p>To make returning visits smoother, ProwebTools stores certain preferences locally in your browser (using <code>localStorage</code> and/or <code>IndexedDB</code>). This data stays strictly on your device and is not sent to our servers:</p>
+            <ul>
+                <li><strong>Display &amp; Language Settings:</strong> Your chosen dark or light mode theme and interface language.</li>
+                <li><strong>Tool Preferences:</strong> Settings such as your Audio Volume Booster gain level, Audio Bass Booster playlist queue/position, playlist dropdown open/closed state, Smooth Song Transition toggle, and FAQ accordion state.</li>
+            </ul>
+            <p>You can clear all saved preferences and locally cached playlists at any time through your browser’s site data or clear-history settings.</p>
+
+            <h2>3. Network-Based Tools</h2>
+            <p>A few tools cannot function completely offline and make limited network requests solely to return the result you asked for:</p>
+            <ul>
+                <li><strong>What Is My IP Address:</strong> Queries an IP lookup endpoint so your visible public IPv4/IPv6 address can be displayed to you.</li>
+                <li><strong>Internet Speed Test:</strong> Sends and receives sample test data to measure your ping, download speed, and upload speed.</li>
+                <li><strong>YouTube Tags Finder:</strong> Requests publicly available metadata for the YouTube link you submit so public tags can be shown.</li>
+            </ul>
+
+            <h2>4. Analytics, Cookies &amp; Third-Party Services</h2>
+            <p>We use <strong>Google Analytics</strong> (via <code>gtag.js</code>) to understand overall site traffic, device types, general regions (derived from anonymized IP information), and which tools are most helpful. Google Analytics may set cookies or similar identifiers in your browser under Google’s own privacy policy. You can manage or block cookies in your browser settings, or opt out using Google’s Analytics Opt-Out browser add-on.</p>
+            <p>If third-party advertising services or additional embedded providers are enabled in the future, they may use cookies to display relevant ads in accordance with their own policies, and we will update this Privacy Policy accordingly.</p>
+
+            <h2>5. How We Use Limited Technical Data</h2>
+            <p>Aggregated usage and error insights help us keep the site fast, fix compatibility bugs on mobile and desktop browsers, protect against automated abuse, and prioritize new tools that visitors actually use.</p>
+
+            <h2>6. Children’s Privacy</h2>
+            <p>ProwebTools is a general-audience utility website and does not knowingly collect personal information from children under 13 (or the minimum age required in your country). If you believe a child has submitted personal details through any contact channel, please let us know so we can remove them.</p>
+
+            <h2>7. Your Privacy Choices &amp; Rights</h2>
+            <p>Because you do not need an account to use ProwebTools, we do not maintain user profiles of uploaded files. Depending on your region (such as under GDPR or CCPA), you may have the right to request access to, correction of, or deletion of any personal information you voluntarily send to us, as well as the right to control cookies and local storage directly inside your browser.</p>
+
+            <h2>8. Changes to This Policy</h2>
+            <p>We may update this Privacy Policy when we add new tools, adopt new services, or respond to legal requirements. Any updates will be published on this page with an updated effective date.</p>
+
+            <h2>9. Contact</h2>
+            <p>For questions about this Privacy Policy, please reach out through the official channels on <a href="https://prowebtools.in/">prowebtools.in</a>.</p>
         </section>
 
         <footer class="site-footer">
             <div class="footer-links">
+                <a href="../">Home</a>
                 <a href="../about-us/">About Us</a>
                 <a href="../terms-and-conditions/">Terms and Conditions</a>
             </div>

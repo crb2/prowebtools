@@ -18,7 +18,7 @@ function setA2pFile(file){
   if(!file || !file.type.startsWith("image/")){ a2pSetStatus("Please select image file.","error"); return; }
   const url=URL.createObjectURL(file);
   const img=new Image();
-  img.onload=()=>{ a2pImg=img; a2pOut=null; a2pDownloadBtn.classList.add("hidden"); a2pMeta.textContent=`Loaded: ${img.width}x${img.height}`; a2pSetStatus(`Ready: ${file.name}`); URL.revokeObjectURL(url); };
+  img.onload=()=>{ a2pImg=img; a2pOut=null; a2pDownloadBtn.classList.add("hidden"); a2pMeta.textContent=`Loaded: ${img.width}x${img.height}`; a2pSetStatus(`Ready: ${(window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}`); URL.revokeObjectURL(url); };
   img.onerror=()=>{ a2pSetStatus("This browser cannot decode this AVIF/image file.","error"); URL.revokeObjectURL(url); };
   img.src=url;
 }

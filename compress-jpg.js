@@ -23,7 +23,7 @@ cjpgScale.addEventListener("input",()=>{cjpgScaleText.textContent=`${cjpgScale.v
 function setCjpgFile(file){
   if(!file || !file.type.startsWith("image/")){cjpgStatusSet("Please choose an image file.","error");return;}
   cjpgFileObj=file; cjpgOutBlob=null; cjpgDownloadBtn.classList.add("hidden");
-  const r=new FileReader(); r.onload=()=>{const img=new Image(); img.onload=()=>{cjpgImage=img; cjpgMeta.textContent=`Original: ${img.width}x${img.height} | ${(file.size/1024).toFixed(1)} KB`; cjpgStatusSet(`Loaded: ${file.name}`);}; img.src=String(r.result||"");}; r.readAsDataURL(file);
+  const r=new FileReader(); r.onload=()=>{const img=new Image(); img.onload=()=>{cjpgImage=img; cjpgMeta.textContent=`Original: ${img.width}x${img.height} | ${(file.size/1024).toFixed(1)} KB`; cjpgStatusSet(`Loaded: ${(window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}`);}; img.src=String(r.result||"");}; r.readAsDataURL(file);
 }
 
 cjpgDrop.addEventListener("click",()=>cjpgFile.click());

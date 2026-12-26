@@ -2279,6 +2279,7 @@
             }
         }
     </style>
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I bass boost an MP3 or song online for free?","acceptedAnswer":{"@type":"Answer","text":"Drag and drop one or multiple audio or video files (MP3, WAV, M4A, AAC, FLAC, OGG, or MP4) into the tool. Press Play on the spinning vinyl preview, adjust the Bass Boost slider or click a preset (Flat, Light, Standard, Heavy, Extreme), choose your output format, and click Download Boosted Audio ."}},{"@type":"Question","name":"Does boosting bass reduce or bury the singer's voice?","acceptedAnswer":{"@type":"Answer","text":"No. Audio Bass Booster uses a studio-grade split-band Linkwitz-Riley (LR4, 24 dB/oct) crossover that isolates low frequencies from vocals and midrange instruments. The bass compressor acts only on the bass band while keeping vocals at full original loudness—no global volume drop and no kick-triggered ducking."}},{"@type":"Question","name":"Can I hear the bass boost live before downloading?","acceptedAnswer":{"@type":"Answer","text":"Yes. Playback runs in real time through the split-band Web Audio engine with a transparent safety limiter. Move the Bass Boost slider or switch the Cutoff Frequency while listening, and click Boosted / Original anytime for a true dry/wet A/B comparison against the original audio."}},{"@type":"Question","name":"Which Cutoff Frequency should I choose (60 Hz, 120 Hz, 180 Hz, or 240 Hz)?","acceptedAnswer":{"@type":"Answer","text":"60 Hz : Deep sub-bass rumble, trap beats, and 808 kicks (keeps all vocals untouched). 120 Hz : Tight, punchy kick drums and electronic dance music. 180 Hz (Standard) : Balanced, warm bass recommended for most songs, Bollywood/pop, and car audio. 240 Hz : Thicker low-midrange warmth for older recordings or small phone/laptop speakers."}},{"@type":"Question","name":"How does this tool boost bass without distortion or clipping?","acceptedAnswer":{"@type":"Answer","text":"Every track uses a phase-coherent 24 dB/oct split-band crossover with a bass-only compressor and a transparent -1.5 dB master safety peak limiter. This delivers heavy, punchy low end without clipping or crushing vocals—and the exact same engine runs on MP3, WAV, and M4A exports."}},{"@type":"Question","name":"How do I turn Smooth Song Transition on or off?","acceptedAnswer":{"@type":"Answer","text":"Use the Smooth Song Transition toggle pill located right beside the Extreme (+20.0 dB) preset button. It is on by default for seamless equal-power crossfades when songs end or when switching tracks from the playlist; turn it off anytime for instant track switching. Your choice stays saved across reloads."}},{"@type":"Question","name":"Does the playlist save my songs, volume, and settings when I reload?","acceptedAnswer":{"@type":"Answer","text":"Yes. Your uploaded playlist queue, drag-and-drop track order, last played song, bass boost percentage/dB, cutoff frequency, repeat mode, volume, Smooth Song Transition setting, and playlist dropdown state stay saved locally in your browser via IndexedDB and localStorage."}},{"@type":"Question","name":"Which export format is best: MP3, WAV, or M4A?","acceptedAnswer":{"@type":"Answer","text":"MP3 works universally on phones, car stereos, Bluetooth speakers, and media players. WAV exports fastest with uncompressed lossless studio quality (larger file size). M4A (AAC) balances compact size with crisp modern audio fidelity."}},{"@type":"Question","name":"Are my songs uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. All playback, split-band bass filtering, vinyl tonearm animation, crossfading, and file rendering run 100% locally inside your browser. Your music files are never uploaded anywhere and stay completely private."}},{"@type":"Question","name":"Can I use Audio Bass Booster on mobile and tablet with Bluetooth earbuds?","acceptedAnswer":{"@type":"Answer","text":"Yes. Tap the vinyl record to play/pause with smooth volume fading (zero pause pop on Bluetooth earbuds), single-tap any song in the queue to switch tracks, use the slider lock icon to prevent accidental bass changes while scrolling, and enjoy clean responsive controls across phones and tablets."}},{"@type":"Question","name":"What keyboard shortcuts are available in Audio Bass Booster?","acceptedAnswer":{"@type":"Answer","text":"Use these shortcuts to work faster: Space / K : Play or pause preview with smooth fade. ← / → (or J / L ): Seek backward or forward 5 seconds. P / N : Previous or next song in the playlist. M : Mute or unmute audio. Shift + ↑ / Shift + ↓ : Raise or lower volume. R : Cycle repeat mode (Off, Repeat All, Repeat One). B : Toggle between Boosted and Original sound."}}]}</script>
 </head>
 <body>
 <main class="app">
@@ -2463,47 +2464,79 @@
         <p id="abbStatus" class="status" aria-live="polite">Load an audio file to start.</p>
     </section>
 
-    <section id="abbFaqSection" class="faq-section">
-        <h2>FAQ - Audio Bass Booster</h2>
-        <div class="faq-list">
+    <section id="abbFaqSection" class="faq-section faq-section--collapsible" data-static-faq="1">
+        <details class="faq-accordion">
+            <summary class="faq-accordion-summary">
+                <span>FAQ</span>
+                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-list">
             <details class="faq-item">
-                <summary>How do I bass boost an audio or song file?</summary>
-                <p>1) Drag and drop your audio or video file above, or click to choose from your device. 2) Adjust the Bass Boost slider or click one of the quick presets (Light, Standard, Heavy, Extreme). 3) Click Play in the Real-Time Bass Preview to instantly hear your boosted sound. 4) Select your desired output format (MP3, WAV, or M4A) and click Boost & Download Audio.</p>
+                <summary><span>How do I bass boost an MP3 or song online for free?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Drag and drop one or multiple audio or video files (MP3, WAV, M4A, AAC, FLAC, OGG, or MP4) into the tool. Press Play on the spinning vinyl preview, adjust the <strong>Bass Boost</strong> slider or click a preset (Flat, Light, Standard, Heavy, Extreme), choose your output format, and click <strong>Download Boosted Audio</strong>.</p>
             </details>
             <details class="faq-item">
-                <summary>Can I hear the bass boost live before downloading?</summary>
-                <p>Yes! As soon as you load a file, you can press Play and move the Bass Boost slider. The sound will immediately amplify low frequencies in real-time. Use the Bypass button to compare the boosted bass against the original audio.</p>
+                <summary><span>Does boosting bass reduce or bury the singer's voice?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>No. Audio Bass Booster uses a studio-grade <strong>split-band Linkwitz-Riley (LR4, 24 dB/oct)</strong> crossover that isolates low frequencies from vocals and midrange instruments. The bass compressor acts <strong>only on the bass band</strong> while keeping vocals at full original loudness—no global volume drop and no kick-triggered ducking.</p>
             </details>
             <details class="faq-item">
-                <summary>Does boosting bass reduce or bury the singer's voice?</summary>
-                <p>No. Audio Bass Booster uses a split-band Linkwitz-Riley (LR4, 24 dB/oct) crossover with a bass-only compressor so heavy bass boosts never duck vocals or reduce overall singing loudness.</p>
+                <summary><span>Can I hear the bass boost live before downloading?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. Playback runs in real time through the split-band Web Audio engine with a transparent safety limiter. Move the Bass Boost slider or switch the Cutoff Frequency while listening, and click <strong>Boosted / Original</strong> anytime for a true dry/wet A/B comparison against the original audio.</p>
             </details>
             <details class="faq-item">
-                <summary>How does this tool keep the audio clean without distortion?</summary>
-                <p>The audio engine isolates bass below your chosen cutoff frequency, applies bass-only compression, keeps vocals untouched, and uses a transparent -1.5 dB safety peak limiter—matching both live preview and MP3/WAV/M4A export.</p>
+                <summary><span>Which Cutoff Frequency should I choose (60 Hz, 120 Hz, 180 Hz, or 240 Hz)?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <ul><li><strong>60 Hz</strong>: Deep sub-bass rumble, trap beats, and 808 kicks (keeps all vocals untouched).</li><li><strong>120 Hz</strong>: Tight, punchy kick drums and electronic dance music.</li><li><strong>180 Hz (Standard)</strong>: Balanced, warm bass recommended for most songs, Bollywood/pop, and car audio.</li><li><strong>240 Hz</strong>: Thicker low-midrange warmth for older recordings or small phone/laptop speakers.</li></ul>
             </details>
             <details class="faq-item">
-                <summary>Which Cutoff Frequency should I choose?</summary>
-                <p><strong>180 Hz (Standard)</strong> is recommended for most music tracks, providing full body and warm bass. Use <strong>60 Hz</strong> for deep rumble and heavy trap 808s, <strong>120 Hz</strong> for tight kick drum punch, or <strong>240 Hz</strong> for thicker lower midrange warmth.</p>
+                <summary><span>How does this tool boost bass without distortion or clipping?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Every track uses a phase-coherent 24 dB/oct split-band crossover with a <strong>bass-only compressor</strong> and a transparent <code>-1.5 dB</code> master safety peak limiter. This delivers heavy, punchy low end without clipping or crushing vocals—and the exact same engine runs on MP3, WAV, and M4A exports.</p>
             </details>
             <details class="faq-item">
-                <summary>Which output format is best?</summary>
-                <p><strong>MP3</strong> is best for universal playback on all phones, cars, and media players. <strong>WAV</strong> provides uncompressed, lossless studio quality with the fastest export speed. <strong>M4A</strong> provides high-efficiency AAC compression.</p>
+                <summary><span>How do I turn Smooth Song Transition on or off?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Use the <strong>Smooth Song Transition</strong> toggle pill located right beside the <strong>Extreme (+20.0 dB)</strong> preset button. It is on by default for seamless equal-power crossfades when songs end or when switching tracks from the playlist; turn it off anytime for instant track switching. Your choice stays saved across reloads.</p>
             </details>
             <details class="faq-item">
-                <summary>Is my audio file private and secure?</summary>
-                <p>Yes. All bass processing and rendering occurs entirely inside your web browser using the Web Audio API and client-side processing. Your audio files are never uploaded to any remote server or third party.</p>
+                <summary><span>Does the playlist save my songs, volume, and settings when I reload?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. Your uploaded playlist queue, drag-and-drop track order, last played song, bass boost percentage/dB, cutoff frequency, repeat mode, volume, Smooth Song Transition setting, and playlist dropdown state stay saved locally in your browser via IndexedDB and localStorage.</p>
             </details>
-        </div>
+            <details class="faq-item">
+                <summary><span>Which export format is best: MP3, WAV, or M4A?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p><strong>MP3</strong> works universally on phones, car stereos, Bluetooth speakers, and media players. <strong>WAV</strong> exports fastest with uncompressed lossless studio quality (larger file size). <strong>M4A (AAC)</strong> balances compact size with crisp modern audio fidelity.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Are my songs uploaded to a server?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>No. All playback, split-band bass filtering, vinyl tonearm animation, crossfading, and file rendering run 100% locally inside your browser. Your music files are never uploaded anywhere and stay completely private.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Can I use Audio Bass Booster on mobile and tablet with Bluetooth earbuds?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. Tap the vinyl record to play/pause with smooth volume fading (zero pause pop on Bluetooth earbuds), single-tap any song in the queue to switch tracks, use the slider lock icon to prevent accidental bass changes while scrolling, and enjoy clean responsive controls across phones and tablets.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>What keyboard shortcuts are available in Audio Bass Booster?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Use these shortcuts to work faster:</p><ul><li><code>Space</code> / <code>K</code>: Play or pause preview with smooth fade.</li><li><code>←</code> / <code>→</code> (or <code>J</code> / <code>L</code>): Seek backward or forward 5 seconds.</li><li><code>P</code> / <code>N</code>: Previous or next song in the playlist.</li><li><code>M</code>: Mute or unmute audio.</li><li><code>Shift + ↑</code> / <code>Shift + ↓</code>: Raise or lower volume.</li><li><code>R</code>: Cycle repeat mode (Off, Repeat All, Repeat One).</li><li><code>B</code>: Toggle between Boosted and Original sound.</li></ul>
+            </details>
+            </div>
+        </details>
     </section>
 
     <section id="abbMobileAbout" class="abb-mobile-about" aria-label="About Audio Bass Booster">
+        <h2>About Audio Bass Booster</h2>
+        <p>Make your songs, beats, and audio clips hit harder with deeper, punchier bass—while keeping the singer’s voice clear and natural. This free online bass booster lets you listen to your changes live before downloading, so you always get the exact sound you want for headphones, car speakers, or home setups.</p>
+        <h3>What Makes It Easy to Enjoy</h3>
         <ul>
-            <li><strong>Vocal-Safe Split-Band Bass:</strong> Tune 0–100% (0–20 dB) with a 24 dB/oct LR4 crossover (60–240 Hz) and bass-only compression so vocals stay crisp and full loudness.</li>
-            <li><strong>Real-Life Vinyl Player:</strong> Tap the spinning record to fade play/pause, with a smooth groove-tracking tonearm synced to playback and seeking plus album cover art.</li>
-            <li><strong>Persistent Playlist &amp; Smooth Transition:</strong> Add multiple songs at once; your queue, last track, position, and Smooth Song Transition toggle stay saved locally.</li>
-            <li><strong>100% Private &amp; Fast:</strong> Supports MP3, WAV, M4A, AAC, FLAC, OGG, and MP4 — all processing runs directly inside your browser with zero uploads.</li>
+            <li><strong>Deep Bass Without Muffled Vocals:</strong> Turn up the low-end thump from gentle warmth to heavy club bass while voices, melodies, and details stay crisp and easy to hear.</li>
+            <li><strong>Live Vinyl Preview Player:</strong> Play your song on the spinning record player, tap to pause or resume smoothly, and switch between Boosted and Original sound anytime to hear the difference.</li>
+            <li><strong>Built-In Saved Playlist:</strong> Add several songs at once and jump between them easily. Your queue, last song, listening position, and Smooth Song Transition setting stay saved even if you reload the page.</li>
+            <li><strong>Choose How Deep the Bass Goes:</strong> Use simple one-tap presets (Flat, Light, Standard, Heavy, Extreme) or slide to your favorite level and adjust how much low sound gets boosted.</li>
+            <li><strong>Ready for Any Device:</strong> Works with MP3, WAV, M4A, AAC, FLAC, OGG, and MP4 files, and exports clean MP3, WAV, or M4A audio you can save anywhere.</li>
         </ul>
+        <h3>How to Use It</h3>
+        <ol>
+            <li>Upload one song or add multiple tracks to your playlist from your phone, tablet, or computer.</li>
+            <li>Pick a bass preset or move the bass slider while listening live until the sound feels right to you.</li>
+            <li>Select your preferred file format (MP3, WAV, or M4A) and tap Download Boosted Audio to save it.</li>
+        </ol>
+        <p><strong>Helpful Tip &amp; Privacy:</strong> Try the Boosted / Original button while listening so you can compare your song side by side. All playback, playlist saving, and audio export happen privately inside your browser—your music is never uploaded to any server.</p>
     </section>
 </main>
 

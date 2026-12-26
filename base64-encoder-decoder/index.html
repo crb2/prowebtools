@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <!-- Google tag (gtag.js) -->
@@ -24,16 +24,18 @@
         .b64-grid textarea{min-height:220px;resize:vertical}
         @media (max-width:900px){.b64-grid{grid-template-columns:1fr}}
     </style>
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I encode or decode Base64 text online?","acceptedAnswer":{"@type":"Answer","text":"Paste plain text into the input box and click Encode to convert it into a Base64 string—or paste a Base64 string and click Decode to recover the original UTF-8 text. Copy the output in one click."}},{"@type":"Question","name":"Does this Base64 tool support UTF-8, emojis, and non-English text?","acceptedAnswer":{"@type":"Answer","text":"Yes. Unlike basic btoa() / atob() snippets that throw errors on Unicode characters, this tool properly handles UTF-8 text including emojis, accented characters, Hindi, Arabic, Chinese, Japanese, and symbols."}},{"@type":"Question","name":"What is Base64 commonly used for in web development?","acceptedAnswer":{"@type":"Answer","text":"Developers use Base64 to safely transmit binary or special-character data over text-based protocols—including HTTP Basic Auth headers, JWT token payloads, email MIME attachments, JSON APIs, and inline CSS/HTML data URIs ( data:image/png;base64,... )."}},{"@type":"Question","name":"Is Base64 encryption or safe for hiding passwords?","acceptedAnswer":{"@type":"Answer","text":"No. Base64 is strictly an encoding format, not encryption. Anyone can decode a Base64 string instantly with zero key. Never store plaintext secrets or passwords in Base64 expecting security—use proper encryption or hashing (such as SHA-256/bcrypt/Argon2)."}},{"@type":"Question","name":"Why does Base64 often end with = or ==?","acceptedAnswer":{"@type":"Answer","text":"Base64 encodes data in 3-byte (24-bit) chunks mapped into 4 ASCII characters. When input length is not divisible by 3, one or two = padding characters are appended so decoders know the exact original byte count."}},{"@type":"Question","name":"Why did my Base64 string fail to decode?","acceptedAnswer":{"@type":"Answer","text":"Check for missing characters, accidental whitespace or line breaks, missing = padding, or URL-safe Base64 characters ( - and _ instead of + and / ). Fixing those usually restores clean decoding."}},{"@type":"Question","name":"Is the text I paste kept private?","acceptedAnswer":{"@type":"Answer","text":"Yes. All encoding and decoding execute purely inside your browser memory with zero network uploads or logging, making it safe for local debugging and developer workflows."}}]}</script>
 </head>
 <body>
 <main class="app">
     <div class="headline-bar">
-        <h1>Base64 Encoder Decoder</h1>
+        
         <div class="tools-group">
             <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span><span class="theme-icon moon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button>
             <details class="tools-menu"><summary class="tools-menu-trigger">All Tools</summary><div class="tools-menu-panel"></div></details>
         </div>
     </div>
+<h1>Base64 Encoder Decoder</h1>
     <p class="subtitle">Encode UTF-8 text to Base64 or decode Base64 back to text.</p>
     <section class="card">
         <div class="convert-actions">
@@ -54,6 +56,63 @@
         </div>
         <p id="b64Status" class="status" aria-live="polite">Enter data and choose encode or decode.</p>
         <p id="b64Meta" class="note">Input: -- | Output: --</p>
+    </section>
+    <section class="faq-section faq-section--collapsible" data-static-faq="1">
+        <details class="faq-accordion">
+            <summary class="faq-accordion-summary">
+                <span>FAQ</span>
+                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-list">
+            <details class="faq-item">
+                <summary><span>How do I encode or decode Base64 text online?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Paste plain text into the input box and click <strong>Encode</strong> to convert it into a Base64 string—or paste a Base64 string and click <strong>Decode</strong> to recover the original UTF-8 text. Copy the output in one click.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Does this Base64 tool support UTF-8, emojis, and non-English text?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. Unlike basic <code>btoa()</code>/<code>atob()</code> snippets that throw errors on Unicode characters, this tool properly handles UTF-8 text including emojis, accented characters, Hindi, Arabic, Chinese, Japanese, and symbols.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>What is Base64 commonly used for in web development?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Developers use Base64 to safely transmit binary or special-character data over text-based protocols—including HTTP Basic Auth headers, JWT token payloads, email MIME attachments, JSON APIs, and inline CSS/HTML data URIs (<code>data:image/png;base64,...</code>).</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Is Base64 encryption or safe for hiding passwords?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p><strong>No.</strong> Base64 is strictly an encoding format, not encryption. Anyone can decode a Base64 string instantly with zero key. Never store plaintext secrets or passwords in Base64 expecting security—use proper encryption or hashing (such as SHA-256/bcrypt/Argon2).</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Why does Base64 often end with = or ==?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Base64 encodes data in 3-byte (24-bit) chunks mapped into 4 ASCII characters. When input length is not divisible by 3, one or two <code>=</code> padding characters are appended so decoders know the exact original byte count.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Why did my Base64 string fail to decode?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Check for missing characters, accidental whitespace or line breaks, missing <code>=</code> padding, or URL-safe Base64 characters (<code>-</code> and <code>_</code> instead of <code>+</code> and <code>/</code>). Fixing those usually restores clean decoding.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Is the text I paste kept private?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. All encoding and decoding execute purely inside your browser memory with zero network uploads or logging, making it safe for local debugging and developer workflows.</p>
+            </details>
+            </div>
+        </details>
+    </section>
+
+    <section class="pwt-mobile-about" aria-label="About Base64 Encoder &amp; Decoder">
+        <h2>About Base64 Encoder &amp; Decoder</h2>
+        <p>Turn plain text into Base64 code—or switch Base64 text back into readable words—instantly online for free. Base64 is a safe, text-only format often used in emails, websites, configuration files, and developer tools when special characters or symbols need to travel cleanly without breaking.</p>
+        <h3>Easy Ways to Use It</h3>
+        <ul>
+            <li><strong>Two-Way Conversion:</strong> Encode normal text into Base64 or decode a Base64 string back to readable text in one place.</li>
+            <li><strong>One-Click Copy:</strong> Copy your converted result right away without manually selecting long blocks of letters and symbols.</li>
+            <li><strong>Supports Everyday Symbols &amp; Languages:</strong> Handles normal text, punctuation, numbers, and international characters cleanly.</li>
+            <li><strong>Great for Quick Checks:</strong> Handy for students, website builders, and anyone inspecting simple encoded snippets or links.</li>
+        </ul>
+        <h3>How to Use It</h3>
+        <ol>
+            <li>Paste or type your normal text (or Base64 text) into the input box.</li>
+            <li>Choose Encode to turn text into Base64, or Decode to turn Base64 back into readable text.</li>
+            <li>Check the instant result and copy it wherever you need to use it.</li>
+        </ol>
+        <p><strong>Helpful Tip &amp; Privacy:</strong> Remember that Base64 is for formatting, not secrecy—anyone can decode it, so avoid putting passwords into Base64 thinking it hides them. All conversion happens privately inside your browser with zero uploads.</p>
     </section>
 </main>
 <script src="../tools-menu.js"></script>

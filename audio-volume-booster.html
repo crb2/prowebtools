@@ -17,140 +17,355 @@
 <link rel="icon" type="image/svg+xml" href="favicon-audio-volume-booster.svg?v=2">
 <link rel="stylesheet" href="style-win7.css?v=30">
 <style>
-
-
-
- #avbGain {
-    --progress: 0%;
-    -webkit-appearance: none;
-    appearance: none;
-    background: transparent;
-    height: 22px;
-    margin: 0;
-    border: 0;
-    padding: 0;
- }
- #avbGain::-webkit-slider-runnable-track {
-    height: 8px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #2A2A2A 0%, #2A2A2A var(--progress, 0%), #ffffff var(--progress, 0%), #ffffff 100%);
-    border: 1px solid #2A2A2A;
- }
- #avbGain::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 18px;
-    height: 18px;
-    margin-top: -6px;
-    border-radius: 50%;
-    background: linear-gradient(180deg, #ffffff 0%, #DCD7D5 100%);
-    border: 1px solid #2A2A2A;
-    box-shadow: none !important;
- }
- #avbGain::-moz-range-track {
-    height: 8px;
-    border-radius: 999px;
-    background: #ffffff;
-    border: 1px solid #2A2A2A;
- }
- #avbGain::-moz-range-progress {
-    height: 8px;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #2A2A2A 0%, #2A2A2A 100%);
-    border: 1px solid #2A2A2A;
- }
- #avbGain::-moz-range-thumb {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    background: linear-gradient(180deg, #ffffff 0%, #DCD7D5 100%);
-    border: 1px solid #2A2A2A;
-    box-shadow: none !important;
- }
- .avb-settings-grid {
-    margin-top: 12px;
+ .avb-controls-row {
+    margin-top: 14px;
     display: grid;
-    grid-template-columns: minmax(0, 7fr) minmax(180px, 3fr);
+    grid-template-columns: minmax(0, 1fr) 118px auto;
     gap: 12px;
     align-items: end;
  }
- .avb-settings-grid > div {
-    min-width: 0;
- }
+ .avb-controls-row > div { min-width: 0; }
+ .avb-gain-col { display: flex; flex-direction: column; justify-content: flex-end; }
+ .avb-gain-col label { margin-bottom: 6px; }
+ .avb-gain-col #avbGain { width: 100%; height: 26px; margin: 8px 0; display: block; box-sizing: border-box; }
+ .avb-format-col { display: flex; flex-direction: column; }
+ .avb-format-col label { margin-bottom: 6px; }
+ .avb-format-col .pwt-select-wrap,
+ .avb-format-col .pwt-select-trigger,
+ .avb-format-col select:not(.pwt-select-native) { height: 42px !important; min-height: 42px !important; box-sizing: border-box !important; }
+ .avb-actions-col { display: inline-flex; align-items: center; gap: 8px; margin: 0 !important; }
+ .avb-actions-col button:not(.hidden) { height: 42px !important; min-height: 42px !important; padding: 0 20px !important; box-sizing: border-box !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; white-space: nowrap !important; }
+ .avb-actions-col button.hidden { display: none !important; }
+ #avbStatus:empty { display: none !important; margin: 0 !important; padding: 0 !important; }
+ #avbMeta:empty { display: none !important; margin: 0 !important; }
+
+ /* Compact header & subheading matching Audio Bass Booster */
+ .headline-bar { margin-bottom: 12px !important; }
+ main.app > h1 { margin-top: 0; margin-bottom: 0; font-size: clamp(1.35rem, 2.4vw, 1.85rem); line-height: 1.2; }
+ main.app > .subtitle { margin-top: 4px; margin-bottom: 0; font-size: 0.84rem; line-height: 1.38; }
+ main.app > section.card { margin-top: 12px; }
+
+ /* Live Vinyl Preview Player (matches Audio Bass Booster) */
  #avbPreviewCard {
-    margin-top: 14px;
-    border: 1px solid rgba(173, 173, 173, 0.88);
+    margin-bottom: 14px;
+    border: 1px solid #2A2A2A;
     border-radius: 14px;
-    padding: 12px;
-    background:
-        radial-gradient(220px 110px at 92% 2%, rgba(169, 169, 169, 0.24), transparent 66%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(241, 241, 241, 0.82) 100%);
+    padding: 14px;
+    background: #0F0F0F;
     box-shadow: none !important;
  }
- #avbPreviewCard h2 {
+ [data-theme="light"] #avbPreviewCard {
+    background: #FFFFFF;
+    border-color: #D4D4D4;
+ }
+ .avb-preview-header {
     margin: 0 0 10px;
     font-size: 0.96rem;
     letter-spacing: 0.02em;
     text-transform: uppercase;
     color: #F1F1F1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #1E1E1E;
  }
- #avbPreviewAudio {
-    width: 100%;
-    border-radius: 10px;
-    border: 1px solid #2A2A2A;
-    background: linear-gradient(180deg, #FBFBFB 0%, #FBFBFB 100%);
-    box-shadow: none !important;
+ [data-theme="light"] .avb-preview-header { color: #0F0F0F; border-bottom-color: #E5E5E5; }
+ .avb-preview-heading-left { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+ .avb-live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid #166534;
+    background: #052E16;
+    color: #4ADE80;
+    white-space: nowrap;
  }
- [data-theme="dark"] #avbPreviewCard {
-    border-color: rgba(112, 112, 112, 0.86);
-    background:
-        radial-gradient(220px 110px at 92% 2%, rgba(169, 169, 169, 0.2), transparent 66%),
-        linear-gradient(180deg, rgba(27, 27, 27, 0.9) 0%, rgba(15, 15, 15, 0.9) 100%);
-    box-shadow: none !important;
+ .avb-live-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #22C55E; }
+ [data-theme="light"] .avb-live-badge { background: #DCFCE7; border-color: #86EFAC; color: #166534; }
+ [data-theme="light"] .avb-live-badge::before { background: #16A34A; }
+ #avbCloseBtn {
+    width: 32px !important; height: 32px !important; min-width: 32px !important; min-height: 32px !important;
+    padding: 0 !important; border-radius: 8px !important; aspect-ratio: 1 / 1 !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    background: #141414 !important; border: 1px solid #2E2E2E !important; color: #F1F1F1 !important;
  }
- [data-theme="dark"] #avbPreviewCard h2 {
-    color: #DCD7D5;
+ [data-theme="light"] #avbCloseBtn { background: #F5F5F5 !important; border-color: #D4D4D4 !important; color: #0F0F0F !important; }
+
+ #avbVinylWrap {
+    position: relative !important;
+    overflow: visible !important;
+    margin-top: 12px !important;
+    width: 196px !important;
+    height: 196px !important;
+    flex: 0 0 196px !important;
+    cursor: pointer !important;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    transition: transform 0.14s ease;
  }
- [data-theme="dark"] #avbPreviewAudio {
-    border-color: #2A2A2A;
-    background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%);
+ #avbVinylWrap:active { transform: scale(0.975); }
+ #avbVinylWrap:focus, #avbVinylWrap:focus-visible { outline: none !important; box-shadow: none !important; }
+ #avbVinylWrap:focus-visible .abb-vinyl-disc { box-shadow: 0 0 0 2px rgba(241, 241, 241, 0.45) !important; }
+ [data-theme="light"] #avbVinylWrap:focus-visible .abb-vinyl-disc { box-shadow: 0 0 0 2px rgba(15, 15, 15, 0.4) !important; }
+ #avbVinylDisc { width: 196px !important; height: 196px !important; }
+ #avbVinylWrap .abb-vinyl-label { width: 122px !important; height: 122px !important; }
+
+ .avb-tonearm { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 4; }
+ .avb-tonearm-arm { transform-box: view-box; transform-origin: 88px 8px; transform: rotate(26deg); will-change: transform; }
+ [data-theme="light"] .avb-tonearm .ta-pivot-outer { fill: #2A2A2A; stroke: #666666; }
+ [data-theme="light"] .avb-tonearm .ta-rod { stroke: #2A2A2A; }
+ [data-theme="light"] .avb-tonearm .ta-rod-shine { stroke: #A3A3A3; }
+ [data-theme="light"] .avb-tonearm .ta-head { fill: #1A1A1A; stroke: #4A4A4A; }
+ [data-theme="light"] .avb-tonearm .ta-stylus { fill: #0F0F0F; }
+
+ .avb-player-body { display: flex; align-items: center; gap: 20px; }
+ .avb-player-main { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
+ #avbPreviewMeta {
+    order: 1; margin: 0 !important; font-size: 1.04rem; font-weight: 700; color: #F1F1F1;
+    line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+ }
+ [data-theme="light"] #avbPreviewMeta { color: #0F0F0F; }
+ .avb-player-controls { order: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+ .avb-player-controls #avbSeek { order: 1; flex: 1 1 100%; width: 100%; margin: 0; }
+ .avb-player-controls .abb-time { order: 2; flex: 1 1 100%; width: 100%; text-align: left; font-size: 0.8rem; line-height: 1; margin: -4px 0 4px 0; min-width: 0; }
+ #avbPlayBtn, #avbLoopBtn, #avbMuteBtn {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    line-height: 0 !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    aspect-ratio: 1 / 1 !important;
+ }
+ #avbPlayBtn .abb-btn-icon,
+ #avbLoopBtn .abb-btn-icon,
+ #avbMuteBtn .abb-vol-icon {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 16px !important;
+    height: 16px !important;
+    line-height: 0 !important;
+    flex-shrink: 0 !important;
+ }
+ #avbPlayBtn svg,
+ #avbLoopBtn svg,
+ #avbMuteBtn svg {
+    display: block !important;
+ }
+ #avbPlayBtn .lucide-play {
+    transform: translateX(1px);
+ }
+ #avbPlayBtn {
+    order: 3; width: 46px !important; height: 46px !important; min-width: 46px !important; min-height: 46px !important;
+ }
+ #avbLoopBtn {
+    order: 4; width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important;
+ }
+ #avbBypassBtn {
+    order: 5; height: 36px !important; min-height: 36px !important; padding: 0 15px !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important; white-space: nowrap !important;
+ }
+ .avb-vol-wrap {
+    order: 6; display: flex; align-items: center; gap: 8px; margin-left: auto; min-width: 210px; flex: 0 0 210px;
+ }
+ .avb-vol-wrap label { font-size: 0.78rem; font-weight: 700; color: #F1F1F1; margin: 0; white-space: nowrap; }
+ [data-theme="light"] .avb-vol-wrap label { color: #0F0F0F; }
+ #avbMuteBtn {
+    width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important;
+    padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1 / 1 !important;
+ }
+ .avb-vol-wrap input[type="range"] { flex: 1 1 auto; width: 100%; min-width: 90px; }
+
+ @media (max-width: 1080px), (hover: none), (pointer: coarse) {
+    .avb-vol-wrap { display: none !important; }
  }
  @media (max-width: 700px) {
-    .avb-settings-grid {
-        grid-template-columns: 1fr;
+    .avb-controls-row { grid-template-columns: 112px minmax(0, 1fr); gap: 10px; }
+    .avb-gain-col { grid-column: 1 / -1; width: 100%; }
+    .avb-gain-col #avbGain { margin: 0; }
+    .avb-format-col label { display: none; }
+    .avb-actions-col { justify-self: start; }
+    .avb-actions-col button:not(.hidden) { width: auto !important; padding: 0 22px !important; }
+ }
+ @media (max-width: 640px) {
+    .avb-player-body { flex-direction: column; align-items: center; gap: 14px; }
+    #avbVinylWrap { margin-top: 18px !important; }
+    #avbVinylWrap, #avbVinylDisc { width: min(248px, 74vw) !important; height: min(248px, 74vw) !important; flex: 0 0 min(248px, 74vw) !important; }
+    #avbVinylWrap .abb-vinyl-label { width: min(156px, 46vw) !important; height: min(156px, 46vw) !important; }
+    #avbVinylWrap .abb-vinyl-label:has(.abb-vinyl-poster:not(.hidden))::before {
+        content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        width: 28px; height: 28px; border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #F4F4F4 0%, #DFDFDF 68%, #C4C4C4 100%);
+        border: 1px solid rgba(0, 0, 0, 0.28); z-index: 3; pointer-events: none;
     }
+    #avbVinylWrap .abb-vinyl-label:has(.abb-vinyl-poster:not(.hidden))::after {
+        content: ""; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+        width: 6px; height: 6px; border-radius: 50%; background: #0F0F0F;
+        border: 1px solid rgba(255, 255, 255, 0.25); z-index: 4; pointer-events: none;
+    }
+    .avb-player-main { width: 100%; align-items: center; }
+    #avbPreviewMeta { text-align: center; white-space: normal; width: 100%; }
+    .avb-player-controls { width: 100%; justify-content: center; }
+    .avb-player-controls #avbSeek { width: calc(100% - 78px); flex: 1 1 auto; order: 2; }
+    .avb-player-controls .abb-time { width: auto; flex: 0 0 auto; order: 1; margin: 0; font-size: 0.72rem; }
+    #avbPlayBtn { order: 3; }
+    #avbLoopBtn { order: 4; }
+    #avbBypassBtn { order: 5; }
  }
 </style>
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I increase the volume of an audio file online for free?","acceptedAnswer":{"@type":"Answer","text":"Upload your quiet audio or video file (MP3, WAV, M4A, AAC, FLAC, OGG, or MP4), select your desired volume gain percentage, preview the result if available, and export the louder file directly from your browser."}},{"@type":"Question","name":"How much should I boost quiet audio without distortion?","acceptedAnswer":{"@type":"Answer","text":"Start around 125%–150% (+2 to +3.5 dB) for podcasts, lectures, and voice notes, or 150%–200% for very quiet recordings. Boosting beyond 250%–300% can raise background hiss or introduce clipping on loud peaks."}},{"@type":"Question","name":"Why does boosting volume sometimes make audio crackle or clip?","acceptedAnswer":{"@type":"Answer","text":"When digital peaks exceed 0 dBFS , waveforms flatten and sound harsh. Keep gain moderate, lower it slightly if drums or vocals distort, and prefer exporting to WAV or high-bitrate MP3/M4A."}},{"@type":"Question","name":"What audio and video formats are supported?","acceptedAnswer":{"@type":"Answer","text":"You can load common audio files like MP3, WAV, M4A, AAC, FLAC, and OGG, as well as video containers like MP4 and WebM to extract and amplify quiet audio tracks."}},{"@type":"Question","name":"Are my audio recordings kept private?","acceptedAnswer":{"@type":"Answer","text":"Yes. Processing runs locally inside your browser whenever supported, so private voice memos, meetings, interviews, and music tracks do not leave your device."}},{"@type":"Question","name":"Is this tool useful for quiet YouTube videos, podcasts, and lectures?","acceptedAnswer":{"@type":"Answer","text":"Yes. It is designed to fix soft smartphone recordings, whisper-quiet classroom lectures, screen recordings, and low-volume background music before uploading or sharing."}},{"@type":"Question","name":"Can I boost audio volume on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. It works in modern mobile browsers on Android and iOS. For very long recordings or multi-hundred-megabyte files, desktop browsers process faster due to larger available memory."}}]}</script>
 </head>
 <body>
 <main class="app">
 <div class="headline-bar">
-<h1>Audio Volume Booster</h1>
 <div class="tools-group">
 <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span><span class="theme-icon moon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button>
 <details class="tools-menu"><summary class="tools-menu-trigger">All Tools</summary><div class="tools-menu-panel"></div></details>
 </div></div>
+<h1>Audio Volume Booster</h1>
 <p class="subtitle">Increase audio loudness and export a boosted audio file.</p>
 <section class="card">
 <input id="avbFile" class="sr-only-input" type="file" accept="audio/*,video/*">
-<div id="avbDrop" class="drop-zone" role="button" tabindex="0"><p class="drop-title">Drag and drop media here</p><p class="drop-subtitle">or click to choose file</p></div>
-<div class="avb-settings-grid">
-<div><label for="avbGain">Gain: <span id="avbGainText">150%</span></label><input id="avbGain" type="range" min="100" max="300" step="5" value="150"></div>
-<div><label for="avbFormat">Output Format</label><select id="avbFormat"><option value="mp3">MP3</option><option value="wav">WAV</option><option value="m4a">M4A</option></select></div>
-</div>
-<div class="convert-actions" style="margin-top:12px;"><button id="avbRunBtn" type="button">Boost Audio</button><button id="avbDownloadBtn" type="button" class="download-btn hidden">Download Boosted Audio</button></div>
 <section id="avbPreviewCard" class="audio-preview hidden" aria-live="polite">
-<h2>Preview Boosted Audio</h2>
-<audio id="avbPreviewAudio" controls preload="metadata"></audio>
-<p id="avbPreviewMeta" class="note" style="margin-top:8px; margin-bottom:0;"></p>
+<h2 class="avb-preview-header">
+<span class="avb-preview-heading-left">
+<span>Real-Time Volume Preview</span>
+<span class="avb-live-badge">Live</span>
+</span>
+<button id="avbCloseBtn" type="button" title="Remove audio" aria-label="Remove audio">
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+</button>
+</h2>
+<audio id="avbPreviewAudio" preload="metadata"></audio>
+<div class="avb-player-body">
+<div id="avbVinylWrap" role="button" tabindex="0" aria-label="Play or pause audio">
+<div id="avbVinylDisc" class="abb-vinyl-disc">
+<div class="abb-vinyl-grooves"></div>
+<div class="abb-vinyl-label">
+<img id="avbVinylPoster" class="abb-vinyl-poster hidden" alt="Cover art">
+<span id="avbVinylFallback" class="abb-vinyl-fallback">
+<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+</span>
+</div>
+</div>
+<svg class="avb-tonearm" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<circle class="ta-pivot-outer" cx="88" cy="8" r="7.5" fill="#1F1F1F" stroke="#525252" stroke-width="1.4"/>
+<circle cx="88" cy="8" r="4.2" fill="#2E2E2E" stroke="#7A7A7A" stroke-width="0.9"/>
+<g class="avb-tonearm-arm">
+<rect x="91" y="5.1" width="6.5" height="5.8" rx="1.6" fill="#2B2B2B" stroke="#6B6B6B" stroke-width="0.9"/>
+<path class="ta-rod" d="M 88 8 L 62 9.2 L 50 11.8" stroke="#CFCFCF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path class="ta-rod-shine" d="M 87.5 7.2 L 62 8.4 L 50.5 10.9" stroke="#F5F5F5" stroke-width="0.85" stroke-linecap="round" opacity="0.85"/>
+<g transform="translate(49.5, 12) rotate(-12)">
+<rect class="ta-head" x="-8.5" y="-2.7" width="9.8" height="5.4" rx="1.4" fill="#1A1A1A" stroke="#8C8C8C" stroke-width="0.9"/>
+<line x1="-6.8" y1="0" x2="-1.2" y2="0" stroke="#F1F1F1" stroke-width="0.9" stroke-linecap="round"/>
+<circle class="ta-stylus" cx="-7.5" cy="1.8" r="1.15" fill="#F1F1F1"/>
+</g>
+<circle cx="88" cy="8" r="2.1" fill="#F1F1F1"/>
+</g>
+</svg>
+</div>
+<div class="avb-player-main">
+<p id="avbPreviewMeta" class="note"></p>
+<div class="avb-player-controls">
+<input id="avbSeek" class="abb-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek preview">
+<span id="avbTime" class="abb-time">0:00 / 0:00</span>
+<button id="avbPlayBtn" type="button" class="abb-ctrl-btn" aria-label="Play" title="Play">
+<span class="abb-btn-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play"><polygon points="6 3 20 12 6 21 6 3"/></svg></span>
+</button>
+<button id="avbLoopBtn" type="button" class="abb-ctrl-btn abb-loop-btn" aria-label="Repeat Off" aria-pressed="false" title="Repeat Off">
+<span class="abb-btn-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></span>
+</button>
+<button id="avbBypassBtn" type="button" class="abb-ctrl-btn abb-bypass-btn" title="Switch between Boosted and Original sound">Boosted</button>
+<div class="avb-vol-wrap">
+<button id="avbMuteBtn" type="button" class="abb-ctrl-btn abb-vol-btn" aria-label="Mute preview audio" title="Mute">
+<span id="avbVolIcon" class="abb-vol-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></span>
+</button>
+<label for="avbVolume">Vol</label>
+<input id="avbVolume" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Preview volume">
+</div>
+</div>
+</div>
+</div>
 </section>
+<div id="avbDrop" class="drop-zone" role="button" tabindex="0"><p class="drop-title">Drag and drop audio or video here</p><p class="drop-subtitle">Accepts audio &amp; video • Exports audio only (MP3, WAV, M4A)</p></div>
+<div class="avb-controls-row">
+<div class="avb-gain-col"><label for="avbGain">Gain: <span id="avbGainText">150% (+3.5 dB)</span></label><input id="avbGain" type="range" min="0" max="1000" step="5" value="150"></div>
+<div class="avb-format-col"><label for="avbFormat">Output Format</label><select id="avbFormat"><option value="mp3">MP3</option><option value="wav">WAV</option><option value="m4a">M4A</option></select></div>
+<div class="convert-actions avb-actions-col"><button id="avbRunBtn" type="button">Download Audio</button><button id="avbDownloadBtn" type="button" class="download-btn hidden">Download Boosted Audio</button></div>
+</div>
 <p id="avbStatus" class="status" aria-live="polite">Load media to start.</p>
 <p id="avbMeta" class="note"></p>
 </section>
+    <section class="faq-section faq-section--collapsible" data-static-faq="1">
+        <details class="faq-accordion">
+            <summary class="faq-accordion-summary">
+                <span>FAQ</span>
+                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-list">
+            <details class="faq-item">
+                <summary><span>How do I increase the volume of an audio file online for free?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Upload your quiet audio or video file (MP3, WAV, M4A, AAC, FLAC, OGG, or MP4), select your desired volume gain percentage, preview the result if available, and export the louder file directly from your browser.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>How much should I boost quiet audio without distortion?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Start around <strong>125%–150%</strong> (+2 to +3.5 dB) for podcasts, lectures, and voice notes, or <strong>150%–200%</strong> for very quiet recordings. Boosting beyond 250%–300% can raise background hiss or introduce clipping on loud peaks.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Why does boosting volume sometimes make audio crackle or clip?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>When digital peaks exceed <code>0 dBFS</code>, waveforms flatten and sound harsh. Keep gain moderate, lower it slightly if drums or vocals distort, and prefer exporting to WAV or high-bitrate MP3/M4A.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>What audio and video formats are supported?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>You can load common audio files like MP3, WAV, M4A, AAC, FLAC, and OGG, as well as video containers like MP4 and WebM to extract and amplify quiet audio tracks.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Are my audio recordings kept private?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. Processing runs locally inside your browser whenever supported, so private voice memos, meetings, interviews, and music tracks do not leave your device.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Is this tool useful for quiet YouTube videos, podcasts, and lectures?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. It is designed to fix soft smartphone recordings, whisper-quiet classroom lectures, screen recordings, and low-volume background music before uploading or sharing.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Can I boost audio volume on mobile?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. It works in modern mobile browsers on Android and iOS. For very long recordings or multi-hundred-megabyte files, desktop browsers process faster due to larger available memory.</p>
+            </details>
+            </div>
+        </details>
+    </section>
+
+    <section class="pwt-mobile-about" aria-label="About Audio Volume Booster">
+        <h2>About Audio Volume Booster</h2>
+        <p>Fix quiet recordings, low-volume songs, soft podcasts, and hard-to-hear phone videos online for free. You can turn sound all the way down to silence (0%) or boost it all the way up to 1000% (+20 dB), hear the exact result live on the built-in preview player, and download a louder audio file in seconds.</p>
+        <h3>Why People Love Using It</h3>
+        <ul>
+            <li><strong>Accepts Both Audio &amp; Video Files:</strong> Drop in a quiet song, voice memo, lecture, or even a video file (like MP4, MOV, or MKV). The tool lifts the sound and saves a clean audio-only file.</li>
+            <li><strong>Huge Volume Range (0% to 1000%):</strong> Make tracks quieter for gentle background listening, mute completely, or push very quiet recordings dramatically louder so every word is easy to hear.</li>
+            <li><strong>Live Preview Before Saving:</strong> Play your file on the spinning vinyl player, drag the volume slider, and switch between Boosted and Original sound instantly before you export.</li>
+            <li><strong>Everyday File Formats:</strong> Save your finished audio as universal MP3, clear uncompressed WAV, or compact M4A for phones, laptops, and editors.</li>
+            <li><strong>Works Anywhere, Zero Sign-Up:</strong> No software to install, no watermarks, and no daily limits on your phone, tablet, or computer.</li>
+        </ul>
+        <h3>How to Use It</h3>
+        <ol>
+            <li>Choose or drag in an audio or video file from your device.</li>
+            <li>Press play and slide the Gain control up (or down) while switching between Boosted and Original to find the clearest loudness.</li>
+            <li>Pick MP3, WAV, or M4A as your output format and tap Download Audio to save your new audio file.</li>
+        </ol>
+        <p><strong>Helpful Tip &amp; Privacy:</strong> When boosting very quiet voices or songs, try moving up gradually and listening on headphones or speakers so the sound stays comfortable and clear. Everything runs privately inside your browser—your files never leave your device.</p>
+    </section>
 </main>
 <script src="tools-menu.js"></script>
 <script src="theme.js"></script>
 <script src="media-ffmpeg.js"></script>
-<script src="audio-volume-booster.js"></script>
+<script src="audio-volume-booster.js?v=9"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <!-- Google tag (gtag.js) -->
@@ -17,10 +17,12 @@
 <link rel="icon" type="image/svg+xml" href="../favicon-media-speed-changer.svg?v=2">
 <link rel="stylesheet" href="../style-win7.css?v=30">
 
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I change the playback speed of audio or video online?","acceptedAnswer":{"@type":"Answer","text":"Upload your audio or video file (MP3, WAV, M4A, MP4, WebM, MOV, etc.), pick your desired speed multiplier (for example 0.5x slow motion, 1.25x , 1.5x , or 2x fast), process it in your browser, and download the sped-up or slowed-down output."}},{"@type":"Question","name":"What speeds are best for podcasts, lectures, reels, and slow motion?","acceptedAnswer":{"@type":"Answer","text":"0.5x–0.75x : Slow-motion sports clips, guitar/dance practice, or transcription. 1.25x–1.5x : Faster lectures, tutorials, podcasts, and voice notes. 1.75x–2.0x : Timelapse highlights, sped-up TikToks/Reels, and quick review."}},{"@type":"Question","name":"Does changing speed keep audio in sync with video?","acceptedAnswer":{"@type":"Answer","text":"Yes. Both video frame timing and audio stream speed are scaled together so speech and motion remain synchronized in the exported file."}},{"@type":"Question","name":"Does speeding up audio make voices sound like a chipmunk?","acceptedAnswer":{"@type":"Answer","text":"Modern audio time-stretching preserves natural pitch whenever pitch-preservation filtering is applied, keeping speech clear and intelligible at speeds like 1.25x – 1.75x ."}},{"@type":"Question","name":"Are my videos and recordings uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Processing runs locally inside your browser on your own device, so private lectures, drafts, and videos never leave your computer or phone."}},{"@type":"Question","name":"Why does rendering take longer for HD or long videos?","acceptedAnswer":{"@type":"Answer","text":"Re-encoding video frames happens inside your browser CPU/memory. Close extra tabs, try a shorter clip first, or use a desktop browser for large 1080p/4K files."}},{"@type":"Question","name":"Can I use Media Speed Changer on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. It works on modern Android and iOS browsers for short clips and audio notes; longer videos run faster on desktop."}}]}</script>
 </head>
 <body>
 <main class="app">
-<div class="headline-bar"><h1>Media Speed Changer</h1><div class="tools-group"><button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span><span class="theme-icon moon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button><details class="tools-menu"><summary class="tools-menu-trigger">All Tools</summary><div class="tools-menu-panel"></div></details></div></div>
+<div class="headline-bar"><div class="tools-group"><button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span><span class="theme-icon moon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button><details class="tools-menu"><summary class="tools-menu-trigger">All Tools</summary><div class="tools-menu-panel"></div></details></div></div>
+<h1>Media Speed Changer</h1>
 <p class="subtitle">Speed up or slow down media and export the result.</p>
 <section class="card">
 <input id="mscFile" class="sr-only-input" type="file" accept="audio/*,video/*">
@@ -29,6 +31,63 @@
 <div class="convert-actions" style="margin-top:12px;"><button id="mscRunBtn" type="button">Change Speed</button><button id="mscDownloadBtn" type="button" class="download-btn hidden">Download Output</button></div>
 <p id="mscStatus" class="status" aria-live="polite">Load media to start.</p>
 </section>
+    <section class="faq-section faq-section--collapsible" data-static-faq="1">
+        <details class="faq-accordion">
+            <summary class="faq-accordion-summary">
+                <span>FAQ</span>
+                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-list">
+            <details class="faq-item">
+                <summary><span>How do I change the playback speed of audio or video online?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Upload your audio or video file (MP3, WAV, M4A, MP4, WebM, MOV, etc.), pick your desired speed multiplier (for example <code>0.5x</code> slow motion, <code>1.25x</code>, <code>1.5x</code>, or <code>2x</code> fast), process it in your browser, and download the sped-up or slowed-down output.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>What speeds are best for podcasts, lectures, reels, and slow motion?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <ul><li><strong>0.5x–0.75x</strong>: Slow-motion sports clips, guitar/dance practice, or transcription.</li><li><strong>1.25x–1.5x</strong>: Faster lectures, tutorials, podcasts, and voice notes.</li><li><strong>1.75x–2.0x</strong>: Timelapse highlights, sped-up TikToks/Reels, and quick review.</li></ul>
+            </details>
+            <details class="faq-item">
+                <summary><span>Does changing speed keep audio in sync with video?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. Both video frame timing and audio stream speed are scaled together so speech and motion remain synchronized in the exported file.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Does speeding up audio make voices sound like a chipmunk?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Modern audio time-stretching preserves natural pitch whenever pitch-preservation filtering is applied, keeping speech clear and intelligible at speeds like <code>1.25x</code>–<code>1.75x</code>.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Are my videos and recordings uploaded to a server?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>No. Processing runs locally inside your browser on your own device, so private lectures, drafts, and videos never leave your computer or phone.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Why does rendering take longer for HD or long videos?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Re-encoding video frames happens inside your browser CPU/memory. Close extra tabs, try a shorter clip first, or use a desktop browser for large 1080p/4K files.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Can I use Media Speed Changer on mobile?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. It works on modern Android and iOS browsers for short clips and audio notes; longer videos run faster on desktop.</p>
+            </details>
+            </div>
+        </details>
+    </section>
+
+    <section class="pwt-mobile-about" aria-label="About Audio &amp; Video Speed Changer">
+        <h2>About Audio &amp; Video Speed Changer</h2>
+        <p>Speed up slow lectures, podcasts, and tutorials—or slow down songs and clips to hear every word or follow every move—right in your browser. This free online speed changer works with both audio and video files so you can create slowed, fast, timelapse, or easy-study downloads in seconds.</p>
+        <h3>Popular Ways to Use It</h3>
+        <ul>
+            <li><strong>Learn &amp; Review Faster:</strong> Speed up long voice notes, classes, or recorded meetings so you finish reviewing in half the time.</li>
+            <li><strong>Slow Down for Practice:</strong> Play guitar riffs, dance videos, language lessons, or tutorials slower so every detail is easier to catch.</li>
+            <li><strong>Fun Creative Edits:</strong> Create smooth slow-motion clips, upbeat edits, or quick timelapse videos for Reels, Shorts, and TikTok without heavy apps.</li>
+            <li><strong>Works on Audio &amp; Video:</strong> Supports everyday formats including MP3, WAV, M4A, MP4, MOV, and WebM right on your device.</li>
+        </ul>
+        <h3>How to Use It</h3>
+        <ol>
+            <li>Choose an audio or video file from your phone, tablet, or computer.</li>
+            <li>Pick your target speed—slower to stretch out details, or faster to speed things up.</li>
+            <li>Process and download your new speed-adjusted file ready to play or share.</li>
+        </ol>
+        <p><strong>Helpful Tip &amp; Privacy:</strong> Your media files are processed privately directly inside your browser with zero uploads and no watermarks—fast on computers and handy for short clips on phones too.</p>
+    </section>
 </main>
 <script src="../tools-menu.js"></script>
 <script src="../theme.js"></script>

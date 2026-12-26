@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <!-- Google tag (gtag.js) -->
@@ -17,11 +17,12 @@
     <link rel="icon" type="image/svg+xml" href="../favicon-image-resizer.svg?v=2">
     <link rel="stylesheet" href="../style-win7.css?v=30">
     
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I resize an image to exact pixel dimensions online?","acceptedAnswer":{"@type":"Answer","text":"Upload your image (JPG, PNG, or WebP), enter your exact target width and height in pixels, choose your export format and quality, and download the resized file directly from your browser."}},{"@type":"Question","name":"How do I resize an image without stretching or squishing it?","acceptedAnswer":{"@type":"Answer","text":"Keep the aspect ratio locked when changing width or height. If you need a totally different ratio (like 16:9 to 1:1), calculate proportional dimensions with our Aspect Ratio Calculator or crop cleanly first."}},{"@type":"Question","name":"Which output format should I pick: JPG, PNG, or WebP?","acceptedAnswer":{"@type":"Answer","text":"JPG : Smallest compatible format for photos and thumbnails. PNG : Best for logos, screenshots, sharp text, and transparent backgrounds. WebP : Modern ultra-small format ideal for fast websites and Core Web Vitals."}},{"@type":"Question","name":"What are the recommended pixel sizes for YouTube, Instagram, and LinkedIn?","acceptedAnswer":{"@type":"Answer","text":"YouTube Thumbnail: 1280×720 (16:9). Instagram Post: 1080×1080 or 1080×1350 . Reels/Shorts/TikTok: 1080×1920 . Web Hero Image: 1600–1920px wide."}},{"@type":"Question","name":"Does upscaling a tiny image make it sharper?","acceptedAnswer":{"@type":"Answer","text":"Enlarging a low-resolution image adds pixels but cannot recreate missing real detail, so it may look soft or blurry. Always start with the largest original image available and scale down when possible."}},{"@type":"Question","name":"Are my images uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Resizing and encoding run entirely in your browser on your device—no uploads, no accounts, and no watermarks."}},{"@type":"Question","name":"Does Image Resizer work on mobile phones?","acceptedAnswer":{"@type":"Answer","text":"Yes. Resize camera photos straight from Android or iOS galleries before uploading to portals or social platforms."}}]}</script>
 </head>
 <body>
     <main class="app">
         <div class="headline-bar">
-            <h1>Image Resizer</h1>
+            
             <div class="tools-group">
                 <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme">
                     <span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
@@ -34,6 +35,7 @@
                 </details>
             </div>
         </div>
+<h1>Image Resizer</h1>
 
         <p class="subtitle">Resize images with locked aspect ratio and export in your preferred format.</p>
 
@@ -82,13 +84,64 @@
             </div>
         </section>
 
-        <section class="faq-section">
-            <h2>FAQs</h2>
-            <details class="faq-item" open><summary>Can I keep the original aspect ratio?</summary><p>Yes, keep-aspect mode automatically updates the other dimension as you type.</p></details>
-            <details class="faq-item"><summary>Which formats are supported?</summary><p>PNG, JPG, and WEBP exports are supported in modern browsers.</p></details>
-            <details class="faq-item"><summary>Does this reduce file size too?</summary><p>Usually yes, especially when resizing to smaller dimensions or exporting JPG/WEBP.</p></details>
-        </section>
-    </main>
+        <section class="faq-section faq-section--collapsible" data-static-faq="1">
+        <details class="faq-accordion">
+            <summary class="faq-accordion-summary">
+                <span>FAQ</span>
+                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-list">
+            <details class="faq-item">
+                <summary><span>How do I resize an image to exact pixel dimensions online?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Upload your image (JPG, PNG, or WebP), enter your exact target width and height in pixels, choose your export format and quality, and download the resized file directly from your browser.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>How do I resize an image without stretching or squishing it?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Keep the aspect ratio locked when changing width or height. If you need a totally different ratio (like 16:9 to 1:1), calculate proportional dimensions with our Aspect Ratio Calculator or crop cleanly first.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Which output format should I pick: JPG, PNG, or WebP?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <ul><li><strong>JPG</strong>: Smallest compatible format for photos and thumbnails.</li><li><strong>PNG</strong>: Best for logos, screenshots, sharp text, and transparent backgrounds.</li><li><strong>WebP</strong>: Modern ultra-small format ideal for fast websites and Core Web Vitals.</li></ul>
+            </details>
+            <details class="faq-item">
+                <summary><span>What are the recommended pixel sizes for YouTube, Instagram, and LinkedIn?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p><strong>YouTube Thumbnail:</strong> <code>1280×720</code> (16:9). <strong>Instagram Post:</strong> <code>1080×1080</code> or <code>1080×1350</code>. <strong>Reels/Shorts/TikTok:</strong> <code>1080×1920</code>. <strong>Web Hero Image:</strong> <code>1600–1920px</code> wide.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Does upscaling a tiny image make it sharper?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Enlarging a low-resolution image adds pixels but cannot recreate missing real detail, so it may look soft or blurry. Always start with the largest original image available and scale down when possible.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Are my images uploaded to a server?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>No. Resizing and encoding run entirely in your browser on your device—no uploads, no accounts, and no watermarks.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Does Image Resizer work on mobile phones?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. Resize camera photos straight from Android or iOS galleries before uploading to portals or social platforms.</p>
+            </details>
+            </div>
+        </details>
+    </section>
+    
+    <section class="pwt-mobile-about" aria-label="About Image Resizer">
+        <h2>About Image Resizer</h2>
+        <p>Change the exact width and height of any photo online for free in seconds. Resize pictures to fit social media posts, YouTube thumbnails, website banners, email signatures, profile photos, or print requirements without downloading bulky editing software.</p>
+        <h3>Why Resize Photos Online?</h3>
+        <ul>
+            <li><strong>Keep Natural Proportions:</strong> Resize by width or height while keeping the picture’s original shape so faces and objects never look stretched or squished.</li>
+            <li><strong>Ready for Every Platform:</strong> Prepare crisp sizes for Instagram, Facebook, YouTube, LinkedIn, online stores, blogs, and school or work portals.</li>
+            <li><strong>Lighter &amp; Faster Images:</strong> Smaller dimensions also naturally reduce file weight, making pictures faster to upload and send over chat or email.</li>
+            <li><strong>Works on Phone &amp; Computer:</strong> Easy touch-friendly controls let you resize screenshots and camera photos directly from your mobile browser.</li>
+        </ul>
+        <h3>How to Use It</h3>
+        <ol>
+            <li>Choose or drop the image you want to resize.</li>
+            <li>Enter your target width and height (or pick a convenient preset).</li>
+            <li>Preview your updated picture and download it right away.</li>
+        </ol>
+        <p><strong>Helpful Tip &amp; Privacy:</strong> For the sharpest results, avoid enlarging a tiny picture far past its original size. All resizing happens privately inside your browser—your photos are never uploaded to any server.</p>
+    </section>
+</main>
 
     <script src="../tools-menu.js"></script>
     <script src="../theme.js"></script>

@@ -13,90 +13,164 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Terms and Conditions - ProwebTools</title>
-    <meta name="description" content="Read the ProwebTools Terms and Conditions for lawful use, limitations, responsibilities, and service rules for our free online tools.">
+    <meta name="description" content="Read the ProwebTools Terms and Conditions covering acceptable use, user responsibilities, audio safety, intellectual property, and service disclaimers.">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://prowebtools.in/terms-and-conditions/">
     <link rel="icon" type="image/svg+xml" href="../favicon-index.svg?v=2">
     <link rel="stylesheet" href="../style-win7.css?v=30">
     <style>
-        .content {
-            position: relative;
-            display: inline-flex;
+        .legal-heading {
+            width: calc(100% - clamp(32px, 7vw, 96px));
+            max-width: calc(100% - clamp(32px, 7vw, 96px));
+            margin: 0 auto 4px auto !important;
+            font-size: clamp(1.4rem, 2.6vw, 1.95rem) !important;
+            line-height: 1.2 !important;
+            color: #F1F1F1;
+            box-sizing: border-box;
+        }
+        .legal-subtitle {
+            width: calc(100% - clamp(32px, 7vw, 96px));
+            max-width: calc(100% - clamp(32px, 7vw, 96px));
+            margin: 0 auto 14px auto !important;
+            font-size: 0.90rem !important;
+            line-height: 1.45 !important;
+            color: #9E9E9E;
+            box-sizing: border-box;
+        }
+        .legal-shell {
+            width: calc(100% - clamp(32px, 7vw, 96px));
+            max-width: calc(100% - clamp(32px, 7vw, 96px));
+            margin: 0 auto 24px auto;
+            border: 1px solid #262626;
+            border-radius: 14px;
+            padding: 24px 28px;
+            background: #0F0F0F;
+            color: #B3B3B3;
+            font-size: 0.93rem;
+            line-height: 1.66;
+            box-sizing: border-box;
+        }
+        .legal-shell h2 {
+            margin: 22px 0 8px 0;
+            font-size: 1.12rem;
+            font-weight: 700;
+            color: #F1F1F1;
+            line-height: 1.3;
+        }
+        .legal-shell h2:first-child { margin-top: 0; }
+        .legal-shell p { margin: 0 0 10px 0; color: inherit; }
+        .legal-shell p:last-child { margin-bottom: 0; }
+        .legal-shell ul {
+            margin: 0 0 12px 0;
+            padding: 0 0 0 20px;
+            display: flex;
             flex-direction: column;
-            align-items: flex-start;
-            line-height: 1.2;
-            gap: 8px;
-            width: 100%;
+            gap: 7px;
         }
-        .title {
-            margin: 0;
-            background: transparent;
+        .legal-shell li strong { color: #F1F1F1; font-weight: 600; }
+        .legal-shell a { color: #F1F1F1; text-decoration: underline; text-underline-offset: 2px; }
+        .legal-updated {
             display: inline-block;
-            font-size: clamp(1.42rem, 3.1vw, 2.2rem);
-            font-weight: 900;
-            letter-spacing: clamp(-1.75px, -0.25vw, -3.5px);
-            text-shadow: none !important;
-            position: relative;
-            overflow: visible;
-            border-radius: 0;
-            padding: 0.12em 0.12em 0.16em;
-            isolation: isolate;
-            line-height: 1.22;
-            max-width: 100%;
-            text-decoration: none;
-            color: inherit;
+            margin-bottom: 14px !important;
+            font-size: 0.84rem;
+            color: #8E8E8E !important;
         }
-
-        .title::after {
-            content: none;
+        .site-footer {
+            margin-top: auto;
+            border: 0;
+            border-top: 1px solid #2A2A2A;
+            padding: 20px clamp(16px, 3.5vw, 48px);
+            background: #181818;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
         }
-
-        .title .title-text {
-            position: relative;
-            z-index: 2;
-            color: #ffffff;
-            display: inline-block;
-            padding: 0.06em 0.08em 0.1em;
-            white-space: nowrap;
-            background: linear-gradient(90deg, #F1F1F1 0%, #B3B3B3 50%, #F1F1F1 100%);
-            background-size: 200% 100%;
-            -webkit-background-clip: text;
-            background-clip: text;
-            -webkit-text-fill-color: transparent;
-            -webkit-text-stroke: 0 transparent;
-            text-shadow: none !important;
-            filter: none !important;
-            animation: titleFlow 16s linear infinite;
-        }
-        .page-headline h1 { margin: 0; padding: 0; padding-left: 0.2em; }
-        [data-theme="dark"] .title { background: transparent; }
-        [data-theme="dark"] .title .title-text { -webkit-text-stroke: 0 transparent; text-shadow: none !important; filter: none; }
-        @keyframes titleFlow { 0% { background-position: 0% 50%; } 100% { background-position: -200% 50%; } }
-        .legal-shell { margin-top: 20px; border: 1px solid #1B1B1B; border-radius: 16px; padding: 18px; background: #0F0F0F; }
-        .legal-shell p { line-height: 1.6; color: #B3B3B3; }
-        .legal-shell h2 { margin-top: 18px; color: #F1F1F1; }
-        .site-footer { margin-top: 36px; border: 0; border-top: 1px solid #2A2A2A; padding: 20px clamp(16px, 3.5vw, 48px); background: #181818; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
         .footer-links { display: flex; gap: 8px; flex-wrap: wrap; }
-        .footer-links a { text-decoration: none; color: #F1F1F1; background: #0F0F0F; border: 1px solid #1B1B1B; border-radius: 999px; padding: 8px 12px; font-size: 0.84rem; font-weight: 700; }
-        .footer-note { margin: 0; color: #B3B3B3; font-size: 0.84rem; font-weight: 600; }
-        [data-theme="dark"] .legal-shell { border-color: #1B1B1B; background: #0F0F0F; }
-        [data-theme="dark"] .site-footer { border-top-color: #2A2A2A; background: #181818; }
-        [data-theme="dark"] .footer-links a { color: #F1F1F1; border-color: #1B1B1B; background: #0F0F0F; }
-        [data-theme="dark"] .footer-note, [data-theme="dark"] .legal-shell p { color: #B3B3B3; }
-        .headline-bar { align-items: flex-end; }
+        .footer-links a {
+            text-decoration: none;
+            color: #F1F1F1;
+            background: #0F0F0F;
+            border: 1px solid #262626;
+            border-radius: 999px;
+            padding: 8px 14px;
+            font-size: 0.84rem;
+            font-weight: 600;
+        }
+        .footer-note { margin: 0; color: #B3B3B3; font-size: 0.84rem; font-weight: 500; }
+
+        [data-theme="light"] .legal-heading,
+        html[data-theme="light"] .legal-heading,
+        body[data-theme="light"] .legal-heading,
+        [data-theme="light"] .legal-shell h2,
+        html[data-theme="light"] .legal-shell h2,
+        [data-theme="light"] .legal-shell li strong,
+        html[data-theme="light"] .legal-shell li strong,
+        [data-theme="light"] .legal-shell a,
+        html[data-theme="light"] .legal-shell a { color: #0F0F0F; }
+        [data-theme="light"] .legal-subtitle,
+        html[data-theme="light"] .legal-subtitle,
+        [data-theme="light"] .legal-updated,
+        html[data-theme="light"] .legal-updated { color: #525252 !important; }
+        [data-theme="light"] .legal-shell,
+        html[data-theme="light"] .legal-shell {
+            background: #FFFFFF;
+            border-color: #D4D4D4;
+            color: #3A3A3A;
+        }
+        [data-theme="light"] .site-footer,
+        html[data-theme="light"] .site-footer {
+            background: #E6E6E6;
+            border-top-color: #CCCCCC;
+        }
+        [data-theme="light"] .footer-links a,
+        html[data-theme="light"] .footer-links a {
+            background: #FFFFFF;
+            border-color: #CCCCCC;
+            color: #0F0F0F;
+        }
+        [data-theme="light"] .footer-note,
+        html[data-theme="light"] .footer-note { color: #3A3A3A; }
+
         @media (max-width: 640px) {
-            .title { font-size: clamp(1.04rem, 5.3vw, 1.38rem); padding: 0; }
-            .title .title-text { padding: 0.08em 0.1em 0.13em; }
+            body.legal-page main.app > .headline-bar { order: 1 !important; }
+            body.legal-page main.app > h1.legal-heading {
+                order: 2 !important;
+                margin: 4px auto 4px auto !important;
+                font-size: 1.32rem !important;
+            }
+            body.legal-page main.app > p.legal-subtitle {
+                order: 3 !important;
+                margin: 0 auto 12px auto !important;
+                font-size: 0.84rem !important;
+            }
+            body.legal-page main.app > section.legal-shell {
+                order: 4 !important;
+                padding: 16px 14px;
+                font-size: 0.85rem;
+                line-height: 1.58;
+                margin-bottom: 6px !important;
+            }
+            .legal-shell h2 { font-size: 1.02rem; margin-top: 18px; }
+            body.legal-page .site-footer {
+                order: 99 !important;
+                margin-top: 10px;
+                padding: 14px 16px 16px;
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+                gap: 8px;
+            }
+            body.legal-page .footer-links { justify-content: center; gap: 6px 10px; }
+            body.legal-page .footer-links a { padding: 6px 11px; font-size: 0.78rem; }
+            body.legal-page .footer-note { font-size: 0.76rem; }
         }
     </style>
 </head>
-<body data-skip-global-faq>
+<body class="legal-page" data-skip-global-faq>
     <main class="app">
         <div class="headline-bar">
-            <div class="content page-headline">
-                <a class="title" href="../" aria-label="Go to ProwebTools home"><span class="title-text">ProwebTools</span></a>
-                <h1>Terms and Conditions</h1>
-            </div>
             <div class="tools-group">
                 <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme">
                     <span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
@@ -110,28 +184,55 @@
             </div>
         </div>
 
+        <h1 class="legal-heading">Terms and Conditions</h1>
+        <p class="legal-subtitle">Simple rules for using ProwebTools safely and responsibly.</p>
+
         <section class="legal-shell">
-            <p><strong>Effective date:</strong> April 17, 2026</p>
-            <h2>Acceptance of Terms</h2>
-            <p>By accessing or using ProwebTools, you agree to these Terms and Conditions and any applicable laws. If you do not agree, please discontinue use of the website. These terms apply to all visitors using our free online tools for image, video, PDF, and text-related tasks.</p>
-            <h2>Permitted Use</h2>
-            <p>You may use ProwebTools for lawful personal, educational, or business purposes. You are responsible for ensuring that any content or file you process does not violate intellectual property rights, privacy rights, contractual obligations, or local regulations.</p>
-            <h2>User Responsibilities</h2>
-            <p>You agree not to misuse the platform, interfere with website security, attempt unauthorized access, introduce harmful code, or use automated methods that degrade service quality. You are solely responsible for backing up important files before using any conversion, compression, or editing utility.</p>
-            <h2>Intellectual Property</h2>
-            <p>The ProwebTools brand, site design, written content, and original software components are protected by applicable intellectual property laws. Third-party trademarks, logos, and services referenced on the website remain the property of their respective owners.</p>
-            <h2>Service Availability and Disclaimer</h2>
-            <p>We work to keep tools accurate and available, but services are provided on an "as is" and "as available" basis without warranties of uninterrupted access, complete accuracy, or fitness for a particular purpose. Technical issues, browser limitations, and third-party dependencies may affect outcomes.</p>
-            <h2>Limitation of Liability</h2>
-            <p>To the maximum extent permitted by law, ProwebTools and its operators are not liable for indirect, incidental, special, consequential, or data-related damages arising from use of the website or inability to use a tool. Your use of the platform is at your own discretion and risk.</p>
-            <h2>Changes to Services and Terms</h2>
-            <p>We may modify, suspend, or discontinue tools and update these Terms and Conditions at any time. Continued use of the website after updates are posted constitutes acceptance of the revised terms.</p>
-            <h2>Contact</h2>
-            <p>For questions regarding these terms, please contact us through the official channels provided on this website.</p>
+            <p class="legal-updated"><strong>Effective date:</strong> December 27, 2026</p>
+
+            <h2>1. Acceptance of Terms</h2>
+            <p>By accessing or using <strong>ProwebTools</strong> (<a href="https://prowebtools.in/">prowebtools.in</a>), you agree to these Terms and Conditions and all applicable laws. If you do not agree with any part of these terms, please stop using the website.</p>
+
+            <h2>2. Description of Services</h2>
+            <p>ProwebTools provides free browser-based utilities across audio editing (such as bass boosting and volume boosting), video processing, image editing and compression, PDF tools, text and developer utilities, YouTube creator tools, and basic network diagnostics (such as IP lookup and speed testing). Tools may be updated, improved, or discontinued at any time.</p>
+
+            <h2>3. Permitted &amp; Prohibited Use</h2>
+            <p>You may use ProwebTools for lawful personal, educational, and commercial projects. You agree not to:</p>
+            <ul>
+                <li>Process, alter, or redistribute content you do not own or have permission to use, or violate copyrights, trademarks, or privacy rights.</li>
+                <li>Use the site for illegal, harmful, or deceptive activities.</li>
+                <li>Attempt to break site security, disrupt performance, scrape services abusively, or introduce malicious code.</li>
+            </ul>
+
+            <h2>4. User Responsibilities &amp; Audio Safety</h2>
+            <ul>
+                <li><strong>Back Up Original Files:</strong> Always keep copies of important documents, photos, audio, and videos before converting, compressing, merging, trimming, or editing them.</li>
+                <li><strong>Safe Listening Levels:</strong> Our audio tools can significantly amplify sound (including volume boost up to 1000% / +20 dB and heavy bass boost). Always start at moderate device volume—especially on headphones, earbuds, or speakers—to help protect your hearing and equipment.</li>
+                <li><strong>Generated Outputs:</strong> Review exported files, passwords, formatted text, or lookup results before relying on them in critical work.</li>
+            </ul>
+
+            <h2>5. Intellectual Property</h2>
+            <p>The ProwebTools name, website layout, original code, and written content belong to ProwebTools and are protected by applicable intellectual property laws. You retain full ownership of your own files and outputs. Any third-party product names, platform trademarks, or brand logos mentioned (such as YouTube, Google, Android, or Windows) belong to their respective owners.</p>
+
+            <h2>6. Third-Party Services &amp; External Links</h2>
+            <p>Certain features rely on external services or standards (such as Google Analytics, public IP/speed test endpoints, or links to other websites). We do not control the availability, accuracy, or policies of third-party services. For details on data and cookies, see our <a href="../privacy-policy/">Privacy Policy</a>.</p>
+
+            <h2>7. Disclaimer of Warranties</h2>
+            <p>All tools are provided on an “as is” and “as available” basis without warranties of any kind—whether express or implied—including uninterrupted availability, complete accuracy, or fitness for a specific purpose. Results and speed depend on your browser, device memory, and network connection.</p>
+
+            <h2>8. Limitation of Liability</h2>
+            <p>To the maximum extent permitted by law, ProwebTools and its operators are not liable for any direct, indirect, incidental, special, consequential, or data-related damages (including hearing discomfort, speaker damage, or lost files) arising from your use of, or inability to use, the website or its tools.</p>
+
+            <h2>9. Updates &amp; Severability</h2>
+            <p>We may revise these Terms and Conditions periodically by posting an updated version on this page. Continuing to use ProwebTools after updates are posted means you accept the revised terms. If any provision is found unenforceable, the remaining sections will remain in full effect.</p>
+
+            <h2>10. Contact</h2>
+            <p>If you have questions about these Terms and Conditions, please contact us through the official channels on <a href="https://prowebtools.in/">prowebtools.in</a>.</p>
         </section>
 
         <footer class="site-footer">
             <div class="footer-links">
+                <a href="../">Home</a>
                 <a href="../about-us/">About Us</a>
                 <a href="../privacy-policy/">Privacy Policy</a>
             </div>

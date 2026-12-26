@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <!-- Google tag (gtag.js) -->
@@ -22,16 +22,18 @@
         
         .uuid-out{min-height:220px;resize:vertical}
     </style>
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a UUID v4 and how do I generate one?","acceptedAnswer":{"@type":"Answer","text":"A UUID v4 (Universally Unique Identifier) is a standardized 128-bit random ID formatted like 550e8400-e29b-41d4-a716-446655440000 . Generate one or bulk batches instantly, toggle formatting options if available, and copy them with one click."}},{"@type":"Question","name":"Can two generated UUID v4 values ever collide?","acceptedAnswer":{"@type":"Answer","text":"Practically never. UUID v4 contains 122 random bits (over 5.3 × 10³⁶ possible values). You would need to generate trillions of IDs per second for years to reach even a tiny chance of a duplicate."}},{"@type":"Question","name":"Are generated UUIDs cryptographically random and private?","acceptedAnswer":{"@type":"Answer","text":"Yes. UUIDs are generated directly inside your browser using the Web Crypto API ( crypto.randomUUID / crypto.getRandomValues ) with zero server calls or logging."}},{"@type":"Question","name":"How do I validate an existing UUID?","acceptedAnswer":{"@type":"Answer","text":"Paste any ID into the validator field to check whether it follows the canonical 8-4-4-4-12 hexadecimal structure and valid version/variant bits."}},{"@type":"Question","name":"When should developers use UUIDs instead of auto-increment integer IDs?","acceptedAnswer":{"@type":"Answer","text":"UUIDs shine in distributed microservices, client-generated IDs, offline-first apps, merged databases, and public URLs where you don't want to expose sequential record counts or risk ID collisions across servers."}},{"@type":"Question","name":"Can I generate UUIDs in bulk for database seeding or testing?","acceptedAnswer":{"@type":"Answer","text":"Yes. Set your desired batch count to produce dozens or hundreds of unique IDs instantly for SQL inserts, JSON mock fixtures, CSV imports, and unit tests."}},{"@type":"Question","name":"Are UUIDs case-sensitive?","acceptedAnswer":{"@type":"Answer","text":"Standard UUID strings use lowercase hexadecimal characters ( 0-9 , a-f ), though parsers treat uppercase and lowercase identically per RFC 4122/9562."}}]}</script>
 </head>
 <body>
 <main class="app">
     <div class="headline-bar">
-        <h1>UUID Generator</h1>
+        
         <div class="tools-group">
             <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span><span class="theme-icon moon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button>
             <details class="tools-menu"><summary class="tools-menu-trigger">All Tools</summary><div class="tools-menu-panel"></div></details>
         </div>
     </div>
+<h1>UUID Generator</h1>
     <p class="subtitle">Generate UUID v4 values with batch mode and quick validation.</p>
     <section class="card">
         <div class="convert-grid fixed-two-col">
@@ -46,6 +48,63 @@
         </div>
         <p id="uuidStatus" class="status" aria-live="polite">Generate a UUID list.</p>
         <textarea id="uuidOut" class="uuid-out" readonly placeholder="UUID output"></textarea>
+    </section>
+    <section class="faq-section faq-section--collapsible" data-static-faq="1">
+        <details class="faq-accordion">
+            <summary class="faq-accordion-summary">
+                <span>FAQ</span>
+                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-list">
+            <details class="faq-item">
+                <summary><span>What is a UUID v4 and how do I generate one?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>A <strong>UUID v4</strong> (Universally Unique Identifier) is a standardized 128-bit random ID formatted like <code>550e8400-e29b-41d4-a716-446655440000</code>. Generate one or bulk batches instantly, toggle formatting options if available, and copy them with one click.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Can two generated UUID v4 values ever collide?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Practically never. UUID v4 contains 122 random bits (over <code>5.3 × 10³⁶</code> possible values). You would need to generate trillions of IDs per second for years to reach even a tiny chance of a duplicate.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Are generated UUIDs cryptographically random and private?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. UUIDs are generated directly inside your browser using the Web Crypto API (<code>crypto.randomUUID</code> / <code>crypto.getRandomValues</code>) with zero server calls or logging.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>How do I validate an existing UUID?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Paste any ID into the validator field to check whether it follows the canonical <code>8-4-4-4-12</code> hexadecimal structure and valid version/variant bits.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>When should developers use UUIDs instead of auto-increment integer IDs?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>UUIDs shine in distributed microservices, client-generated IDs, offline-first apps, merged databases, and public URLs where you don't want to expose sequential record counts or risk ID collisions across servers.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Can I generate UUIDs in bulk for database seeding or testing?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. Set your desired batch count to produce dozens or hundreds of unique IDs instantly for SQL inserts, JSON mock fixtures, CSV imports, and unit tests.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Are UUIDs case-sensitive?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Standard UUID strings use lowercase hexadecimal characters (<code>0-9</code>, <code>a-f</code>), though parsers treat uppercase and lowercase identically per RFC 4122/9562.</p>
+            </details>
+            </div>
+        </details>
+    </section>
+
+    <section class="pwt-mobile-about" aria-label="About UUID &amp; Unique ID Generator">
+        <h2>About UUID &amp; Unique ID Generator</h2>
+        <p>Generate fresh, unique ID codes in one click—free and right in your browser. Unique IDs (UUIDs) are handy whenever you need reliable labels that will not accidentally repeat, such as order numbers, project codes, database entries, spreadsheet records, or test files.</p>
+        <h3>Simple Reasons to Use It</h3>
+        <ul>
+            <li><strong>Virtually Zero Duplicates:</strong> Every generated code follows the standard global format designed so two IDs will not clash even across huge lists.</li>
+            <li><strong>Generate One or Many:</strong> Create a single quick code or generate a clean batch of IDs at once to save time.</li>
+            <li><strong>Copy in One Click:</strong> Grab a single ID or your whole list immediately without highlighting long strings by hand.</li>
+            <li><strong>Clean &amp; Distraction-Free:</strong> Fast, lightweight tool that works cleanly on phones, tablets, and desktops with zero sign-up.</li>
+        </ul>
+        <h3>How to Use It</h3>
+        <ol>
+            <li>Choose how many unique IDs you need.</li>
+            <li>Click Generate to create a fresh batch right away.</li>
+            <li>Copy the IDs directly into your spreadsheet, app, or notes.</li>
+        </ol>
+        <p><strong>Helpful Tip &amp; Privacy:</strong> All unique IDs are generated locally inside your browser on your own device—nothing is sent to or saved on any server.</p>
     </section>
 </main>
 <script src="../tools-menu.js"></script>

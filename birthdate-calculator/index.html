@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <!-- Google tag (gtag.js) -->
@@ -455,11 +455,12 @@
             }
         }
     </style>
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I calculate my exact age from my birthdate?","acceptedAnswer":{"@type":"Answer","text":"Select your date of birth (and optionally a custom target/as-of date). The calculator instantly displays your exact age broken down into years, months, days , along with total months, total weeks, total days lived, and a countdown to your next birthday."}},{"@type":"Question","name":"Does the birthdate calculator account for leap years?","acceptedAnswer":{"@type":"Answer","text":"Yes. Calendar math properly accounts for 28-, 29-, 30-, and 31-day months as well as February 29 leap-year birthdays so your day count stays accurate."}},{"@type":"Question","name":"Can I calculate age on a past or future date?","acceptedAnswer":{"@type":"Answer","text":"Yes. Change the reference/target date field to find how old someone was on a historical date, how old they will be at retirement or a future event, or the exact age difference between two milestones."}},{"@type":"Question","name":"How accurate is this tool for official forms, exams, and job applications?","acceptedAnswer":{"@type":"Answer","text":"It computes standard Gregorian calendar elapsed age using the exact month lengths of your date range. Always double-check whether an official form counts age inclusively or strictly as completed years."}},{"@type":"Question","name":"What happens if someone is born on February 29 (Leap Day)?","acceptedAnswer":{"@type":"Answer","text":"Leap-year birthdays are handled accurately when counting total days lived. In non-leap years, next-birthday countdowns align with standard February/March rollovers."}},{"@type":"Question","name":"Is my date of birth stored or sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Every calculation happens locally inside your browser—your birthdate is never transmitted to a server or saved online."}},{"@type":"Question","name":"Can I use the Birthdate Calculator on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. It works smoothly on Android and iOS browsers using your phone's native date picker for quick input."}}]}</script>
 </head>
 <body>
     <main class="app">
         <div class="headline-bar">
-            <h1>Birthdate Calculator</h1>
+            
             <div class="tools-group">
                 <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme">
                     <span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
@@ -472,6 +473,7 @@
                 </details>
             </div>
         </div>
+<h1>Birthdate Calculator</h1>
 
         <p class="subtitle">Find your exact age, total days lived, and next birthday in one click.</p>
 
@@ -530,36 +532,64 @@
             </div>
         </section>
 
-        <section class="faq-section">
-            <h2>FAQ, Tips and Shortcuts - Birthdate Calculator</h2>
+        <section class="faq-section faq-section--collapsible" data-static-faq="1">
+        <details class="faq-accordion">
+            <summary class="faq-accordion-summary">
+                <span>FAQ</span>
+                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
             <div class="faq-list">
-                <details class="faq-item" open>
-                    <summary>How do I use this Birthdate Calculator?</summary>
-                    <p>1) Enter your Birth Date and Calculate As Of date. 2) Click Calculate Age. 3) Read exact age, total days, weekday, and next birthday.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>Can I type my date with keyboard?</summary>
-                    <p>Yes. You can type dates in DD-MM-YYYY format, for example 01-12-2000.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>What happens when I tap year or month in the picker?</summary>
-                    <p>Year and month lists open with the day grid hidden. After you select one, the day grid appears again.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>How many years are available?</summary>
-                    <p>The year selector shows a long range from 1800 to 2026 in a scrollable list.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>What are useful tips for faster use?</summary>
-                    <p>Type dates directly for speed, use Today button for quick current-date calculation, and use month/year selectors to jump faster than day-by-day navigation.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>What keyboard shortcuts are supported?</summary>
-                    <p>Space or Arrow Down opens calendar, Enter validates input and calculates when both dates are set, and Escape closes the open calendar.</p>
-                </details>
+            <details class="faq-item">
+                <summary><span>How do I calculate my exact age from my birthdate?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Select your date of birth (and optionally a custom target/as-of date). The calculator instantly displays your exact age broken down into <strong>years, months, days</strong>, along with total months, total weeks, total days lived, and a countdown to your next birthday.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Does the birthdate calculator account for leap years?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. Calendar math properly accounts for 28-, 29-, 30-, and 31-day months as well as February 29 leap-year birthdays so your day count stays accurate.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Can I calculate age on a past or future date?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. Change the reference/target date field to find how old someone was on a historical date, how old they will be at retirement or a future event, or the exact age difference between two milestones.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>How accurate is this tool for official forms, exams, and job applications?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>It computes standard Gregorian calendar elapsed age using the exact month lengths of your date range. Always double-check whether an official form counts age inclusively or strictly as completed years.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>What happens if someone is born on February 29 (Leap Day)?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Leap-year birthdays are handled accurately when counting total days lived. In non-leap years, next-birthday countdowns align with standard February/March rollovers.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Is my date of birth stored or sent anywhere?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>No. Every calculation happens locally inside your browser—your birthdate is never transmitted to a server or saved online.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Can I use the Birthdate Calculator on mobile?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. It works smoothly on Android and iOS browsers using your phone's native date picker for quick input.</p>
+            </details>
             </div>
-        </section>
-    </main>
+        </details>
+    </section>
+    
+    <section class="pwt-mobile-about" aria-label="About Birthdate &amp; Age Calculator">
+        <h2>About Birthdate &amp; Age Calculator</h2>
+        <p>Find out your exact age right away in years, months, and days—plus helpful fun totals like how many days until your next birthday. This free online age calculator is useful for filling out school, job, or travel forms, checking eligibility dates, planning birthday milestones, or simply satisfying your curiosity.</p>
+        <h3>What You Can Check Instantly</h3>
+        <ul>
+            <li><strong>Exact Age Breakdown:</strong> See your age down to years, months, and days instead of doing tricky calendar math in your head.</li>
+            <li><strong>Countdown to Your Next Birthday:</strong> Know right away how many months and days remain until your next celebration.</li>
+            <li><strong>No Leap Year Mistakes:</strong> Automatically accounts for leap years and months with different numbers of days so every calculation is reliable.</li>
+            <li><strong>Useful for Any Date:</strong> Works not only for birthdays, but also anniversaries, project start dates, baby milestones, or finding the exact time between two dates.</li>
+        </ul>
+        <h3>How to Use It</h3>
+        <ol>
+            <li>Select or enter your date of birth using the calendar picker.</li>
+            <li>Optionally change the target date if you want to check your age on a past or future day.</li>
+            <li>Read your exact age breakdown and birthday countdown right on the screen.</li>
+        </ol>
+        <p><strong>Helpful Tip &amp; Privacy:</strong> All calculations run directly in your browser on your phone, tablet, or computer—your birth date is never stored or sent anywhere.</p>
+    </section>
+</main>
 
     <script src="../tools-menu.js"></script>
     <script src="../theme.js"></script>

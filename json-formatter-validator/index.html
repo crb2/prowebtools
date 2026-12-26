@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <!-- Google tag (gtag.js) -->
@@ -24,16 +24,18 @@
         .tool-grid textarea{min-height:280px;resize:vertical}
         @media (max-width:900px){.tool-grid{grid-template-columns:1fr}}
     </style>
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I format and validate JSON online?","acceptedAnswer":{"@type":"Answer","text":"Paste raw or minified JSON into the editor to beautify (pretty-print with indentation), minify into a compact single line, or validate syntax. Any syntax error is flagged with its location so you can fix it immediately."}},{"@type":"Question","name":"What are the most common JSON syntax errors?","acceptedAnswer":{"@type":"Answer","text":"Trailing commas after the last item in an object or array. Using single quotes ( 'key' ) instead of double quotes ( \"key\" ). Missing quotes around object keys. Unescaped line breaks or quotes inside strings. Comments ( // or /* */ ), which standard JSON does not allow."}},{"@type":"Question","name":"When should I minify JSON vs beautify JSON?","acceptedAnswer":{"@type":"Answer","text":"Beautify JSON for human reading, debugging API responses, and reviewing config files. Minify JSON to strip whitespace for production payloads, network transfers, and storage size reduction."}},{"@type":"Question","name":"Is my sensitive API response or config JSON uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Parsing, validation, formatting, and minifying execute purely in your browser tab. Still, avoid pasting live production API keys or secrets into any shared browser window."}},{"@type":"Question","name":"Can it validate large nested JSON files?","acceptedAnswer":{"@type":"Answer","text":"Yes. Modern browser JSON engines parse multi-megabyte API responses and nested arrays quickly with clean indentation and fast copy output."}},{"@type":"Question","name":"Why does JSON reject JavaScript objects?","acceptedAnswer":{"@type":"Answer","text":"JavaScript object syntax is looser than strict RFC 8259 JSON. Keys must always be wrapped in double quotes, strings cannot use single quotes, and values like undefined or trailing commas are invalid in JSON."}},{"@type":"Question","name":"Does JSON Formatter work on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. You can inspect, format, and copy API snippets comfortably from tablets and phones as well as desktops."}}]}</script>
 </head>
 <body>
 <main class="app">
     <div class="headline-bar">
-        <h1>JSON Formatter and Validator</h1>
+        
         <div class="tools-group">
             <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span><span class="theme-icon moon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button>
             <details class="tools-menu"><summary class="tools-menu-trigger">All Tools</summary><div class="tools-menu-panel"></div></details>
         </div>
     </div>
+<h1>JSON Formatter and Validator</h1>
     <p class="subtitle">Paste JSON and format, validate, or minify it instantly.</p>
     <section class="card">
         <div class="convert-actions">
@@ -55,6 +57,63 @@
         </div>
         <p id="jsonStatus" class="status" aria-live="polite">Paste JSON to start.</p>
         <p id="jsonMeta" class="note">Keys: -- | Size: --</p>
+    </section>
+    <section class="faq-section faq-section--collapsible" data-static-faq="1">
+        <details class="faq-accordion">
+            <summary class="faq-accordion-summary">
+                <span>FAQ</span>
+                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-list">
+            <details class="faq-item">
+                <summary><span>How do I format and validate JSON online?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Paste raw or minified JSON into the editor to beautify (pretty-print with indentation), minify into a compact single line, or validate syntax. Any syntax error is flagged with its location so you can fix it immediately.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>What are the most common JSON syntax errors?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <ul><li>Trailing commas after the last item in an object or array.</li><li>Using single quotes (<code>'key'</code>) instead of double quotes (<code>&quot;key&quot;</code>).</li><li>Missing quotes around object keys.</li><li>Unescaped line breaks or quotes inside strings.</li><li>Comments (<code>//</code> or <code>/* */</code>), which standard JSON does not allow.</li></ul>
+            </details>
+            <details class="faq-item">
+                <summary><span>When should I minify JSON vs beautify JSON?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p><strong>Beautify</strong> JSON for human reading, debugging API responses, and reviewing config files. <strong>Minify</strong> JSON to strip whitespace for production payloads, network transfers, and storage size reduction.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Is my sensitive API response or config JSON uploaded anywhere?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>No. Parsing, validation, formatting, and minifying execute purely in your browser tab. Still, avoid pasting live production API keys or secrets into any shared browser window.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Can it validate large nested JSON files?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. Modern browser JSON engines parse multi-megabyte API responses and nested arrays quickly with clean indentation and fast copy output.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Why does JSON reject JavaScript objects?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>JavaScript object syntax is looser than strict RFC 8259 JSON. Keys must always be wrapped in double quotes, strings cannot use single quotes, and values like <code>undefined</code> or trailing commas are invalid in JSON.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Does JSON Formatter work on mobile?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. You can inspect, format, and copy API snippets comfortably from tablets and phones as well as desktops.</p>
+            </details>
+            </div>
+        </details>
+    </section>
+
+    <section class="pwt-mobile-about" aria-label="About JSON Formatter &amp; Validator">
+        <h2>About JSON Formatter &amp; Validator</h2>
+        <p>Turn messy, crammed-together JSON text into clean, neatly indented, easy-to-read lines—and spot typos or missing commas in seconds. Whether you are learning web basics, checking app settings, or reviewing data from a service, this free online JSON formatter keeps everything simple and clear.</p>
+        <h3>Why People Use This Tool</h3>
+        <ul>
+            <li><strong>Easy to Read Instantly:</strong> Breaks single-line walls of JSON text into neat, organized blocks you can scan comfortably with your eyes.</li>
+            <li><strong>Catches Simple Mistakes:</strong> Highlights missing quotes, extra commas, or mismatched brackets so you can fix broken data fast instead of guessing.</li>
+            <li><strong>Compact When You Need It:</strong> Switch easily between neatly formatted text for reading and compact single-line text for copying into forms or apps.</li>
+            <li><strong>Fast One-Click Copy:</strong> Grab your cleaned-up result immediately with zero account needed on any device.</li>
+        </ul>
+        <h3>How to Use It</h3>
+        <ol>
+            <li>Paste your raw JSON text into the editor box.</li>
+            <li>Click Format to make it neat and readable, or Validate to check for errors.</li>
+            <li>Fix any highlighted mistake if shown, then copy your clean JSON output.</li>
+        </ol>
+        <p><strong>Helpful Tip &amp; Privacy:</strong> Everything is checked and formatted directly inside your browser—nothing you paste is uploaded or stored on any server, keeping your files and project data private.</p>
     </section>
 </main>
 <script src="../tools-menu.js"></script>

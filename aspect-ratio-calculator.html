@@ -14,46 +14,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Aspect Ratio Calculator Online Free | Pro Web Tools</title>
     <meta name="description" content="Calculate proportional width and height values for any aspect ratio with presets.">
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "FAQPage",
-      "mainEntity": [
-        {
-          "@type": "Question",
-          "name": "How to calculate aspect ratio online?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Enter any 3 values and the calculator auto-fills the 4th value. W1 is first width, H1 is first height, W2 is second width, and H2 is second height."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "How do I resize an image without changing aspect ratio?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Enter the original width and height in one pair, then enter one target value in the other pair. The missing value is calculated automatically to preserve proportions."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What is 16:9, 4:3, 1:1, and 9:16 aspect ratio?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "These are common width-to-height shapes. For example, 1920x1080 is 16:9, 1024x768 is 4:3, 1080x1080 is 1:1, and 1080x1920 is 9:16."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "What does Strech to aspect ratio do?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "It forces the preview image to fill the frame completely, which can distort the image. Turn it off to keep natural crop-style preview."
-          }
-        }
-      ]
-    }
-    </script>
     <link rel="icon" type="image/svg+xml" href="favicon-aspect-ratio-calculator.svg?v=2">
     <link rel="stylesheet" href="style-win7.css?v=30">
     <style>
@@ -726,11 +686,12 @@
             margin-top: 6px;
         }
     </style>
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I calculate an aspect ratio online?","acceptedAnswer":{"@type":"Answer","text":"Enter your original width and height ( W1 and H1 ), or pick a common preset like 16:9 , 9:16 , 4:3 , 1:1 , or 21:9 . Then enter either your target width ( W2 ) or target height ( H2 ) to instantly calculate the exact proportional dimension without stretching or cropping."}},{"@type":"Question","name":"What are the most common aspect ratios for YouTube, Instagram, and TikTok?","acceptedAnswer":{"@type":"Answer","text":"16:9 (1920×1080, 1280×720, 3840×2160): YouTube videos, thumbnails, TVs, and presentations. 9:16 (1080×1920): YouTube Shorts, Instagram Reels, TikTok, and Stories. 4:5 (1080×1350): Instagram portrait feed posts. 1:1 (1080×1080): Square posts, avatars, and album covers. 4:3 / 3:2 : Classic displays, tablets, and DSLR photography."}},{"@type":"Question","name":"What is the difference between aspect ratio and resolution?","acceptedAnswer":{"@type":"Answer","text":"Aspect ratio is the proportional relationship between width and height (for example 16:9 ). Resolution is the exact pixel count (for example 1920×1080 or 3840×2160 ). Two images can share the same aspect ratio while having very different resolutions."}},{"@type":"Question","name":"How do I resize an image or video without distortion?","acceptedAnswer":{"@type":"Answer","text":"Always keep the aspect ratio locked. Calculate the missing dimension here, then pass the exact width and height into our Image Resizer or video editor so faces, logos, and text stay properly proportioned."}},{"@type":"Question","name":"Why do decimal pixel values appear when scaling?","acceptedAnswer":{"@type":"Answer","text":"Some target widths do not divide evenly by the original ratio. For sharp web graphics and video encoders (especially H.264/MP4), round the final width and height to the nearest even integer to prevent soft edges or encoder errors."}},{"@type":"Question","name":"Can I preview how an aspect ratio actually looks?","acceptedAnswer":{"@type":"Answer","text":"Yes. The live visual preview scales dynamically as you adjust values, and you can press fullscreen preview to inspect framing for thumbnails, banners, monitors, or ultrawide screens."}},{"@type":"Question","name":"Does this aspect ratio calculator work on mobile and offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. All calculations run instantly in JavaScript right in your browser with zero server requests, so it is fast on phones, tablets, and desktops—even on slow connections."}},{"@type":"Question","name":"What keyboard shortcuts are available in Aspect Ratio Calculator?","acceptedAnswer":{"@type":"Answer","text":"Use these shortcuts to work faster: Ctrl + Shift + F : Open or close fullscreen preview. W / S or Arrow Up / Arrow Down : Move through ratio presets. Enter : Apply the highlighted preset. Esc : Close the preset list. Shift + W / Shift + S : Increase or decrease W1 . Shift + E / Shift + D : Increase or decrease H1 . Numpad 8 / Numpad 5 : Increase or decrease W2 . Numpad 9 / Numpad 6 : Increase or decrease H2 ."}}]}</script>
 </head>
 <body>
     <main class="app">
         <div class="headline-bar">
-            <h1>Aspect Ratio Calculator</h1>
+            
             <div class="tools-group">
                 <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme">
                     <span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
@@ -743,6 +704,7 @@
                 </details>
             </div>
         </div>
+<h1>Aspect Ratio Calculator</h1>
 
         <p class="subtitle">Fill any 3 values (W1, H1, W2, H2) and the 4th one is calculated automatically.</p>
 
@@ -882,7 +844,68 @@
             </div>
         </section>
 
-    </main>
+        <section class="faq-section faq-section--collapsible" data-static-faq="1">
+        <details class="faq-accordion">
+            <summary class="faq-accordion-summary">
+                <span>FAQ</span>
+                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </summary>
+            <div class="faq-list">
+            <details class="faq-item">
+                <summary><span>How do I calculate an aspect ratio online?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Enter your original width and height (<code>W1</code> and <code>H1</code>), or pick a common preset like <code>16:9</code>, <code>9:16</code>, <code>4:3</code>, <code>1:1</code>, or <code>21:9</code>. Then enter either your target width (<code>W2</code>) or target height (<code>H2</code>) to instantly calculate the exact proportional dimension without stretching or cropping.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>What are the most common aspect ratios for YouTube, Instagram, and TikTok?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <ul><li><strong>16:9</strong> (1920×1080, 1280×720, 3840×2160): YouTube videos, thumbnails, TVs, and presentations.</li><li><strong>9:16</strong> (1080×1920): YouTube Shorts, Instagram Reels, TikTok, and Stories.</li><li><strong>4:5</strong> (1080×1350): Instagram portrait feed posts.</li><li><strong>1:1</strong> (1080×1080): Square posts, avatars, and album covers.</li><li><strong>4:3 / 3:2</strong>: Classic displays, tablets, and DSLR photography.</li></ul>
+            </details>
+            <details class="faq-item">
+                <summary><span>What is the difference between aspect ratio and resolution?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p><strong>Aspect ratio</strong> is the proportional relationship between width and height (for example <code>16:9</code>). <strong>Resolution</strong> is the exact pixel count (for example <code>1920×1080</code> or <code>3840×2160</code>). Two images can share the same aspect ratio while having very different resolutions.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>How do I resize an image or video without distortion?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Always keep the aspect ratio locked. Calculate the missing dimension here, then pass the exact width and height into our Image Resizer or video editor so faces, logos, and text stay properly proportioned.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Why do decimal pixel values appear when scaling?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Some target widths do not divide evenly by the original ratio. For sharp web graphics and video encoders (especially H.264/MP4), round the final width and height to the nearest <strong>even integer</strong> to prevent soft edges or encoder errors.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Can I preview how an aspect ratio actually looks?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. The live visual preview scales dynamically as you adjust values, and you can press fullscreen preview to inspect framing for thumbnails, banners, monitors, or ultrawide screens.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>Does this aspect ratio calculator work on mobile and offline?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Yes. All calculations run instantly in JavaScript right in your browser with zero server requests, so it is fast on phones, tablets, and desktops—even on slow connections.</p>
+            </details>
+            <details class="faq-item">
+                <summary><span>What keyboard shortcuts are available in Aspect Ratio Calculator?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                <p>Use these shortcuts to work faster:</p><ul><li><code>Ctrl + Shift + F</code>: Open or close fullscreen preview.</li><li><code>W / S</code> or <code>Arrow Up / Arrow Down</code>: Move through ratio presets.</li><li><code>Enter</code>: Apply the highlighted preset.</li><li><code>Esc</code>: Close the preset list.</li><li><code>Shift + W</code> / <code>Shift + S</code>: Increase or decrease <code>W1</code>.</li><li><code>Shift + E</code> / <code>Shift + D</code>: Increase or decrease <code>H1</code>.</li><li><code>Numpad 8</code> / <code>Numpad 5</code>: Increase or decrease <code>W2</code>.</li><li><code>Numpad 9</code> / <code>Numpad 6</code>: Increase or decrease <code>H2</code>.</li></ul>
+            </details>
+            </div>
+        </details>
+    </section>
+
+    <section class="pwt-mobile-about" aria-label="About Aspect Ratio Calculator">
+        <h2>About Aspect Ratio Calculator</h2>
+        <p>Find the right width and height for any image, video, or screen without stretching or squishing it. This free aspect ratio calculator helps you keep the exact same shape when resizing pictures for YouTube, Instagram, TikTok, websites, TVs, or print.</p>
+        <h3>Common Ways to Use It</h3>
+        <ul>
+            <li><strong>Prevent Stretched Pictures:</strong> Change the width of a photo or video and immediately see the matching height that keeps everything looking natural.</li>
+            <li><strong>Popular Social Media Shapes:</strong> Quickly work with everyday formats like widescreen 16:9 for YouTube, square 1:1 for feeds, portrait 4:5 for posts, and vertical 9:16 for Reels and Shorts.</li>
+            <li><strong>Check Unknown Dimensions:</strong> Enter any width and height to simplify it into an easy-to-read ratio so you know the exact shape of your file.</li>
+            <li><strong>Plan Screens &amp; Slides:</strong> Pick matching sizes for presentation slides, website banners, thumbnails, and desktop wallpapers before you design.</li>
+        </ul>
+        <h3>How to Use It</h3>
+        <ol>
+            <li>Enter your starting width and height, or pick one of the common ratio presets.</li>
+            <li>Type the new width (or height) you want to use.</li>
+            <li>Copy the automatically calculated matching size and use it in your photo editor, video app, or website.</li>
+        </ol>
+        <p><strong>Helpful Tip &amp; Privacy:</strong> Everything calculates instantly right in your browser with no waiting, no uploads, and no account needed. It works smoothly on phones, tablets, and computers.</p>
+    </section>
+</main>
 
     <script src="tools-menu.js"></script>
     <script src="theme.js"></script>
