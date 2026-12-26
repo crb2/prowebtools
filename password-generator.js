@@ -26,7 +26,7 @@ function setStatus(message, mode = "loading") {
     statusEl.textContent = message;
     if (mode === "error") statusEl.style.color = "#ef4444";
     else if (mode === "success") statusEl.style.color = "#22c55e";
-    else statusEl.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+    else statusEl.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 function getCharset() {
@@ -59,9 +59,9 @@ function generateOne(len, chars) {
 
 function strengthFromEntropy(bits) {
     if (bits < 45) return { label: "Weak", pct: 25, color: "#ef4444" };
-    if (bits < 65) return { label: "Medium", pct: 50, color: "#f59e0b" };
+    if (bits < 65) return { label: "Medium", pct: 50, color: "#2A2A2A" };
     if (bits < 85) return { label: "Strong", pct: 75, color: "#22c55e" };
-    return { label: "Very Strong", pct: 100, color: "#16a34a" };
+    return { label: "Very Strong", pct: 100, color: "#22C55E" };
 }
 
 function getStoredNumber(key, min, max, fallback) {

@@ -1,34 +1,73 @@
 (function () {
+    "use strict";
+
     const STORAGE_KEY = "thumb-theme";
+    let lastToggleTime = 0;
 
     function applyTheme(theme) {
-        document.documentElement.setAttribute("data-theme", theme);
-        const toggleButtons = document.querySelectorAll("[data-theme-toggle]");
+        const effectiveTheme = theme === "light" ? "light" : "dark";
+        const isDark = effectiveTheme === "dark";
+        document.documentElement.setAttribute("data-theme", effectiveTheme);
+        if (document.body) {
+            document.body.classList.toggle("dark-mode", isDark);
+            document.body.classList.toggle("light-mode", !isDark);
+            document.body.setAttribute("data-theme", effectiveTheme);
+        }
+        const toggleButtons = document.querySelectorAll("[data-theme-toggle], .theme-switch");
         toggleButtons.forEach((button) => {
-            button.classList.toggle("is-dark", theme === "dark");
-            button.setAttribute("aria-label", `Switch to ${theme === "dark" ? "light" : "dark"} mode`);
+            button.classList.toggle("is-dark", isDark);
+            button.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
+            button.setAttribute("title", `Switch to ${isDark ? "light" : "dark"} mode`);
         });
     }
 
     function getInitialTheme() {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved === "dark" || saved === "light") {
-            return saved;
-        }
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved === "light" || saved === "dark") {
+                return saved;
+            }
+        } catch (_) {}
         return "dark";
     }
 
     function toggleTheme() {
-        const current = document.documentElement.getAttribute("data-theme") || "light";
+        const now = Date.now();
+        if (now - lastToggleTime < 150) {
+            return;
+        }
+        lastToggleTime = now;
+
+        const current = document.documentElement.getAttribute("data-theme") || "dark";
         const next = current === "dark" ? "light" : "dark";
-        localStorage.setItem(STORAGE_KEY, next);
+        try {
+            localStorage.setItem(STORAGE_KEY, next);
+        } catch (_) {}
         applyTheme(next);
     }
 
-    document.addEventListener("DOMContentLoaded", () => {
+    // Apply immediately so there is no visual flash on load
+    try {
         applyTheme(getInitialTheme());
-        document.querySelectorAll("[data-theme-toggle]").forEach((button) => {
-            button.addEventListener("click", toggleTheme);
-        });
+    } catch (_) {}
+
+    function setupButtons() {
+        applyTheme(getInitialTheme());
+    }
+
+    // Delegated click listener to guarantee all current & dynamically relocated theme toggle buttons work cleanly without double-toggling
+    document.addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-theme-toggle], .theme-switch");
+        if (btn) {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleTheme();
+        }
     });
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", setupButtons);
+    } else {
+        setupButtons();
+    }
 })();

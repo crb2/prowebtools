@@ -50,7 +50,7 @@ function setStatus(text, mode = "loading") {
         statusEl.style.color = "#ef4444";
     } else {
         const isDark = document.body.classList.contains("dark-mode") || document.documentElement.getAttribute("data-theme") === "dark";
-        statusEl.style.color = isDark ? "#facc15" : "#b8860b";
+        statusEl.style.color = isDark ? "#fbfbfb" : "#2A2A2A";
     }
 }
 

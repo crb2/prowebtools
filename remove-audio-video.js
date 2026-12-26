@@ -14,7 +14,7 @@ function ravSetStatus(message, mode = "loading") {
     ravStatus.textContent = message;
     if (mode === "error") ravStatus.style.color = "#ef4444";
     else if (mode === "success") ravStatus.style.color = "#22c55e";
-    else ravStatus.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+    else ravStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 function updatePreviewRatio(videoEl) {

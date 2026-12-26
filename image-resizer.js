@@ -20,7 +20,7 @@ function irSetStatus(message, mode = "loading") {
     irStatus.textContent = message;
     if (mode === "error") irStatus.style.color = "#ef4444";
     else if (mode === "success") irStatus.style.color = "#22c55e";
-    else irStatus.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+    else irStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 function setImageFile(file) {

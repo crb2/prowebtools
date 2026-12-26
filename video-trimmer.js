@@ -96,7 +96,7 @@ function trimSetStatus(message, mode = "loading") {
     trimStatus.textContent = message;
     if (mode === "error") trimStatus.style.color = "#ef4444";
     else if (mode === "success") trimStatus.style.color = "#22c55e";
-    else trimStatus.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+    else trimStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 function showTrimToast(message, ms = 2200) {
@@ -556,7 +556,7 @@ async function renderTimelineThumbnails() {
     canvas.width = width;
     canvas.height = height;
 
-    ctx.fillStyle = "#0f1c37";
+    ctx.fillStyle = "#19191A";
     ctx.fillRect(0, 0, width, height);
 
     const sampleVideo = document.createElement("video");

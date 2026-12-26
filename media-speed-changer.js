@@ -13,7 +13,7 @@ function mscStatusSet(msg, mode = "loading") {
   mscStatus.textContent = msg;
   if (mode === "error") mscStatus.style.color = "#ef4444";
   else if (mode === "success") mscStatus.style.color = "#22c55e";
-  else mscStatus.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+  else mscStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 function atempoChain(speed) {

@@ -18,7 +18,7 @@ function setStatus(message, mode = "loading") {
     abrStatus.textContent = message;
     if (mode === "error") abrStatus.style.color = "#ef4444";
     else if (mode === "success") abrStatus.style.color = "#22c55e";
-    else abrStatus.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+    else abrStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 function distRGB(r1, g1, b1, r2, g2, b2) {

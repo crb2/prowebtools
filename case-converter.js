@@ -116,7 +116,7 @@ function setStatus(message, mode = "loading") {
     ccStatus.textContent = message;
     if (mode === "error") ccStatus.style.color = "#ef4444";
     else if (mode === "success") ccStatus.style.color = "#22c55e";
-    else ccStatus.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+    else ccStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 function getWordCount(text) {

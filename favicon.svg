@@ -1,14 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="index favicon">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ProwebTools">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="hsl(159, 88%, 56%)"/>
-      <stop offset="100%" stop-color="hsl(201, 88%, 53%)"/>
+    <linearGradient id="pwtGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#27272a"/>
+      <stop offset="100%" stop-color="#141416"/>
+    </linearGradient>
+    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4f4f5"/>
+      <stop offset="100%" stop-color="#a1a1aa"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="14" fill="#0b1b31"/>
-  <rect x="4" y="4" width="56" height="56" rx="12" fill="url(#g)"/>
-  <rect x="8" y="8" width="48" height="38" rx="10" fill="rgba(9,23,44,0.26)"/>
-  <circle cx="32" cy="30" r="12" fill="none" stroke="#fff" stroke-width="3"/><path d="M32 22v8l6 4" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"/>
-  <rect x="14" y="47" width="36" height="11" rx="5.5" fill="#ffffff"/>
-  <text x="32" y="55.5" text-anchor="middle" fill="#10294a" font-size="12" font-family="Segoe UI, Arial, sans-serif" font-weight="900" letter-spacing="0.4">PW</text>
+  <rect width="64" height="64" rx="14" fill="#09090b"/>
+  <rect x="2" y="2" width="60" height="60" rx="12" fill="url(#pwtGrad)" stroke="#27272a" stroke-width="2"/>
+  
+  <!-- Stylized P Icon / Hexagonal Tool Shape -->
+  <path d="M22 16 h14 a10 10 0 0 1 0 20 h-8 v12 h-6 z" fill="url(#accentGrad)"/>
+  <path d="M28 22 h8 a4 4 0 0 1 0 8 h-8 z" fill="#141416"/>
+  <circle cx="44" cy="44" r="4" fill="#f4f4f5"/>
 </svg>

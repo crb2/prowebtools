@@ -35,7 +35,7 @@ function rciSetStatus(msg, mode = "loading") {
     rciStatus.textContent = msg;
     if (mode === "error") rciStatus.style.color = "#ef4444";
     else if (mode === "success") rciStatus.style.color = "#22c55e";
-    else rciStatus.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+    else rciStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 function clampRadius(value) {
@@ -167,7 +167,7 @@ function syncPreviewWrapBackground() {
         rciPreviewWrap.style.removeProperty("background");
         return;
     }
-    const wrapColor = rciBgValue.toLowerCase() === "#000000" ? "#0a0a0a" : rciBgValue;
+    const wrapColor = rciBgValue.toLowerCase() === "#000000" ? "#0A0A0A" : rciBgValue;
     rciPreviewWrap.style.background = wrapColor;
 }
 

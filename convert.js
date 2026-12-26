@@ -106,7 +106,7 @@ function setStatus(message, isError = false) {
         convertStatus.style.color = "#22c55e";
         return;
     }
-    convertStatus.style.color = "#facc15";
+    convertStatus.style.color = "#fbfbfb";
 }
 
 function bytesToReadable(bytes) {
@@ -338,17 +338,12 @@ async function fetchVideoViaBackend(urlText) {
 }
 
 function setBackendStatusUi(online) {
-    youtubeBackendOnline = Boolean(online);
+    youtubeBackendOnline = false;
     if (!backendStatusNote) return;
-    if (youtubeBackendOnline) {
-        backendStatusNote.textContent = "";
-        backendStatusNote.classList.add("hidden");
-        backendStatusNote.classList.remove("is-error");
-        return;
-    }
-    backendStatusNote.textContent = "YouTube link mode is currently unavailable.";
-    backendStatusNote.classList.remove("hidden");
-    backendStatusNote.classList.add("is-error");
+    backendStatusNote.textContent = "";
+    backendStatusNote.classList.add("hidden");
+    backendStatusNote.classList.remove("is-error");
+    void online;
 }
 
 async function refreshBackendHealth() {
@@ -841,14 +836,7 @@ async function loadVideoFromUrl(urlText) {
     }
 
     if (isYoutubeUrl(parsed)) {
-        if (!youtubeBackendOnline) {
-            throw new Error("YouTube link mode is offline.");
-        }
-        setStatus("Downloading video from link...");
-        const ytFile = await fetchVideoViaBackend(parsed.toString());
-        await setSelectedFile(ytFile, true);
-        setStatus("YouTube link loaded. You can now convert.", "success");
-        return;
+        throw new Error("Please upload a local video file from your device.");
     }
 
     setStatus("Fetching video from link...");

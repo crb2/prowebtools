@@ -13,7 +13,7 @@ let lastFetchedVideoId = "";
 
 function setTagsStatus(message, isError = false) {
     tagsStatus.textContent = message;
-    tagsStatus.style.color = isError ? "#f87171" : "#fbbf24";
+    tagsStatus.style.color = isError ? "#E05B5B" : "#fbfbfb";
 }
 
 function extractVideoId(input) {

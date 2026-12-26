@@ -13,7 +13,7 @@ function c2SetStatus(msg, mode = "loading") {
   c2Status.textContent = msg;
   if (mode === "error") c2Status.style.color = "#ef4444";
   else if (mode === "success") c2Status.style.color = "#22c55e";
-  else c2Status.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+  else c2Status.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 function setC2File(file){

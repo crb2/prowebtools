@@ -26,10 +26,11 @@ function readPositiveIntEnv(key, fallback) {
 
 const FORMAT_CACHE_TTL_MS = readPositiveIntEnv("FORMAT_CACHE_TTL_MS", 5 * 60 * 1000);
 const FORMAT_FETCH_BUDGET_MS = readPositiveIntEnv("FORMAT_FETCH_BUDGET_MS", 60000);
-const FORMAT_FETCH_ATTEMPT_TIMEOUT_MS = readPositiveIntEnv("FORMAT_FETCH_ATTEMPT_TIMEOUT_MS", 12000);
+const FORMAT_FETCH_ATTEMPT_TIMEOUT_MS = readPositiveIntEnv("FORMAT_FETCH_ATTEMPT_TIMEOUT_MS", 45000);
 const ENABLE_BROWSER_COOKIE_STRATEGIES = process.env.ENABLE_BROWSER_COOKIE_STRATEGIES === "1";
 const FEEDBACK_TO = String(process.env.FEEDBACK_TO || "renoiomake103@gmail.com").trim();
 const facebookFormatCache = new Map();
+const youtubeFormatCache = new Map();
 let feedbackMailerPromise = null;
 
 function escapeHtml(input) {
@@ -84,12 +85,61 @@ function resolveWingetYtDlpPath(namePattern) {
     }
 }
 
+function findWindowsYtDlpCandidates() {
+    if (process.platform !== "win32") return [];
+    const homeDir = process.env.USERPROFILE || "";
+    const results = [];
+    const pushIf = (p) => {
+        try { if (p && fs.existsSync(p)) results.push(p); } catch {}
+    };
+
+    const pyLocalDir = path.join(homeDir, "AppData", "Local", "Python");
+    try {
+        if (fs.existsSync(pyLocalDir)) {
+            for (const sub of fs.readdirSync(pyLocalDir)) {
+                pushIf(path.join(pyLocalDir, sub, "Scripts", "yt-dlp.exe"));
+            }
+        }
+    } catch {}
+
+    const pyProgramsDir = path.join(homeDir, "AppData", "Local", "Programs", "Python");
+    try {
+        if (fs.existsSync(pyProgramsDir)) {
+            for (const sub of fs.readdirSync(pyProgramsDir)) {
+                pushIf(path.join(pyProgramsDir, sub, "Scripts", "yt-dlp.exe"));
+            }
+        }
+    } catch {}
+
+    pushIf(path.join(homeDir, "AppData", "Roaming", "Odysync", "yt-dlp.exe"));
+    pushIf(path.join(homeDir, "AppData", "Local", "Microsoft", "WindowsApps", "yt-dlp.exe"));
+    pushIf(path.join(homeDir, "AppData", "Local", "bin", "yt-dlp.exe"));
+    pushIf(path.join(process.cwd(), "yt-dlp.exe"));
+    return results;
+}
+
+function resolveFfmpegBinary() {
+    const fromEnv = String(process.env.FFMPEG_BIN || "").trim();
+    if (fromEnv) return fromEnv;
+    if (process.platform === "win32") {
+        const homeDir = process.env.USERPROFILE || "";
+        const wingetLink = path.join(homeDir, "AppData", "Local", "Microsoft", "WinGet", "Links", "ffmpeg.exe");
+        try {
+            if (fs.existsSync(wingetLink)) return wingetLink;
+        } catch {}
+    }
+    return "ffmpeg";
+}
+
+const RESOLVED_FFMPEG_BIN = resolveFfmpegBinary();
+
 function resolveYtDlpBinaryCandidates() {
     const fromEnv = String(process.env.YT_DLP_BIN || "").trim();
     if (fromEnv) return [fromEnv];
 
     const nightlyPath = resolveWingetYtDlpPath(/^yt-dlp\.yt-dlp\.nightly_/i);
     const stablePath = resolveWingetYtDlpPath(/^yt-dlp\.yt-dlp_/i);
+    const windowsCandidates = findWindowsYtDlpCandidates();
     const homeDir = process.env.HOME || process.env.USERPROFILE || "";
     const posixCandidates = [
         path.join(homeDir, ".local", "bin", "yt-dlp"),
@@ -104,7 +154,7 @@ function resolveYtDlpBinaryCandidates() {
         }
     });
 
-    const candidates = [nightlyPath, stablePath, ...existingPosixCandidates, "yt-dlp"].filter(Boolean);
+    const candidates = [nightlyPath, stablePath, ...windowsCandidates, ...existingPosixCandidates, "yt-dlp"].filter(Boolean);
     return Array.from(new Set(candidates));
 }
 
@@ -117,7 +167,11 @@ try {
     // Keep running; spawn will fallback to system temp if this fails.
 }
 
+process.stdout?.on?.("error", () => {});
+process.stderr?.on?.("error", () => {});
+
 app.use(express.json({ limit: "1mb" }));
+app.use(express.text({ type: ["text/*", "text/plain"], limit: "1mb" }));
 app.use(
     cors({
         exposedHeaders: [
@@ -128,19 +182,11 @@ app.use(
             "Content-Disposition"
         ],
         origin(origin, callback) {
-            if (!origin) {
-                callback(null, true);
-                return;
-            }
-            const normalizedOrigin = String(origin).trim();
-            const isLocalOrigin = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(normalizedOrigin);
-            const isConfiguredOrigin = ALLOWED_ORIGINS.includes(normalizedOrigin);
-            const isDefaultProdOrigin = DEFAULT_ALLOWED_ORIGINS.has(normalizedOrigin);
-            const allowed = isLocalOrigin || isConfiguredOrigin || isDefaultProdOrigin;
-            callback(allowed ? null : new Error("CORS blocked"), allowed);
+            callback(null, true);
         }
     })
 );
+app.use(express.static(process.cwd()));
 
 function isSupportedVideoHost(hostname) {
     const host = (hostname || "").toLowerCase();
@@ -156,6 +202,15 @@ function isSupportedVideoHost(hostname) {
 function isFacebookHost(hostname) {
     const host = (hostname || "").toLowerCase();
     return host === "fb.watch" || host.endsWith("facebook.com");
+}
+
+function isYouTubeHost(hostname) {
+    const host = (hostname || "").toLowerCase();
+    return (
+        host === "youtu.be" ||
+        host.endsWith("youtube.com") ||
+        host.endsWith("youtube-nocookie.com")
+    );
 }
 
 function sanitizeName(raw) {
@@ -649,8 +704,77 @@ function buildFacebookCandidateUrls(...sources) {
     return Array.from(result);
 }
 
+// Auto-shutdown manager when all browser tabs are closed
+const activeDownloaderTabs = new Map();
+let activeDownloadsInProgress = 0;
+let idleShutdownTimer = null;
+let hasHadActiveTab = false;
+const SERVER_STARTUP_TIME = Date.now();
+const STARTUP_GRACE_MS = 60000; // Allow 60s initial grace period for browser to connect
+const IDLE_SHUTDOWN_TIMEOUT_MS = 15000; // Auto-exit 15s after last tab closes
+
+function scheduleIdleShutdownCheck() {
+    const now = Date.now();
+    if (!hasHadActiveTab && (now - SERVER_STARTUP_TIME < STARTUP_GRACE_MS)) return;
+
+    for (const [id, lastSeen] of activeDownloaderTabs.entries()) {
+        if (now - lastSeen > 12000) {
+            activeDownloaderTabs.delete(id);
+        }
+    }
+
+    if (activeDownloaderTabs.size === 0 && activeDownloadsInProgress === 0) {
+        if (!idleShutdownTimer) {
+            idleShutdownTimer = setTimeout(() => {
+                if (activeDownloaderTabs.size === 0 && activeDownloadsInProgress === 0) {
+                    console.log("No active browser tabs or downloads detected. Auto-closing backend server...");
+                    process.exit(0);
+                }
+            }, IDLE_SHUTDOWN_TIMEOUT_MS);
+        }
+    } else {
+        if (idleShutdownTimer) {
+            clearTimeout(idleShutdownTimer);
+            idleShutdownTimer = null;
+        }
+    }
+}
+
+// Periodic check every 4 seconds
+setInterval(scheduleIdleShutdownCheck, 4000);
+
 app.get("/api/health", (_req, res) => {
-    res.json({ ok: true });
+    res.json({ ok: true, activeTabs: activeDownloaderTabs.size, inProgress: activeDownloadsInProgress });
+});
+
+app.post("/api/heartbeat", (req, res) => {
+    let tabId = "tab_default";
+    if (typeof req.body === "string") {
+        try { tabId = JSON.parse(req.body)?.tabId || tabId; } catch (_) { tabId = req.body; }
+    } else if (req.body && typeof req.body === "object") {
+        tabId = String(req.body.tabId || tabId);
+    }
+    activeDownloaderTabs.set(tabId, Date.now());
+    hasHadActiveTab = true;
+    if (idleShutdownTimer) {
+        clearTimeout(idleShutdownTimer);
+        idleShutdownTimer = null;
+    }
+    res.json({ ok: true, activeTabs: activeDownloaderTabs.size });
+});
+
+app.post("/api/tab-closed", (req, res) => {
+    let tabId = "";
+    if (typeof req.body === "string") {
+        try { tabId = JSON.parse(req.body)?.tabId || ""; } catch (_) { tabId = req.body; }
+    } else if (req.body && typeof req.body === "object") {
+        tabId = String(req.body.tabId || "");
+    }
+    if (tabId) {
+        activeDownloaderTabs.delete(tabId);
+    }
+    scheduleIdleShutdownCheck();
+    res.json({ ok: true, activeTabs: activeDownloaderTabs.size });
 });
 
 app.get("/", (_req, res) => {
@@ -1362,8 +1486,474 @@ app.post("/api/fetch-facebook-video", async (req, res) => {
     }
 });
 
-app.listen(PORT, () => {
-    console.log(`Video backend running on http://localhost:${PORT}`);
-    console.log(`Using yt-dlp binary: ${YT_DLP_BIN}`);
-    console.log(`yt-dlp fallback candidates: ${YT_DLP_BIN_CANDIDATES.join(" | ")}`);
+app.post("/api/fetch-youtube-video", async (req, res) => {
+    const urlText = String(req.body?.url || "").trim();
+    if (!urlText) {
+        res.status(400).json({ error: "URL is required." });
+        return;
+    }
+
+    let parsed;
+    try {
+        parsed = new URL(urlText);
+    } catch {
+        res.status(400).json({ error: "Invalid URL." });
+        return;
+    }
+
+    if (!/^https?:$/i.test(parsed.protocol)) {
+        res.status(400).json({ error: "Only http/https links are supported." });
+        return;
+    }
+
+    if (!isYouTubeHost(parsed.hostname)) {
+        res.status(400).json({ error: "This endpoint supports YouTube links only." });
+        return;
+    }
+
+    const listFormats = Boolean(req.body?.listFormats);
+    const requestedFormatId = String(req.body?.formatId || "").trim();
+    const requestedType = String(req.body?.type || "").toLowerCase().trim();
+    const requestedQuality = String(req.body?.quality || "").toLowerCase().trim();
+    const requestedExt = String(req.body?.ext || "").toLowerCase().trim();
+    const sourceUrl = parsed.toString();
+    const cacheKey = sourceUrl;
+
+    if (listFormats) {
+        const cached = youtubeFormatCache.get(cacheKey);
+        if (cached && (Date.now() - cached.at) < FORMAT_CACHE_TTL_MS) {
+            res.json({
+                ok: true,
+                title: cached.title,
+                thumbnail: cached.thumbnail,
+                duration: cached.duration,
+                uploader: cached.uploader,
+                videoFormats: cached.videoFormats,
+                audioFormats: cached.audioFormats
+            });
+            return;
+        }
+
+        try {
+            const ytArgs = [
+                "--js-runtimes", "node",
+                "--no-playlist",
+                "-J",
+                sourceUrl
+            ];
+            const meta = await runYtDlpCapture(ytArgs, FORMAT_FETCH_ATTEMPT_TIMEOUT_MS);
+            const parsedInfo = JSON.parse(meta.stdout || "{}");
+            const rawTitle = String(parsedInfo?.title || "youtube_video").trim();
+            const cleanTitle = sanitizeName(rawTitle);
+            const duration = Number(parsedInfo?.duration || 0);
+            const uploader = String(parsedInfo?.uploader || parsedInfo?.channel || "").trim();
+            const thumbnail = String(parsedInfo?.thumbnail || "").trim();
+
+            const formats = Array.isArray(parsedInfo?.formats) ? parsedInfo.formats : [];
+
+            const audioStreams = formats.filter((f) => f.acodec && f.acodec !== "none" && (!f.vcodec || f.vcodec === "none"));
+            const bestM4a = audioStreams.find((f) => f.ext === "m4a") || audioStreams[0];
+            const bestAudioSize = Number(bestM4a?.filesize || bestM4a?.filesize_approx || (bestM4a?.tbr ? bestM4a.tbr * 125 * duration : 0));
+
+            const videoMap = new Map();
+            formats.filter((f) => f.vcodec && f.vcodec !== "none" && f.height).forEach((f) => {
+                const h = Number(f.height);
+                if (!h || h < 144) return;
+                const isHls = String(f.protocol || "").includes("m3u8");
+                const isMp4 = f.ext === "mp4" || String(f.vcodec || "").startsWith("avc");
+                const existing = videoMap.get(h);
+                if (!existing) {
+                    videoMap.set(h, f);
+                } else {
+                    const existingIsHls = String(existing.protocol || "").includes("m3u8");
+                    const existingIsMp4 = existing.ext === "mp4" || String(existing.vcodec || "").startsWith("avc");
+
+                    if (existingIsHls && !isHls) {
+                        videoMap.set(h, f);
+                    } else if (!existingIsHls && isHls) {
+                        // Keep direct HTTPS stream over HLS
+                    } else if (!existingIsMp4 && isMp4) {
+                        videoMap.set(h, f);
+                    } else if (existingIsMp4 === isMp4 && (Number(f.tbr) || 0) > (Number(existing.tbr) || 0)) {
+                        videoMap.set(h, f);
+                    }
+                }
+            });
+
+            const videoFormats = Array.from(videoMap.entries())
+                .sort((a, b) => b[0] - a[0])
+                .map(([h, f]) => {
+                    const rawSize = Number(f.filesize || f.filesize_approx || (f.tbr ? f.tbr * 125 * duration : 0));
+                    const totalSize = rawSize ? Math.round(rawSize + bestAudioSize) : 0;
+                    const fps = Number(f.fps || 0);
+                    let qualityBadge = `${h}p`;
+                    if (h >= 2160) qualityBadge = `${h}p 4K`;
+                    else if (h >= 1440) qualityBadge = `${h}p 2K`;
+                    else if (h >= 1080) qualityBadge = `${h}p FHD`;
+                    else if (h >= 720) qualityBadge = `${h}p HD`;
+
+                    const label = `${h}p${h >= 1080 ? (h >= 2160 ? " 4K Ultra HD" : h >= 1440 ? " 2K Quad HD" : " Full HD") : (h >= 720 ? " HD" : " Standard")}${fps > 30 ? ` (${fps}fps)` : ""} - MP4`;
+
+                    return {
+                        id: `video-${h}`,
+                        formatId: String(f.format_id || `bestvideo[height<=${h}]`),
+                        height: h,
+                        quality: qualityBadge,
+                        fps,
+                        ext: "mp4",
+                        filesize: totalSize,
+                        label,
+                        type: "video"
+                    };
+                });
+
+            const mp3_320_size = duration > 0 ? Math.round(40000 * duration) : 0;
+            const mp3_256_size = duration > 0 ? Math.round(32000 * duration) : 0;
+            const mp3_128_size = duration > 0 ? Math.round(16000 * duration) : bestAudioSize;
+            const wav_size = duration > 0 ? Math.round(176400 * duration) : 0;
+
+            const bestWebm = audioStreams.find((f) => f.ext === "webm") || audioStreams.find((f) => String(f.acodec || "").includes("opus"));
+            const webmSize = Number(bestWebm?.filesize || bestWebm?.filesize_approx || (bestWebm?.tbr ? bestWebm.tbr * 125 * duration : 0));
+
+            const audioFormats = [
+                {
+                    id: "audio-mp3-320",
+                    formatId: "mp3-320",
+                    quality: "320 kbps",
+                    ext: "mp3",
+                    filesize: mp3_320_size,
+                    label: "MP3 Audio - 320 kbps (Ultra High Quality)",
+                    type: "audio"
+                },
+                {
+                    id: "audio-mp3-256",
+                    formatId: "mp3-256",
+                    quality: "256 kbps",
+                    ext: "mp3",
+                    filesize: mp3_256_size,
+                    label: "MP3 Audio - 256 kbps (High Quality)",
+                    type: "audio"
+                },
+                {
+                    id: "audio-mp3-128",
+                    formatId: "mp3-128",
+                    quality: "128 kbps",
+                    ext: "mp3",
+                    filesize: mp3_128_size,
+                    label: "MP3 Audio - 128 kbps (Standard Quality)",
+                    type: "audio"
+                },
+                {
+                    id: "audio-m4a",
+                    formatId: String(bestM4a?.format_id || "140"),
+                    quality: "128 kbps AAC",
+                    ext: "m4a",
+                    filesize: bestAudioSize,
+                    label: "M4A Audio - Original Stream (AAC)",
+                    type: "audio"
+                },
+                {
+                    id: "audio-webm",
+                    formatId: String(bestWebm?.format_id || "251"),
+                    quality: "160 kbps Opus",
+                    ext: "webm",
+                    filesize: webmSize,
+                    label: "WebM Audio - Original Stream (Opus)",
+                    type: "audio"
+                },
+                {
+                    id: "audio-wav",
+                    formatId: "wav",
+                    quality: "Lossless",
+                    ext: "wav",
+                    filesize: wav_size,
+                    label: "WAV Audio - Lossless Uncompressed",
+                    type: "audio"
+                }
+            ];
+
+            const result = {
+                ok: true,
+                title: rawTitle || cleanTitle,
+                thumbnail,
+                duration,
+                uploader,
+                videoFormats,
+                audioFormats
+            };
+
+            youtubeFormatCache.set(cacheKey, {
+                at: Date.now(),
+                ...result
+            });
+            if (youtubeFormatCache.size > 100) {
+                const oldest = youtubeFormatCache.keys().next().value;
+                if (oldest) youtubeFormatCache.delete(oldest);
+            }
+
+            res.json(result);
+            return;
+        } catch (error) {
+            const mapped = mapYtDlpError(error?.message || String(error));
+            res.status(mapped.status).json({ error: mapped.message });
+            return;
+        }
+    }
+
+    try {
+        let cached = youtubeFormatCache.get(cacheKey);
+        let rawTitle = cached?.title || "";
+
+        if (!rawTitle) {
+            try {
+                const meta = await runYtDlpCapture([
+                    "--js-runtimes", "node",
+                    "--no-playlist",
+                    "--print", "%(title)s",
+                    sourceUrl
+                ], 15000);
+                const lines = meta.stdout.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+                rawTitle = lines[0] || "youtube_video";
+            } catch {
+                rawTitle = "youtube_video";
+            }
+        }
+
+        const title = sanitizeName(rawTitle);
+
+        const isAudio =
+            requestedType === "audio" ||
+            requestedFormatId.startsWith("audio-") ||
+            requestedFormatId.startsWith("mp3") ||
+            requestedFormatId === "wav" ||
+            requestedFormatId === "140" ||
+            requestedFormatId === "251" ||
+            requestedExt === "mp3" ||
+            requestedExt === "wav" ||
+            requestedExt === "m4a";
+
+        const tempBase = `yt_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+        let tempExt = "mp4";
+        let ytDownloadArgs = [];
+        let contentType = "video/mp4";
+
+        let targetHeight = 0;
+        if (requestedQuality) {
+            const qMatch = String(requestedQuality).match(/(\d{3,4})/);
+            if (qMatch) targetHeight = Number(qMatch[1]);
+        }
+        if (!targetHeight && requestedFormatId && requestedFormatId.startsWith("video-")) {
+            const vMatch = requestedFormatId.match(/^video-(\d{3,4})$/);
+            if (vMatch) targetHeight = Number(vMatch[1]);
+        }
+        if (!targetHeight && cached?.videoFormats) {
+            const foundFmt = cached.videoFormats.find((f) => f.formatId === requestedFormatId || f.id === requestedFormatId);
+            if (foundFmt && foundFmt.height) {
+                targetHeight = Number(foundFmt.height);
+            }
+        }
+        const height = targetHeight;
+
+        if (isAudio) {
+            if (
+                requestedFormatId.includes("mp3") ||
+                requestedExt === "mp3" ||
+                requestedFormatId === "audio-mp3-320" ||
+                requestedFormatId === "audio-mp3-256" ||
+                requestedFormatId === "audio-mp3-128"
+            ) {
+                tempExt = "mp3";
+                contentType = "audio/mpeg";
+                let bitrate = "320k";
+                if (requestedFormatId.includes("256")) bitrate = "256k";
+                else if (requestedFormatId.includes("128")) bitrate = "128k";
+
+                ytDownloadArgs = [
+                    "--js-runtimes", "node",
+                    "--no-playlist",
+                    "-f", "bestaudio/best",
+                    "-x",
+                    "--audio-format", "mp3",
+                    "--audio-quality", bitrate,
+                    "--ffmpeg-location", RESOLVED_FFMPEG_BIN
+                ];
+            } else if (requestedFormatId === "wav" || requestedFormatId === "audio-wav" || requestedExt === "wav") {
+                tempExt = "wav";
+                contentType = "audio/wav";
+                ytDownloadArgs = [
+                    "--js-runtimes", "node",
+                    "--no-playlist",
+                    "-f", "bestaudio/best",
+                    "-x",
+                    "--audio-format", "wav",
+                    "--ffmpeg-location", RESOLVED_FFMPEG_BIN
+                ];
+            } else if (requestedExt === "webm" || requestedFormatId.includes("webm") || requestedFormatId === "251") {
+                tempExt = "webm";
+                contentType = "audio/webm";
+                ytDownloadArgs = [
+                    "--js-runtimes", "node",
+                    "--no-playlist",
+                    "-f", "251/bestaudio[ext=webm]/bestaudio"
+                ];
+            } else {
+                tempExt = "m4a";
+                contentType = "audio/mp4";
+                ytDownloadArgs = [
+                    "--js-runtimes", "node",
+                    "--no-playlist",
+                    "-f", "140/bestaudio[ext=m4a]/bestaudio"
+                ];
+            }
+        } else {
+            tempExt = "mp4";
+            contentType = "video/mp4";
+
+            let videoFormatSelector = "bestvideo+bestaudio/best";
+            const isSpecificFormat = requestedFormatId && !requestedFormatId.startsWith("video-") && requestedFormatId !== "best";
+
+            if (isSpecificFormat) {
+                if (targetHeight) {
+                    videoFormatSelector = `${requestedFormatId}+bestaudio[ext=m4a]/${requestedFormatId}+bestaudio/bestvideo[height=${targetHeight}]+bestaudio[ext=m4a]/bestvideo[height=${targetHeight}]+bestaudio/bestvideo[height<=${targetHeight}]+bestaudio[ext=m4a]/bestvideo[height<=${targetHeight}]+bestaudio/best`;
+                } else {
+                    videoFormatSelector = `${requestedFormatId}+bestaudio[ext=m4a]/${requestedFormatId}+bestaudio/bestvideo+bestaudio/best`;
+                }
+            } else if (targetHeight) {
+                videoFormatSelector = `bestvideo[height=${targetHeight}]+bestaudio[ext=m4a]/bestvideo[height=${targetHeight}]+bestaudio/bestvideo[height<=${targetHeight}]+bestaudio[ext=m4a]/bestvideo[height<=${targetHeight}]+bestaudio/best`;
+            }
+
+            ytDownloadArgs = [
+                "--js-runtimes", "node",
+                "--no-playlist",
+                "--no-progress",
+                "-f", videoFormatSelector,
+                "--merge-output-format", "mp4",
+                "--ffmpeg-location", RESOLVED_FFMPEG_BIN
+            ];
+        }
+
+        const tempFilePath = path.join(YT_DLP_TEMP_DIR, `${tempBase}.${tempExt}`);
+        const qualitySuffix = (!isAudio && targetHeight) ? ` - ${targetHeight}p` : "";
+        const fileName = `${title}${qualitySuffix}.${tempExt}`;
+
+        ytDownloadArgs.push("-o", tempFilePath, sourceUrl);
+
+        activeDownloadsInProgress++;
+        const ytProc = spawn(YT_DLP_BIN, ytDownloadArgs, {
+            windowsHide: true,
+            env: { ...process.env, TEMP: YT_DLP_TEMP_DIR, TMP: YT_DLP_TEMP_DIR }
+        });
+
+        // Drain stdout continuously to prevent OS pipe buffer exhaustion from blocking yt-dlp
+        ytProc.stdout.on("data", () => {});
+
+        let stderrText = "";
+        ytProc.stderr.on("data", (chunk) => {
+            stderrText += chunk.toString();
+        });
+
+        let downloadDoneHandled = false;
+        const onDownloadDone = () => {
+            if (!downloadDoneHandled) {
+                downloadDoneHandled = true;
+                activeDownloadsInProgress = Math.max(0, activeDownloadsInProgress - 1);
+                scheduleIdleShutdownCheck();
+            }
+        };
+
+        const cleanupTemp = () => {
+            try {
+                if (fs.existsSync(tempFilePath)) {
+                    fs.unlinkSync(tempFilePath);
+                }
+            } catch {}
+            onDownloadDone();
+        };
+
+        ytProc.on("error", (err) => {
+            cleanupTemp();
+            if (!res.headersSent) {
+                const mapped = mapYtDlpError(err.message);
+                res.status(mapped.status).json({ error: mapped.message });
+            } else {
+                res.end();
+            }
+        });
+
+        ytProc.on("close", (code) => {
+            if (code !== 0 || !fs.existsSync(tempFilePath)) {
+                cleanupTemp();
+                if (!res.headersSent) {
+                    const mapped = mapYtDlpError(stderrText || `Process exited with code ${code}`);
+                    res.status(mapped.status).json({ error: mapped.message });
+                } else {
+                    res.end();
+                }
+                return;
+            }
+
+            const stats = fs.statSync(tempFilePath);
+            res.setHeader("Content-Type", contentType);
+            res.setHeader("Content-Length", stats.size);
+            res.setHeader("X-File-Name", encodeURIComponent(fileName));
+            res.setHeader("X-Video-Title", encodeURIComponent(rawTitle));
+            res.setHeader("Content-Disposition", `inline; filename*=UTF-8''${encodeURIComponent(fileName)}`);
+            res.setHeader("Cache-Control", "no-store");
+
+            const stream = fs.createReadStream(tempFilePath);
+            stream.pipe(res);
+            stream.on("end", () => {
+                cleanupTemp();
+            });
+            stream.on("error", () => {
+                cleanupTemp();
+                if (!res.writableEnded) res.end();
+            });
+        });
+
+        res.on("close", () => {
+            if (!res.writableEnded) {
+                if (!ytProc.killed) {
+                    try { ytProc.kill("SIGKILL"); } catch {}
+                }
+                cleanupTemp();
+            }
+        });
+    } catch (error) {
+        const mapped = mapYtDlpError(error?.message || String(error));
+        if (!res.headersSent) {
+            res.status(mapped.status).json({ error: mapped.message });
+        } else {
+            res.end();
+        }
+    }
 });
+
+// Global error handler ensuring all API routes return JSON errors instead of HTML
+app.use((err, req, res, next) => {
+    console.error("Unhandled server error:", err);
+    if (res.headersSent) return next(err);
+    if (req.path.startsWith("/api/")) {
+        res.status(500).json({ error: err?.message || "Internal server error" });
+    } else {
+        res.status(500).send("Internal server error");
+    }
+});
+
+function startServer(portToTry) {
+    const server = app.listen(portToTry, "0.0.0.0", () => {
+        console.log(`Video backend running on http://localhost:${portToTry}`);
+        console.log(`Using yt-dlp binary: ${YT_DLP_BIN}`);
+        console.log(`yt-dlp fallback candidates: ${YT_DLP_BIN_CANDIDATES.join(" | ")}`);
+    });
+    server.on("error", (err) => {
+        if (err.code === "EADDRINUSE") {
+            console.log(`Port ${portToTry} is already running. Exiting redundant instance.`);
+            process.exit(0);
+        } else {
+            throw err;
+        }
+    });
+}
+
+startServer(PORT);

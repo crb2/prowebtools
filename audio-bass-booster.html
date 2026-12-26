@@ -1,0 +1,1153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2FYPXXL7J8"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-2FYPXXL7J8');
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
+    <title>Audio Bass Booster Online Free | Pro Web Tools</title>
+    <meta name="description" content="Boost bass and low frequencies in audio and music files online for free. Real-time bass preview, adjustable low-shelf frequency, and high-quality MP3/WAV export.">
+    <link rel="icon" type="image/svg+xml" href="favicon-audio-bass-booster.svg?v=2">
+    <link rel="stylesheet" href="style-win7.css?v=29">
+    <style>
+        
+        
+        
+        .theme-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .theme-icon svg {
+            display: block;
+        }
+
+        #abbBass, #abbSeek, #abbVolume,
+        input[type="range"]#abbBass,
+        input[type="range"]#abbSeek,
+        input[type="range"]#abbVolume {
+            --progress: 0%;
+            --fill-1: #0F0F0F;
+            --fill-2: #0F0F0F;
+            --rest: #DCDCDC;
+            --track-border: #C4C4C4;
+            --thumb-border: #FFFFFF;
+            --thumb-bg: #0F0F0F;
+            --thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent !important;
+            background-color: transparent !important;
+            background-image: none !important;
+            height: 20px;
+            margin: 0;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            outline: none !important;
+            padding: 0 !important;
+            width: 100%;
+            cursor: pointer;
+            vertical-align: middle;
+        }
+
+        #abbBass:focus,
+        #abbSeek:focus,
+        #abbVolume:focus,
+        #abbBass:focus-visible,
+        #abbSeek:focus-visible,
+        #abbVolume:focus-visible {
+            background: transparent !important;
+            background-color: transparent !important;
+            background-image: none !important;
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        #abbBass::-webkit-slider-runnable-track,
+        #abbSeek::-webkit-slider-runnable-track,
+        #abbVolume::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(
+                90deg,
+                var(--fill-1) 0%,
+                var(--fill-2) var(--progress, 0%),
+                var(--rest) var(--progress, 0%),
+                var(--rest) 100%
+            );
+            border: 1px solid var(--track-border);
+            box-shadow: none !important;
+        }
+
+        #abbBass::-webkit-slider-thumb,
+        #abbSeek::-webkit-slider-thumb,
+        #abbVolume::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            margin-top: -5px;
+            border-radius: 50%;
+            background: var(--thumb-bg);
+            border: 1.5px solid var(--thumb-border);
+            box-shadow: none !important;
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+
+        #abbBass::-webkit-slider-thumb:hover,
+        #abbSeek::-webkit-slider-thumb:hover,
+        #abbVolume::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        #abbBass::-moz-range-track,
+        #abbSeek::-moz-range-track,
+        #abbVolume::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background: var(--rest);
+            border: 1px solid var(--track-border);
+            box-shadow: none !important;
+        }
+
+        #abbBass::-moz-range-progress,
+        #abbSeek::-moz-range-progress,
+        #abbVolume::-moz-range-progress {
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--fill-1) 0%, var(--fill-2) 100%);
+            border: 1px solid var(--track-border);
+        }
+
+        #abbBass::-moz-range-thumb,
+        #abbSeek::-moz-range-thumb,
+        #abbVolume::-moz-range-thumb {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--thumb-bg);
+            border: 1.5px solid var(--thumb-border);
+            box-shadow: none !important;
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+
+        #abbBass::-moz-range-thumb:hover,
+        #abbSeek::-moz-range-thumb:hover,
+        #abbVolume::-moz-range-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        [data-theme="dark"] #abbBass,
+        [data-theme="dark"] #abbSeek,
+        [data-theme="dark"] #abbVolume,
+        [data-theme="dark"] input[type="range"]#abbBass,
+        [data-theme="dark"] input[type="range"]#abbSeek,
+        [data-theme="dark"] input[type="range"]#abbVolume {
+            background: transparent !important;
+            background-color: transparent !important;
+            background-image: none !important;
+            border: none !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+            outline: none !important;
+            padding: 0 !important;
+            --fill-1: #F1F1F1;
+            --fill-2: #F1F1F1;
+            --rest: #1B1B1B;
+            --track-border: #2E2E2E;
+            --thumb-border: #0F0F0F;
+            --thumb-bg: #F1F1F1;
+            --thumb-shadow: none;
+        }
+
+        .abb-settings-grid {
+            margin-top: 14px;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(240px, 300px);
+            gap: 20px;
+            align-items: start;
+        }
+        .abb-settings-grid > div {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .abb-bass-label-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+        .abb-bass-label-row label {
+            display: inline;
+            margin: 0;
+        }
+        .abb-bass-values {
+            display: inline-flex;
+            align-items: center;
+            gap: 0;
+            font-weight: 700;
+        }
+        .abb-bass-paren {
+            font-weight: 700;
+        }
+        .abb-bass-editable {
+            cursor: text;
+            font-weight: 700;
+            padding: 1px 4px;
+            border-radius: 5px;
+            border: 1px dashed transparent;
+            user-select: none;
+            transition: background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .abb-bass-editable:hover {
+            background: rgba(241, 241, 241, 0.08);
+            border-color: rgba(241, 241, 241, 0.35);
+        }
+        :root:not([data-theme="dark"]) .abb-bass-editable:hover {
+            background: rgba(0, 0, 0, 0.06);
+            border-color: rgba(0, 0, 0, 0.35);
+        }
+        .abb-bass-inline-input {
+            width: 62px;
+            min-height: 0 !important;
+            height: 25px;
+            padding: 2px 6px !important;
+            margin: 0 2px !important;
+            font: inherit;
+            font-size: 0.9rem;
+            font-weight: 700;
+            line-height: 1.2;
+            color: #F1F1F1;
+            background: #0F0F0F;
+            border: 1px solid #F1F1F1 !important;
+            border-radius: 6px !important;
+            outline: none;
+            box-shadow: none !important;
+            text-align: center;
+        }
+        :root:not([data-theme="dark"]) .abb-bass-inline-input {
+            color: #0F0F0F;
+            background: #FFFFFF;
+            border-color: #0F0F0F !important;
+        }
+
+        #abbFreq,
+        .abb-format-wrap select {
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            cursor: pointer;
+            border: 1px solid #2A2A2A;
+            border-radius: 11px;
+            background-color: #ffffff;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 2L6 6.5L10.5 2' stroke='%23E07B5B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"), linear-gradient(180deg, #ffffff 0%, #FBFBFB 100%);
+            background-repeat: no-repeat, no-repeat;
+            background-position: right 14px center, center;
+            background-size: 12px 8px, 100% 100%;
+            color: #F1F1F1;
+            box-shadow: none !important;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        #abbFreq {
+            width: 100%;
+            font-size: 0.92rem;
+            font-weight: 600;
+            padding: 10px 36px 10px 14px;
+            min-height: 42px;
+            line-height: 1.4;
+        }
+        #abbFreq:hover,
+        .abb-format-wrap select:hover {
+            border-color: #2A2A2A;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 2L6 6.5L10.5 2' stroke='%231d4ed8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"), linear-gradient(180deg, #ffffff 0%, #DCD7D5 100%);
+        }
+        #abbFreq:focus,
+        .abb-format-wrap select:focus {
+            border-color: #2A2A2A;
+            outline: none;
+            box-shadow: none !important;
+        }
+        #abbFreq option,
+        .abb-format-wrap select option {
+            color: #F1F1F1;
+            background-color: #FBFBFB;
+            padding: 6px 10px;
+        }
+
+        .abb-format-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .abb-format-wrap label {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #F1F1F1;
+            margin: 0;
+            white-space: nowrap;
+        }
+        .abb-format-wrap select {
+            width: auto;
+            min-width: 140px;
+            height: 44px;
+            padding: 10px 36px 10px 14px;
+            border-radius: 11px;
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+        [data-theme="dark"] .abb-format-wrap label,
+        .dark-mode .abb-format-wrap label {
+            color: #DCD7D5;
+        }
+
+        .abb-preset-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 8px;
+        }
+        .abb-preset-btn {
+            appearance: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 38px;
+            background: linear-gradient(180deg, #ffffff 0%, #DCD7D5 100%);
+            border: 1px solid #2A2A2A;
+            border-radius: 999px;
+            padding: 9px 15px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #F1F1F1;
+            cursor: pointer;
+            box-shadow: none !important;
+            transition: all 0.15s ease;
+        }
+        .abb-preset-btn:hover {
+            background: linear-gradient(180deg, #FBFBFB 0%, #DCD7D5 100%);
+            border-color: #2A2A2A;
+            transform: translateY(-1px);
+        }
+        .abb-preset-btn.active {
+            background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%);
+            border-color: #2A2A2A;
+            color: #ffffff;
+            box-shadow: none !important;
+        }
+
+        [data-theme="dark"] .abb-preset-btn {
+            background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%);
+            border-color: #2A2A2A;
+            color: #DCD7D5;
+            box-shadow: none !important;
+        }
+        [data-theme="dark"] .abb-preset-btn:hover {
+            background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%);
+            border-color: #2A2A2A;
+        }
+        [data-theme="dark"] .abb-preset-btn.active {
+            background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%);
+            border-color: #2A2A2A;
+            color: #ffffff;
+        }
+
+        #abbPreviewCard,
+        #abbYtPreviewCard {
+            margin-top: 14px;
+            border: 1px solid rgba(173, 173, 173, 0.88);
+            border-radius: 14px;
+            padding: 14px;
+            background:
+                radial-gradient(220px 110px at 92% 2%, rgba(169, 169, 169, 0.24), transparent 66%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(241, 241, 241, 0.82) 100%);
+            box-shadow: none !important;
+        }
+        #abbPreviewCard h2,
+        #abbYtPreviewCard h2 {
+            margin: 0 0 10px;
+            font-size: 0.96rem;
+            letter-spacing: 0.02em;
+            text-transform: uppercase;
+            color: #F1F1F1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .abb-yt-row {
+            margin-top: 10px;
+        }
+        .abb-or-divider {
+            display: flex;
+            align-items: center;
+            text-align: center;
+            margin: 8px 0;
+            color: #B3B3B3;
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+        }
+        .abb-or-divider::before,
+        .abb-or-divider::after {
+            content: "";
+            flex: 1;
+            border-bottom: 1px solid rgba(174, 174, 174, 0.45);
+        }
+        .abb-or-divider span {
+            padding: 0 10px;
+        }
+        .abb-yt-box {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(180deg, #ffffff 0%, #FBFBFB 100%);
+            border: 1px solid #2A2A2A;
+            border-radius: 11px;
+            padding: 5px 8px 5px 12px;
+            box-shadow: none !important;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+        .abb-yt-box:focus-within {
+            border-color: #2A2A2A;
+            box-shadow: none !important;
+        }
+        .abb-yt-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: #ef4444;
+            flex-shrink: 0;
+        }
+        .abb-yt-box input {
+            flex: 1;
+            min-width: 0;
+            border: none !important;
+            background: transparent !important;
+            background-color: transparent !important;
+            box-shadow: none !important;
+            outline: none !important;
+            font-size: 0.9rem;
+            color: #F1F1F1 !important;
+            padding: 6px 4px;
+        }
+        .abb-yt-box input::placeholder {
+            color: #B3B3B3;
+            opacity: 0.85;
+        }
+        .abb-yt-btn {
+            appearance: none;
+            border: 1px solid #2A2A2A;
+            border-radius: 8px;
+            background: linear-gradient(180deg, #FBFBFB 0%, #DCD7D5 100%);
+            color: #F1F1F1;
+            width: 32px;
+            height: 32px;
+            min-width: 32px;
+            padding: 0;
+            cursor: pointer;
+            box-shadow: none !important;
+            transition: all 0.12s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+        .abb-yt-btn:hover {
+            transform: translateY(-1px);
+            background: linear-gradient(180deg, #ffffff 0%, #DCD7D5 100%);
+            border-color: #2A2A2A;
+            color: #F1F1F1;
+        }
+        .abb-preview-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #2A2A2A;
+            color: #ffffff;
+            letter-spacing: 0.04em;
+        }
+
+        .abb-controls-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .abb-ctrl-btn {
+            appearance: none;
+            border: 1px solid #2A2A2A;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #FBFBFB 0%, #DCD7D5 100%);
+            color: #F1F1F1;
+            padding: 6px 14px;
+            font-weight: 700;
+            font-size: 0.85rem;
+            cursor: pointer;
+            box-shadow: none !important;
+            transition: all 0.12s ease;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            line-height: 1;
+        }
+        .abb-ctrl-btn:hover {
+            transform: translateY(-1px);
+            background: linear-gradient(180deg, #ffffff 0%, #DCD7D5 100%);
+            border-color: #2A2A2A;
+        }
+        #abbPlayBtn,
+        #abbLoopBtn {
+            width: 36px;
+            height: 36px;
+            min-width: 36px;
+            padding: 0;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+        .abb-loop-btn.is-looping {
+            background: #2A2A2A;
+            border-color: #2A2A2A;
+            color: #ffffff;
+            box-shadow: none !important;
+        }
+        .abb-bypass-btn.is-bypassed {
+            background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%);
+            border-color: #2A2A2A;
+            color: #ffffff;
+        }
+        .abb-time {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #B3B3B3;
+            min-width: 85px;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        .abb-vol-wrap {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-width: 120px;
+        }
+        .abb-vol-wrap label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #F1F1F1;
+            margin: 0;
+            white-space: nowrap;
+        }
+
+        .abb-btn-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            line-height: 1;
+        }
+        .abb-btn-icon svg {
+            display: block;
+            width: 16px;
+            height: 16px;
+        }
+        .abb-btn-icon .lucide-play {
+            transform: translateX(1px);
+        }
+        .abb-btn-text,
+        .abb-loop-text {
+            display: inline-block;
+            line-height: 1;
+        }
+
+        .abb-vol-btn {
+            appearance: none;
+            background: transparent;
+            border: none;
+            padding: 3px;
+            margin: 0;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+            color: #F1F1F1;
+            transition: transform 0.12s ease, color 0.15s ease, background 0.15s ease;
+        }
+        .abb-vol-btn:hover {
+            color: #F1F1F1;
+            background: rgba(96, 96, 96, 0.08);
+            transform: scale(1.08);
+        }
+        .abb-vol-btn:active {
+            transform: scale(0.96);
+        }
+        .abb-vol-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+        .abb-vol-icon svg {
+            display: block;
+            width: 16px;
+            height: 16px;
+        }
+        [data-theme="dark"] .abb-vol-btn {
+            color: #DCD7D5;
+        }
+        [data-theme="dark"] .abb-vol-btn:hover {
+            color: #F1F1F1;
+            background: rgba(190, 190, 190, 0.12);
+        }
+        [data-theme="dark"] .abb-vol-icon {
+            color: #DCD7D5;
+        }
+
+        .scroll-nav-btn {
+            position: fixed;
+            right: 24px;
+            bottom: 24px;
+            z-index: 999;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid #2A2A2A;
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.96) 0%, rgba(241, 241, 241, 0.92) 100%);
+            box-shadow: none !important;
+            color: #F1F1F1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(12px) scale(0.9);
+            transition: opacity 0.22s ease, transform 0.22s ease, background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+        }
+        .scroll-nav-btn:hover {
+            transform: translateY(-2px) scale(1.06);
+            background: linear-gradient(180deg, #ffffff 0%, #DCD7D5 100%);
+            border-color: #2A2A2A;
+            box-shadow: none !important;
+            color: #F1F1F1;
+        }
+        .scroll-nav-btn.is-visible {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0) scale(1);
+        }
+        .scroll-nav-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+        [data-theme="dark"] .scroll-nav-btn {
+            border-color: #2A2A2A;
+            background: linear-gradient(180deg, rgba(27, 27, 27, 0.95) 0%, rgba(15, 15, 15, 0.95) 100%);
+            box-shadow: none !important;
+            color: #F1F1F1;
+        }
+        [data-theme="dark"] .scroll-nav-btn:hover {
+            background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%);
+            border-color: #2A2A2A;
+            box-shadow: none !important;
+            color: #ffffff;
+        }
+
+        [data-theme="dark"] #abbPreviewCard,
+        [data-theme="dark"] #abbYtPreviewCard,
+        .dark-mode #abbPreviewCard,
+        .dark-mode #abbYtPreviewCard {
+            border-color: rgba(112, 112, 112, 0.86);
+            background:
+                radial-gradient(220px 110px at 92% 2%, rgba(169, 169, 169, 0.2), transparent 66%),
+                linear-gradient(180deg, rgba(27, 27, 27, 0.9) 0%, rgba(15, 15, 15, 0.9) 100%);
+            box-shadow: none !important;
+        }
+        [data-theme="dark"] #abbPreviewCard h2,
+        [data-theme="dark"] #abbYtPreviewCard h2,
+        .dark-mode #abbPreviewCard h2,
+        .dark-mode #abbYtPreviewCard h2 {
+            color: #DCD7D5;
+        }
+        [data-theme="dark"] .abb-or-divider,
+        .dark-mode .abb-or-divider {
+            color: #B3B3B3;
+        }
+        [data-theme="dark"] .abb-or-divider::before,
+        [data-theme="dark"] .abb-or-divider::after,
+        .dark-mode .abb-or-divider::before,
+        .dark-mode .abb-or-divider::after {
+            border-bottom-color: rgba(132, 132, 132, 0.35);
+        }
+        [data-theme="dark"] .abb-yt-box,
+        .dark-mode .abb-yt-box {
+            background: #000000 !important;
+            border: 1.5px solid #2A2A2A !important;
+            box-shadow: none !important;
+        }
+        [data-theme="dark"] .abb-yt-box:focus-within,
+        .dark-mode .abb-yt-box:focus-within {
+            border-color: #2A2A2A !important;
+            box-shadow: none !important;
+        }
+        [data-theme="dark"] .abb-yt-box input,
+        .dark-mode .abb-yt-box input {
+            color: #fbfbfb !important;
+            background: transparent !important;
+            background-color: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+        }
+        [data-theme="dark"] .abb-yt-box input::placeholder,
+        .dark-mode .abb-yt-box input::placeholder {
+            color: #B3B3B3 !important;
+            opacity: 0.75;
+        }
+        [data-theme="dark"] .abb-yt-box input:-webkit-autofill,
+        [data-theme="dark"] .abb-yt-box input:-webkit-autofill:hover,
+        [data-theme="dark"] .abb-yt-box input:-webkit-autofill:focus,
+        .dark-mode .abb-yt-box input:-webkit-autofill,
+        .dark-mode .abb-yt-box input:-webkit-autofill:hover,
+        .dark-mode .abb-yt-box input:-webkit-autofill:focus {
+            -webkit-text-fill-color: #fbfbfb !important;
+            -webkit-box-shadow: none !important;
+            box-shadow: none !important;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+        [data-theme="dark"] .abb-yt-btn,
+        .dark-mode .abb-yt-btn {
+            background: #2A2A2A !important;
+            border: 1px solid #2A2A2A !important;
+            color: #ffffff !important;
+            box-shadow: none !important;
+        }
+        [data-theme="dark"] .abb-yt-btn:hover,
+        .dark-mode .abb-yt-btn:hover {
+            background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%) !important;
+            border-color: #2A2A2A !important;
+            color: #ffffff !important;
+        }
+        [data-theme="dark"] .abb-ctrl-btn {
+            background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%);
+            border-color: #2A2A2A;
+            color: #DCD7D5;
+            box-shadow: none !important;
+        }
+        [data-theme="dark"] .abb-ctrl-btn:hover {
+            background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%);
+            border-color: #2A2A2A;
+        }
+        [data-theme="dark"] .abb-loop-btn.is-looping {
+            background: #2A2A2A;
+            border-color: #2A2A2A;
+            color: #ffffff;
+            box-shadow: none !important;
+        }
+        [data-theme="dark"] .abb-time,
+        [data-theme="dark"] .abb-vol-wrap label {
+            color: #dcd7d5;
+        }
+        [data-theme="dark"] #abbFreq,
+        [data-theme="dark"] .abb-format-wrap select,
+        .dark-mode #abbFreq,
+        .dark-mode .abb-format-wrap select {
+            border-color: #2A2A2A !important;
+            background-color: #2A2A2A !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 2L6 6.5L10.5 2' stroke='%23dcd7d5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+            background-repeat: no-repeat !important;
+            background-position: right 14px center !important;
+            background-size: 12px 8px !important;
+            color: #fbfbfb !important;
+            box-shadow: none !important;
+        }
+        [data-theme="dark"] #abbFreq:hover,
+        [data-theme="dark"] .abb-format-wrap select:hover,
+        .dark-mode #abbFreq:hover,
+        .dark-mode .abb-format-wrap select:hover {
+            border-color: #2A2A2A !important;
+        }
+        [data-theme="dark"] #abbFreq:focus,
+        [data-theme="dark"] .abb-format-wrap select:focus,
+        .dark-mode #abbFreq:focus,
+        .dark-mode .abb-format-wrap select:focus {
+            border-color: #2A2A2A !important;
+            box-shadow: none !important;
+        }
+        [data-theme="dark"] #abbFreq option,
+        [data-theme="dark"] .abb-format-wrap select option,
+        .dark-mode #abbFreq option,
+        .dark-mode .abb-format-wrap select option {
+            color: #fbfbfb !important;
+            background-color: #2A2A2A !important;
+        }
+
+        @media (max-width: 768px) {
+            .abb-settings-grid {
+                grid-template-columns: 1fr;
+            }
+            .abb-controls-row {
+                flex-wrap: wrap;
+            }
+            .abb-vol-wrap {
+                width: 100%;
+            }
+            .abb-format-wrap {
+                width: 100%;
+                justify-content: space-between;
+            }
+            .abb-format-wrap select {
+                flex: 1;
+            }
+            .convert-actions button {
+                width: 100%;
+            }
+            .scroll-nav-btn {
+                right: 16px;
+                bottom: 16px;
+                width: 40px;
+                height: 40px;
+            }
+        }
+
+        /* Drag-and-drop queue reordering */
+        .abb-queue-item {
+            position: relative;
+            gap: 4px !important;
+            padding: 5px 8px 5px 5px !important;
+            transition: opacity 0.14s ease, transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+        }
+        .abb-queue-item-main {
+            gap: 7px !important;
+            padding: 3px 4px 3px 2px !important;
+        }
+        .abb-queue-item[draggable="true"] {
+            cursor: grab;
+        }
+        .abb-queue-item.is-dragging {
+            opacity: 0.42;
+            transform: scale(0.99);
+            cursor: grabbing !important;
+        }
+        .abb-queue-item.is-drop-before::before,
+        .abb-queue-item.is-drop-after::after {
+            content: "";
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            height: 2px;
+            background: #F1F1F1;
+            border-radius: 2px;
+            pointer-events: none;
+            z-index: 4;
+        }
+        .abb-queue-item.is-drop-before::before {
+            top: -5px;
+        }
+        .abb-queue-item.is-drop-after::after {
+            bottom: -5px;
+        }
+        [data-theme="light"] .abb-queue-item.is-drop-before::before,
+        [data-theme="light"] .abb-queue-item.is-drop-after::after {
+            background: #0F0F0F;
+        }
+        .abb-queue-drag-handle {
+            flex: 0 0 auto;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 14px;
+            height: 26px;
+            margin: 0;
+            color: #666666;
+            cursor: grab;
+            border-radius: 4px;
+            transition: color 0.15s ease, background-color 0.15s ease;
+            user-select: none;
+        }
+        .abb-queue-drag-handle:hover {
+            color: #F1F1F1;
+            background: rgba(241, 241, 241, 0.08);
+        }
+        .abb-queue-item.is-active .abb-queue-drag-handle {
+            color: #9A9A9A;
+        }
+        .abb-queue-item.is-active .abb-queue-drag-handle:hover {
+            color: #F1F1F1;
+        }
+        .abb-queue-drag-handle:active {
+            cursor: grabbing;
+        }
+        [data-theme="light"] .abb-queue-drag-handle {
+            color: #8A8A8A;
+        }
+        [data-theme="light"] .abb-queue-drag-handle:hover {
+            color: #0F0F0F;
+            background: rgba(0, 0, 0, 0.06);
+        }
+
+        /* Compact header & smaller subheading */
+        .headline-bar {
+            margin-bottom: 12px !important;
+        }
+        main.app > h1 {
+            margin-top: 0;
+            margin-bottom: 0;
+            font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+            line-height: 1.2;
+        }
+        main.app > .subtitle {
+            margin-top: 4px;
+            margin-bottom: 0;
+            font-size: 0.84rem;
+            line-height: 1.38;
+        }
+        main.app > section.card {
+            margin-top: 12px;
+        }
+
+        /* Double-click hint tooltip */
+        .abb-dblclick-tooltip {
+            position: fixed;
+            z-index: 9999;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: #1F1F1F;
+            color: #F1F1F1;
+            border: 1px solid #3A3A3A;
+            font-size: 0.78rem;
+            font-weight: 600;
+            line-height: 1.25;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transform: translate(-50%, -100%) translateY(4px);
+            transition: opacity 0.16s ease, transform 0.16s ease;
+        }
+        .abb-dblclick-tooltip.is-visible {
+            opacity: 1;
+            transform: translate(-50%, -100%) translateY(0);
+        }
+        [data-theme="light"] .abb-dblclick-tooltip {
+            background: #0F0F0F;
+            color: #F1F1F1;
+            border-color: #2A2A2A;
+        }
+    </style>
+</head>
+<body>
+<main class="app">
+    <div class="headline-bar">
+        <div class="tools-group">
+            <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme">
+                <span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
+                <span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span>
+                <span class="theme-icon moon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+            </button>
+            <details class="tools-menu">
+                <summary class="tools-menu-trigger">All Tools</summary>
+                <div class="tools-menu-panel"></div>
+            </details>
+        </div>
+    </div>
+    <h1>Audio Bass Booster</h1>
+    <p class="subtitle">Amplify low-end frequencies, sub-bass, and punch in your audio files with live real-time preview.</p>
+
+    <section class="card">
+        <input id="abbFile" class="sr-only-input" type="file" accept="audio/*,video/*" multiple>
+
+        <section id="abbPreviewCard" class="audio-preview hidden" aria-live="polite">
+            <h2 class="abb-preview-header">
+                <span class="abb-preview-heading-left">
+                    <span id="abbPreviewTitle">Real-Time Bass Preview</span>
+                    <span id="abbPreviewBadge" class="abb-preview-badge">Live</span>
+                </span>
+                <button id="abbCloseTrackBtn" type="button" class="abb-close-btn" title="Remove current song" aria-label="Remove current song">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                </button>
+            </h2>
+            <audio id="abbPreviewAudio" preload="metadata"></audio>
+            <div id="abbYtAudioHost" style="position:fixed;bottom:-999px;right:-999px;width:1px;height:1px;opacity:0.001;pointer-events:none;overflow:hidden;" aria-hidden="true"></div>
+            
+            <div class="abb-player-body">
+                <div id="abbVinylWrap" class="abb-vinyl-wrap" aria-hidden="true">
+                    <div id="abbVinylDisc" class="abb-vinyl-disc">
+                        <div class="abb-vinyl-grooves"></div>
+                        <div class="abb-vinyl-label">
+                            <img id="abbVinylPoster" class="abb-vinyl-poster hidden" alt="Song cover art">
+                            <span id="abbVinylFallback" class="abb-vinyl-fallback">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+                <div class="abb-player-main">
+                    <div class="abb-controls-row">
+                        <button id="abbPrevBtn" type="button" class="abb-ctrl-btn" aria-label="Previous song" title="Previous song">
+                            <span class="abb-btn-icon" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5" stroke-width="2.2"/></svg>
+                            </span>
+                        </button>
+                        <button id="abbPlayBtn" type="button" class="abb-ctrl-btn" aria-label="Play preview" title="Play">
+                            <span class="abb-btn-icon" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                            </span>
+                        </button>
+                        <button id="abbNextBtn" type="button" class="abb-ctrl-btn" aria-label="Next song" title="Next song">
+                            <span class="abb-btn-icon" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19" stroke-width="2.2"/></svg>
+                            </span>
+                        </button>
+                        <input id="abbSeek" class="abb-seek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek preview">
+                        <span id="abbTime" class="abb-time">0:00 / 0:00</span>
+                        <button id="abbLoopBtn" type="button" class="abb-ctrl-btn abb-loop-btn" title="Repeat Off (click for Repeat All playlist)" aria-label="Repeat Off" aria-pressed="false" data-loop-mode="off">
+                            <span class="abb-btn-icon" aria-hidden="true">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-repeat"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                            </span>
+                        </button>
+                        <button id="abbBypassBtn" type="button" class="abb-ctrl-btn abb-bypass-btn" title="Switch between Boosted and Original sound">Boosted</button>
+                        <div class="abb-vol-wrap">
+                            <button id="abbMuteBtn" type="button" class="abb-vol-btn" aria-label="Mute preview audio" title="Mute">
+                                <span id="abbVolIcon" class="abb-vol-icon" aria-hidden="true">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                                </span>
+                            </button>
+                            <label for="abbVolume">Vol</label>
+                            <input id="abbVolume" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Preview volume">
+                        </div>
+                    </div>
+                    <p id="abbPreviewMeta" class="note" style="margin-top: 10px; margin-bottom: 0;"></p>
+                </div>
+            </div>
+
+            <div id="abbQueuePanel" class="abb-queue-panel">
+                <div class="abb-queue-head">
+                    <span class="abb-queue-title">
+                        Playlist &amp; Queue
+                        <span id="abbQueueCount" class="abb-queue-count">0</span>
+                    </span>
+                    <div class="abb-queue-actions">
+                        <button id="abbAddMoreBtn" type="button" class="abb-queue-btn mode-btn">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            Add Songs
+                        </button>
+                        <button id="abbClearQueueBtn" type="button" class="abb-queue-btn mode-btn">Clear All</button>
+                    </div>
+                </div>
+                <div id="abbQueueList" class="abb-queue-list" role="list" aria-label="Song queue"></div>
+            </div>
+        </section>
+
+        <div id="abbDrop" class="drop-zone" role="button" tabindex="0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-upload" aria-hidden="true" style="margin-bottom:8px; opacity:0.85;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            <p class="drop-title">Drag and drop audio or video here</p>
+            <p class="drop-subtitle">Select one or multiple songs at once (MP3, WAV, M4A, AAC, FLAC, OGG, MP4)</p>
+        </div>
+
+        <div class="abb-settings-grid">
+            <div>
+                <div class="abb-bass-label-row"><label for="abbBass">Bass Boost:</label><span id="abbBassText" class="abb-bass-values"><span id="abbBassPctText" class="abb-bass-editable" title="Double-click to edit percentage (0–100%)">50%</span> <span class="abb-bass-paren">(</span><span id="abbBassDbText" class="abb-bass-editable" title="Double-click to edit dB value (0–20 dB)">+10.0 dB</span><span class="abb-bass-paren">)</span></span></div>
+                <input id="abbBass" type="range" min="0" max="100" step="0.5" value="50" aria-label="Bass boost slider">
+                <div class="abb-preset-row">
+                    <button type="button" class="abb-preset-btn" data-value="0">Flat (0 dB)</button>
+                    <button type="button" class="abb-preset-btn" data-value="25">Light (+5.0 dB)</button>
+                    <button type="button" class="abb-preset-btn active" data-value="50">Standard (+10.0 dB)</button>
+                    <button type="button" class="abb-preset-btn" data-value="75">Heavy (+15.0 dB)</button>
+                    <button type="button" class="abb-preset-btn" data-value="100">Extreme (+20.0 dB)</button>
+                </div>
+            </div>
+
+            <div>
+                <label for="abbFreq">Cutoff Frequency</label>
+                <select id="abbFreq">
+                    <option value="60">60 Hz (Deep Sub-Bass / 808s)</option>
+                    <option value="120">120 Hz (Punchy Bass / Kick)</option>
+                    <option value="180" selected>180 Hz (Warm Bass - Standard)</option>
+                    <option value="240">240 Hz (Upper Lows / Warmth)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="convert-actions" style="margin-top: 16px;">
+            <div class="abb-format-wrap">
+                <label for="abbFormat">Output Format</label>
+                <select id="abbFormat" aria-label="Output format">
+                    <option value="mp3" selected>MP3</option>
+                    <option value="wav">WAV (Lossless)</option>
+                    <option value="m4a">M4A (AAC)</option>
+                </select>
+            </div>
+            <button id="abbRunBtn" type="button"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download" aria-hidden="true" style="margin-right:6px;vertical-align:-3px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download Boosted Audio</button>
+            <button id="abbDownloadBtn" type="button" class="download-btn hidden"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-download" aria-hidden="true" style="margin-right:6px;vertical-align:-3px;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>Download Boosted Audio</button>
+        </div>
+
+        <p id="abbStatus" class="status" aria-live="polite">Load an audio file to start.</p>
+        <p id="abbMeta" class="note"></p>
+    </section>
+
+    <section class="faq-section">
+        <h2>FAQ - Audio Bass Booster</h2>
+        <div class="faq-list">
+            <details class="faq-item">
+                <summary>How do I bass boost an audio or song file?</summary>
+                <p>1) Drag and drop your audio or video file above, or click to choose from your device. 2) Adjust the Bass Boost slider or click one of the quick presets (Light, Standard, Heavy, Extreme). 3) Click Play in the Real-Time Bass Preview to instantly hear your boosted sound. 4) Select your desired output format (MP3, WAV, or M4A) and click Boost & Download Audio.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Can I hear the bass boost live before downloading?</summary>
+                <p>Yes! As soon as you load a file, you can press Play and move the Bass Boost slider. The sound will immediately amplify low frequencies in real-time. Use the Bypass button to compare the boosted bass against the original audio.</p>
+            </details>
+            <details class="faq-item">
+                <summary>How does this tool keep the audio clean without distortion?</summary>
+                <p>The audio engine uses a studio-grade low-shelf biquad filter combined with a dynamic compressor and automatic output gain balancing. This boosts the low-end punch while transparently preventing digital clipping distortion, even at extreme bass levels.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Which Cutoff Frequency should I choose?</summary>
+                <p><strong>180 Hz (Standard)</strong> is recommended for most music tracks, providing full body and warm bass. Use <strong>60 Hz</strong> for deep rumble and heavy trap 808s, <strong>120 Hz</strong> for tight kick drum punch, or <strong>240 Hz</strong> for thicker lower midrange warmth.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Which output format is best?</summary>
+                <p><strong>MP3</strong> is best for universal playback on all phones, cars, and media players. <strong>WAV</strong> provides uncompressed, lossless studio quality with the fastest export speed. <strong>M4A</strong> provides high-efficiency AAC compression.</p>
+            </details>
+            <details class="faq-item">
+                <summary>Is my audio file private and secure?</summary>
+                <p>Yes. All bass processing and rendering occurs entirely inside your web browser using the Web Audio API and client-side processing. Your audio files are never uploaded to any remote server or third party.</p>
+            </details>
+        </div>
+    </section>
+</main>
+
+<button id="scrollNavBtn" type="button" class="scroll-nav-btn" aria-label="Scroll navigation" title="Scroll">
+    <span id="scrollNavIcon" class="scroll-nav-icon" aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down"><line x1="12" y1="5" x2="12" y2="19"></line><polyline points="19 12 12 19 5 12"></polyline></svg>
+    </span>
+</button>
+
+<script src="tools-menu.js"></script>
+<script src="theme.js"></script>
+<script src="media-ffmpeg.js"></script>
+<script src="audio-bass-booster.js?v=17"></script>
+</body>
+</html>

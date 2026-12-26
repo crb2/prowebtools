@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Audio Bass Booster favicon">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0F0F0F" stroke="#2E2E2E" stroke-width="3"/>
+  <g fill="none" stroke="#F1F1F1" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="32" cy="32" r="19"/><circle cx="32" cy="32" r="10" stroke="#9A9A9A"/><circle cx="32" cy="32" r="4.5" fill="#F1F1F1" stroke="none"/><path d="M20 14c3.5-2.5 7.5-3.5 12-3.5s8.5 1 12 3.5" stroke="#9A9A9A" stroke-width="2.8"/>
+  </g>
+</svg>

@@ -32,7 +32,7 @@ function setStatus(message, mode = "loading") {
     bdStatus.textContent = message;
     if (mode === "error") bdStatus.style.color = "#ef4444";
     else if (mode === "success") bdStatus.style.color = "#22c55e";
-    else bdStatus.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+    else bdStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 function formatDate(date) {

@@ -14,7 +14,7 @@ function cpngStatusSet(msg, mode = "loading") {
   cpngStatus.textContent = msg;
   if (mode === "error") cpngStatus.style.color = "#ef4444";
   else if (mode === "success") cpngStatus.style.color = "#22c55e";
-  else cpngStatus.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+  else cpngStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 cpngScale.addEventListener("input",()=>{cpngScaleText.textContent=`${cpngScale.value}%`;});

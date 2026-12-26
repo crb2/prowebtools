@@ -7,7 +7,7 @@ function setStatus(message, mode = "loading") {
     statusEl.textContent = message;
     if (mode === "error") statusEl.style.color = "#ef4444";
     else if (mode === "success") statusEl.style.color = "#22c55e";
-    else statusEl.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+    else statusEl.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 function countKeys(value) {

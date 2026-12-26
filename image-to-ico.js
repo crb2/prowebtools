@@ -34,7 +34,7 @@ const appState = {
 function statusColor(mode) {
   if (mode === "error") return "#ef4444";
   if (mode === "success") return "#22c55e";
-  return document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+  return document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 function setStatus(message, mode = "loading") {
@@ -404,10 +404,10 @@ function handleRects(rect) {
 }
 
 function drawHandles(ctx, rect) {
-  const dark = document.body.classList.contains("dark-mode");
+  const dark = document.body.classList.contains("dark-mode") || document.documentElement.getAttribute("data-theme") === "dark";
   ctx.save();
-  ctx.fillStyle = dark ? "#173254" : "#f9fcff";
-  ctx.strokeStyle = dark ? "#9bc1f2" : "#2e6fa8";
+  ctx.fillStyle = dark ? "#2A2A2A" : "#ffffff";
+  ctx.strokeStyle = dark ? "#2A2A2A" : "#2A2A2A";
   ctx.lineWidth = 1;
   handleRects(rect).forEach((h) => {
     ctx.beginPath();
@@ -447,7 +447,8 @@ function drawEditor() {
     const converted = new Image();
     converted.onload = () => {
       ctx.clearRect(0, 0, icoEditorCanvas.width, icoEditorCanvas.height);
-      ctx.fillStyle = document.body.classList.contains("dark-mode") ? "#0f1d31" : "#deebfa";
+      const isDarkTheme = document.body.classList.contains("dark-mode") || document.documentElement.getAttribute("data-theme") === "dark";
+      ctx.fillStyle = isDarkTheme ? "#19191A" : "#ffffff";
       ctx.fillRect(0, 0, icoEditorCanvas.width, icoEditorCanvas.height);
       ctx.drawImage(converted, 0, 0, icoEditorCanvas.width, icoEditorCanvas.height);
     };
@@ -458,7 +459,8 @@ function drawEditor() {
 
   const source = getTransformedSource(item);
   const geometry = imageFitGeometry(source);
-  ctx.fillStyle = document.body.classList.contains("dark-mode") ? "#0f1d31" : "#deebfa";
+  const isDarkCanvas = document.body.classList.contains("dark-mode") || document.documentElement.getAttribute("data-theme") === "dark";
+  ctx.fillStyle = isDarkCanvas ? "#19191A" : "#ffffff";
   ctx.fillRect(0, 0, icoEditorCanvas.width, icoEditorCanvas.height);
   ctx.drawImage(source, geometry.offsetX, geometry.offsetY, geometry.drawW, geometry.drawH);
 

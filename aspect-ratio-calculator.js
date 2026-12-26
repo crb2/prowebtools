@@ -215,7 +215,7 @@ function setStatus(message, mode = "loading") {
     arStatus.textContent = message;
     if (mode === "error") arStatus.style.color = "#ef4444";
     else if (mode === "success") arStatus.style.color = "#22c55e";
-    else arStatus.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+    else arStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 function parseRatioValue(value) {

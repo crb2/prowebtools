@@ -40,7 +40,7 @@ function pdfSetStatus(message, mode = "loading") {
     pdfStatus.textContent = message;
     if (mode === "error") pdfStatus.style.color = "#ef4444";
     else if (mode === "success") pdfStatus.style.color = "#22c55e";
-    else pdfStatus.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+    else pdfStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 function setPdfFile(file) {

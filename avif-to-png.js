@@ -11,7 +11,7 @@ function a2pSetStatus(msg, mode = "loading") {
   a2pStatus.textContent = msg;
   if (mode === "error") a2pStatus.style.color = "#ef4444";
   else if (mode === "success") a2pStatus.style.color = "#22c55e";
-  else a2pStatus.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+  else a2pStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 function setA2pFile(file){

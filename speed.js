@@ -209,7 +209,7 @@ function setSpeedStatus(message, mode = "loading") {
         speedStatus.style.color = "#ef4444";
         return;
     }
-    speedStatus.style.color = "#facc15";
+    speedStatus.style.color = "#fbfbfb";
 }
 
 function formatBytes(bytes) {

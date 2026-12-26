@@ -17,12 +17,12 @@
     <meta property="og:description" content="Batch-ready image to ICO converter with crop editor, progress bars, and ZIP export.">
     <meta property="og:url" content="https://prowebtools.in/image-to-ico-converter/">
     <meta property="og:type" content="website">
-    <link rel="icon" type="image/svg+xml" href="../favicon-image-to-ico.svg">
-    <link rel="stylesheet" href="../style-win7.css">
+    <link rel="icon" type="image/svg+xml" href="../favicon-image-to-ico.svg?v=2">
+    <link rel="stylesheet" href="../style-win7.css?v=29">
     <style>
-    body:not(.dark-mode) .theme-switch { border-color:#9fc0e2; background:linear-gradient(180deg,var(--nav-pill-1) 0%,var(--nav-pill-2) 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 0 -1px 0 rgba(116,158,205,.45), 0 2px 8px rgba(40,89,149,.16); }
-    body:not(.dark-mode) .theme-track { background:#6f95c1; box-shadow:inset 0 1px 2px rgba(0,0,0,.2); }
-    body:not(.dark-mode) .theme-thumb { background:linear-gradient(180deg,#fff 0%,#e8edf4 100%); }
+    
+    
+    
 
     .ico-preview-section {
         margin-top: 14px;
@@ -35,11 +35,12 @@
     .ico-preview-frame {
         position: relative;
         width: 100%;
+        aspect-ratio: 16 / 9;
         min-height: 220px;
-        border: 1px solid #86afd8;
+        border: 1px solid #2A2A2A;
         border-radius: 12px;
-        background: linear-gradient(180deg, #f9fdff 0%, #e7f2ff 100%);
-        box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 5px 14px rgba(35,90,150,.16);
+        background: linear-gradient(180deg, #FBFBFB 0%, #DCD7D5 100%);
+        box-shadow: none !important;
         overflow: hidden;
         touch-action: none;
     }
@@ -48,6 +49,7 @@
         width: min(100%, 380px);
         height: 220px;
         min-height: 220px;
+        aspect-ratio: auto;
         margin: 0 auto;
     }
 
@@ -59,10 +61,35 @@
         image-rendering: auto;
     }
 
+    .ico-preview-reset {
+        position: absolute;
+        right: 10px;
+        bottom: 10px;
+        width: 34px;
+        height: 34px;
+        border-radius: 999px;
+        border: 1px solid #2A2A2A;
+        color: #F1F1F1;
+        background: linear-gradient(180deg, #ffffff 0%, #DCD7D5 100%);
+        font-size: 1rem;
+        font-weight: 800;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: none !important;
+        cursor: pointer;
+        z-index: 3;
+    }
+
+    .ico-preview-reset.hidden {
+        display: none !important;
+    }
+
     .ico-preview-note {
         margin: 8px 0 0;
         font-size: 0.82rem;
-        color: #2f628f;
+        color: #B3B3B3;
         font-weight: 600;
     }
 
@@ -103,7 +130,7 @@
         align-items: center;
         gap: 6px;
         font-weight: 700;
-        color: #1a4a79;
+        color: #F1F1F1;
         white-space: nowrap;
     }
 
@@ -113,11 +140,11 @@
     }
 
     .ico-transform-row {
-        margin-top: 10px;
         display: flex;
         flex-wrap: wrap;
         gap: 8px;
         align-items: center;
+        margin-left: auto;
     }
 
     .ico-transform-row .transform-btn {
@@ -173,14 +200,14 @@
         margin-bottom: 2px;
         font-size: 0.92rem;
         font-weight: 800;
-        color: #184b7b;
+        color: #B3B3B3;
     }
 
     .ico-queue {
         margin-top: 12px;
-        border: 1px solid #91b4da;
+        border: 1px solid #2A2A2A;
         border-radius: 12px;
-        background: linear-gradient(180deg, #f9fdff 0%, #eaf4ff 100%);
+        background: linear-gradient(180deg, #FBFBFB 0%, #FBFBFB 100%);
         padding: 10px;
         display: grid;
         gap: 8px;
@@ -188,22 +215,22 @@
 
     .ico-queue.empty {
         padding: 12px;
-        color: #2c608f;
+        color: #B3B3B3;
         font-weight: 700;
     }
 
     .ico-item {
-        border: 1px solid #9dbde1;
+        border: 1px solid #2A2A2A;
         border-radius: 10px;
-        background: linear-gradient(180deg, #ffffff 0%, #edf5ff 100%);
+        background: linear-gradient(180deg, #ffffff 0%, #FBFBFB 100%);
         padding: 8px 10px;
         display: grid;
-        gap: 7px;
+        gap: 8px;
     }
 
     .ico-item.active {
-        border-color: #3e86d0;
-        box-shadow: 0 0 0 2px rgba(62, 134, 208, 0.2);
+        border-color: #2A2A2A;
+        box-shadow: none !important;
     }
 
     .ico-item-top {
@@ -217,7 +244,7 @@
     .ico-item-name {
         margin: 0;
         font-weight: 800;
-        color: #1d4973;
+        color: #F1F1F1;
         font-size: 0.86rem;
         word-break: break-word;
     }
@@ -226,13 +253,35 @@
         margin: 0;
         font-size: 0.78rem;
         font-weight: 700;
-        color: #326a99;
+        color: #B3B3B3;
+    }
+
+    .ico-item-main {
+        display: grid;
+        gap: 7px;
+    }
+
+    .ico-item-progress-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .ico-item-thumb {
+        width: 34px;
+        height: 34px;
+        border-radius: 6px;
+        border: 1px solid #2A2A2A;
+        background: #fff;
+        object-fit: cover;
+        flex: 0 0 auto;
     }
 
     .ico-progress {
+        flex: 1 1 auto;
         height: 8px;
         border-radius: 999px;
-        background: linear-gradient(180deg, #cddff4 0%, #aec8e7 100%);
+        background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%);
         overflow: hidden;
     }
 
@@ -241,8 +290,17 @@
         height: 100%;
         width: 0%;
         border-radius: inherit;
-        background: linear-gradient(90deg, #59c06f 0%, #1f9a45 100%);
+        background: linear-gradient(90deg, #22C55E 0%, #22C55E 100%);
         transition: width 0.2s linear;
+    }
+
+    .ico-progress-text {
+        margin: 0;
+        min-width: 38px;
+        font-size: 0.72rem;
+        font-weight: 800;
+        color: #F1F1F1;
+        text-align: right;
     }
 
     .ico-item-actions {
@@ -264,25 +322,33 @@
     .ico-tip {
         margin-top: 8px;
         font-size: 0.8rem;
-        color: #2f618f;
+        color: #B3B3B3;
         font-weight: 700;
     }
 
     [data-theme="dark"] .ico-preview-frame,
     [data-theme="dark"] .ico-queue,
     [data-theme="dark"] .ico-item {
-        border-color: #4d6f98;
-        background: linear-gradient(180deg, rgba(25, 44, 70, .95) 0%, rgba(15, 30, 49, .95) 100%);
-        box-shadow: inset 0 1px 0 rgba(171, 199, 237, .15), 0 5px 14px rgba(3,10,20,.45);
+        border-color: #2A2A2A;
+        background: linear-gradient(180deg, #2A2A2A 0%, #0F0F0F 100%);
+        box-shadow: none !important;
     }
 
     [data-theme="dark"] #icoMeta,
     [data-theme="dark"] .ico-item-name,
     [data-theme="dark"] .ico-item-state,
+    [data-theme="dark"] .ico-progress-text,
     [data-theme="dark"] .ico-tip,
     [data-theme="dark"] .ico-preview-note,
     [data-theme="dark"] .ico-toolbar .compact-check {
-        color: #d6e8ff;
+        color: #DCD7D5;
+    }
+
+    [data-theme="dark"] .ico-item-thumb,
+    [data-theme="dark"] .ico-preview-reset {
+        border-color: #2A2A2A;
+        background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%);
+        color: #DCD7D5;
     }
 
     @media (max-width: 860px) {
@@ -319,9 +385,9 @@
         <h1>Image to Icon Converter</h1>
         <div class="tools-group">
             <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme">
-                <span class="theme-icon sun" aria-hidden="true">&#9728;</span>
+                <span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
                 <span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span>
-                <span class="theme-icon moon" aria-hidden="true">&#127769;</span>
+                <span class="theme-icon moon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
             </button>
             <details class="tools-menu">
                 <summary class="tools-menu-trigger">All Tools</summary>
@@ -342,7 +408,8 @@
         <div class="ico-preview-section">
             <div class="ico-preview-wrap">
                 <div id="icoPreviewFrame" class="ico-preview-frame">
-                    <canvas id="icoEditorCanvas" width="358" height="358" aria-label="Icon preview editor"></canvas>
+                    <canvas id="icoEditorCanvas" width="640" height="360" aria-label="Icon preview editor"></canvas>
+                    <button id="icoPreviewReset" type="button" class="ico-preview-reset hidden" title="Reset converted preview" aria-label="Reset converted preview">&#8635;</button>
                 </div>
             </div>
             <p class="ico-preview-note">Preview updates live. Drag inside crop to move. Drag corners/edges to resize in free form mode.</p>
@@ -380,16 +447,15 @@
                 Stretch to fit
             </label>
             <label class="compact-check" for="icoShowGrid">
-                <input id="icoShowGrid" type="checkbox" checked>
+                <input id="icoShowGrid" type="checkbox">
                 Show grid
             </label>
-        </div>
-
-        <div class="ico-transform-row">
-            <button id="icoRotateLeft" class="transform-btn" type="button" title="Rotate left">&#8634;</button>
-            <button id="icoRotateRight" class="transform-btn" type="button" title="Rotate right">&#8635;</button>
-            <button id="icoFlipH" class="transform-btn" type="button" title="Flip horizontal">&#8646;</button>
-            <button id="icoFlipV" class="transform-btn" type="button" title="Flip vertical">&#8645;</button>
+            <div class="ico-transform-row">
+                <button id="icoRotateLeft" class="transform-btn" type="button" title="Rotate left">&#8634;</button>
+                <button id="icoRotateRight" class="transform-btn" type="button" title="Rotate right">&#8635;</button>
+                <button id="icoFlipH" class="transform-btn" type="button" title="Flip horizontal">&#8646;</button>
+                <button id="icoFlipV" class="transform-btn" type="button" title="Flip vertical">&#8645;</button>
+            </div>
         </div>
 
         <div class="ico-coords-grid">
@@ -414,7 +480,7 @@
         <div class="ico-actions">
             <button id="icoRunBtn" type="button">Convert Selected</button>
             <button id="icoRunAllBtn" type="button">Convert All</button>
-            <button id="icoZipBtn" type="button" class="download-btn">Download All as ZIP (Recommended)</button>
+            <button id="icoZipBtn" type="button" class="download-btn">Download All as ZIP</button>
         </div>
 
         <p id="icoMeta" class="note hidden"></p>
@@ -431,7 +497,7 @@
             <details class="faq-item"><summary>Can I convert PNG to ICO directly?</summary><p>Yes, PNG images are supported and converted directly to ICO format.</p></details>
             <details class="faq-item"><summary>Can I convert JPG or JPEG to ICO?</summary><p>Yes, JPG and JPEG files are supported.</p></details>
             <details class="faq-item"><summary>Can I convert multiple images to ICO at once?</summary><p>Yes, drag and drop multiple files, then use Convert All.</p></details>
-            <details class="faq-item"><summary>Is ZIP download recommended for batch exports?</summary><p>Yes, use Download All as ZIP (Recommended) for multi-image output.</p></details>
+            <details class="faq-item"><summary>Is ZIP download recommended for batch exports?</summary><p>Yes, use Download All as ZIP for multi-image output.</p></details>
             <details class="faq-item"><summary>Can I download icons one by one?</summary><p>Yes, each item has its own Download button after conversion.</p></details>
             <details class="faq-item"><summary>Which icon sizes are available?</summary><p>16, 24, 32, 48, 64, 96, 128, 256, and 512 are supported.</p></details>
             <details class="faq-item"><summary>Does 16x16 favicon export work?</summary><p>Yes, select 16x16 and convert.</p></details>

@@ -16,7 +16,7 @@ function setIpStatus(message, mode = "loading") {
         ipStatus.style.color = "#ef4444";
         return;
     }
-    ipStatus.style.color = "#facc15";
+    ipStatus.style.color = "#fbfbfb";
 }
 
 function isIpv4(value) {

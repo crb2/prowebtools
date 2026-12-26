@@ -18,7 +18,7 @@ function setStatus(message, mode = "loading") {
     fgStatus.textContent = message;
     if (mode === "error") fgStatus.style.color = "#ef4444";
     else if (mode === "success") fgStatus.style.color = "#22c55e";
-    else fgStatus.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+    else fgStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 function downloadBlob(blob, filename) {

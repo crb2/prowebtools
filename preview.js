@@ -43,7 +43,7 @@ function makeLogo(label, bg, fg = "#ffffff") {
 <defs>
 <linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
 <stop offset='0%' stop-color='${bg}'/>
-<stop offset='100%' stop-color='#101010'/>
+<stop offset='100%' stop-color='#0A0A0A'/>
 </linearGradient>
 </defs>
 <rect width='96' height='96' rx='48' fill='url(#g)'/>
@@ -52,7 +52,7 @@ function makeLogo(label, bg, fg = "#ffffff") {
     return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
-const defaultPrimaryLogo = makeLogo("DP", "#2563eb");
+const defaultPrimaryLogo = makeLogo("DP", "#2A2A2A");
 
 const creatorSeed = [
     {
@@ -64,21 +64,21 @@ const creatorSeed = [
         duration: "19:12"
     },
     {
-        title: "Official Video: Humnava Mere Song | Jubin Nautiyal | Manoj Muntashir | Rocky - Shiv | Bhushan Kumar",
-        channel: "T-Series",
-        stats: "1.2B views - 7 years ago",
-        avatar: "./assets/tseries-logo.jpg",
-        thumb: "./assets/tseries-humnava-thumbnail.jpg",
-        duration: "6:47",
+        title: "Luis Fonsi - Despacito ft. Daddy Yankee",
+        channel: "Luis Fonsi",
+        stats: "8.5B views - 7 years ago",
+        avatar: "./assets/luis-fonsi-logo.jpg",
+        thumb: "./assets/despacito-thumbnail.jpg",
+        duration: "4:42",
         durationIcon: "music"
     },
     {
-        title: "Kaun Hain Voh - Full Video | Baahubali - The  Beginning | Prabhas | Kailash K | MM Kreem, Manoj M",
-        channel: "Zee Music Company",
-        stats: "712M views - 10 years ago",
-        avatar: "https://yt3.ggpht.com/zGnrFUqmF6Xp2tM8ecG9sVXyHjJUrqa7GnNV_kATAdAvSwfgIg7693GURHASA7C6OPK3YmGZ=s176-c-k-c0x00ffffff-no-rj",
-        thumb: "https://i.ytimg.com/vi/WibcvWT7KQQ/maxresdefault.jpg",
-        duration: "4:01",
+        title: "Alan Walker - Faded",
+        channel: "Alan Walker",
+        stats: "3.6B views - 8 years ago",
+        avatar: "./assets/alan-walker-logo.jpg",
+        thumb: "./assets/faded-thumbnail.jpg",
+        duration: "3:32",
         durationIcon: "music"
     },
     {
@@ -169,7 +169,7 @@ function id(prefix = "t") {
 function setStatus(message, isError = false) {
     if (!statusLabel) return;
     statusLabel.textContent = message;
-    statusLabel.style.color = isError ? "#fca5a5" : "#93c5fd";
+    statusLabel.style.color = isError ? "#E05B5B" : "#fbfbfb";
 }
 
 function isEditingTarget(target) {
@@ -396,7 +396,7 @@ function getItemChannel(item) {
 function getItemAvatar(item) {
     if (!item) return defaultPrimaryLogo;
     if (item.isPrimary || shouldUseProfileBrand(item)) return getPrimaryLogo();
-    return item.defaultAvatar || makeLogo("CH", "#334155");
+    return item.defaultAvatar || makeLogo("CH", "#2A2A2A");
 }
 
 function getItemStats(item) {
@@ -591,6 +591,17 @@ function createMetaBlock(item, withDescription = false) {
     avatar.className = "tvp-avatar";
     avatar.src = getItemAvatar(item);
     avatar.alt = `${getItemChannel(item)} logo`;
+    avatar.onerror = () => {
+        if (!avatar.dataset.fallbackTried) {
+            avatar.dataset.fallbackTried = "1";
+            const filename = (avatar.src || "").split("/").pop();
+            if (filename && !avatar.src.includes("/preview/assets/")) {
+                avatar.src = `../preview/assets/${filename}`;
+                return;
+            }
+        }
+        avatar.src = makeLogo(getItemChannel(item), "#2A2A2A");
+    };
 
     const text = document.createElement("div");
     text.className = "tvp-meta-text";
@@ -676,6 +687,16 @@ function createThumbFigure(item, ratioClass = "is-16-9") {
     img.src = getItemThumb(item);
     img.alt = getItemTitle(item);
     img.loading = "lazy";
+    img.onerror = () => {
+        if (!img.dataset.fallbackTried) {
+            img.dataset.fallbackTried = "1";
+            const filename = (img.src || "").split("/").pop();
+            if (filename && !img.src.includes("/preview/assets/")) {
+                img.src = `../preview/assets/${filename}`;
+                return;
+            }
+        }
+    };
     fig.appendChild(img);
 
     const stamp = document.createElement("span");
@@ -731,7 +752,7 @@ function iconSvg(name) {
     const map = {
         menu: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 6h18M3 12h18M3 18h18'/></svg>",
         home: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z'/></svg>",
-        shorts: "<img class='tvp-yt-shorts-icon' src='./assets/shorts-icon.png' alt='' aria-hidden='true'>",
+        shorts: "<img class='tvp-yt-shorts-icon' src='./assets/shorts-icon.png' onerror=\"if(!this.dataset.fb){this.dataset.fb=1;this.src='../preview/assets/shorts-icon.png';}\" alt='' aria-hidden='true'>",
         subs: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 6h16v12H4zM10 10l5 2-5 2z'/></svg>",
         you: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='8' r='3.5'/><path d='M4.5 20c1.2-3.1 4-5 7.5-5s6.3 1.9 7.5 5'/></svg>",
         search: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='11' cy='11' r='6'/><path d='m20 20-4.2-4.2'/></svg>",

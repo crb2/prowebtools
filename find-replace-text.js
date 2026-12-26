@@ -12,7 +12,7 @@ function frSetStatus(msg, mode = "loading") {
   frStatus.textContent = msg;
   if (mode === "error") frStatus.style.color = "#ef4444";
   else if (mode === "success") frStatus.style.color = "#22c55e";
-  else frStatus.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+  else frStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 frRunBtn.addEventListener("click", () => {

@@ -14,26 +14,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Local Video Player with Custom Controls | Pro Web Tools</title>
     <meta name="description" content="Play local videos with a custom modern player theme, full controls, and dual audio output routing.">
-    <link rel="icon" type="image/svg+xml" href="favicon-video.svg">
-    <link rel="stylesheet" href="style-win7.css">
-    <style>
-        /* Keep theme toggle aligned with light-mode palette */
-        body:not(.dark-mode) .theme-switch {
-            border-color: #9fc0e2;
-            background: linear-gradient(180deg, var(--nav-pill-1) 0%, var(--nav-pill-2) 100%);
-            box-shadow:
-                inset 0 1px 0 rgba(255, 255, 255, 0.95),
-                inset 0 -1px 0 rgba(116, 158, 205, 0.45),
-                0 2px 8px rgba(40, 89, 149, 0.16);
-        }
-        body:not(.dark-mode) .theme-track {
-            background: #6f95c1;
-            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
-        }
-        body:not(.dark-mode) .theme-thumb {
-            background: linear-gradient(180deg, #ffffff 0%, #e8edf4 100%);
-        }
-    </style>
+    <link rel="icon" type="image/svg+xml" href="favicon-video.svg?v=2">
+    <link rel="stylesheet" href="style-win7.css?v=29">
+    
 </head>
 <body>
     <main class="app">
@@ -41,9 +24,9 @@
             <h1>Local Video Player</h1>
             <div class="tools-group">
                 <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme">
-                    <span class="theme-icon sun" aria-hidden="true">&#9728;</span>
+                    <span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
                     <span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span>
-                    <span class="theme-icon moon" aria-hidden="true">&#127769;</span>
+                    <span class="theme-icon moon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
                 </button>
                 <details class="tools-menu">
                     <summary class="tools-menu-trigger">All Tools</summary>
@@ -65,15 +48,15 @@
 
                 <div class="player-controls">
                     <div class="player-seek-row">
-                        <button id="vpPlayBtn" type="button" class="preview-btn" title="Play/Pause">&#9654;</button>
+                        <button id="vpPlayBtn" type="button" class="preview-btn" title="Play/Pause"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play"><polygon points="6 3 20 12 6 21 6 3"/></svg></button>
                         <input id="vpSeek" class="preview-seek" type="range" min="0" max="100" step="0.01" value="0" aria-label="Seek video">
                         <span id="vpTime" class="preview-time">0:00 / 0:00</span>
                     </div>
 
                     <div class="player-row player-row-main">
                         <div class="player-icon-group player-icon-left">
-                            <button id="vpMuteBtn" type="button" class="preview-btn" title="Mute/Unmute">&#128266;</button>
-                            <button id="vpLoopBtn" type="button" class="preview-btn" title="Loop On/Off">&#128257;</button>
+                            <button id="vpMuteBtn" type="button" class="preview-btn" title="Mute/Unmute"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg></button>
+                            <button id="vpLoopBtn" type="button" class="preview-btn" title="Loop On/Off"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-repeat"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></button>
                         </div>
                         <label class="player-inline player-slider-inline">
                             <span class="slider-label">Volume</span>
@@ -86,7 +69,7 @@
                         <div class="player-icon-group player-icon-right">
                             <button id="vpCaptionToggleBtn" type="button" class="preview-btn caption-toggle-btn" title="Captions Off">CC</button>
                             <button id="vpPipBtn" type="button" class="preview-btn" title="Picture in Picture">PiP</button>
-                            <button id="vpFsBtn" type="button" class="preview-btn" title="Fullscreen">&#9974;</button>
+                            <button id="vpFsBtn" type="button" class="preview-btn" title="Fullscreen"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-maximize"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
                         </div>
                     </div>
 

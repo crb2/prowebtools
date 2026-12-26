@@ -16,8 +16,8 @@
     <meta name="description" content="Discover ProwebTools, a professional platform of free online tools for image, video, PDF, and text workflows built for creators, students, and developers.">
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://prowebtools.in/about-us/">
-    <link rel="icon" type="image/svg+xml" href="../favicon-index.svg">
-    <link rel="stylesheet" href="../style-win7.css">
+    <link rel="icon" type="image/svg+xml" href="../favicon-index.svg?v=2">
+    <link rel="stylesheet" href="../style-win7.css?v=29">
     <style>
         .content {
             position: relative;
@@ -35,9 +35,7 @@
             font-size: clamp(1.42rem, 3.1vw, 2.2rem);
             font-weight: 900;
             letter-spacing: clamp(-1.75px, -0.25vw, -3.5px);
-            text-shadow:
-                0 1px 0 rgba(0, 0, 0, 0.45),
-                0 0 8px rgba(121, 196, 255, 0.2);
+            text-shadow: none !important;
             position: relative;
             overflow: visible;
             border-radius: 0;
@@ -61,22 +59,16 @@
             padding: 0.06em 0.08em 0.1em;
             white-space: nowrap;
             background: linear-gradient(90deg,
-                    #8f73ff 0%,
-                    #4aa0ff 12.5%,
-                    #25d3ff 25%,
-                    #62ffc7 37.5%,
-                    #f7ee62 50%,
-                    #62ffc7 62.5%,
-                    #25d3ff 75%,
-                    #4aa0ff 87.5%,
-                    #8f73ff 100%);
+                    #F1F1F1 0%,
+                    #B3B3B3 50%,
+                    #F1F1F1 100%);
             background-size: 200% 100%;
             -webkit-background-clip: text;
             background-clip: text;
             -webkit-text-fill-color: transparent;
             -webkit-text-stroke: 0 transparent;
-            text-shadow: none;
-            filter: drop-shadow(0 0 1px #000000) drop-shadow(0 1px 0 #000000);
+            text-shadow: none !important;
+            filter: none !important;
             animation: titleFlow 16s linear infinite;
         }
 
@@ -92,7 +84,7 @@
 
         [data-theme="dark"] .title .title-text {
             -webkit-text-stroke: 0 transparent;
-            text-shadow: none;
+            text-shadow: none !important;
             filter: none;
         }
 
@@ -102,17 +94,19 @@
         }
         .legal-shell {
             margin-top: 20px;
-            border: 1px solid rgba(118, 164, 214, 0.85);
+            border: 1px solid #1B1B1B;
             border-radius: 16px;
             padding: 18px;
-            background: linear-gradient(180deg, var(--glass-1) 0%, var(--glass-2) 100%);
+            background: #0F0F0F;
         }
-        .legal-shell p { line-height: 1.6; color: var(--text-soft); }
-        .legal-shell h2 { margin-top: 18px; }
+        .legal-shell p { line-height: 1.6; color: #B3B3B3; }
+        .legal-shell h2 { margin-top: 18px; color: #F1F1F1; }
         .site-footer {
-            margin-top: 22px;
-            border-top: 1px solid rgba(126, 167, 216, 0.75);
-            padding-top: 12px;
+            margin-top: 36px;
+            border: 0;
+            border-top: 1px solid #2A2A2A;
+            padding: 20px clamp(16px, 3.5vw, 48px);
+            background: #181818;
             display: flex;
             justify-content: space-between;
             flex-wrap: wrap;
@@ -121,19 +115,19 @@
         .footer-links { display: flex; gap: 8px; flex-wrap: wrap; }
         .footer-links a {
             text-decoration: none;
-            color: #0e325c;
-            background: linear-gradient(180deg, var(--nav-pill-1) 0%, var(--nav-pill-2) 100%);
-            border: 1px solid #9fc0e2;
+            color: #F1F1F1;
+            background: #0F0F0F;
+            border: 1px solid #1B1B1B;
             border-radius: 999px;
             padding: 8px 12px;
             font-size: 0.84rem;
             font-weight: 700;
         }
-        .footer-note { margin: 0; color: #2e5d8d; font-size: 0.84rem; font-weight: 600; }
-        [data-theme="dark"] .legal-shell { border-color: #45638b; background: linear-gradient(180deg, rgba(24, 40, 65, 0.9) 0%, rgba(16, 28, 46, 0.9) 100%); }
-        [data-theme="dark"] .site-footer { border-top-color: #45638b; }
-        [data-theme="dark"] .footer-links a { color: #d9e8ff; border-color: #4b6994; background: linear-gradient(180deg, #1f3558 0%, #152846 100%); }
-        [data-theme="dark"] .footer-note, [data-theme="dark"] .legal-shell p { color: #b7cff1; }
+        .footer-note { margin: 0; color: #B3B3B3; font-size: 0.84rem; font-weight: 600; }
+        [data-theme="dark"] .legal-shell { border-color: #1B1B1B; background: #0F0F0F; }
+        [data-theme="dark"] .site-footer { border-top-color: #2A2A2A; background: #181818; }
+        [data-theme="dark"] .footer-links a { color: #F1F1F1; border-color: #1B1B1B; background: #0F0F0F; }
+        [data-theme="dark"] .footer-note, [data-theme="dark"] .legal-shell p { color: #B3B3B3; }
         .headline-bar { align-items: flex-end; }
         @media (max-width: 640px) {
             .title {
@@ -156,9 +150,9 @@
             </div>
             <div class="tools-group">
                 <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme">
-                    <span class="theme-icon sun" aria-hidden="true">&#9728;</span>
+                    <span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
                     <span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span>
-                    <span class="theme-icon moon" aria-hidden="true">&#127769;</span>
+                    <span class="theme-icon moon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
                 </button>
                 <details class="tools-menu">
                     <summary class="tools-menu-trigger">All Tools</summary>
@@ -177,15 +171,14 @@
             <p>ProwebTools supports creators, freelancers, agencies, teachers, students, and small businesses that need dependable web tools every day. Our platform is built for real workflows: preparing social media content, optimizing documents, converting formats, cleaning text, and solving small technical tasks that keep projects moving.</p>
             <h2>Quality and Growth</h2>
             <p>We treat quality as an ongoing responsibility. Our team regularly updates existing tools, improves compatibility, and launches new features based on user feedback and evolving search trends. As we grow, we remain committed to transparent communication, practical innovation, and professional standards that help you work smarter online.</p>
-            <h2>Contact and Feedback</h2>
-            <p>We value your feedback because it helps us prioritize improvements that matter. If you have suggestions, feature requests, or partnership inquiries, please reach us through the official feedback channel linked on this website.</p>
+            <h2>Contact</h2>
+            <p>We value your thoughts and suggestions because they help us prioritize improvements that matter. If you have inquiries, feature requests, or partnership proposals, please reach us through the official channels on this website.</p>
         </section>
 
         <footer class="site-footer">
             <div class="footer-links">
                 <a href="../privacy-policy/">Privacy Policy</a>
                 <a href="../terms-and-conditions/">Terms and Conditions</a>
-                <a href="../feedback/">Feedback Form</a>
             </div>
             <p class="footer-note">&copy; <span id="currentYear"></span> ProwebTools. All rights reserved.</p>
         </footer>

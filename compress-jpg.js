@@ -14,7 +14,7 @@ function cjpgStatusSet(msg, mode = "loading") {
   cjpgStatus.textContent = msg;
   if (mode === "error") cjpgStatus.style.color = "#ef4444";
   else if (mode === "success") cjpgStatus.style.color = "#22c55e";
-  else cjpgStatus.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+  else cjpgStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 cjpgQuality.addEventListener("input",()=>{cjpgQualityText.textContent=cjpgQuality.value;});

@@ -19,7 +19,7 @@ function avbStatusSet(msg, mode = "loading") {
   avbStatus.textContent = msg;
   if (mode === "error") avbStatus.style.color = "#ef4444";
   else if (mode === "success") avbStatus.style.color = "#22c55e";
-  else avbStatus.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+  else avbStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 function avbSetGainProgress() {

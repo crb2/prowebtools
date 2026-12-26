@@ -12,7 +12,7 @@ function mergeSetStatus(message, mode = "loading") {
     mergeStatus.textContent = message;
     if (mode === "error") mergeStatus.style.color = "#ef4444";
     else if (mode === "success") mergeStatus.style.color = "#22c55e";
-    else mergeStatus.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+    else mergeStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 function renderMergeList() {

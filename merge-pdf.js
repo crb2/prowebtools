@@ -11,7 +11,7 @@ function mpdfSetStatus(msg, mode = "loading") {
   mpdfStatus.textContent = msg;
   if (mode === "error") mpdfStatus.style.color = "#ef4444";
   else if (mode === "success") mpdfStatus.style.color = "#22c55e";
-  else mpdfStatus.style.color = document.body.classList.contains("dark-mode") ? "#facc15" : "#b8860b";
+  else mpdfStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
 }
 
 function setMpdfFiles(list){

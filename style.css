@@ -1,8 +1,15 @@
+*,
+*::before,
+*::after {
+    box-shadow: none !important;
+    text-shadow: none !important;
+}
+
 body {
     margin: 0;
     font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(180deg, #111827 0%, #0f172a 100%);
-    color: #e5e7eb;
+    background: #000000;
+    color: #F1F1F1;
     min-height: 100vh;
 }
 
@@ -21,9 +28,9 @@ body {
 
 .top-nav a {
     text-decoration: none;
-    color: #e2e8f0;
-    background: #0b1220;
-    border: 1px solid #334155;
+    color: #2A2A2A;
+    background: #2A2A2A;
+    border: 1px solid #2A2A2A;
     border-radius: 999px;
     padding: 8px 12px;
     font-size: 0.9rem;
@@ -31,8 +38,8 @@ body {
 }
 
 .top-nav a.active {
-    background: #0284c7;
-    border-color: #0284c7;
+    background: #2A2A2A;
+    border-color: #2A2A2A;
     color: #ffffff;
 }
 
@@ -44,13 +51,13 @@ h1 {
 
 .subtitle {
     margin-top: 10px;
-    color: #cbd5e1;
+    color: #2A2A2A;
 }
 
 .card {
     margin-top: 22px;
-    background: rgba(15, 23, 42, 0.68);
-    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: #0F0F0F;
+    border: 1px solid #1B1B1B;
     border-radius: 14px;
     padding: 18px;
     backdrop-filter: blur(4px);
@@ -72,45 +79,52 @@ input {
     box-sizing: border-box;
     flex: 1;
     min-width: 0;
-    border: 1px solid #334155;
+    border: 1px solid #1B1B1B;
     border-radius: 10px;
-    background: #020617;
-    color: #f8fafc;
+    background: #000000;
+    color: #F1F1F1;
     font-size: 1rem;
     padding: 12px 14px;
     outline: none;
+    transition: border-color 0.15s ease;
+}
+
+input::placeholder {
+    color: #8A8A8A;
+    opacity: 1;
 }
 
 input:focus {
-    border-color: #38bdf8;
-    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
+    border-color: #3A3A3A !important;
+    box-shadow: none !important;
 }
 
 button {
-    border: 0;
+    border: 1px solid #F1F1F1;
     border-radius: 10px;
     padding: 12px 14px;
     font-size: 0.95rem;
-    font-weight: 600;
+    font-weight: 700;
     cursor: pointer;
-    background: #0284c7;
-    color: #ffffff;
+    background: #F1F1F1;
+    color: #0F0F0F;
+    transition: filter 0.15s ease;
 }
 
 button:hover {
-    background: #0369a1;
+    filter: brightness(1.08);
 }
 
 .status {
     min-height: 1.2em;
     margin: 12px 2px 0;
-    color: #fbbf24;
+    color: #2A2A2A;
 }
 
 .result {
     margin-top: 20px;
-    background: rgba(15, 23, 42, 0.68);
-    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: #0F0F0F;
+    border: 1px solid #1B1B1B;
     border-radius: 14px;
     padding: 18px;
 }
@@ -124,9 +138,9 @@ h2 {
     width: 100%;
     max-width: 100%;
     aspect-ratio: 16 / 9;
-    border: 1px solid #334155;
+    border: 1px solid #2A2A2A;
     border-radius: 10px;
-    background: #0b1220;
+    background: #2A2A2A;
     overflow: hidden;
 }
 
@@ -135,12 +149,12 @@ h2 {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    background: #020617;
+    background: #19191A;
 }
 
 .single-preview-size {
     margin: 10px 0 0;
-    color: #93c5fd;
+    color: #2A2A2A;
 }
 
 .quality-actions {
@@ -152,11 +166,11 @@ h2 {
 
 .download-btn {
     margin-top: 0;
-    background: #16a34a;
+    background: #22C55E;
 }
 
 .download-btn:hover {
-    background: #15803d;
+    background: #22C55E;
 }
 
 .hidden {
@@ -164,10 +178,10 @@ h2 {
 }
 
 select {
-    border: 1px solid #334155;
+    border: 1px solid #2A2A2A;
     border-radius: 10px;
-    background: #020617;
-    color: #f8fafc;
+    background: #19191A;
+    color: #19191A;
     font-size: 1rem;
     padding: 12px 14px;
     outline: none;
@@ -195,9 +209,9 @@ select {
     display: inline-block;
     padding: 8px 10px;
     border-radius: 999px;
-    border: 1px solid #334155;
-    background: #020617;
-    color: #e2e8f0;
+    border: 1px solid #2A2A2A;
+    background: #19191A;
+    color: #2A2A2A;
     font-size: 0.9rem;
 }
 
@@ -209,9 +223,9 @@ select {
 }
 
 .platform-card {
-    border: 1px solid #334155;
+    border: 1px solid #2A2A2A;
     border-radius: 12px;
-    background: #020617;
+    background: #19191A;
     padding: 10px;
 }
 
@@ -227,11 +241,11 @@ select {
 .platform-card h3 {
     margin: 0 0 8px;
     font-size: 0.95rem;
-    color: #cbd5e1;
+    color: #2A2A2A;
 }
 
 .youtube-theme {
-    color: #f9fafb;
+    color: #19191A;
 }
 
 .yt-top {
@@ -251,14 +265,14 @@ select {
     flex: 1;
     height: 26px;
     border-radius: 999px;
-    background: #1f2937;
+    background: #2A2A2A;
 }
 
 .yt-right {
     width: 48px;
     height: 12px;
     border-radius: 999px;
-    background: #334155;
+    background: #2A2A2A;
 }
 
 .yt-chip-row {
@@ -272,7 +286,7 @@ select {
     content: "";
     height: 20px;
     border-radius: 999px;
-    background: #334155;
+    background: #2A2A2A;
     display: block;
 }
 
@@ -285,9 +299,9 @@ select {
 }
 
 .yt-desktop-shell {
-    border: 1px solid #334155;
+    border: 1px solid #2A2A2A;
     border-radius: 10px;
-    background: #0a0a0a;
+    background: #0A0A0A;
     overflow: hidden;
     width: 100%;
     display: grid;
@@ -296,15 +310,15 @@ select {
 
 .yt-desktop-topbar {
     height: 50px;
-    background: #131313;
-    border-bottom: 1px solid #1f2937;
+    background: #0A0A0A;
+    border-bottom: 1px solid #2A2A2A;
     padding: 0 10px;
 }
 
 .yt-desktop-chips {
     height: 40px;
-    background: #101010;
-    border-bottom: 1px solid #1f2937;
+    background: #0A0A0A;
+    border-bottom: 1px solid #2A2A2A;
 }
 
 .yt-desktop-content {
@@ -313,8 +327,8 @@ select {
 }
 
 .yt-sidebar {
-    border-right: 1px solid #1f2937;
-    background: #101010;
+    border-right: 1px solid #2A2A2A;
+    background: #0A0A0A;
 }
 
 .yt-desktop-feed {
@@ -335,7 +349,7 @@ select {
     width: 100%;
     aspect-ratio: 16 / 9;
     border-radius: 8px;
-    background: #1e293b;
+    background: #2A2A2A;
     overflow: hidden;
     position: relative;
 }
@@ -365,7 +379,7 @@ select {
 .yt-sub {
     margin: 0;
     font-size: 0.66rem;
-    color: #9ca3af;
+    color: #9A9A9A;
 }
 
 .yt-duration {
@@ -375,28 +389,28 @@ select {
     padding: 2px 5px;
     border-radius: 4px;
     background: rgba(0, 0, 0, 0.8);
-    color: #f9fafb;
+    color: #F1F1F1;
     font-size: 0.62rem;
 }
 
 .yt-mobile-shell {
-    border: 1px solid #334155;
+    border: 1px solid #2A2A2A;
     border-radius: 18px;
-    background: #0a0a0a;
+    background: #0A0A0A;
     overflow: hidden;
 }
 
 .yt-mobile-topbar {
     height: 44px;
-    background: #131313;
-    border-bottom: 1px solid #1f2937;
+    background: #0A0A0A;
+    border-bottom: 1px solid #2A2A2A;
     padding: 0 10px;
 }
 
 .yt-mobile-chips {
     height: 36px;
-    background: #101010;
-    border-bottom: 1px solid #1f2937;
+    background: #0A0A0A;
+    border-bottom: 1px solid #2A2A2A;
 }
 
 .yt-mobile-feed {
@@ -411,7 +425,7 @@ select {
     width: 100%;
     aspect-ratio: 16 / 9;
     border-radius: 8px;
-    background: #1e293b;
+    background: #2A2A2A;
     overflow: hidden;
     position: relative;
 }
@@ -436,7 +450,7 @@ select {
 }
 
 .yt-shorts-strip::-webkit-scrollbar-thumb {
-    background: #374151;
+    background: #2A2A2A;
     border-radius: 999px;
 }
 
@@ -456,7 +470,7 @@ select {
 .yt-short-caption {
     margin: 4px 0 0;
     font-size: 0.66rem;
-    color: #d1d5db;
+    color: #2A2A2A;
 }
 
 @media (max-width: 640px) {

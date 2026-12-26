@@ -1,11 +1,7 @@
-﻿const TOOL_LINKS = [
+const TOOL_LINKS = [
     {
         "label":  "Home",
         "file":  "index.html"
-    },
-    {
-        "label":  "YouTube Thumbnail Downloader",
-        "file":  "single-downloader.html"
     },
     {
         "label":  "YouTube Tags Finder",
@@ -40,6 +36,10 @@
         "file":  "audio-volume-booster.html"
     },
     {
+        "label":  "Audio Bass Booster",
+        "file":  "audio-bass-booster.html"
+    },
+    {
         "label":  "Video Trimmer",
         "file":  "video-trimmer.html"
     },
@@ -70,10 +70,6 @@
     {
         "label":  "Merge PDF",
         "file":  "merge-pdf.html"
-    },
-    {
-        "label":  "Facebook Video Downloader",
-        "file":  "facebook-video-downloader.html"
     },
     {
         "label":  "Image Resizer",
@@ -116,10 +112,6 @@
         "file":  "birthdate-calculator.html"
     },
     {
-        "label":  "Spotify Downloader",
-        "file":  "spotify-downloader.html"
-    },
-    {
         "label":  "JSON Formatter",
         "file":  "json-formatter-validator.html"
     },
@@ -141,47 +133,49 @@
     }
 ];
 
-const TOOL_FOOTER_GROUPS = [
+const TOOL_DRAWER_GROUPS = [
     {
-        key: "downloaders",
-        title: "Downloaders",
-        test: (label) => /(downloader|youtube|facebook|spotify)/i.test(label)
+        key: "creator-tools",
+        title: "Creator Tools",
+        icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sparkles"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/></svg>',
+        test: (label) => /(youtube)/i.test(label)
     },
     {
         key: "video-audio",
         title: "Video and Audio",
+        icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-film"><rect width="20" height="20" x="2" y="2" rx="2.18" ry="2.18"/><line x1="7" x2="7" y1="2" y2="22"/><line x1="17" x2="17" y1="2" y2="22"/><line x1="2" x2="22" y1="12" y2="12"/><line x1="2" x2="7" y1="7" y2="7"/><line x1="2" x2="7" y1="17" y2="17"/><line x1="17" x2="22" y1="17" y2="17"/><line x1="17" x2="22" y1="7" y2="7"/></svg>',
         test: (label) => /(video|audio|player|trimmer|merger|speed changer)/i.test(label)
     },
     {
         key: "image-design",
         title: "Image and Design",
-        test: (label) => /(image|thumbnail|favicon|avif|ico|background|corners|preview)/i.test(label)
+        icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-image"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>',
+        test: (label) => /(image|thumbnail|favicon|avif|ico|background|corners|preview|compress (png|jpg)|png|jpg)/i.test(label)
     },
     {
         key: "pdf-docs",
         title: "PDF and Documents",
+        icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-text"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>',
         test: (label) => /(pdf)/i.test(label)
     },
     {
         key: "text-dev",
         title: "Text and Developer",
+        icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-code-2"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>',
         test: (label) => /(json|regex|base64|case|find and replace|tags finder)/i.test(label)
     },
     {
         key: "utility",
         title: "Utility and Calculators",
+        icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wrench"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
         test: (label) => /(calculator|ip|internet speed test|uuid|password)/i.test(label)
-    },
-    {
-        key: "more",
-        title: "More Tools",
-        test: () => true
     }
 ];
 
+const TOOL_FOOTER_GROUPS = TOOL_DRAWER_GROUPS;
+
 const LANGUAGE_STORAGE_KEY = "pwt-language";
 const TOOL_ROUTE_OVERRIDES = Object.freeze({
-    "single-downloader.html": "youtube-thumbnail-downloader",
     "bulk.html": "youtube-tags-finder",
     "preview.html": "youtube-thumbnail-device-preview",
     "convert.html": "video-to-audio-converter",
@@ -194,7 +188,6 @@ const TOOL_ROUTE_OVERRIDES = Object.freeze({
     "ip.html": "what-is-my-ip-address"
 });
 const LEGACY_ROUTE_ALIASES = Object.freeze({
-    "single-downloader": "youtube-thumbnail-downloader",
     "bulk": "youtube-tags-finder",
     "preview": "youtube-thumbnail-device-preview",
     "convert": "video-to-audio-converter",
@@ -204,7 +197,8 @@ const LEGACY_ROUTE_ALIASES = Object.freeze({
     "compress-image-2mb": "compress-image-to-2mb",
     "image-to-ico": "image-to-ico-converter",
     "speed": "internet-speed-test",
-    "ip": "what-is-my-ip-address"
+    "ip": "what-is-my-ip-address",
+    "bass-booster": "audio-bass-booster"
 });
 const TRANSLATION_CACHE_KEY = "pwt-translation-cache-v2";
 const DEFAULT_LANGUAGE = "en";
@@ -297,7 +291,7 @@ function getEnglishLanguageName(code) {
 }
 
 function getFlagFromRegion(region) {
-    if (!region || !/^[A-Z]{2}$/.test(region)) return "🌐";
+    if (!region || !/^[A-Z]{2}$/.test(region)) return "";
     const base = 127397;
     return String.fromCodePoint(...region.split("").map((char) => base + char.charCodeAt(0)));
 }
@@ -364,9 +358,9 @@ function getFlagTwemojiUrl(region) {
 function getEsperantoFlagDataUrl() {
     const svg = `
 <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>
-  <rect width='64' height='64' rx='10' fill='#1fa64a'/>
+  <rect width='64' height='64' rx='10' fill='#22C55E'/>
   <rect x='0' y='0' width='28' height='28' rx='4' fill='#ffffff'/>
-  <polygon points='14,6 16.8,11.8 23.2,12.5 18.6,17 19.8,23.4 14,20.4 8.2,23.4 9.4,17 4.8,12.5 11.2,11.8' fill='#1fa64a'/>
+  <polygon points='14,6 16.8,11.8 23.2,12.5 18.6,17 19.8,23.4 14,20.4 8.2,23.4 9.4,17 4.8,12.5 11.2,11.8' fill='#22C55E'/>
 </svg>`;
     return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
@@ -377,7 +371,7 @@ function getFlagAssetForLanguage(code) {
     if (normalized === "eo") {
         return {
             url: getEsperantoFlagDataUrl(),
-            emoji: "🟩",
+            emoji: "",
             region: "EO"
         };
     }
@@ -391,11 +385,11 @@ function getFlagAssetForLanguage(code) {
 function bindFlagMedia(imgEl, emojiEl, code) {
     const asset = getFlagAssetForLanguage(code);
     const url = asset.url;
-    const emoji = asset.emoji || getFlagEmojiForLanguage(code);
-    if (emojiEl) emojiEl.textContent = emoji;
+    const globeSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>';
+    if (emojiEl) emojiEl.innerHTML = globeSvg;
     if (!imgEl || !url) {
         if (imgEl) imgEl.style.display = "none";
-        if (emojiEl) emojiEl.style.display = "inline";
+        if (emojiEl) emojiEl.style.display = "inline-flex";
         return;
     }
     imgEl.src = url;
@@ -404,7 +398,7 @@ function bindFlagMedia(imgEl, emojiEl, code) {
     imgEl.referrerPolicy = "no-referrer";
     imgEl.onerror = () => {
         imgEl.style.display = "none";
-        if (emojiEl) emojiEl.style.display = "inline";
+        if (emojiEl) emojiEl.style.display = "inline-flex";
     };
     imgEl.onload = () => {
         imgEl.style.display = "inline-block";
@@ -430,8 +424,11 @@ function getSupportedLanguages() {
 
 function formatLanguageLabel(code) {
     const nativeName = getLanguageName(code);
-    const englishName = getEnglishLanguageName(code).toUpperCase().replace(/[^A-Z\s-]/g, "").trim() || code.toUpperCase();
-    return `${nativeName} (${englishName})`;
+    const englishName = getEnglishLanguageName(code).trim();
+    if (code === DEFAULT_LANGUAGE || nativeName.toLowerCase() === englishName.toLowerCase()) {
+        return nativeName;
+    }
+    return `${nativeName} (${englishName.toUpperCase().replace(/[^A-Z\s-]/g, "")})`;
 }
 
 function updateLanguageMenuUI(activeCode) {
@@ -460,9 +457,9 @@ function setSavedLanguage(lang) {
 }
 
 function ensureLanguageSelector() {
+    if (document.querySelector(".language-wrap")) return;
     const headerTools = document.querySelector(".headline-bar .tools-group");
     if (!headerTools) return;
-    if (headerTools.querySelector(".language-wrap")) return;
     const inlineToolsRow = headerTools.querySelector(".tvp-tools-row");
     const selectorHost = inlineToolsRow || headerTools;
 
@@ -929,7 +926,11 @@ function buildBrandLink() {
 
     header.classList.add("headline-with-brand");
     const h1 = header.querySelector("h1");
-    if (h1) h1.classList.add("site-tool-title");
+    if (h1) {
+        h1.classList.add("site-tool-title");
+    } else {
+        header.classList.add("headline-brand-only");
+    }
 
     const baseUrl = getToolBaseUrl();
     const homeHref = getToolHref("index.html", baseUrl);
@@ -1003,7 +1004,7 @@ const FAQ_SHORTCUTS_BY_TOOL = {
 
 function getFaqToolType(title) {
     const lower = title.toLowerCase();
-    if (/(video|audio|player|trimmer|merger|downloader|spotify)/.test(lower)) return "video";
+    if (/(video|audio|player|trimmer|merger)/.test(lower)) return "video";
     if (/(image|thumbnail|favicon|avif|png|jpg|jpeg|ico|background|corners|resizer|preview)/.test(lower)) return "image";
     if (/(pdf)/.test(lower)) return "pdf";
     if (/(json|regex|base64|case|find and replace|uuid|password)/.test(lower)) return "text";
@@ -1081,124 +1082,102 @@ function buildGlobalFaq() {
     const shortcutsBlock = renderFaqShortcutBlock(current);
     const existingFaq = appRoot.querySelector(".faq-section");
     const faq = existingFaq || document.createElement("section");
-    faq.className = "faq-section";
+    faq.className = "faq-section faq-section--collapsible";
+
+    const storageKey = `pwt-faq-state:${current || window.location.pathname || "global"}`;
+    let savedState = { sectionOpen: false, items: {} };
+    try {
+        const raw = localStorage.getItem(storageKey);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+                savedState = {
+                    sectionOpen: Boolean(parsed.sectionOpen),
+                    items: parsed.items && typeof parsed.items === "object" ? parsed.items : {}
+                };
+            }
+        }
+    } catch (_) {}
+
+    function persistFaqState() {
+        try {
+            localStorage.setItem(storageKey, JSON.stringify(savedState));
+        } catch (_) {}
+    }
+
+    const chevronSvg = '<svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 
     faq.innerHTML = `
-        <h2>FAQ</h2>
-        <div class="faq-list">
-            <details class="faq-item" open>
-                <summary>How to use ${title} online for free?</summary>
-                <p>Open the tool, add your input file or text, choose output settings, then process and download the result.</p>
-                <p>Quick tip: test with a small sample first, then run your full file for faster troubleshooting.</p>
-            </details>
-            <details class="faq-item">
-                <summary>What are the best settings for ${title}?</summary>
-                <p>${getFaqBestSettingText(toolType)}</p>
-            </details>
-            <details class="faq-item">
-                <summary>Is ${title} safe to use? Are files uploaded?</summary>
-                <p>Most tasks run in your browser. If any network step is required, the page flow indicates it clearly.</p>
-            </details>
-            <details class="faq-item">
-                <summary>Why is ${title} not working or stuck?</summary>
-                <p>Try a smaller input, switch output format, refresh the page, then retry. For large files, keep enough free memory and close heavy tabs.</p>
-            </details>
-            <details class="faq-item">
-                <summary>Can I use ${title} on mobile?</summary>
-                <p>Yes. The tool works on modern mobile browsers, but desktop usually performs better for large files and long processing jobs.</p>
-            </details>
-            <details class="faq-item">
-                <summary>Pro tips to get better results with ${title}</summary>
-                <ul>
-                    <li>${tips[0]}</li>
-                    <li>${tips[1]}</li>
-                    <li>${tips[2]}</li>
-                </ul>
-            </details>
-            ${shortcutsBlock}
-        </div>
+        <details class="faq-accordion"${savedState.sectionOpen ? " open" : ""}>
+            <summary class="faq-accordion-summary">
+                <span>FAQ</span>
+                ${chevronSvg}
+            </summary>
+            <div class="faq-list">
+                <details class="faq-item">
+                    <summary><span>How to use ${title} online for free?</span>${chevronSvg}</summary>
+                    <p>Open the tool, add your input file or text, choose output settings, then process and download the result.</p>
+                    <p>Quick tip: test with a small sample first, then run your full file for faster troubleshooting.</p>
+                </details>
+                <details class="faq-item">
+                    <summary><span>What are the best settings for ${title}?</span>${chevronSvg}</summary>
+                    <p>${getFaqBestSettingText(toolType)}</p>
+                </details>
+                <details class="faq-item">
+                    <summary><span>Is ${title} safe to use? Are files uploaded?</span>${chevronSvg}</summary>
+                    <p>Most tasks run in your browser. If any network step is required, the page flow indicates it clearly.</p>
+                </details>
+                <details class="faq-item">
+                    <summary><span>Why is ${title} not working or stuck?</span>${chevronSvg}</summary>
+                    <p>Try a smaller input, switch output format, refresh the page, then retry. For large files, keep enough free memory and close heavy tabs.</p>
+                </details>
+                <details class="faq-item">
+                    <summary><span>Can I use ${title} on mobile?</span>${chevronSvg}</summary>
+                    <p>Yes. The tool works on modern mobile browsers, but desktop usually performs better for large files and long processing jobs.</p>
+                </details>
+                <details class="faq-item">
+                    <summary><span>Pro tips to get better results with ${title}</span>${chevronSvg}</summary>
+                    <ul>
+                        <li>${tips[0]}</li>
+                        <li>${tips[1]}</li>
+                        <li>${tips[2]}</li>
+                    </ul>
+                </details>
+                ${shortcutsBlock.replace("</summary>", `${chevronSvg}</summary>`)}
+            </div>
+        </details>
     `;
+
+    // Wire outer FAQ dropdown persistence
+    const accordion = faq.querySelector(".faq-accordion");
+    if (accordion) {
+        accordion.addEventListener("toggle", () => {
+            savedState.sectionOpen = accordion.open;
+            persistFaqState();
+        });
+    }
+
+    // Wire each FAQ item closed by default + restore & persist user selection
+    const items = faq.querySelectorAll(".faq-item");
+    items.forEach((item, idx) => {
+        const key = String(idx);
+        item.open = Boolean(savedState.items[key]);
+        item.addEventListener("toggle", () => {
+            if (item.open) {
+                savedState.items[key] = true;
+            } else {
+                delete savedState.items[key];
+            }
+            persistFaqState();
+        });
+    });
 
     if (!existingFaq) appRoot.appendChild(faq);
 }
 
 function buildToolsFooter() {
-    if (document.body?.hasAttribute("data-skip-tools-footer")) return;
-    if (document.querySelector(".tools-footer-nav")) return;
-
-    const current = getCurrentToolFile();
-    if (current === "index.html") return;
-
-    const appRoot = document.querySelector("main.app") || document.querySelector("main");
-    if (!appRoot) return;
-
-    const baseUrl = getToolBaseUrl();
-    const footer = document.createElement("details");
-    footer.className = "tools-footer-nav";
-    footer.open = true;
-
-    const trigger = document.createElement("summary");
-    trigger.className = "tools-footer-trigger";
-    trigger.textContent = "All Tools";
-    footer.appendChild(trigger);
-
-    const content = document.createElement("div");
-    content.className = "tools-footer-content";
-
-    const grid = document.createElement("div");
-    grid.className = "tools-footer-groups";
-
-    const tools = TOOL_LINKS.filter((tool) => tool.file.toLowerCase() !== "index.html")
-        .slice()
-        .sort((a, b) => a.label.localeCompare(b.label));
-
-    const groupedTools = new Map(TOOL_FOOTER_GROUPS.map((group) => [group.key, []]));
-    tools.forEach((tool) => {
-        const group = TOOL_FOOTER_GROUPS.find((entry) => entry.test(tool.label)) || TOOL_FOOTER_GROUPS[TOOL_FOOTER_GROUPS.length - 1];
-        groupedTools.get(group.key).push(tool);
-    });
-
-    TOOL_FOOTER_GROUPS.forEach((group) => {
-        const matches = groupedTools.get(group.key) || [];
-        if (!matches.length) return;
-
-        const section = document.createElement("section");
-        section.className = "tools-footer-group";
-
-        const heading = document.createElement("h3");
-        heading.textContent = group.title;
-        section.appendChild(heading);
-
-        const linksWrap = document.createElement("div");
-        linksWrap.className = "tools-footer-links";
-
-        matches.forEach((tool) => {
-            const link = document.createElement("a");
-            link.href = getToolHref(tool.file, baseUrl);
-            link.textContent = tool.label;
-            if (tool.file.toLowerCase() === current) {
-                link.classList.add("active");
-            }
-            linksWrap.appendChild(link);
-        });
-
-        section.appendChild(linksWrap);
-        grid.appendChild(section);
-    });
-
-    const legal = document.createElement("div");
-    legal.className = "tools-footer-legal tools-footer-legal-global";
-    legal.innerHTML = `
-        <a href="${new URL("./about-us/", baseUrl).href}">About Us</a>
-        <a href="${new URL("./privacy-policy/", baseUrl).href}">Privacy Policy</a>
-        <a href="${new URL("./terms-and-conditions/", baseUrl).href}">Terms and Conditions</a>
-        <a href="${new URL("./feedback/", baseUrl).href}">Feedback Form</a>
-    `;
-
-    content.appendChild(grid);
-    footer.appendChild(content);
-    appRoot.appendChild(footer);
-    appRoot.appendChild(legal);
+    // Remove any existing tool footer elements since legal links and copyright live in the side menu drawer
+    document.querySelectorAll(".tools-footer-nav, .tools-footer-legal-global").forEach((el) => el.remove());
 }
 function getToolBaseUrl() {
     try {
@@ -1219,6 +1198,9 @@ function getToolBaseUrl() {
 
 function getToolHref(file, baseUrl) {
     const normalized = (file || "").toLowerCase();
+    if (window.location.protocol === "file:") {
+        return new URL("./" + (normalized || "index.html"), baseUrl).href;
+    }
     if (normalized === "index.html") {
         return new URL("./", baseUrl).href;
     }
@@ -1250,6 +1232,7 @@ function resolveToolFileFromSlug(slug) {
 }
 
 function normalizeCleanUrl() {
+    if (window.location.protocol === "file:") return;
     const { pathname, search, hash } = window.location;
     let cleanPath = pathname;
 
@@ -1271,7 +1254,9 @@ function normalizeCleanUrl() {
     }
 
     if (cleanPath !== pathname) {
-        history.replaceState({}, "", `${cleanPath}${search}${hash}`);
+        try {
+            history.replaceState({}, "", `${cleanPath}${search}${hash}`);
+        } catch (_) {}
     }
 }
 
@@ -1341,32 +1326,1374 @@ function getCurrentToolFile() {
     return "index.html";
 }
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => {
-        normalizeCleanUrl();
-        preventClicksAfterTextSelection();
-        removeHeaderToolsMenu();
-        buildBrandLink();
-        ensureLanguageSelector();
-        buildToolsMenu();
-        buildGlobalFaq();
-        buildToolsFooter();
-        collectTranslatableNodes(document.body);
-        scheduleLanguageApply();
-        observeTranslations();
+function initHeaderScrollBehavior() {
+    const header = document.querySelector(".headline-bar");
+    if (!header) return;
+
+    let lastScrollY = window.pageYOffset || document.documentElement.scrollTop;
+    let isTicking = false;
+    const scrollThreshold = 8;
+
+    window.addEventListener("scroll", () => {
+        if (!isTicking) {
+            window.requestAnimationFrame(() => {
+                const currentScrollY = Math.max(0, window.pageYOffset || document.documentElement.scrollTop);
+                const diff = currentScrollY - lastScrollY;
+
+                if (currentScrollY > 30) {
+                    header.classList.add("header--scrolled");
+                } else {
+                    header.classList.remove("header--scrolled");
+                }
+
+                if (Math.abs(diff) > scrollThreshold) {
+                    if (diff > 0 && currentScrollY > 60) {
+                        header.classList.add("header--hidden");
+                    } else if (diff < 0) {
+                        header.classList.remove("header--hidden");
+                    }
+                    lastScrollY = currentScrollY;
+                }
+
+                isTicking = false;
+            });
+            isTicking = true;
+        }
+    }, { passive: true });
+}
+
+function initFloatingScrollButton() {
+    if (document.querySelector(".floating-scroll-btn")) return;
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "floating-scroll-btn hidden";
+    btn.setAttribute("aria-label", "Scroll page");
+    btn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>';
+
+    document.body.appendChild(btn);
+
+    function updateBtn() {
+        const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (maxScroll < 150) {
+            btn.classList.add("hidden");
+            return;
+        }
+        btn.classList.remove("hidden");
+        if (scrollY > maxScroll / 2) {
+            btn.classList.add("pointing-up");
+            btn.setAttribute("aria-label", "Scroll to top");
+        } else {
+            btn.classList.remove("pointing-up");
+            btn.setAttribute("aria-label", "Scroll to bottom");
+        }
+    }
+
+    btn.addEventListener("click", () => {
+        const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (scrollY > maxScroll / 2) {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        } else {
+            window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "smooth" });
+        }
     });
-} else {
+
+    window.addEventListener("scroll", updateBtn, { passive: true });
+    window.addEventListener("resize", updateBtn, { passive: true });
+    updateBtn();
+}
+
+function initNavDrawer() {
+    if (document.querySelector(".nav-drawer")) return;
+
+    const headlineBar = document.querySelector(".headline-bar");
+    if (!headlineBar) return;
+
+    let headerTools = headlineBar.querySelector(".tools-group");
+    if (!headerTools) {
+        headerTools = document.createElement("div");
+        headerTools.className = "tools-group";
+        headlineBar.appendChild(headerTools);
+    }
+
+    // Ensure language selector is constructed
+    ensureLanguageSelector();
+
+    // Create 3-line hamburger trigger button with Lucide SVG icon
+    const triggerBtn = document.createElement("button");
+    triggerBtn.type = "button";
+    triggerBtn.className = "nav-drawer-trigger";
+    triggerBtn.setAttribute("aria-label", "Open menu");
+    triggerBtn.setAttribute("aria-expanded", "false");
+    triggerBtn.setAttribute("title", "Menu");
+    triggerBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg>';
+
+    // Create Overlay
+    const overlay = document.createElement("div");
+    overlay.className = "nav-drawer-overlay";
+    overlay.setAttribute("aria-hidden", "true");
+
+    // Create Drawer Panel
+    const drawer = document.createElement("aside");
+    drawer.className = "nav-drawer";
+    drawer.setAttribute("aria-label", "Site navigation and settings");
+    drawer.setAttribute("aria-hidden", "true");
+
+    // Drawer Header
+    const drawerHeader = document.createElement("div");
+    drawerHeader.className = "nav-drawer-header";
+
+    const drawerTitle = document.createElement("span");
+    drawerTitle.className = "nav-drawer-title";
+    drawerTitle.textContent = "Menu";
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.className = "nav-drawer-close";
+    closeBtn.setAttribute("aria-label", "Close menu");
+    closeBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+
+    drawerHeader.appendChild(drawerTitle);
+    drawerHeader.appendChild(closeBtn);
+    drawer.appendChild(drawerHeader);
+
+    // Drawer Body
+    const drawerBody = document.createElement("div");
+    drawerBody.className = "nav-drawer-body";
+
+    // Section 1: Settings (Appearance & Language)
+    const settingsSection = document.createElement("div");
+    settingsSection.className = "nav-drawer-section";
+
+    const settingsTitle = document.createElement("div");
+    settingsTitle.className = "nav-drawer-section-title";
+    settingsTitle.textContent = "Preferences";
+    settingsSection.appendChild(settingsTitle);
+
+    // Theme Item
+    const themeItem = document.createElement("div");
+    themeItem.className = "nav-drawer-item";
+
+    const themeLabel = document.createElement("span");
+    themeLabel.className = "nav-drawer-item-label";
+    themeLabel.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun-moon" style="vertical-align:middle;margin-right:7px;"><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/><path d="M12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z"/></svg>Appearance';
+
+    const themeSlot = document.createElement("div");
+    themeSlot.className = "nav-drawer-theme-slot";
+
+    themeItem.appendChild(themeLabel);
+    themeItem.appendChild(themeSlot);
+    settingsSection.appendChild(themeItem);
+
+    // Language Item
+    const langItem = document.createElement("div");
+    langItem.className = "nav-drawer-item nav-drawer-item--stack";
+
+    const langLabel = document.createElement("span");
+    langLabel.className = "nav-drawer-item-label";
+    langLabel.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" style="vertical-align:middle;margin-right:7px;"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>Language';
+
+    const langSlot = document.createElement("div");
+    langSlot.className = "nav-drawer-lang-slot";
+
+    langItem.appendChild(langLabel);
+    langItem.appendChild(langSlot);
+    settingsSection.appendChild(langItem);
+
+    drawerBody.appendChild(settingsSection);
+
+    // Section 2: All Tools Navigation (Organized by Categories)
+    const toolsSection = document.createElement("div");
+    toolsSection.className = "nav-drawer-section nav-drawer-section--tools";
+
+    const toolsTitle = document.createElement("div");
+    toolsTitle.className = "nav-drawer-section-title";
+    toolsTitle.textContent = "All Tools";
+    toolsSection.appendChild(toolsTitle);
+
+    const currentTool = getCurrentToolFile();
+    const baseUrl = getToolBaseUrl();
+
+    // Quick Home Link
+    const homeLink = document.createElement("a");
+    homeLink.className = "nav-drawer-home-link";
+    if (currentTool === "index.html") {
+        homeLink.classList.add("active");
+    }
+    homeLink.href = getToolHref("index.html", baseUrl);
+    homeLink.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-home" style="vertical-align:middle;margin-right:8px;"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg><span>Home / All Tools</span>`;
+    homeLink.addEventListener("click", () => closeDrawer());
+    toolsSection.appendChild(homeLink);
+
+    // Group non-home tools
+    const nonHomeTools = TOOL_LINKS.filter((tool) => tool.file.toLowerCase() !== "index.html");
+    const groupedTools = new Map(TOOL_DRAWER_GROUPS.map((group) => [group.key, []]));
+
+    nonHomeTools.forEach((tool) => {
+        const found = TOOL_DRAWER_GROUPS.find((group) => group.test(tool.label)) || TOOL_DRAWER_GROUPS[TOOL_DRAWER_GROUPS.length - 1];
+        groupedTools.get(found.key).push(tool);
+    });
+
+    TOOL_DRAWER_GROUPS.forEach((group) => {
+        const list = (groupedTools.get(group.key) || []).slice().sort((a, b) => a.label.localeCompare(b.label));
+        if (!list.length) return;
+
+        const catBlock = document.createElement("div");
+        catBlock.className = "nav-drawer-category";
+
+        const catHead = document.createElement("div");
+        catHead.className = "nav-drawer-category-head";
+
+        const iconSpan = document.createElement("span");
+        iconSpan.className = "nav-drawer-category-icon";
+        iconSpan.innerHTML = group.icon;
+
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "nav-drawer-category-title";
+        titleSpan.textContent = group.title;
+
+        catHead.appendChild(iconSpan);
+        catHead.appendChild(titleSpan);
+        catBlock.appendChild(catHead);
+
+        const linksWrap = document.createElement("div");
+        linksWrap.className = "nav-drawer-category-links";
+
+        list.forEach((tool) => {
+            const link = document.createElement("a");
+            link.className = "nav-drawer-tool-link";
+            link.href = getToolHref(tool.file, baseUrl);
+            link.textContent = tool.label;
+            if (tool.file.toLowerCase() === currentTool) {
+                link.classList.add("active");
+            }
+            link.addEventListener("click", () => {
+                closeDrawer();
+            });
+            linksWrap.appendChild(link);
+        });
+
+        catBlock.appendChild(linksWrap);
+        toolsSection.appendChild(catBlock);
+    });
+
+    drawerBody.appendChild(toolsSection);
+
+    // Section 3: Legal & Feedback at bottom of drawer
+    const legalSection = document.createElement("div");
+    legalSection.className = "nav-drawer-section nav-drawer-section--legal";
+    const drawerYear = new Date().getFullYear();
+    legalSection.innerHTML = `
+        <div class="nav-drawer-legal-links">
+            <a href="${new URL("./about-us/", baseUrl).href}">About Us</a>
+            <a href="${new URL("./privacy-policy/", baseUrl).href}">Privacy Policy</a>
+            <a href="${new URL("./terms-and-conditions/", baseUrl).href}">Terms and Conditions</a>
+        </div>
+        <p class="footer-note" style="margin-top:10px;font-size:0.78rem;">&copy; ${drawerYear} ProwebTools. All rights reserved.</p>
+    `;
+    legalSection.querySelectorAll("a").forEach((a) => {
+        a.addEventListener("click", () => closeDrawer());
+    });
+    drawerBody.appendChild(legalSection);
+
+    drawer.appendChild(drawerBody);
+    document.body.appendChild(overlay);
+    document.body.appendChild(drawer);
+
+    // Relocate the theme switch and language selector inside the drawer
+    let existingThemeSwitch = headerTools.querySelector(".theme-switch") || document.querySelector(".headline-bar .theme-switch") || document.querySelector(".theme-switch");
+    if (!existingThemeSwitch) {
+        existingThemeSwitch = document.createElement("button");
+        existingThemeSwitch.type = "button";
+        existingThemeSwitch.className = "theme-switch";
+        existingThemeSwitch.setAttribute("data-theme-toggle", "");
+        existingThemeSwitch.setAttribute("aria-label", "Toggle theme");
+        existingThemeSwitch.innerHTML = `
+            <span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
+            <span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span>
+            <span class="theme-icon moon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+        `;
+    }
+    themeSlot.appendChild(existingThemeSwitch);
+
+    const existingLangWrap = headerTools.querySelector(".language-wrap") || document.querySelector(".language-wrap");
+    if (existingLangWrap) {
+        langSlot.appendChild(existingLangWrap);
+    }
+
+    // Now place the 3-line hamburger trigger button into headerTools
+    headerTools.appendChild(triggerBtn);
+
+    function openDrawer() {
+        drawer.classList.add("is-open");
+        overlay.classList.add("is-open");
+        triggerBtn.setAttribute("aria-expanded", "true");
+        drawer.setAttribute("aria-hidden", "false");
+        overlay.setAttribute("aria-hidden", "false");
+        document.body.style.overflow = "hidden";
+    }
+
+    function closeDrawer() {
+        drawer.classList.remove("is-open");
+        overlay.classList.remove("is-open");
+        triggerBtn.setAttribute("aria-expanded", "false");
+        drawer.setAttribute("aria-hidden", "true");
+        overlay.setAttribute("aria-hidden", "true");
+        document.body.style.overflow = "";
+    }
+
+    triggerBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (drawer.classList.contains("is-open")) {
+            closeDrawer();
+        } else {
+            openDrawer();
+        }
+    });
+
+    closeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeDrawer();
+    });
+
+    overlay.addEventListener("click", () => {
+        closeDrawer();
+    });
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && drawer.classList.contains("is-open")) {
+            closeDrawer();
+        }
+    });
+}
+
+function upgradeThemeSwitchIcons() {
+    const sunSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>';
+    const moonSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+    document.querySelectorAll(".theme-switch .theme-icon.sun").forEach((el) => {
+        el.innerHTML = sunSvg;
+    });
+    document.querySelectorAll(".theme-switch .theme-icon.moon").forEach((el) => {
+        el.innerHTML = moonSvg;
+    });
+}
+
+function initModernSelects() {
+    const CHEVRON_SVG = '<svg class="pwt-select-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    const CHECK_SVG = '<svg class="pwt-select-check" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+
+    let openInstance = null;
+
+    function closeOpenMenu(returnFocus = false) {
+        if (!openInstance) return;
+        const { trigger, menu } = openInstance;
+        menu.classList.remove("is-open", "is-flip-up");
+        menu.setAttribute("aria-hidden", "true");
+        trigger.classList.remove("is-open");
+        trigger.setAttribute("aria-expanded", "false");
+        if (returnFocus) trigger.focus();
+        openInstance = null;
+    }
+
+    function positionMenu(trigger, menu) {
+        const rect = trigger.getBoundingClientRect();
+        const viewportH = window.innerHeight || document.documentElement.clientHeight;
+        const viewportW = window.innerWidth || document.documentElement.clientWidth;
+        const gap = 6;
+        const menuWidth = Math.max(rect.width, 160);
+
+        menu.style.minWidth = `${Math.round(menuWidth)}px`;
+        menu.style.maxWidth = `${Math.min(340, viewportW - 16)}px`;
+
+        // Measure desired height while hidden in layout flow
+        menu.style.maxHeight = "280px";
+        const menuH = Math.min(280, menu.scrollHeight || 160);
+        const spaceBelow = viewportH - rect.bottom - gap - 8;
+        const spaceAbove = rect.top - gap - 8;
+
+        const flipUp = spaceBelow < Math.min(menuH, 160) && spaceAbove > spaceBelow;
+        menu.classList.toggle("is-flip-up", flipUp);
+
+        let left = rect.left;
+        const actualWidth = Math.min(Math.max(menuWidth, menu.offsetWidth || menuWidth), viewportW - 16);
+        if (left + actualWidth > viewportW - 8) {
+            left = Math.max(8, viewportW - actualWidth - 8);
+        }
+        menu.style.left = `${Math.round(left)}px`;
+
+        if (flipUp) {
+            const avail = Math.max(100, Math.min(280, spaceAbove));
+            menu.style.maxHeight = `${avail}px`;
+            menu.style.top = "auto";
+            menu.style.bottom = `${Math.round(viewportH - rect.top + gap)}px`;
+        } else {
+            const avail = Math.max(100, Math.min(280, spaceBelow));
+            menu.style.maxHeight = `${avail}px`;
+            menu.style.bottom = "auto";
+            menu.style.top = `${Math.round(rect.bottom + gap)}px`;
+        }
+    }
+
+    function enhanceSelect(select) {
+        if (!select || select.dataset.pwtSelectEnhanced === "1") return;
+        if (select.multiple || select.size > 1) return;
+        if (select.classList.contains("custom-format-native") || select.classList.contains("cc-lang-native")) return;
+        if (select.hasAttribute("data-native-select")) return;
+
+        select.dataset.pwtSelectEnhanced = "1";
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "pwt-select-wrap";
+        // Preserve compact/inline sizing for player speed/control selects
+        if (select.classList.contains("player-speed")) {
+            wrapper.classList.add("pwt-select-wrap--compact");
+        }
+
+        const trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "pwt-select-trigger";
+        trigger.setAttribute("aria-haspopup", "listbox");
+        trigger.setAttribute("aria-expanded", "false");
+        const ariaLabel = select.getAttribute("aria-label");
+        if (ariaLabel) trigger.setAttribute("aria-label", ariaLabel);
+        if (select.id) trigger.setAttribute("data-for-select", select.id);
+
+        const labelSpan = document.createElement("span");
+        labelSpan.className = "pwt-select-label";
+        trigger.appendChild(labelSpan);
+        trigger.insertAdjacentHTML("beforeend", CHEVRON_SVG);
+
+        const menu = document.createElement("div");
+        menu.className = "pwt-select-menu";
+        menu.setAttribute("role", "listbox");
+        menu.setAttribute("aria-hidden", "true");
+        document.body.appendChild(menu);
+
+        // Insert wrapper in place of select and tuck native select inside
+        select.parentNode.insertBefore(wrapper, select);
+        wrapper.appendChild(select);
+        wrapper.appendChild(trigger);
+        select.classList.add("pwt-select-native");
+        select.setAttribute("tabindex", "-1");
+        select.setAttribute("aria-hidden", "true");
+
+        function rebuildOptions() {
+            menu.innerHTML = "";
+            const options = Array.from(select.options);
+            const selectedOpt = options[select.selectedIndex] || options[0];
+
+            labelSpan.textContent = selectedOpt ? selectedOpt.textContent.trim() : "Select...";
+            trigger.disabled = Boolean(select.disabled || options.length === 0);
+
+            options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "pwt-select-option";
+                btn.setAttribute("role", "option");
+                const isSelected = idx === select.selectedIndex;
+                btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+                btn.classList.toggle("is-active", isSelected);
+                btn.disabled = Boolean(opt.disabled);
+
+                const txt = document.createElement("span");
+                txt.className = "pwt-select-option-text";
+                txt.textContent = opt.textContent.trim();
+                btn.appendChild(txt);
+                if (isSelected) {
+                    btn.insertAdjacentHTML("beforeend", CHECK_SVG);
+                }
+
+                btn.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (opt.disabled) return;
+                    const changed = select.selectedIndex !== idx;
+                    select.selectedIndex = idx;
+                    select.value = opt.value;
+                    syncState();
+                    closeOpenMenu(true);
+                    if (changed) {
+                        select.dispatchEvent(new Event("input", { bubbles: true }));
+                        select.dispatchEvent(new Event("change", { bubbles: true }));
+                    }
+                });
+
+                menu.appendChild(btn);
+            });
+        }
+
+        function syncState() {
+            const options = Array.from(select.options);
+            const selectedOpt = options[select.selectedIndex];
+            labelSpan.textContent = selectedOpt ? selectedOpt.textContent.trim() : "Select...";
+            trigger.disabled = Boolean(select.disabled || options.length === 0);
+
+            const btns = menu.querySelectorAll(".pwt-select-option");
+            if (btns.length !== options.length) {
+                rebuildOptions();
+                return;
+            }
+            btns.forEach((btn, idx) => {
+                const isSelected = idx === select.selectedIndex;
+                btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+                btn.classList.toggle("is-active", isSelected);
+                const oldCheck = btn.querySelector(".pwt-select-check");
+                if (isSelected && !oldCheck) {
+                    btn.insertAdjacentHTML("beforeend", CHECK_SVG);
+                } else if (!isSelected && oldCheck) {
+                    oldCheck.remove();
+                }
+            });
+        }
+
+        function openMenu() {
+            if (trigger.disabled) return;
+            if (openInstance && openInstance.trigger === trigger) {
+                closeOpenMenu(false);
+                return;
+            }
+            closeOpenMenu(false);
+            rebuildOptions();
+            positionMenu(trigger, menu);
+            menu.classList.add("is-open");
+            menu.setAttribute("aria-hidden", "false");
+            trigger.classList.add("is-open");
+            trigger.setAttribute("aria-expanded", "true");
+            openInstance = { trigger, menu, select };
+
+            const activeBtn = menu.querySelector(".pwt-select-option.is-active");
+            if (activeBtn) activeBtn.scrollIntoView({ block: "nearest" });
+        }
+
+        trigger.addEventListener("click", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            openMenu();
+        });
+
+        trigger.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowDown" || e.key === "ArrowUp" || e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                if (!trigger.classList.contains("is-open")) {
+                    openMenu();
+                    return;
+                }
+                const enabled = Array.from(menu.querySelectorAll(".pwt-select-option:not(:disabled)"));
+                if (!enabled.length) return;
+                if (e.key === "Enter" || e.key === " ") {
+                    const focused = document.activeElement;
+                    if (menu.contains(focused)) focused.click();
+                    else closeOpenMenu(false);
+                } else {
+                    const cur = enabled.findIndex((b) => b.classList.contains("is-active"));
+                    const nextIdx = e.key === "ArrowDown" ? Math.min(enabled.length - 1, cur + 1) : Math.max(0, cur - 1);
+                    enabled[nextIdx].focus();
+                }
+            }
+        });
+
+        menu.addEventListener("keydown", (e) => {
+            const enabled = Array.from(menu.querySelectorAll(".pwt-select-option:not(:disabled)"));
+            if (!enabled.length) return;
+            const cur = enabled.indexOf(document.activeElement);
+            if (e.key === "ArrowDown") {
+                e.preventDefault();
+                enabled[(cur + 1) % enabled.length].focus();
+            } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                enabled[(cur - 1 + enabled.length) % enabled.length].focus();
+            } else if (e.key === "Home") {
+                e.preventDefault();
+                enabled[0].focus();
+            } else if (e.key === "End") {
+                e.preventDefault();
+                enabled[enabled.length - 1].focus();
+            } else if (e.key === "Escape") {
+                e.preventDefault();
+                closeOpenMenu(true);
+            }
+        });
+
+        // Associate <label for="selectId"> clicks with the custom trigger
+        if (select.id) {
+            document.querySelectorAll(`label[for="${select.id}"]`).forEach((lbl) => {
+                lbl.addEventListener("click", (e) => {
+                    e.preventDefault();
+                    trigger.focus();
+                    openMenu();
+                });
+            });
+        }
+
+        // Keep synced on programmatic value/option changes
+        select.addEventListener("change", syncState);
+        const obs = new MutationObserver(() => {
+            rebuildOptions();
+        });
+        obs.observe(select, { childList: true, attributes: true, attributeFilter: ["disabled"], subtree: true });
+
+        rebuildOptions();
+    }
+
+    document.querySelectorAll("select").forEach(enhanceSelect);
+
+    // Watch for dynamically added <select> elements
+    const bodyObs = new MutationObserver((mutations) => {
+        mutations.forEach((m) => {
+            m.addedNodes.forEach((node) => {
+                if (!node || node.nodeType !== 1) return;
+                if (node.tagName === "SELECT") enhanceSelect(node);
+                else if (node.querySelectorAll) {
+                    node.querySelectorAll("select").forEach(enhanceSelect);
+                }
+            });
+        });
+    });
+    bodyObs.observe(document.body, { childList: true, subtree: true });
+
+    // Global close handlers
+    document.addEventListener("click", (e) => {
+        if (!openInstance) return;
+        if (!openInstance.trigger.contains(e.target) && !openInstance.menu.contains(e.target)) {
+            closeOpenMenu(false);
+        }
+    });
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && openInstance) {
+            closeOpenMenu(true);
+        }
+    });
+    window.addEventListener("resize", () => {
+        if (openInstance) positionMenu(openInstance.trigger, openInstance.menu);
+    });
+    window.addEventListener("scroll", (e) => {
+        if (!openInstance) return;
+        if (openInstance.menu.contains(e.target)) return;
+        closeOpenMenu(false);
+    }, true);
+}
+
+function initGlobalDropOverlay() {
+    function getPrimaryFileInput() {
+        const inputs = Array.from(document.querySelectorAll('input[type="file"]')).filter((inp) => !inp.disabled);
+        if (!inputs.length) return null;
+        // Prefer main media/file input over subtitle/caption inputs
+        const nonSub = inputs.find((inp) => !/sub|caption|srt|vtt/i.test(`${inp.id} ${inp.name} ${inp.accept}`));
+        return nonSub || inputs[0];
+    }
+
+    function getDropMessage(fileInput) {
+        const accept = (fileInput?.accept || "").toLowerCase();
+        const hasAudio = accept.includes("audio");
+        const hasVideo = accept.includes("video");
+        const hasImage = accept.includes("image") || accept.includes(".png") || accept.includes(".jpg") || accept.includes(".jpeg") || accept.includes(".webp") || accept.includes(".avif");
+        const hasPdf = accept.includes("pdf");
+
+        let title = "Drop your file here";
+        if (hasPdf && !hasImage && !hasVideo && !hasAudio) title = "Drop your PDF here";
+        else if (hasImage && !hasVideo && !hasAudio) title = "Drop your image here";
+        else if (hasVideo && hasAudio) title = "Drop your audio or video here";
+        else if (hasVideo) title = "Drop your video here";
+        else if (hasAudio) title = "Drop your audio here";
+
+        return { title, subtitle: "Release anywhere to upload" };
+    }
+
+    const initialInput = getPrimaryFileInput();
+    if (!initialInput && !document.querySelector(".drop-zone")) return;
+    if (document.querySelector(".pwt-drop-overlay")) return;
+
+    const overlay = document.createElement("div");
+    overlay.className = "pwt-drop-overlay";
+    overlay.setAttribute("aria-hidden", "true");
+    const msg = getDropMessage(initialInput);
+    overlay.innerHTML = `
+        <div class="pwt-drop-overlay-frame">
+            <div class="pwt-drop-overlay-content">
+                <svg class="pwt-drop-overlay-icon" xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+                <p class="pwt-drop-overlay-title">${msg.title}</p>
+                <p class="pwt-drop-overlay-subtitle">${msg.subtitle}</p>
+            </div>
+        </div>
+    `;
+    document.body.appendChild(overlay);
+
+    const titleEl = overlay.querySelector(".pwt-drop-overlay-title");
+    let dragDepth = 0;
+
+    function isFileDrag(e) {
+        const types = e.dataTransfer?.types;
+        if (!types) return false;
+        for (let i = 0; i < types.length; i++) {
+            if (types[i] === "Files") return true;
+        }
+        return false;
+    }
+
+    function showOverlay() {
+        const currentInput = getPrimaryFileInput();
+        if (titleEl && currentInput) {
+            titleEl.textContent = getDropMessage(currentInput).title;
+        }
+        overlay.classList.add("is-visible");
+        overlay.setAttribute("aria-hidden", "false");
+    }
+
+    function hideOverlay() {
+        dragDepth = 0;
+        overlay.classList.remove("is-visible");
+        overlay.setAttribute("aria-hidden", "true");
+    }
+
+    window.addEventListener("dragenter", (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        dragDepth += 1;
+        showOverlay();
+    });
+
+    window.addEventListener("dragover", (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        if (e.dataTransfer) {
+            try { e.dataTransfer.dropEffect = "copy"; } catch (_) {}
+        }
+        if (!overlay.classList.contains("is-visible")) {
+            showOverlay();
+        }
+    });
+
+    window.addEventListener("dragleave", (e) => {
+        if (!overlay.classList.contains("is-visible")) return;
+        dragDepth = Math.max(0, dragDepth - 1);
+        // Hide if depth drops to 0 or pointer left browser window
+        if (dragDepth === 0 || (e.clientX === 0 && e.clientY === 0 && e.relatedTarget === null)) {
+            hideOverlay();
+        }
+    });
+
+    window.addEventListener("drop", (e) => {
+        if (!isFileDrag(e)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const files = e.dataTransfer?.files;
+        hideOverlay();
+
+        if (!files || !files.length) return;
+
+        // Forward dropped files directly to the primary file input so every tool loads them cleanly
+        const targetInput = getPrimaryFileInput();
+        if (targetInput) {
+            try {
+                if (targetInput.multiple) {
+                    const dt = new DataTransfer();
+                    for (let i = 0; i < files.length; i++) dt.items.add(files[i]);
+                    targetInput.files = dt.files;
+                } else {
+                    const dt = new DataTransfer();
+                    dt.items.add(files[0]);
+                    targetInput.files = dt.files;
+                }
+                targetInput.dispatchEvent(new Event("change", { bubbles: true }));
+                return;
+            } catch (_) {
+                // Fallback if DataTransfer assignment is unsupported
+            }
+        }
+
+        const dz = document.querySelector(".drop-zone");
+        if (dz && e.target !== dz && !dz.contains(e.target)) {
+            try {
+                dz.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer: e.dataTransfer }));
+            } catch (_) {}
+        }
+    }, true);
+
+    window.addEventListener("blur", hideOverlay);
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") hideOverlay();
+    });
+}
+
+function initPersistentResizeHandles() {
+    const pageKey = (typeof getCurrentToolFile === "function" ? getCurrentToolFile() : "") || window.location.pathname || "page";
+
+    function readSavedHeight(key) {
+        try {
+            const val = Number(localStorage.getItem(key));
+            return Number.isFinite(val) && val >= 80 ? val : 0;
+        } catch (_) {
+            return 0;
+        }
+    }
+
+    function saveHeight(key, px) {
+        try {
+            if (px >= 80) localStorage.setItem(key, String(Math.round(px)));
+            else localStorage.removeItem(key);
+        } catch (_) {}
+    }
+
+    function attachHandle(target, options = {}) {
+        if (!target || target.dataset.pwtResizable === "1") return;
+        target.dataset.pwtResizable = "1";
+
+        const idPart = target.id || options.fallbackKey || `el_${Math.random().toString(36).slice(2, 6)}`;
+        const storageKey = `pwt-resize:${pageKey}:${idPart}`;
+        const minH = options.minHeight || 96;
+        const maxH = options.maxHeight || Math.max(480, Math.round((window.innerHeight || 800) * 0.8));
+        const mode = options.mode || "height"; // "height" | "maxHeight"
+
+        function applyHeight(px) {
+            const clamped = Math.max(minH, Math.min(maxH, Math.round(px)));
+            if (mode === "maxHeight") {
+                target.style.maxHeight = `${clamped}px`;
+            } else {
+                target.style.height = `${clamped}px`;
+            }
+            return clamped;
+        }
+
+        // Disable native diagonal corner grip when using custom horizontal bar
+        if (target.tagName === "TEXTAREA") {
+            target.style.resize = "none";
+        }
+
+        // Restore persisted height immediately
+        const saved = readSavedHeight(storageKey);
+        if (saved > 0) applyHeight(saved);
+
+        const handle = document.createElement("div");
+        handle.className = "pwt-resize-handle";
+        handle.setAttribute("role", "separator");
+        handle.setAttribute("aria-orientation", "horizontal");
+        handle.setAttribute("title", "Drag to resize (double-click to reset)");
+        handle.setAttribute("aria-label", "Drag to resize panel height");
+        handle.innerHTML = '<span class="pwt-resize-bar" aria-hidden="true"></span>';
+
+        target.parentNode.insertBefore(handle, target.nextSibling);
+
+        let dragging = false;
+        let startY = 0;
+        let startH = 0;
+
+        handle.addEventListener("pointerdown", (e) => {
+            if (e.button !== 0 && e.pointerType === "mouse") return;
+            e.preventDefault();
+            dragging = true;
+            startY = e.clientY;
+            startH = target.getBoundingClientRect().height || minH;
+            handle.classList.add("is-dragging");
+            document.body.style.cursor = "ns-resize";
+            document.body.style.userSelect = "none";
+            try { handle.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+
+        handle.addEventListener("pointermove", (e) => {
+            if (!dragging) return;
+            const nextH = applyHeight(startH + (e.clientY - startY));
+            handle.dataset.lastHeight = String(nextH);
+        });
+
+        const endDrag = (e) => {
+            if (!dragging) return;
+            dragging = false;
+            handle.classList.remove("is-dragging");
+            document.body.style.cursor = "";
+            document.body.style.userSelect = "";
+            if (e && e.pointerId != null) {
+                try { handle.releasePointerCapture(e.pointerId); } catch (_) {}
+            }
+            const finalH = Number(handle.dataset.lastHeight) || Math.round(target.getBoundingClientRect().height);
+            saveHeight(storageKey, finalH);
+        };
+
+        handle.addEventListener("pointerup", endDrag);
+        handle.addEventListener("pointercancel", endDrag);
+
+        handle.addEventListener("dblclick", () => {
+            target.style.height = "";
+            target.style.maxHeight = "";
+            delete handle.dataset.lastHeight;
+            saveHeight(storageKey, 0);
+        });
+    }
+
+    // 1. Audio Bass Booster Playlist & Queue panel
+    const queueList = document.getElementById("abbQueueList");
+    if (queueList) {
+        attachHandle(queueList, { mode: "maxHeight", minHeight: 84, fallbackKey: "abbQueueList" });
+    }
+
+    // 2. Vertically resizable textareas across text & developer tools
+    document.querySelectorAll("textarea").forEach((ta, idx) => {
+        if (ta.classList.contains("file-stats-box")) return;
+        const computedResize = (window.getComputedStyle(ta).resize || "").toLowerCase();
+        const isTextTool = /base64|case-converter|favicon-generator|find-replace|json-formatter|password-generator|regex-tester|uuid-generator/i.test(pageKey);
+        if (computedResize === "vertical" || computedResize === "both" || isTextTool) {
+            attachHandle(ta, { mode: "height", minHeight: 100, fallbackKey: `textarea_${idx}` });
+        }
+    });
+}
+
+function initGlobalKeyboardShortcuts() {
+    if (window.__pwtShortcutsInit) return;
+    window.__pwtShortcutsInit = true;
+
+    // Inject crisp monochrome hover tooltip + shortcut cheat-sheet modal styles once
+    if (!document.getElementById("pwt-kbd-styles")) {
+        const st = document.createElement("style");
+        st.id = "pwt-kbd-styles";
+        st.textContent = `
+            .pwt-kbd-tooltip {
+                position: fixed;
+                z-index: 10060;
+                display: inline-flex;
+                align-items: center;
+                gap: 6px;
+                padding: 5px 10px;
+                border-radius: 8px;
+                background: #1A1A1A;
+                border: 1px solid #3A3A3A;
+                color: #F1F1F1;
+                font-size: 0.78rem;
+                font-weight: 600;
+                line-height: 1.2;
+                white-space: nowrap;
+                pointer-events: none;
+                opacity: 0;
+                transform: translate(-50%, -100%) translateY(4px);
+                transition: opacity 0.12s ease, transform 0.12s ease;
+            }
+            .pwt-kbd-tooltip.is-visible {
+                opacity: 1;
+                transform: translate(-50%, -100%) translateY(0);
+            }
+            .pwt-kbd-tooltip.is-below {
+                transform: translate(-50%, 0) translateY(-4px);
+            }
+            .pwt-kbd-tooltip.is-below.is-visible {
+                transform: translate(-50%, 0) translateY(0);
+            }
+            .pwt-kbd-key {
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                padding: 1px 5px;
+                min-width: 18px;
+                border-radius: 5px;
+                background: #0F0F0F;
+                border: 1px solid #3A3A3A;
+                color: #D4D4D4;
+                font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+                font-size: 0.7rem;
+                font-weight: 700;
+                line-height: 1.3;
+            }
+            [data-theme="light"] .pwt-kbd-tooltip {
+                background: #0F0F0F;
+                border-color: #2A2A2A;
+                color: #F1F1F1;
+            }
+            .pwt-kbd-modal-overlay {
+                position: fixed;
+                inset: 0;
+                z-index: 10070;
+                background: rgba(0, 0, 0, 0.72);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 16px;
+                opacity: 0;
+                visibility: hidden;
+                pointer-events: none;
+                transition: opacity 0.16s ease, visibility 0.16s ease;
+            }
+            .pwt-kbd-modal-overlay.is-open {
+                opacity: 1;
+                visibility: visible;
+                pointer-events: auto;
+            }
+            .pwt-kbd-modal {
+                width: min(460px, 100%);
+                max-height: min(82vh, 620px);
+                overflow-y: auto;
+                background: #0F0F0F;
+                border: 1px solid #2E2E2E;
+                border-radius: 14px;
+                padding: 18px;
+                color: #F1F1F1;
+            }
+            [data-theme="light"] .pwt-kbd-modal {
+                background: #FFFFFF;
+                border-color: #CCCCCC;
+                color: #0F0F0F;
+            }
+            .pwt-kbd-modal-head {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                margin-bottom: 12px;
+                padding-bottom: 10px;
+                border-bottom: 1px solid #262626;
+            }
+            [data-theme="light"] .pwt-kbd-modal-head {
+                border-bottom-color: #E2E2E2;
+            }
+            .pwt-kbd-modal-head h3 {
+                margin: 0;
+                font-size: 1rem;
+                font-weight: 800;
+            }
+            .pwt-kbd-modal-close {
+                width: 30px;
+                height: 30px;
+                padding: 0;
+                border-radius: 8px;
+                background: #1A1A1A !important;
+                border: 1px solid #2E2E2E !important;
+                color: #F1F1F1 !important;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+                cursor: pointer;
+                font-size: 1rem;
+                line-height: 1;
+            }
+            .pwt-kbd-section {
+                margin-top: 12px;
+            }
+            .pwt-kbd-section-title {
+                margin: 0 0 6px;
+                font-size: 0.72rem;
+                font-weight: 800;
+                letter-spacing: 0.06em;
+                text-transform: uppercase;
+                color: #9A9A9A;
+            }
+            .pwt-kbd-row {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                gap: 12px;
+                padding: 7px 2px;
+                border-bottom: 1px solid #1B1B1B;
+                font-size: 0.86rem;
+            }
+            [data-theme="light"] .pwt-kbd-row {
+                border-bottom-color: #EAEAEA;
+            }
+            .pwt-kbd-row:last-child {
+                border-bottom: 0;
+            }
+            .pwt-kbd-combo {
+                display: inline-flex;
+                align-items: center;
+                gap: 4px;
+                flex-shrink: 0;
+            }
+        `;
+        document.head.appendChild(st);
+    }
+
+    // Hover tooltip singleton
+    const tip = document.createElement("div");
+    tip.className = "pwt-kbd-tooltip";
+    tip.setAttribute("role", "tooltip");
+    tip.setAttribute("aria-hidden", "true");
+    document.body.appendChild(tip);
+
+    let activeTipTarget = null;
+    let tipShowTimer = null;
+
+    function renderTipContent(label, kbd) {
+        tip.innerHTML = "";
+        const span = document.createElement("span");
+        span.textContent = label;
+        tip.appendChild(span);
+        if (kbd) {
+            const k = document.createElement("span");
+            k.className = "pwt-kbd-key";
+            k.textContent = kbd;
+            tip.appendChild(k);
+        }
+    }
+
+    function positionTip(el) {
+        const rect = el.getBoundingClientRect();
+        const preferBelow = rect.top < 46;
+        const cx = rect.left + rect.width / 2;
+        tip.classList.toggle("is-below", preferBelow);
+        tip.style.left = `${Math.round(cx)}px`;
+        tip.style.top = `${Math.round(preferBelow ? rect.bottom + 8 : rect.top - 8)}px`;
+        // Clamp horizontally after layout
+        const tr = tip.getBoundingClientRect();
+        if (tr.width > 0) {
+            const half = tr.width / 2;
+            const safeX = Math.max(half + 8, Math.min(window.innerWidth - half - 8, cx));
+            tip.style.left = `${Math.round(safeX)}px`;
+        }
+    }
+
+    function showTip(el) {
+        const label = el.dataset.pwtTip;
+        const kbd = el.dataset.pwtKbd || "";
+        if (!label) return;
+        activeTipTarget = el;
+        renderTipContent(label, kbd);
+        positionTip(el);
+        tip.classList.add("is-visible");
+        tip.setAttribute("aria-hidden", "false");
+    }
+
+    function hideTip() {
+        if (tipShowTimer) {
+            clearTimeout(tipShowTimer);
+            tipShowTimer = null;
+        }
+        activeTipTarget = null;
+        tip.classList.remove("is-visible");
+        tip.setAttribute("aria-hidden", "true");
+    }
+
+    function bindShortcutTip(el, label, kbd) {
+        if (!el) return;
+        el.dataset.pwtTip = label;
+        el.dataset.pwtKbd = kbd || "";
+        // Remove native title so browser doesn't draw a duplicate slow tooltip
+        if (el.hasAttribute("title")) el.removeAttribute("title");
+        if (activeTipTarget === el && tip.classList.contains("is-visible")) {
+            renderTipContent(label, kbd || "");
+            positionTip(el);
+        }
+        if (el.dataset.pwtTipBound === "1") return;
+        el.dataset.pwtTipBound = "1";
+        el.addEventListener("pointerenter", (e) => {
+            if (e.pointerType === "touch") return;
+            if (tipShowTimer) clearTimeout(tipShowTimer);
+            tipShowTimer = setTimeout(() => showTip(el), 90);
+        });
+        el.addEventListener("pointerleave", hideTip);
+        el.addEventListener("pointerdown", hideTip);
+        el.addEventListener("focus", () => showTip(el));
+        el.addEventListener("blur", hideTip);
+    }
+
+    window.pwtSetShortcutTip = bindShortcutTip;
+    window.addEventListener("scroll", hideTip, { passive: true });
+    window.addEventListener("resize", hideTip, { passive: true });
+
+    // Attach site-wide shortcut tooltips
+    function bindGlobalTips() {
+        const menuBtn = document.querySelector(".nav-drawer-trigger");
+        if (menuBtn) bindShortcutTip(menuBtn, "Menu", "Alt+M");
+
+        document.querySelectorAll(".theme-switch, [data-theme-toggle]").forEach((btn) => {
+            bindShortcutTip(btn, "Toggle theme", "Alt+T");
+        });
+
+        const homeSearch = document.getElementById("toolSearch");
+        if (homeSearch) bindShortcutTip(homeSearch, "Search tools", "/");
+    }
+
+    bindGlobalTips();
+
+    // Shortcut cheat-sheet modal (opened with ?)
+    let modalOverlay = null;
+    function getShortcutSections() {
+        const sections = [
+            {
+                title: "Site Navigation",
+                items: [
+                    ["Toggle side menu", "Alt+M"],
+                    ["Toggle dark / light theme", "Alt+T"],
+                    ["Search tools", "/"],
+                    ["Close menu or popup", "Esc"],
+                    ["Show keyboard shortcuts", "?"]
+                ]
+            }
+        ];
+        if (Array.isArray(window.__pwtExtraShortcuts) && window.__pwtExtraShortcuts.length) {
+            sections.unshift(...window.__pwtExtraShortcuts);
+        }
+        return sections;
+    }
+
+    function openShortcutModal() {
+        if (!modalOverlay) {
+            modalOverlay = document.createElement("div");
+            modalOverlay.className = "pwt-kbd-modal-overlay";
+            modalOverlay.setAttribute("role", "dialog");
+            modalOverlay.setAttribute("aria-modal", "true");
+            modalOverlay.setAttribute("aria-label", "Keyboard shortcuts");
+            modalOverlay.addEventListener("click", (e) => {
+                if (e.target === modalOverlay) closeShortcutModal();
+            });
+            document.body.appendChild(modalOverlay);
+        }
+        const sections = getShortcutSections();
+        modalOverlay.innerHTML = "";
+        const box = document.createElement("div");
+        box.className = "pwt-kbd-modal";
+
+        const head = document.createElement("div");
+        head.className = "pwt-kbd-modal-head";
+        const h3 = document.createElement("h3");
+        h3.textContent = "Keyboard Shortcuts";
+        const closeBtn = document.createElement("button");
+        closeBtn.type = "button";
+        closeBtn.className = "pwt-kbd-modal-close";
+        closeBtn.setAttribute("aria-label", "Close shortcuts");
+        closeBtn.textContent = "×";
+        closeBtn.addEventListener("click", closeShortcutModal);
+        head.appendChild(h3);
+        head.appendChild(closeBtn);
+        box.appendChild(head);
+
+        sections.forEach((sec) => {
+            const wrap = document.createElement("div");
+            wrap.className = "pwt-kbd-section";
+            const st = document.createElement("p");
+            st.className = "pwt-kbd-section-title";
+            st.textContent = sec.title;
+            wrap.appendChild(st);
+            sec.items.forEach(([desc, keyText]) => {
+                const row = document.createElement("div");
+                row.className = "pwt-kbd-row";
+                const d = document.createElement("span");
+                d.textContent = desc;
+                const combo = document.createElement("span");
+                combo.className = "pwt-kbd-combo";
+                const k = document.createElement("span");
+                k.className = "pwt-kbd-key";
+                k.textContent = keyText;
+                combo.appendChild(k);
+                row.appendChild(d);
+                row.appendChild(combo);
+                wrap.appendChild(row);
+            });
+            box.appendChild(wrap);
+        });
+
+        modalOverlay.appendChild(box);
+        modalOverlay.classList.add("is-open");
+    }
+
+    function closeShortcutModal() {
+        if (modalOverlay) modalOverlay.classList.remove("is-open");
+    }
+
+    function isEditableTarget(el) {
+        if (!el) return false;
+        const tag = (el.tagName || "").toLowerCase();
+        if (tag === "input" || tag === "textarea" || tag === "select") {
+            const type = (el.type || "").toLowerCase();
+            if (tag === "input" && (type === "range" || type === "button" || type === "checkbox" || type === "radio")) {
+                return false;
+            }
+            return true;
+        }
+        return Boolean(el.isContentEditable);
+    }
+
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+            if (modalOverlay && modalOverlay.classList.contains("is-open")) {
+                closeShortcutModal();
+                return;
+            }
+            const drawer = document.querySelector(".nav-drawer.is-open");
+            if (drawer) {
+                const closeBtn = drawer.querySelector(".nav-drawer-close");
+                if (closeBtn) closeBtn.click();
+            }
+            return;
+        }
+
+        const key = (e.key || "").toLowerCase();
+
+        // Alt+M: toggle side navigation menu
+        if (e.altKey && !e.ctrlKey && !e.metaKey && key === "m") {
+            e.preventDefault();
+            const menuBtn = document.querySelector(".nav-drawer-trigger");
+            const closeBtn = document.querySelector(".nav-drawer.is-open .nav-drawer-close");
+            if (closeBtn) closeBtn.click();
+            else if (menuBtn) menuBtn.click();
+            return;
+        }
+
+        // Alt+T: toggle dark/light theme
+        if (e.altKey && !e.ctrlKey && !e.metaKey && key === "t") {
+            e.preventDefault();
+            const themeBtn = document.querySelector(".theme-switch, [data-theme-toggle]");
+            if (themeBtn) themeBtn.click();
+            return;
+        }
+
+        if (e.ctrlKey || e.metaKey || e.altKey || isEditableTarget(e.target)) return;
+
+        // ?: open shortcut cheat-sheet
+        if (e.key === "?") {
+            e.preventDefault();
+            if (modalOverlay && modalOverlay.classList.contains("is-open")) closeShortcutModal();
+            else openShortcutModal();
+            return;
+        }
+
+        // /: focus search box (or open menu drawer search)
+        if (e.key === "/") {
+            const homeSearch = document.getElementById("toolSearch");
+            if (homeSearch) {
+                e.preventDefault();
+                homeSearch.focus();
+                homeSearch.select();
+                return;
+            }
+            const menuBtn = document.querySelector(".nav-drawer-trigger");
+            if (menuBtn) {
+                e.preventDefault();
+                menuBtn.click();
+                setTimeout(() => {
+                    const ds = document.querySelector(".nav-drawer-search, .nav-drawer input[type='search'], .nav-drawer input[type='text']");
+                    if (ds) ds.focus();
+                }, 120);
+            }
+        }
+    });
+}
+
+function initToolsPage() {
     normalizeCleanUrl();
     preventClicksAfterTextSelection();
     removeHeaderToolsMenu();
     buildBrandLink();
+    upgradeThemeSwitchIcons();
     ensureLanguageSelector();
+    initNavDrawer();
     buildToolsMenu();
     buildGlobalFaq();
     buildToolsFooter();
+    initModernSelects();
+    initGlobalDropOverlay();
+    initPersistentResizeHandles();
+    initGlobalKeyboardShortcuts();
+    initHeaderScrollBehavior();
+    initFloatingScrollButton();
     collectTranslatableNodes(document.body);
     scheduleLanguageApply();
     observeTranslations();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initToolsPage);
+} else {
+    initToolsPage();
 }
 
 
