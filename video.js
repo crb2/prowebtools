@@ -466,6 +466,7 @@ const VP_VOL_MUTE_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" heig
 const VP_VOL_1_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-1"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>';
 const VP_VOL_2_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
 const VP_REPEAT_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-repeat"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>';
+const VP_REPEAT_1_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-repeat-1"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/><path d="M11 10h1v4"/></svg>';
 
 function getVpVolumeSvg() {
     const vol = Number(volume ? volume.value : 1);
@@ -479,9 +480,11 @@ function syncButtons() {
     const volSvg = getVpVolumeSvg();
     muteBtn.innerHTML = volSvg;
     muteBtn.title = userMuted ? "Unmute" : "Mute";
-    loopBtn.innerHTML = VP_REPEAT_SVG;
-    loopBtn.classList.toggle("is-on", Boolean(video.loop));
-    loopBtn.title = video.loop ? "Loop On" : "Loop Off";
+    const isLooping = Boolean(video.loop);
+    loopBtn.innerHTML = isLooping ? VP_REPEAT_1_SVG : VP_REPEAT_SVG;
+    loopBtn.classList.toggle("is-on", isLooping);
+    loopBtn.setAttribute("aria-pressed", isLooping ? "true" : "false");
+    loopBtn.title = isLooping ? "Loop On" : "Loop Off";
 }
 
 function syncCaptionToggleButton() {
@@ -681,19 +684,76 @@ async function togglePiP() {
     }
 }
 
+function isLikelyMobileViewport() {
+    try {
+        if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return true;
+    } catch (_) {}
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || "") || (window.innerWidth || 0) <= 900;
+}
+
+async function lockFullscreenOrientation() {
+    if (!isLikelyMobileViewport()) return;
+    const ori = window.screen && window.screen.orientation;
+    if (!ori || typeof ori.lock !== "function") return;
+    const vw = Number(video && video.videoWidth) || 0;
+    const vh = Number(video && video.videoHeight) || 0;
+    // Keep vertical videos (Shorts/Reels) in portrait; auto-rotate landscape/square videos to landscape
+    const target = vh > vw && vw > 0 ? "portrait" : "landscape";
+    try {
+        await ori.lock(target);
+    } catch (_) {}
+}
+
+function unlockFullscreenOrientation() {
+    const ori = window.screen && window.screen.orientation;
+    if (!ori || typeof ori.unlock !== "function") return;
+    try {
+        ori.unlock();
+    } catch (_) {}
+}
+
 async function toggleFullscreen() {
     try {
-        if (document.fullscreenElement) {
-            await document.exitFullscreen();
+        const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+        if (fsEl) {
+            if (typeof document.exitFullscreen === "function") {
+                await document.exitFullscreen();
+            } else if (typeof document.webkitExitFullscreen === "function") {
+                await document.webkitExitFullscreen();
+            }
+            unlockFullscreenOrientation();
         } else if (playerShell && typeof playerShell.requestFullscreen === "function") {
             await playerShell.requestFullscreen();
-        } else {
+            await lockFullscreenOrientation();
+        } else if (playerShell && typeof playerShell.webkitRequestFullscreen === "function") {
+            await playerShell.webkitRequestFullscreen();
+            await lockFullscreenOrientation();
+        } else if (video && typeof video.requestFullscreen === "function") {
             await video.requestFullscreen();
+            await lockFullscreenOrientation();
+        } else if (video && typeof video.webkitEnterFullscreen === "function") {
+            // iOS Safari native fullscreen handles rotation automatically
+            video.webkitEnterFullscreen();
         }
     } catch {
         setStatus("Could not toggle fullscreen.", "error");
     }
 }
+
+document.addEventListener("fullscreenchange", () => {
+    if (document.fullscreenElement) {
+        void lockFullscreenOrientation();
+    } else {
+        unlockFullscreenOrientation();
+    }
+});
+document.addEventListener("webkitfullscreenchange", () => {
+    if (document.webkitFullscreenElement) {
+        void lockFullscreenOrientation();
+    } else {
+        unlockFullscreenOrientation();
+    }
+});
 
 async function scanOutputs(options = {}) {
     const silent = !!options.silent;
@@ -1863,6 +1923,20 @@ video.addEventListener("pause", () => {
     syncButtons();
 });
 video.addEventListener("ended", () => {
+    // Explicit restart fallback for mobile/WebAudio blob URLs if native loop stalls
+    if (video.loop && video.src) {
+        try {
+            video.currentTime = 0;
+            const p = video.play();
+            if (p && typeof p.then === "function") {
+                p.then(() => {
+                    startAmbientLoop();
+                    syncButtons();
+                }).catch(() => syncButtons());
+            }
+            return;
+        } catch (_) {}
+    }
     if (auxAudio) auxAudio.pause();
     stopAmbientLoop();
     syncButtons();

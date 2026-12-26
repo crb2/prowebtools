@@ -193,9 +193,9 @@
     border-color: #B5B5B5 !important;
   }
     main.app #vpLoopBtn.is-on {
-    background: #2E2E2E !important;
+    background: #363636 !important;
     background-image: none !important;
-    border: 1px solid #8A8A8A !important;
+    border: 1px solid #BDBDBD !important;
     color: #FFFFFF !important;
   }
   main.app #vpLoopBtn.is-on:hover {
@@ -1637,6 +1637,22 @@
       gap: 6px !important;
     }
   }
+  /* Optical centering for Speed pill (accounts for chevron SVG inner padding) */
+  main.app .vp-speed-inline .pwt-select-trigger {
+    padding: 0 9px 0 12px !important;
+    gap: 2px !important;
+    justify-content: center !important;
+  }
+  main.app .vp-speed-inline .pwt-select-chevron {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+  @media (max-width: 405px) {
+    main.app .vp-speed-inline .pwt-select-trigger {
+      padding: 0 7px 0 10px !important;
+      gap: 2px !important;
+    }
+  }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&display=swap">
 </head>
@@ -1800,7 +1816,7 @@
     <script src="../tools-menu.js"></script>
     <script src="../theme.js"></script>
     <script src="../media-ffmpeg.js"></script>
-    <script src="../video.js?v=21"></script>
+    <script src="../video.js?v=23"></script>
 </body>
 </html>
 
