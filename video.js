@@ -1728,7 +1728,7 @@ async function applyDualOutput() {
 function isOpaqueVideoName(name) {
     const s = String(name || "").trim();
     if (!s) return true;
-    return /^\d{5,}$/.test(s) || /^(video|media|file|untitled)$/i.test(s);
+    return /^\d{5,}(?:[\s_-]\d+)*$/.test(s) || /^\d{5,}\s*\(\d+\)$/.test(s) || /^(video|media|file|untitled)$/i.test(s);
 }
 
 function sanitizeTitleCandidate(raw) {
@@ -1954,10 +1954,14 @@ function makePlaylistId() {
 }
 
 function getPlaylistItemLabel(item) {
-    if (!item) return "Video";
+    if (!item) return "Local Video";
     if (item.displayTitle) return item.displayTitle;
-    const raw = item.name || "Video";
-    return window.pwtCleanFileName ? window.pwtCleanFileName(raw) : String(raw).replace(/\.[a-z0-9]{2,5}$/i, "").replace(/_+/g, " ").trim() || "Video";
+    const raw = item.name || "";
+    const clean = window.pwtCleanFileName
+        ? window.pwtCleanFileName(raw)
+        : String(raw).replace(/\.[a-z0-9]{2,5}$/i, "").replace(/_+/g, " ").trim();
+    if (isOpaqueVideoName(clean)) return "Local Video";
+    return clean || "Local Video";
 }
 
 function readUint32BE(bytes, off) {
@@ -2069,7 +2073,19 @@ function captureVideoFrameAndDuration(file, needThumb = true) {
 async function probePlaylistItemThumb(item) {
     if (!item || !item.file) return;
     let thumb = item.thumb || "";
+    let changed = false;
     try {
+        // Resolve real embedded title when mobile picker gives opaque numeric IDs like "1001298123.mp4"
+        const rawClean = window.pwtCleanFileName
+            ? window.pwtCleanFileName(item.name || "")
+            : String(item.name || "").replace(/\.[a-z0-9]{2,5}$/i, "").trim();
+        if (!item.displayTitle && isOpaqueVideoName(rawClean)) {
+            const embeddedTitle = await extractEmbeddedVideoTitle(item.file);
+            if (embeddedTitle && embeddedTitle !== item.displayTitle) {
+                item.displayTitle = embeddedTitle;
+                changed = true;
+            }
+        }
         if (!thumb) {
             const sliceLen = Math.min(item.file.size || 0, 4 * 1024 * 1024);
             if (sliceLen > 64) {
@@ -2081,7 +2097,6 @@ async function probePlaylistItemThumb(item) {
         const needFrame = !thumb;
         const { thumb: frameThumb, duration } = await captureVideoFrameAndDuration(item.file, needFrame);
         if (!thumb && frameThumb) thumb = frameThumb;
-        let changed = false;
         if (thumb && thumb !== item.thumb) {
             item.thumb = thumb;
             changed = true;
@@ -2091,8 +2106,12 @@ async function probePlaylistItemThumb(item) {
             changed = true;
         }
         if (changed) {
-            if (vpPlaylist[vpActiveIndex] && vpPlaylist[vpActiveIndex].id === item.id && item.thumb) {
-                video.poster = item.thumb;
+            if (vpPlaylist[vpActiveIndex] && vpPlaylist[vpActiveIndex].id === item.id) {
+                if (item.thumb) video.poster = item.thumb;
+                if (item.displayTitle && videoTitleEl) {
+                    videoTitleEl.textContent = item.displayTitle;
+                    videoTitleEl.title = item.displayTitle;
+                }
             }
             updatePlaylistRowInPlace(item);
             void idbUpdatePlaylistItem(item);
@@ -2104,6 +2123,13 @@ function updatePlaylistRowInPlace(item) {
     if (!queueListEl || !item) return;
     const row = queueListEl.querySelector(`.vp-queue-item[data-id="${item.id}"]`);
     if (!row) return;
+    const label = getPlaylistItemLabel(item);
+    const nameEl = row.querySelector(".vp-queue-name");
+    if (nameEl && nameEl.textContent !== label) {
+        nameEl.textContent = label;
+    }
+    const playArea = row.querySelector(".vp-queue-item-main");
+    if (playArea) playArea.setAttribute("aria-label", `Play ${label}`);
     const meta = row.querySelector(".vp-queue-meta");
     if (meta) {
         meta.textContent = Number.isFinite(item.duration) && item.duration > 0 ? fmt(item.duration) : "--:--";
@@ -3093,9 +3119,14 @@ void (async () => {
             resumeTime: Number(savedSettings.currentTime) || 0,
             autoPlay: false
         });
-        // Backfill thumbnails/durations for any item missing them
+        // Backfill thumbnails, durations, or embedded titles for any item missing them
         vpPlaylist.forEach((it) => {
-            if (!it.thumb || !it.duration) void probePlaylistItemThumb(it);
+            const rawClean = window.pwtCleanFileName
+                ? window.pwtCleanFileName(it.name || "")
+                : String(it.name || "").replace(/\.[a-z0-9]{2,5}$/i, "").trim();
+            if (!it.thumb || !it.duration || (!it.displayTitle && isOpaqueVideoName(rawClean))) {
+                void probePlaylistItemThumb(it);
+            }
         });
     } else {
         // Legacy single-video migration
