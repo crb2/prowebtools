@@ -2734,7 +2734,7 @@
     html main.app .player-shell.vp-web-controls-hidden:not(.vp-fs-mobile) #localVideo {
       cursor: none !important;
     }
-    /* Tight tablet range (521px-710px): keep Mute visible, hide volume slider to prevent overlap */
+    /* Tight tablet range (521px-710px): slightly more compact controls + Mute-only so row stays single-line */
     @media (max-width: 710px) {
       html main.app .player-shell:not(.vp-fs-mobile) .player-slider-inline #vpVolume {
         display: none !important;
@@ -2742,6 +2742,48 @@
       html main.app .player-shell:not(.vp-fs-mobile) .player-slider-inline {
         max-width: none !important;
         gap: 0 !important;
+      }
+      html main.app .player-shell:not(.vp-fs-mobile) #vpPlayBtn,
+      html main.app .player-shell:not(.vp-fs-mobile) #vpMuteBtn,
+      html main.app .player-shell:not(.vp-fs-mobile) #vpLoopBtn,
+      html main.app .player-shell:not(.vp-fs-mobile) #vpAmbientBtn,
+      html main.app .player-shell:not(.vp-fs-mobile) #vpCaptionToggleBtn,
+      html main.app .player-shell:not(.vp-fs-mobile) #vpSettingsBtn,
+      html main.app .player-shell:not(.vp-fs-mobile) #vpPipBtn,
+      html main.app .player-shell:not(.vp-fs-mobile) #vpFsBtn {
+        width: 34px !important;
+        height: 34px !important;
+        min-width: 34px !important;
+        min-height: 34px !important;
+        max-width: 34px !important;
+        max-height: 34px !important;
+        flex-basis: 34px !important;
+      }
+      html main.app .player-shell:not(.vp-fs-mobile) #vpPlayBtn svg,
+      html main.app .player-shell:not(.vp-fs-mobile) #vpMuteBtn svg,
+      html main.app .player-shell:not(.vp-fs-mobile) #vpLoopBtn svg,
+      html main.app .player-shell:not(.vp-fs-mobile) #vpAmbientBtn svg,
+      html main.app .player-shell:not(.vp-fs-mobile) #vpSettingsBtn svg,
+      html main.app .player-shell:not(.vp-fs-mobile) #vpFsBtn svg {
+        width: 17px !important;
+        height: 17px !important;
+      }
+      html main.app .player-shell:not(.vp-fs-mobile) #vpTime {
+        font-size: 0.76rem !important;
+        margin-left: 4px !important;
+      }
+      html main.app .player-shell:not(.vp-fs-mobile) .player-icon-right {
+        gap: 1px !important;
+      }
+      html main.app .player-shell:not(.vp-fs-mobile) #vpCaptionToggleBtn,
+      html main.app .player-shell:not(.vp-fs-mobile) #vpPipBtn {
+        font-size: 0.74rem !important;
+      }
+      html main.app .player-shell:not(.vp-fs-mobile) .vp-speed-inline .pwt-select-trigger {
+        height: 30px !important;
+        min-height: 30px !important;
+        padding: 0 7px !important;
+        font-size: 0.76rem !important;
       }
     }
   }
