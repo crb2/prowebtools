@@ -67,8 +67,8 @@ const formatConfig = {
     mp3: {
         ext: "mp3",
         mime: "audio/mpeg",
+        copyCodecs: ["mp3"],
         argSets: [
-            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "copy"],
             ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "libmp3lame", "-q:a", "2"],
             ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "mp3", "-q:a", "2"]
         ]
@@ -76,32 +76,32 @@ const formatConfig = {
     wav: {
         ext: "wav",
         mime: "audio/wav",
+        copyCodecs: ["pcm_s16le", "pcm_s24le", "pcm_s32le", "pcm_f32le", "pcm_u8"],
         argSets: [
-            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "copy"],
             ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "pcm_s16le"]
         ]
     },
     aac: {
         ext: "m4a",
         mime: "audio/mp4",
+        copyCodecs: ["aac", "alac"],
         argSets: [
-            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "copy", "-movflags", "+faststart"],
             ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"]
         ]
     },
     flac: {
         ext: "flac",
         mime: "audio/flac",
+        copyCodecs: ["flac"],
         argSets: [
-            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "copy"],
-            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "flac"]
+            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "flac", "-compression_level", "3"]
         ]
     },
     ogg: {
         ext: "ogg",
         mime: "audio/ogg",
+        copyCodecs: ["vorbis", "opus"],
         argSets: [
-            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "copy"],
             ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "libvorbis", "-q:a", "5"],
             ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "libopus", "-b:a", "128k"]
         ]
