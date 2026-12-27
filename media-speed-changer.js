@@ -3,6 +3,7 @@ const mscDrop = document.getElementById("mscDrop");
 const mscSpeed = document.getElementById("mscSpeed");
 const mscSpeedSlider = document.getElementById("mscSpeedSlider");
 const mscSpeedText = document.getElementById("mscSpeedText");
+const mscSpeedHoverTip = document.getElementById("mscSpeedHoverTip");
 const mscType = document.getElementById("mscType");
 const mscRunBtn = document.getElementById("mscRunBtn");
 const mscDownloadBtn = document.getElementById("mscDownloadBtn");
@@ -506,6 +507,47 @@ function setMscFile(file, { isRestore = false } = {}) {
 if (mscSpeedSlider) {
   mscSpeedSlider.addEventListener("input", () => setSpeed(mscSpeedSlider.value));
   setRangeProgress(mscSpeedSlider);
+
+  // Web-only hover tooltip showing speed at cursor without clicking
+  if (mscSpeedHoverTip) {
+    const canHover = () => {
+      try {
+        return Boolean(window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches);
+      } catch (_) {
+        return false;
+      }
+    };
+    const hideSpeedHoverTip = () => {
+      mscSpeedHoverTip.classList.remove("is-visible");
+    };
+    const updateSpeedHoverTip = (e) => {
+      if (!canHover() || (e && e.pointerType && e.pointerType !== "mouse")) {
+        hideSpeedHoverTip();
+        return;
+      }
+      const rect = mscSpeedSlider.getBoundingClientRect();
+      if (!rect.width) return;
+      const min = Number(mscSpeedSlider.min) || 0.1;
+      const max = Number(mscSpeedSlider.max) || 16;
+      const step = Number(mscSpeedSlider.step) || 0.05;
+      const thumbHalf = 9.5;
+      const usable = Math.max(1, rect.width - thumbHalf * 2);
+      const rawX = e.clientX - rect.left;
+      const ratio = Math.max(0, Math.min(1, (rawX - thumbHalf) / usable));
+      const rawVal = min + ratio * (max - min);
+      const precise = Math.max(min, Math.min(max, Math.round((min + Math.round((rawVal - min) / step) * step) * 100) / 100));
+      mscSpeedHoverTip.textContent = `${formatSpeed(precise)}x`;
+      const tipHalf = (mscSpeedHoverTip.offsetWidth || 40) / 2;
+      const clampedX = Math.max(tipHalf, Math.min(rect.width - tipHalf, rawX));
+      mscSpeedHoverTip.style.left = `${clampedX.toFixed(1)}px`;
+      mscSpeedHoverTip.classList.add("is-visible");
+    };
+    mscSpeedSlider.addEventListener("pointerenter", updateSpeedHoverTip);
+    mscSpeedSlider.addEventListener("pointermove", updateSpeedHoverTip);
+    mscSpeedSlider.addEventListener("pointerleave", hideSpeedHoverTip);
+    mscSpeedSlider.addEventListener("pointercancel", hideSpeedHoverTip);
+    mscSpeedSlider.addEventListener("blur", hideSpeedHoverTip);
+  }
 }
 mscSpeed.addEventListener("change", () => setSpeed(mscSpeed.value, { fromPreset: true }));
 mscSpeed.addEventListener("input", () => setSpeed(mscSpeed.value, { fromPreset: true }));

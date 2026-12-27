@@ -46,6 +46,50 @@
   main.app #mscSpeedText {
     font-variant-numeric: tabular-nums;
   }
+  main.app .msc-slider-wrap {
+    position: relative;
+    width: 100%;
+    display: block;
+  }
+  main.app .msc-speed-hover-tip {
+    display: none;
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 2px);
+    transform: translate(-50%, 3px);
+    padding: 3px 8px;
+    border-radius: 7px;
+    background: #1A1A1A;
+    border: 1px solid #3A3A3A;
+    color: #F1F1F1;
+    font-size: 0.74rem;
+    font-weight: 700;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 30;
+    transition: opacity 0.12s ease, transform 0.12s ease;
+  }
+  html[data-theme="light"] main.app .msc-speed-hover-tip,
+  body[data-theme="light"] main.app .msc-speed-hover-tip,
+  [data-theme="light"] main.app .msc-speed-hover-tip {
+    background: #0F0F0F;
+    border-color: #2A2A2A;
+    color: #F1F1F1;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    main.app .msc-speed-hover-tip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    main.app .msc-speed-hover-tip.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
   main.app #mscSpeedSlider {
     width: 100%;
     height: 26px;
@@ -869,7 +913,10 @@
 <div class="msc-controls-row">
   <div class="msc-slider-col">
     <label for="mscSpeedSlider">Speed: <span id="mscSpeedText">1x</span></label>
-    <input id="mscSpeedSlider" type="range" min="0.1" max="16" step="0.05" value="1" aria-label="Playback speed slider">
+    <div class="msc-slider-wrap">
+      <span id="mscSpeedHoverTip" class="msc-speed-hover-tip" aria-hidden="true"></span>
+      <input id="mscSpeedSlider" type="range" min="0.1" max="16" step="0.05" value="1" aria-label="Playback speed slider">
+    </div>
   </div>
   <div class="msc-speed-col">
     <label for="mscSpeed" class="msc-preset-label-sr">Speed preset</label>
@@ -967,6 +1014,6 @@
 <script src="tools-menu.js"></script>
 <script src="theme.js"></script>
 <script src="media-ffmpeg.js"></script>
-<script src="media-speed-changer.js?v=9"></script>
+<script src="media-speed-changer.js?v=10"></script>
 </body>
 </html>
