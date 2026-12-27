@@ -50,45 +50,62 @@ mergeRunBtn.addEventListener("click", async () => {
         return;
     }
 
-    mergeRunBtn.disabled = true;
     mergeDownloadBtn.classList.add("hidden");
+    const job = window.MediaFfmpeg.createProcessingJob({
+        statusEl: mergeStatus,
+        setStatus: mergeSetStatus,
+        disableEls: [mergeRunBtn]
+    });
+    const ts = Date.now();
+    const listName = `concat_${ts}.txt`;
+    const outName = `merged_${ts}.mp4`;
+    const fsNames = [];
 
+    job.start("Loading processor...");
     try {
-        const ffmpeg = await window.MediaFfmpeg.ensureLoaded((p) => mergeSetStatus(`Processing... ${p}%`));
-        const listName = `concat_${Date.now()}.txt`;
-        const outName = `merged_${Date.now()}.mp4`;
-        const fsNames = [];
+        const ffmpeg = await window.MediaFfmpeg.ensureLoaded((p) => job.onLoadProgress(p));
+        if (job.isCancelled()) return;
+        job.bindFfmpeg(ffmpeg);
 
+        job.setStage("Preparing videos...");
         for (let i = 0; i < mergeSelectedFiles.length; i += 1) {
+            if (job.isCancelled()) return;
             const file = mergeSelectedFiles[i];
             const ext = window.MediaFfmpeg.extFromName(file.name, "mp4");
-            const fsName = `part_${i}_${Date.now()}.${ext}`;
+            const fsName = `part_${i}_${ts}.${ext}`;
             fsNames.push(fsName);
             await window.MediaFfmpeg.writeFile(ffmpeg, fsName, file);
         }
 
         const concatText = fsNames.map((n) => `file '${n}'`).join("\n");
         await ffmpeg.writeFile(listName, new TextEncoder().encode(concatText));
+        if (job.isCancelled()) return;
+        job.setStage("Processing... 0%");
 
         try {
             await ffmpeg.exec(["-y", "-f", "concat", "-safe", "0", "-i", listName, "-c", "copy", outName]);
-        } catch {
+        } catch (copyErr) {
+            if (job.isTerminateError(copyErr)) return;
             await ffmpeg.exec([
                 "-y", "-f", "concat", "-safe", "0", "-i", listName,
-                "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
                 "-c:a", "aac", "-movflags", "+faststart",
                 outName
             ]);
         }
+        if (job.isCancelled()) return;
 
+        job.setStage("Finalizing output...");
         const bytes = await window.MediaFfmpeg.readFile(ffmpeg, outName);
+        if (job.isCancelled()) return;
         mergeOutputBlob = new Blob([bytes.buffer], { type: "video/mp4" });
         mergeDownloadBtn.classList.remove("hidden");
         mergeSetStatus("Merge complete.", "success");
     } catch (err) {
+        if (job.isTerminateError(err)) return;
         mergeSetStatus(`Failed: ${err.message || "Unknown error"}`, "error");
     } finally {
-        mergeRunBtn.disabled = false;
+        await job.finish([...fsNames, listName, outName]);
     }
 });
 

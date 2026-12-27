@@ -792,53 +792,68 @@ trimRunBtn.addEventListener("click", async () => {
         return;
     }
 
-    trimRunBtn.disabled = true;
     trimDownloadBtn.classList.add("hidden");
+    const job = window.MediaFfmpeg.createProcessingJob({
+        statusEl: trimStatus,
+        setStatus: trimSetStatus,
+        disableEls: [trimRunBtn]
+    });
+    const ts = Date.now();
+    const ext = window.MediaFfmpeg.extFromName(trimSelectedFile.name, "mp4");
+    const inName = `input_${ts}.${ext}`;
+    const outName = `trim_${ts}.mp4`;
+    let styledOut = "";
 
+    job.start("Loading processor...");
     try {
-        const ffmpeg = await window.MediaFfmpeg.ensureLoaded((p) => trimSetStatus(`Processing... ${p}%`));
-        const ext = window.MediaFfmpeg.extFromName(trimSelectedFile.name, "mp4");
-        const inName = `input_${Date.now()}.${ext}`;
-        const outName = `trim_${Date.now()}.mp4`;
+        const ffmpeg = await window.MediaFfmpeg.ensureLoaded((p) => job.onLoadProgress(p));
+        if (job.isCancelled()) return;
+        job.bindFfmpeg(ffmpeg);
         const mode = trimModeDelete.checked ? "delete" : "extract";
 
+        job.setStage("Preparing video...");
         await window.MediaFfmpeg.writeFile(ffmpeg, inName, trimSelectedFile);
+        if (job.isCancelled()) return;
         let outputDuration = endSec - startSec;
+        if (mode === "delete") {
+            const total = trimDuration || Math.max(endSec, startSec);
+            if (startSec <= 0 && endSec >= total) {
+                throw new Error("Delete range covers entire video.");
+            }
+            if (startSec <= 0) outputDuration = Math.max(0, total - endSec);
+            else if (endSec >= total) outputDuration = Math.max(0, startSec);
+            else outputDuration = Math.max(0, total - (endSec - startSec));
+        }
+        job.setExpectedDuration(outputDuration);
+        job.setStage("Processing... 0%");
 
         if (mode === "extract") {
             await ffmpeg.exec([
                 "-y", "-ss", toFfmpegTime(startSec), "-to", toFfmpegTime(endSec),
                 "-i", inName,
-                "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
                 "-c:a", "aac", "-movflags", "+faststart",
                 outName
             ]);
         } else {
             const total = trimDuration || Math.max(endSec, startSec);
-            if (startSec <= 0 && endSec >= total) {
-                throw new Error("Delete range covers entire video.");
-            }
-
             if (startSec <= 0) {
-                outputDuration = Math.max(0, total - endSec);
                 await ffmpeg.exec([
                     "-y", "-ss", toFfmpegTime(endSec),
                     "-i", inName,
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                    "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
                     "-c:a", "aac", "-movflags", "+faststart",
                     outName
                 ]);
             } else if (endSec >= total) {
-                outputDuration = Math.max(0, startSec);
                 await ffmpeg.exec([
                     "-y", "-ss", "00:00:00.000", "-to", toFfmpegTime(startSec),
                     "-i", inName,
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                    "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
                     "-c:a", "aac", "-movflags", "+faststart",
                     outName
                 ]);
             } else {
-                outputDuration = Math.max(0, total - (endSec - startSec));
                 const filter = [
                     `[0:v]trim=0:${startSec.toFixed(3)},setpts=PTS-STARTPTS[v0]`,
                     `[0:a]atrim=0:${startSec.toFixed(3)},asetpts=PTS-STARTPTS[a0]`,
@@ -851,12 +866,13 @@ trimRunBtn.addEventListener("click", async () => {
                     "-y", "-i", inName,
                     "-filter_complex", filter,
                     "-map", "[v]", "-map", "[a]",
-                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                    "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
                     "-c:a", "aac", "-movflags", "+faststart",
                     outName
                 ]);
             }
         }
+        if (job.isCancelled()) return;
 
         const fades = buildFadeFilters(outputDuration);
         const adjustments = buildAdjustmentVideoFilterChain();
@@ -865,29 +881,36 @@ trimRunBtn.addEventListener("click", async () => {
         const finalAf = [fades.af, animations.af].filter(Boolean).join(",");
 
         if (finalVf || finalAf) {
-            const styledOut = `styled_${Date.now()}.mp4`;
+            styledOut = `styled_${ts}.mp4`;
+            job.setStage("Applying adjustments...");
             const styleArgs = ["-y", "-i", outName];
             if (finalVf) styleArgs.push("-vf", finalVf);
             if (finalAf) styleArgs.push("-af", finalAf);
             styleArgs.push(
-                "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23",
                 "-c:a", "aac", "-movflags", "+faststart",
                 styledOut
             );
             await ffmpeg.exec(styleArgs);
+            if (job.isCancelled()) return;
+            job.setStage("Finalizing output...");
             const styledBytes = await window.MediaFfmpeg.readFile(ffmpeg, styledOut);
+            if (job.isCancelled()) return;
             trimOutputBlob = new Blob([styledBytes.buffer], { type: "video/mp4" });
         } else {
+            job.setStage("Finalizing output...");
             const bytes = await window.MediaFfmpeg.readFile(ffmpeg, outName);
+            if (job.isCancelled()) return;
             trimOutputBlob = new Blob([bytes.buffer], { type: "video/mp4" });
         }
 
         trimDownloadBtn.classList.remove("hidden");
         trimSetStatus(`Done: ${mode === "extract" ? "Extracted selected" : "Deleted selected"} with styled adjustments.`, "success");
     } catch (err) {
+        if (job.isTerminateError(err)) return;
         trimSetStatus(`Failed: ${err.message || "Unknown error"}`, "error");
     } finally {
-        trimRunBtn.disabled = false;
+        await job.finish([inName, outName, styledOut]);
     }
 });
 

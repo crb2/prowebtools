@@ -3132,32 +3132,54 @@
         let finalExt = "wav";
 
         if (format === "mp3" || format === "m4a") {
+          const srcDur = abbPreviewAudio && Number.isFinite(abbPreviewAudio.duration) && abbPreviewAudio.duration > 0
+            ? abbPreviewAudio.duration
+            : 0;
+          const job = window.MediaFfmpeg && typeof window.MediaFfmpeg.createProcessingJob === "function"
+            ? window.MediaFfmpeg.createProcessingJob({
+                statusEl: abbStatus,
+                setStatus: abbStatusSet,
+                disableEls: [abbRunBtn],
+                expectedDuration: srcDur,
+                labelPrefix: `Encoding ${format.toUpperCase()}...`
+              })
+            : null;
+          const ts = Date.now();
+          const inWavName = `temp_${ts}.wav`;
+          const outName = `boosted_${ts}.${format}`;
           try {
-            abbStatusSet(`Encoding output to ${format.toUpperCase()}...`);
-            if (window.MediaFfmpeg) {
-              const ffmpeg = await window.MediaFfmpeg.ensureLoaded((p) =>
-                abbStatusSet(`Encoding ${format.toUpperCase()}... ${p}%`)
-              );
-              const inWavName = `temp_${Date.now()}.wav`;
-              const outName = `boosted_${Date.now()}.${format}`;
+            if (window.MediaFfmpeg && job) {
+              job.start(`Loading processor...`);
+              const ffmpeg = await window.MediaFfmpeg.ensureLoaded((p) => job.onLoadProgress(p));
+              if (job.isCancelled()) return;
+              job.bindFfmpeg(ffmpeg);
 
+              job.setStage(`Preparing ${format.toUpperCase()}...`);
               await window.MediaFfmpeg.writeFile(ffmpeg, inWavName, wavBlob);
+              if (job.isCancelled()) return;
+              job.setStage(`Encoding ${format.toUpperCase()}... 0%`);
               const codecArgs =
                 format === "m4a"
                   ? ["-vn", "-c:a", "aac", "-b:a", "192k"]
                   : ["-vn", "-c:a", "libmp3lame", "-q:a", "2"];
 
               await ffmpeg.exec(["-y", "-i", inWavName, ...codecArgs, outName]);
+              if (job.isCancelled()) return;
+              job.setStage("Finalizing output...");
               const bytes = await window.MediaFfmpeg.readFile(ffmpeg, outName);
+              if (job.isCancelled()) return;
               const mime = format === "m4a" ? "audio/mp4" : "audio/mpeg";
               finalBlob = new Blob([bytes.buffer], { type: mime });
               finalExt = format;
             }
           } catch (ffmpegErr) {
+            if (job && job.isTerminateError(ffmpegErr)) return;
             console.warn("FFmpeg compression fallback to WAV:", ffmpegErr);
             finalBlob = wavBlob;
             finalExt = "wav";
             abbStatusSet(`Note: Downloaded in lossless WAV format for optimal quality.`, "success");
+          } finally {
+            if (job) await job.finish([inWavName, outName]);
           }
         }
 

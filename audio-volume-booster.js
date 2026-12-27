@@ -846,18 +846,34 @@
       return;
     }
 
-    avbRunBtn.disabled = true;
     if (avbDownloadBtn) avbDownloadBtn.classList.add("hidden");
+    const srcDur = avbPreviewAudio && Number.isFinite(avbPreviewAudio.duration) && avbPreviewAudio.duration > 0 ? avbPreviewAudio.duration : 0;
+    const job = window.MediaFfmpeg.createProcessingJob({
+      statusEl: avbStatus,
+      setStatus: avbStatusSet,
+      disableEls: [avbRunBtn],
+      expectedDuration: srcDur
+    });
+    const ts = Date.now();
+    const ext = window.MediaFfmpeg.extFromName(avbSelectedFile.name, "dat");
+    const format = avbFormat.value === "wav" ? "wav" : avbFormat.value === "m4a" ? "m4a" : "mp3";
+    const inName = `in_${ts}.${ext}`;
+    const outName = `boosted_${ts}.${format}`;
+
+    job.start("Loading processor...");
     try {
-      const ffmpeg = await window.MediaFfmpeg.ensureLoaded((p) => avbStatusSet(`Processing... ${p}%`));
-      const ext = window.MediaFfmpeg.extFromName(avbSelectedFile.name, "dat");
-      const inName = `in_${Date.now()}.${ext}`;
-      const format = avbFormat.value === "wav" ? "wav" : avbFormat.value === "m4a" ? "m4a" : "mp3";
-      const outName = `boosted_${Date.now()}.${format}`;
+      const ffmpeg = await window.MediaFfmpeg.ensureLoaded((p) => job.onLoadProgress(p));
+      if (job.isCancelled()) return;
+      job.bindFfmpeg(ffmpeg);
+
       const safeGain = getSafeGainMultiplier();
       const gainFilterPrimary = `volume=${safeGain.toFixed(3)},alimiter=limit=0.96`;
       const gainFilterFallback = `volume=${safeGain.toFixed(3)}`;
+      job.setStage("Preparing audio...");
       await window.MediaFfmpeg.writeFile(ffmpeg, inName, avbSelectedFile);
+      if (job.isCancelled()) return;
+      job.setStage("Processing... 0%");
+
       const codecArgs = format === "wav"
         ? ["-vn", "-c:a", "pcm_s16le"]
         : format === "m4a"
@@ -870,10 +886,15 @@
           await ffmpeg.exec(["-y", "-i", inName, "-af", filter, ...codecArgs, outName]);
           encoded = true;
           break;
-        } catch {}
+        } catch (execErr) {
+          if (job.isTerminateError(execErr)) return;
+        }
       }
+      if (job.isCancelled()) return;
       if (!encoded) throw new Error("Unable to apply gain filter");
+      job.setStage("Finalizing output...");
       const bytes = await window.MediaFfmpeg.readFile(ffmpeg, outName);
+      if (job.isCancelled()) return;
       avbOutputExt = format;
       avbLastExportedGain = Math.round(safeGain * 100);
       avbLastExportKey = exportKey;
@@ -887,9 +908,10 @@
         "success"
       );
     } catch (err) {
+      if (job.isTerminateError(err)) return;
       avbStatusSet(`Failed: ${err.message || "Unknown error"}`, "error");
     } finally {
-      avbRunBtn.disabled = false;
+      await job.finish([inName, outName]);
     }
   }
 

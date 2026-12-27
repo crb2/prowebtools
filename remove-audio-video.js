@@ -55,30 +55,50 @@ ravConvertBtn.addEventListener("click", async () => {
         return;
     }
 
-    ravConvertBtn.disabled = true;
     ravDownloadBtn.classList.add("hidden");
+    const srcDur = ravPreview && Number.isFinite(ravPreview.duration) && ravPreview.duration > 0 ? ravPreview.duration : 0;
+    const job = window.MediaFfmpeg.createProcessingJob({
+        statusEl: ravStatus,
+        setStatus: ravSetStatus,
+        disableEls: [ravConvertBtn],
+        expectedDuration: srcDur
+    });
+    const ts = Date.now();
+    const ext = window.MediaFfmpeg.extFromName(ravSelectedFile.name, "mp4");
+    const inName = `input_${ts}.${ext}`;
+    const outName = `silent_${ts}.mp4`;
+    let ffmpeg = null;
 
+    job.start("Loading processor...");
     try {
-        const ffmpeg = await window.MediaFfmpeg.ensureLoaded((p) => ravSetStatus(`Processing... ${p}%`));
-        const ext = window.MediaFfmpeg.extFromName(ravSelectedFile.name, "mp4");
-        const inName = `input_${Date.now()}.${ext}`;
-        const outName = `silent_${Date.now()}.mp4`;
+        ffmpeg = await window.MediaFfmpeg.ensureLoaded((p) => job.onLoadProgress(p));
+        if (job.isCancelled()) return;
+        job.bindFfmpeg(ffmpeg);
 
+        job.setStage("Preparing video...");
         await window.MediaFfmpeg.writeFile(ffmpeg, inName, ravSelectedFile);
+        if (job.isCancelled()) return;
+        job.setStage("Processing... 0%");
+
         try {
             await ffmpeg.exec(["-y", "-i", inName, "-c:v", "copy", "-an", outName]);
-        } catch {
-            await ffmpeg.exec(["-y", "-i", inName, "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-movflags", "+faststart", outName]);
+        } catch (copyErr) {
+            if (job.isTerminateError(copyErr)) return;
+            await ffmpeg.exec(["-y", "-i", inName, "-an", "-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-movflags", "+faststart", outName]);
         }
+        if (job.isCancelled()) return;
 
+        job.setStage("Finalizing output...");
         const bytes = await window.MediaFfmpeg.readFile(ffmpeg, outName);
+        if (job.isCancelled()) return;
         ravOutputBlob = new Blob([bytes.buffer], { type: "video/mp4" });
         ravDownloadBtn.classList.remove("hidden");
         ravSetStatus("Audio removed successfully.", "success");
     } catch (err) {
+        if (job.isTerminateError(err)) return;
         ravSetStatus(`Failed: ${err.message || "Unknown error"}`, "error");
     } finally {
-        ravConvertBtn.disabled = false;
+        await job.finish([inName, outName]);
     }
 });
 
