@@ -36,6 +36,7 @@ let auxAudio = null;
 
 let userMuted = false;
 let userVolume = 1;
+let vpLoopMode = "off"; // "off" | "one" | "all"
 const speedSteps = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 const VP_SETTINGS_KEY = "pwt_local_video_settings";
@@ -493,9 +494,12 @@ function applyStoredVpSettings() {
         volume.value = userMuted ? "0" : String(userVolume);
         setRangeProgress(volume);
     }
-    if (typeof s.loop === "boolean") {
-        video.loop = s.loop;
+    if (s.loopMode === "one" || s.loopMode === "all" || s.loopMode === "off") {
+        vpLoopMode = s.loopMode;
+    } else if (typeof s.loop === "boolean") {
+        vpLoopMode = s.loop ? "one" : "off";
     }
+    video.loop = vpLoopMode === "one";
     const savedSpeed = Number(s.speed);
     if (Number.isFinite(savedSpeed) && savedSpeed > 0) {
         const nearest = speedSteps.reduce((best, cur) => (
@@ -610,11 +614,19 @@ function syncButtons() {
     const volSvg = getVpVolumeSvg();
     muteBtn.innerHTML = volSvg;
     muteBtn.title = userMuted ? "Unmute" : "Mute";
-    const isLooping = Boolean(video.loop);
-    loopBtn.innerHTML = isLooping ? VP_REPEAT_1_SVG : VP_REPEAT_SVG;
-    loopBtn.classList.toggle("is-on", isLooping);
-    loopBtn.setAttribute("aria-pressed", isLooping ? "true" : "false");
-    loopBtn.title = isLooping ? "Loop On" : "Loop Off";
+    const isLoopActive = vpLoopMode !== "off";
+    video.loop = vpLoopMode === "one";
+    loopBtn.innerHTML = vpLoopMode === "one" ? VP_REPEAT_1_SVG : VP_REPEAT_SVG;
+    loopBtn.dataset.loopMode = vpLoopMode;
+    loopBtn.classList.toggle("is-on", isLoopActive);
+    loopBtn.classList.toggle("is-loop-all", vpLoopMode === "all");
+    loopBtn.setAttribute("aria-pressed", isLoopActive ? "true" : "false");
+    const loopLabel = vpLoopMode === "one" ? "Loop One" : vpLoopMode === "all" ? "Loop All" : "Loop Off";
+    loopBtn.title = loopLabel;
+    loopBtn.setAttribute("aria-label", `${loopLabel} (R)`);
+    if (typeof window.pwtSetShortcutTip === "function") {
+        window.pwtSetShortcutTip(loopBtn, loopLabel, "R");
+    }
     if (fsBtn) {
         const inFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
         fsBtn.innerHTML = inFs ? VP_FS_EXIT_SVG : VP_FS_ENTER_SVG;
@@ -812,9 +824,16 @@ function toggleMute() {
 }
 
 function toggleLoop() {
-    video.loop = !video.loop;
+    if (vpLoopMode === "off") {
+        vpLoopMode = "one";
+    } else if (vpLoopMode === "one") {
+        vpLoopMode = "all";
+    } else {
+        vpLoopMode = "off";
+    }
+    video.loop = vpLoopMode === "one";
     syncButtons();
-    writeVpSettings({ loop: Boolean(video.loop) });
+    writeVpSettings({ loopMode: vpLoopMode, loop: vpLoopMode === "one" });
 }
 
 async function togglePiP() {
@@ -2823,8 +2842,8 @@ video.addEventListener("pause", () => {
     if (vpFsMobileActive) showVpFsControls({ scheduleHide: false });
 });
 video.addEventListener("ended", () => {
-    // Explicit restart fallback for mobile/WebAudio blob URLs if native loop stalls
-    if (video.loop && video.src) {
+    // Repeat One: restart current video (with fallback if native loop stalls on blob/WebAudio URLs)
+    if ((vpLoopMode === "one" || video.loop) && video.src) {
         try {
             video.currentTime = 0;
             const p = video.play();
@@ -2840,6 +2859,24 @@ video.addEventListener("ended", () => {
     // Auto-advance to the next video in playlist when available
     if (vpActiveIndex >= 0 && vpActiveIndex < vpPlaylist.length - 1) {
         void selectPlaylistIndex(vpActiveIndex + 1, { autoPlay: true });
+        return;
+    }
+    // Repeat All: wrap back to the first video (or restart the single video)
+    if (vpLoopMode === "all" && vpPlaylist.length > 0) {
+        if (vpPlaylist.length === 1 && video.src) {
+            try {
+                video.currentTime = 0;
+                const p = video.play();
+                if (p && typeof p.then === "function") {
+                    p.then(() => {
+                        startAmbientLoop();
+                        syncButtons();
+                    }).catch(() => syncButtons());
+                }
+                return;
+            } catch (_) {}
+        }
+        void selectPlaylistIndex(0, { autoPlay: true });
         return;
     }
     if (auxAudio) auxAudio.pause();
@@ -3057,7 +3094,7 @@ window.__pwtExtraShortcuts = [
             ["Rewind 5s", "J"],
             ["Mute / Unmute", "M"],
             ["Volume up / down", "↑ / ↓"],
-            ["Loop On / Off", "R / L"],
+            ["Loop Off / One / All", "R / L"],
             ["Captions On / Off", "C"],
             ["Ambient Mode On / Off", "A"],
             ["Picture-in-Picture", "P"],
@@ -3072,7 +3109,8 @@ function bindVpShortcutTooltips() {
     if (typeof window.pwtSetShortcutTip !== "function") return;
     window.pwtSetShortcutTip(playBtn, video.paused ? "Play" : "Pause", "Space");
     window.pwtSetShortcutTip(muteBtn, userMuted ? "Unmute" : "Mute", "M");
-    window.pwtSetShortcutTip(loopBtn, video.loop ? "Loop On" : "Loop Off", "R");
+    const loopLabel = vpLoopMode === "one" ? "Loop One" : vpLoopMode === "all" ? "Loop All" : "Loop Off";
+    window.pwtSetShortcutTip(loopBtn, loopLabel, "R");
     window.pwtSetShortcutTip(captionToggleBtn, "Captions", "C");
     window.pwtSetShortcutTip(ambientBtn, "Ambient Mode", "A");
     window.pwtSetShortcutTip(pipBtn, "Picture-in-Picture", "P");
