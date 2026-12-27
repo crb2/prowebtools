@@ -1809,8 +1809,8 @@
     background: rgba(255, 255, 255, 0.22) !important;
     border-color: rgba(255, 255, 255, 0.65) !important;
   }
-  main.app #vpPipBtn .vp-pip-icon { display: none; }
-  main.app #vpPipBtn .vp-pip-label { display: inline; }
+  main.app #vpPipBtn .vp-pip-icon { display: block !important; width: 16px !important; height: 16px !important; flex-shrink: 0 !important; }
+  main.app #vpPipBtn .vp-pip-label { display: none !important; }
   /* Upper-left corner: PiP */
   main.app .player-shell.vp-fs-mobile #vpPipBtn {
     top: calc(14px + env(safe-area-inset-top, 0px)) !important;
@@ -2606,6 +2606,7 @@
     html main.app .player-shell:not(.vp-fs-mobile) #vpLoopBtn svg,
     html main.app .player-shell:not(.vp-fs-mobile) #vpAmbientBtn svg,
     html main.app .player-shell:not(.vp-fs-mobile) #vpSettingsBtn svg,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpPipBtn svg,
     html main.app .player-shell:not(.vp-fs-mobile) #vpFsBtn svg {
       width: 20px !important;
       height: 20px !important;
@@ -2766,6 +2767,7 @@
       html main.app .player-shell:not(.vp-fs-mobile) #vpLoopBtn svg,
       html main.app .player-shell:not(.vp-fs-mobile) #vpAmbientBtn svg,
       html main.app .player-shell:not(.vp-fs-mobile) #vpSettingsBtn svg,
+      html main.app .player-shell:not(.vp-fs-mobile) #vpPipBtn svg,
       html main.app .player-shell:not(.vp-fs-mobile) #vpFsBtn svg {
         width: 17px !important;
         height: 17px !important;
