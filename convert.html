@@ -84,39 +84,7 @@
                         <div id="audioFormatBackdrop" class="tool-modal-backdrop hidden" aria-hidden="true"></div>
                     </div>
                 </div>
-                <div class="full-row">
-                    <label for="fileStats">File Details</label>
-                    <div class="file-stats-wrap">
-                        <textarea id="fileStats" class="file-stats-box" rows="3" readonly placeholder="No file selected"></textarea>
-                        <p id="fileDetailsMeta" class="file-details-meta">Size: -- | Duration: --</p>
-                    </div>
-                    <p id="fileNameHint" class="url-note hidden"></p>
-                </div>
             </div>
-            <details class="time-range-details">
-                <summary class="time-range-summary">Set Start/End Time (Optional)</summary>
-                <div class="time-range-box">
-                    <div class="convert-grid time-range-grid">
-                        <div>
-                            <label id="startTimeLabel" for="startTime">Start Time (MM:SS)</label>
-                            <input id="startTime" class="time-plain-input" type="text" value="00:00" placeholder="00:00" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
-                        </div>
-                        <div>
-                            <label id="endTimeLabel" for="endTime">End Time (MM:SS)</label>
-                            <input id="endTime" class="time-plain-input" type="text" value="00:00" placeholder="00:00" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
-                        </div>
-                    </div>
-                </div>
-            </details>
-
-            <div class="output-name-row">
-                <label for="outputBaseName">Rename Video</label>
-                <div class="output-name-controls">
-                    <input id="outputBaseName" type="text" value="audio_output" autocomplete="off">
-                    <span id="outputExt" class="output-ext">.mp3</span>
-                </div>
-            </div>
-            <div id="convertInfo" class="convert-info">Choose a video and click convert.</div>
             <div id="previewWrap" class="audio-preview hidden">
                 <div class="preview-head">
                     <div class="preview-title-wrap">
@@ -144,10 +112,8 @@
             <div class="convert-actions">
                 <button id="convertBtn" type="submit">Convert to Audio</button>
                 <button id="downloadBtn" type="button" class="download-btn" disabled>Download Audio</button>
-                <button id="downloadBassBtn" type="button" class="download-btn" disabled>Download Bass Boosted</button>
             </div>
             <p id="convertStatus" class="status" aria-live="polite"></p>
-            <p class="note">Note: Recommended upload size is under 2 GB. Very large video files may fail on low-memory devices.</p>
         </form>
 
         <section class="faq-section faq-section--collapsible" data-static-faq="1">
@@ -216,6 +182,6 @@
     <script src="tools-menu.js?v=5"></script>
     <script src="theme.js"></script>
     <script src="vendor/ffmpeg/ffmpeg.js"></script>
-    <script src="convert.js"></script>
+    <script src="convert.js?v=2"></script>
 </body>
 </html>
