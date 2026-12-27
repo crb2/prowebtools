@@ -3260,7 +3260,7 @@ document.addEventListener("touchstart", runFirstInteractionScan, true);
     const isOverlayAutoHide = () => !vpFsMobileActive;
     const isMenuOpen = () => (
         (settingsPopover && !settingsPopover.hidden) ||
-        Boolean(document.querySelector(".pwt-select-menu"))
+        Boolean(document.querySelector(".pwt-select-menu.is-open"))
     );
 
     function clearWebHideTimer() {
