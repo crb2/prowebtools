@@ -8070,4 +8070,91 @@ iframe {
     }
 }
 
+/* ==========================================================================
+   Shared Processing Status + Inline Circular Cancel Button
+   (Matches Media Speed Changer design — reusable across all tools)
+   ========================================================================== */
+main.app .pwt-processing-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: nowrap;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+main.app .pwt-processing-row:not(.is-processing):not(:has(.status:not(:empty))) {
+    display: none !important;
+}
+
+main.app .pwt-processing-row .status {
+    margin: 0 !important;
+    min-height: 0 !important;
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+main.app .pwt-processing-row .status:empty {
+    display: none !important;
+}
+
+html main.app button.pwt-cancel-btn.hidden,
+html[data-theme="dark"] main.app button.pwt-cancel-btn.hidden,
+html[data-theme="light"] main.app button.pwt-cancel-btn.hidden,
+body[data-theme="dark"] main.app button.pwt-cancel-btn.hidden,
+body[data-theme="light"] main.app button.pwt-cancel-btn.hidden {
+    display: none !important;
+}
+
+html main.app button.pwt-cancel-btn:not(.hidden),
+html[data-theme="dark"] main.app button.pwt-cancel-btn:not(.hidden),
+body[data-theme="dark"] main.app button.pwt-cancel-btn:not(.hidden) {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    min-height: 30px !important;
+    max-width: 30px !important;
+    max-height: 30px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+    aspect-ratio: 1 / 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #1F1F1F !important;
+    background-image: none !important;
+    border: 1px solid #363636 !important;
+    color: #F1F1F1 !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+}
+
+html main.app button.pwt-cancel-btn:not(.hidden):hover,
+html[data-theme="dark"] main.app button.pwt-cancel-btn:not(.hidden):hover,
+body[data-theme="dark"] main.app button.pwt-cancel-btn:not(.hidden):hover {
+    background: #2E2E2E !important;
+    border-color: #525252 !important;
+    color: #FFFFFF !important;
+}
+
+html[data-theme="light"] main.app button.pwt-cancel-btn:not(.hidden),
+body[data-theme="light"] main.app button.pwt-cancel-btn:not(.hidden),
+[data-theme="light"] main.app button.pwt-cancel-btn:not(.hidden) {
+    background: #FFFFFF !important;
+    background-image: none !important;
+    border-color: #CFCFCF !important;
+    color: #0F0F0F !important;
+}
+
+html[data-theme="light"] main.app button.pwt-cancel-btn:not(.hidden):hover,
+body[data-theme="light"] main.app button.pwt-cancel-btn:not(.hidden):hover,
+[data-theme="light"] main.app button.pwt-cancel-btn:not(.hidden):hover {
+    background: #EAEAEA !important;
+    border-color: #A3A3A3 !important;
+}
+
 
