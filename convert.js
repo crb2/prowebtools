@@ -40,6 +40,9 @@ let outputBlob = null;
 let outputFileName = "";
 let outputCacheKey = "";
 let isConverting = false;
+let convertCancelled = false;
+let convertRowEl = null;
+let convertCancelBtn = null;
 let ffmpeg = null;
 let ffmpegLoaded = false;
 let selectedFile = null;
@@ -104,6 +107,58 @@ const formatConfig = {
         ]
     }
 };
+
+const PWT_CANCEL_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+
+function ensureConvertProcessingRow() {
+    if (!convertStatus) return { row: null, cancelBtn: null };
+    if (convertRowEl && convertCancelBtn) return { row: convertRowEl, cancelBtn: convertCancelBtn };
+    let row = convertStatus.closest(".pwt-processing-row");
+    if (!row) {
+        row = document.createElement("div");
+        row.className = "pwt-processing-row";
+        if (convertStatus.parentNode) {
+            convertStatus.parentNode.insertBefore(row, convertStatus);
+            row.appendChild(convertStatus);
+        }
+    }
+    let cancelBtn = row.querySelector(".pwt-cancel-btn");
+    if (!cancelBtn) {
+        cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "pwt-cancel-btn hidden";
+        cancelBtn.title = "Cancel processing";
+        cancelBtn.setAttribute("aria-label", "Cancel processing");
+        cancelBtn.innerHTML = PWT_CANCEL_SVG;
+        cancelBtn.addEventListener("click", cancelActiveConversion);
+        row.appendChild(cancelBtn);
+    }
+    convertRowEl = row;
+    convertCancelBtn = cancelBtn;
+    return { row, cancelBtn };
+}
+
+function setConvertProcessingUi(active) {
+    const { row, cancelBtn } = ensureConvertProcessingRow();
+    const on = Boolean(active);
+    if (row) row.classList.toggle("is-processing", on);
+    if (cancelBtn) cancelBtn.classList.toggle("hidden", !on);
+}
+
+function cancelActiveConversion() {
+    if (!isConverting) return;
+    convertCancelled = true;
+    isConverting = false;
+    if (ffmpeg && typeof ffmpeg.terminate === "function") {
+        try { ffmpeg.terminate(); } catch {}
+    }
+    ffmpeg = null;
+    ffmpegLoaded = false;
+    setConvertProcessingUi(false);
+    if (convertBtn) convertBtn.disabled = false;
+    if (downloadBtn) downloadBtn.disabled = false;
+    setStatus("");
+}
 
 function setStatus(message, isError = false) {
     convertStatus.textContent = message;
@@ -1146,6 +1201,7 @@ async function ensureFfmpegLoaded() {
     ffmpeg = new FFmpeg();
 
     ffmpeg.on("progress", ({ progress }) => {
+        if (convertCancelled || !isConverting) return;
         const pct = Math.max(0, Math.min(100, Math.round(progress * 100)));
         setStatus(`Converting... ${pct}%`);
     });
@@ -1447,9 +1503,11 @@ convertForm.addEventListener("submit", async (event) => {
         return;
     }
 
+    convertCancelled = false;
     isConverting = true;
     if (convertBtn) convertBtn.disabled = true;
     if (downloadBtn) downloadBtn.disabled = true;
+    setConvertProcessingUi(true);
     setStatus("Preparing conversion...");
     if (convertInfo) {
         convertInfo.textContent = "Processing your file locally in browser.";
@@ -1457,7 +1515,9 @@ convertForm.addEventListener("submit", async (event) => {
 
     try {
         await ensureFfmpegLoaded();
+        if (convertCancelled) return;
         const result = await convertWithFfmpeg(file, chosenFormat, trimArgs);
+        if (convertCancelled) return;
         outputBlob = result.blob;
         outputCacheKey = cacheKey;
         currentOutputExt = `.${getOutputExtByFormat(chosenFormat)}`;
@@ -1479,9 +1539,11 @@ convertForm.addEventListener("submit", async (event) => {
             downloadBassBtn.disabled = false;
         }
     } catch (error) {
+        if (convertCancelled) return;
         const reason = safeErrorMessage(error);
         try {
             const fallbackBlob = await convertToWavFallback(file);
+            if (convertCancelled) return;
             outputBlob = fallbackBlob;
             outputCacheKey = cacheKey;
             currentOutputExt = ".wav";
@@ -1504,6 +1566,7 @@ convertForm.addEventListener("submit", async (event) => {
                 downloadBassBtn.disabled = false;
             }
         } catch (fallbackError) {
+            if (convertCancelled) return;
             clearOutput();
             const fallbackReason = safeErrorMessage(fallbackError);
             if (convertInfo) {
@@ -1512,9 +1575,13 @@ convertForm.addEventListener("submit", async (event) => {
             setStatus(`Encoder failed: ${reason}. Fallback failed: ${fallbackReason}.`, true);
         }
     } finally {
+        const wasCancelled = convertCancelled;
         isConverting = false;
+        convertCancelled = false;
+        setConvertProcessingUi(false);
         if (convertBtn) convertBtn.disabled = false;
         if (downloadBtn) downloadBtn.disabled = false;
+        if (wasCancelled) setStatus("");
     }
 });
 
@@ -1991,6 +2058,7 @@ window.addEventListener("beforeunload", () => {
     }
 
     function clearPlayer() {
+        cancelActiveConversion();
         clearHideTimer();
         stopAmbient();
         vpPendingTime = 0;
