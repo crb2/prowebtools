@@ -2844,42 +2844,31 @@
       }
     }
   }
-  /* Mobile non-fullscreen top header overlay inside vp-player-frame (fades out cleanly while playing) */
+  /* Mobile non-fullscreen header sits cleanly ABOVE the video (no overlap on faces) */
   @media (max-width: 520px) {
-    html main.app .player-shell:not(.vp-fs-mobile) .vp-player-frame {
-      position: relative;
-    }
     html main.app .player-shell:not(.vp-fs-mobile) .vp-player-header {
-      position: absolute !important;
-      top: 0 !important;
-      left: 0 !important;
-      right: 0 !important;
-      z-index: 6 !important;
-      padding: 8px 8px 22px 10px !important;
+      position: static !important;
+      padding: 6px 6px 6px 10px !important;
       margin: 0 !important;
-      border-bottom: 0 !important;
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.28) 58%, rgba(0, 0, 0, 0) 100%) !important;
-      transition: opacity 0.2s ease, visibility 0s linear 0s !important;
+      border-bottom: 1px solid #262626 !important;
+      background: #141414 !important;
+      background-image: none !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+      pointer-events: auto !important;
+    }
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) .vp-player-header,
+    body[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) .vp-player-header {
+      background: #F5F5F5 !important;
+      border-bottom-color: #D4D4D4 !important;
     }
     html main.app .player-shell:not(.vp-fs-mobile) #vpVideoTitle {
-      color: #FFFFFF !important;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75) !important;
+      color: #F1F1F1 !important;
+      text-shadow: none !important;
     }
-    html main.app .player-shell:not(.vp-fs-mobile) #vpCloseBtn,
-    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpCloseBtn,
-    body[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpCloseBtn {
-      background: rgba(0, 0, 0, 0.36) !important;
-      background-color: rgba(0, 0, 0, 0.36) !important;
-      background-image: none !important;
-      border: 0 !important;
-      border-radius: 50% !important;
-      color: #FFFFFF !important;
-    }
-    html main.app .player-shell.vp-web-controls-hidden:not(.vp-fs-mobile) .vp-player-header {
-      opacity: 0 !important;
-      visibility: hidden !important;
-      pointer-events: none !important;
-      transition: opacity 0.22s ease, visibility 0s linear 0.22s !important;
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpVideoTitle,
+    body[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpVideoTitle {
+      color: #0F0F0F !important;
     }
   }
 </style>
@@ -3070,7 +3059,7 @@
     <script src="../tools-menu.js"></script>
     <script src="../theme.js"></script>
     <script src="../media-ffmpeg.js"></script>
-    <script src="../video.js?v=32"></script>
+    <script src="../video.js?v=33"></script>
 </body>
 </html>
 
