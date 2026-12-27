@@ -4111,13 +4111,26 @@ function initGlobalRangeSliders() {
 window.pwtCleanFileName = function (rawName) {
     let s = String(rawName || "").trim();
     if (!s) return "";
-    // Remove common trailing file extension (e.g. .mp3, .wav, .mp4, .png, .jpg, .pdf, .srt, .avif, etc.)
+    // 1. Remove trailing file extension(s) (audio, video, image, doc, subtitle, etc.)
     s = s.replace(/\.[a-z0-9]{2,5}$/i, "");
-    // Also strip leftover stacked double-extensions like .tar.gz or .mp3.mp4
-    s = s.replace(/\.(mp3|wav|m4a|aac|flac|ogg|opus|wma|mp4|mkv|mov|webm|avi|png|jpe?g|webp|avif|gif|bmp|ico|svg|pdf|srt|vtt)$/i, "");
-    // Replace underscores with spaces and collapse whitespace
-    s = s.replace(/_+/g, " ").replace(/\s+/g, " ").trim();
-    return s || String(rawName || "").trim();
+    s = s.replace(/\.(mp3|wav|m4a|aac|flac|ogg|opus|wma|aiff?|alac|mp4|mkv|mov|webm|avi|mpeg|mpg|3gp|m4v|ts|png|jpe?g|webp|avif|gif|bmp|ico|svg|pdf|srt|vtt)$/i, "");
+    const fallbackNoExt = s.replace(/_+/g, " ").replace(/\s{2,}/g, " ").trim();
+
+    // 2. Remove bracketed/parenthesized site/domain names like [SpotiDown.App] or (www.site.com)
+    const DOMAIN_RE = /(?:https?:\/\/)?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:app|com|net|org|io|in|co|cc|me|is|to|fm|tv|ws|xyz|pro|info|biz|vip|site|online|club|store|cloud|live|dev|tech|music|download|downloads|tube|mp3|pk|uk|us|nl|de|fr|ru|gg|ly|pw|mobi)(?:\/[^\s)\]]*)?/gi;
+    s = s.replace(new RegExp(`[\\[\\(]\\s*${DOMAIN_RE.source}\\s*[\\]\\)]`, "gi"), " ");
+
+    // 3. Remove leading/trailing/standalone domain/site prefixes or suffixes (e.g. "SpotiDown.App - ")
+    s = s.replace(new RegExp(`^\\s*${DOMAIN_RE.source}\\s*(?:[-–—|•_]+\\s*|\\s+)`, "i"), "");
+    s = s.replace(new RegExp(`(?:\\s*[-–—|•_]+\\s*|\\s+)${DOMAIN_RE.source}\\s*$`, "i"), "");
+    s = s.replace(new RegExp(`(?:^|\\s)${DOMAIN_RE.source}(?:\\s|$)`, "gi"), " ");
+
+    // 4. Replace underscores with spaces and tidy leading/trailing separators & whitespace
+    s = s.replace(/_+/g, " ");
+    s = s.replace(/^[\s\-–—|•·]+|[\s\-–—|•·]+$/g, "");
+    s = s.replace(/\s{2,}/g, " ").trim();
+
+    return s || fallbackNoExt || String(rawName || "").trim();
 };
 
 function initToolsPage() {
