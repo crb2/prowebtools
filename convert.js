@@ -43,6 +43,7 @@ let isConverting = false;
 let convertCancelled = false;
 let convertRowEl = null;
 let convertCancelBtn = null;
+let isProbingCodec = false;
 let ffmpeg = null;
 let ffmpegLoaded = false;
 let selectedFile = null;
@@ -1198,8 +1199,8 @@ async function ensureFfmpegLoaded() {
     ffmpeg = new FFmpeg();
 
     ffmpeg.on("progress", ({ progress }) => {
-        if (convertCancelled || !isConverting) return;
-        const pct = Math.max(0, Math.min(100, Math.round(progress * 100)));
+        if (convertCancelled || !isConverting || isProbingCodec) return;
+        const pct = Math.max(0, Math.min(99, Math.round(progress * 100)));
         setStatus(`Converting... ${pct}%`);
     });
 
@@ -1239,6 +1240,26 @@ async function ensureFfmpegLoaded() {
     ffmpegLoaded = true;
 }
 
+async function probeInputAudioCodec(inputPath) {
+    let detected = "";
+    const onLog = ({ message }) => {
+        if (detected) return;
+        const m = /Stream #\d+:\d+.*:\s*Audio:\s*([a-z0-9_]+)/i.exec(String(message || ""));
+        if (m) detected = m[1].toLowerCase();
+    };
+    isProbingCodec = true;
+    ffmpeg.on("log", onLog);
+    try {
+        await ffmpeg.exec(["-hide_banner", "-i", inputPath]);
+    } catch {
+        // ffmpeg exits non-zero when no output file is specified; expected.
+    } finally {
+        isProbingCodec = false;
+        if (typeof ffmpeg.off === "function") ffmpeg.off("log", onLog);
+    }
+    return detected;
+}
+
 async function convertWithFfmpeg(file, format, trimArgs = []) {
     const config = formatConfig[format] || formatConfig.wav;
     const stamp = Date.now();
@@ -1275,11 +1296,21 @@ async function convertWithFfmpeg(file, format, trimArgs = []) {
     }
 
     try {
+        const srcCodec = await probeInputAudioCodec(inputPath);
+        const allowCopy = Boolean(srcCodec && Array.isArray(config.copyCodecs) && config.copyCodecs.includes(srcCodec));
+        const attempts = [];
+        if (allowCopy) {
+            const copyArgs = ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "copy"];
+            if (config.ext === "m4a") copyArgs.push("-movflags", "+faststart");
+            attempts.push(copyArgs);
+        }
+        attempts.push(...config.argSets);
+
         let encoded = false;
         let lastError = null;
         let data = null;
 
-        for (const args of config.argSets) {
+        for (const args of attempts) {
             try {
                 try { await ffmpeg.deleteFile(internalOutputName); } catch {}
                 const rc = await ffmpeg.exec(["-y", "-i", inputPath, ...trimArgs, ...args, internalOutputName]);
@@ -1305,7 +1336,7 @@ async function convertWithFfmpeg(file, format, trimArgs = []) {
         }
 
         const blob = new Blob([data], { type: config.mime });
-        return { blob, outputName: downloadName };
+        return { blob, outputName: downloadName, srcCodec, usedCopy: allowCopy && attempts[0] && encoded };
     } finally {
         try { await ffmpeg.deleteFile(internalOutputName); } catch {}
         if (mountDir) {
