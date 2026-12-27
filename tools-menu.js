@@ -32,7 +32,7 @@ const TOOL_LINKS = [
         "file":  "remove-audio-video.html"
     },
     {
-        "label":  "Audio Volume Booster",
+        "label":  "Media Volume Booster",
         "file":  "audio-volume-booster.html"
     },
     {
