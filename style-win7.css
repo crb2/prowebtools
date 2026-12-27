@@ -8310,7 +8310,8 @@ body[data-theme="light"] main.app button.pwt-cancel-btn:not(.hidden):hover,
 
 .convert-inline-row .custom-format-menu {
     position: absolute !important;
-    top: calc(100% + 6px) !important;
+    top: auto !important;
+    bottom: calc(100% + 6px) !important;
     left: 0 !important;
     right: auto !important;
     transform: none !important;
@@ -8325,12 +8326,12 @@ body[data-theme="light"] main.app button.pwt-cancel-btn:not(.hidden):hover,
     display: grid;
     gap: 3px;
     box-sizing: border-box;
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42) !important;
+    box-shadow: 0 -10px 26px rgba(0, 0, 0, 0.42) !important;
 }
 
 html[data-theme="light"] .convert-inline-row .custom-format-menu,
 body[data-theme="light"] .convert-inline-row .custom-format-menu {
-    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14) !important;
+    box-shadow: 0 -10px 24px rgba(0, 0, 0, 0.14) !important;
 }
 
 .convert-inline-row .custom-format-menu.hidden {
