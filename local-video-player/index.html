@@ -2389,8 +2389,32 @@
 
   /* ==================== YouTube-style Web Overlay Player (>= 521px, non-mobile-fs) ==================== */
   @media (min-width: 521px) {
-    html main.app .player-shell:not(.vp-fs-mobile) .vp-player-frame {
+    html main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile),
+    html[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile),
+    body[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile),
+    [data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) {
+      padding: 0 !important;
+      border: 0 !important;
+      background: transparent !important;
+      background-image: none !important;
+      border-radius: 0 !important;
+    }
+    html main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-player-frame,
+    html[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-player-frame,
+    body[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-player-frame,
+    [data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-player-frame {
       background: #000000 !important;
+      border: 0 !important;
+      border-radius: 14px !important;
+      overflow: hidden !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) .vp-ambient-canvas {
+      inset: -24px -20px !important;
+      width: calc(100% + 40px) !important;
+      height: calc(100% + 48px) !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) .vp-queue-panel {
+      margin-top: 12px !important;
     }
     html main.app .player-shell:not(.vp-fs-mobile) .vp-player-header {
       position: absolute !important;
