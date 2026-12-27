@@ -2510,49 +2510,53 @@
     /* Lower-left: Play/Pause, Volume, Time */
     html main.app .player-shell:not(.vp-fs-mobile) #vpPlayBtn {
       order: 2 !important;
-      flex: 0 0 36px !important;
-      width: 36px !important;
-      height: 36px !important;
-      min-width: 36px !important;
-      min-height: 36px !important;
+      flex: 0 0 42px !important;
+      width: 42px !important;
+      height: 42px !important;
+      min-width: 42px !important;
+      min-height: 42px !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpPlayBtn svg {
+      width: 21px !important;
+      height: 21px !important;
     }
     html main.app .player-shell:not(.vp-fs-mobile) .player-slider-inline {
       order: 3 !important;
       flex: 0 1 auto !important;
       width: auto !important;
       min-width: 0 !important;
-      max-width: 124px !important;
+      max-width: 140px !important;
       padding: 0 !important;
-      gap: 4px !important;
+      gap: 6px !important;
       background: transparent !important;
     }
     html main.app .player-shell:not(.vp-fs-mobile) #vpVolume {
-      width: 72px !important;
-      max-width: 72px !important;
+      width: 84px !important;
+      max-width: 84px !important;
       min-width: 0 !important;
-      flex: 0 0 72px !important;
+      flex: 0 0 84px !important;
       --fill-a: #FFFFFF !important;
       --fill-b: #FFFFFF !important;
       --rest: rgba(255, 255, 255, 0.30) !important;
       background: transparent !important;
     }
     html main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-webkit-slider-runnable-track {
-      height: 4px !important;
+      height: 5px !important;
     }
     html main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-webkit-slider-thumb {
-      width: 12px !important;
-      height: 12px !important;
-      margin-top: -4px !important;
+      width: 14px !important;
+      height: 14px !important;
+      margin-top: -5px !important;
       background: #FFFFFF !important;
       border: 0 !important;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
     }
     html main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-moz-range-track {
-      height: 4px !important;
+      height: 5px !important;
     }
     html main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-moz-range-thumb {
-      width: 12px !important;
-      height: 12px !important;
+      width: 14px !important;
+      height: 14px !important;
       background: #FFFFFF !important;
       border: 0 !important;
     }
@@ -2562,10 +2566,10 @@
       flex: 0 0 auto !important;
       width: auto !important;
       min-width: 0 !important;
-      margin: 0 0 0 6px !important;
+      margin: 0 0 0 8px !important;
       padding: 0 !important;
       color: #FFFFFF !important;
-      font-size: 0.78rem !important;
+      font-size: 0.88rem !important;
       font-weight: 600 !important;
       line-height: 1 !important;
       text-align: left !important;
@@ -2579,8 +2583,34 @@
       margin-left: auto !important;
       display: inline-flex !important;
       align-items: center !important;
-      gap: 2px !important;
+      gap: 4px !important;
       flex: 0 0 auto !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpMuteBtn,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpLoopBtn,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpAmbientBtn,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpCaptionToggleBtn,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpSettingsBtn,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpPipBtn,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpFsBtn {
+      width: 40px !important;
+      height: 40px !important;
+      min-width: 40px !important;
+      min-height: 40px !important;
+      max-width: 40px !important;
+      max-height: 40px !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpMuteBtn svg,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpLoopBtn svg,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpAmbientBtn svg,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpSettingsBtn svg,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpFsBtn svg {
+      width: 20px !important;
+      height: 20px !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpCaptionToggleBtn,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpPipBtn {
+      font-size: 0.84rem !important;
     }
 
     /* Transparent buttons until hover (YouTube style, always white over dark video gradient) */
@@ -2635,11 +2665,16 @@
       color: #FFFFFF !important;
     }
     html main.app .player-shell:not(.vp-fs-mobile) .vp-speed-inline .pwt-select-trigger {
-      height: 32px !important;
-      min-height: 32px !important;
-      padding: 0 8px !important;
+      height: 36px !important;
+      min-height: 36px !important;
+      padding: 0 10px !important;
       border-radius: 999px !important;
+      font-size: 0.86rem !important;
       color: #FFFFFF !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) .vp-speed-inline .pwt-select-chevron {
+      width: 14px !important;
+      height: 14px !important;
     }
     html main.app .player-shell:not(.vp-fs-mobile) .vp-speed-inline .pwt-select-label,
     html main.app .player-shell:not(.vp-fs-mobile) .vp-speed-inline .pwt-select-chevron {
@@ -2670,9 +2705,9 @@
       content: "";
       position: absolute;
       left: 50%;
-      bottom: 3px;
+      bottom: 4px;
       transform: translateX(-50%);
-      width: 14px;
+      width: 18px;
       height: 2px;
       border-radius: 999px;
       background: #FFFFFF;
@@ -2699,8 +2734,8 @@
     html main.app .player-shell.vp-web-controls-hidden:not(.vp-fs-mobile) #localVideo {
       cursor: none !important;
     }
-    /* Tight tablet range (521px-679px): keep Mute visible, hide volume slider to prevent overlap */
-    @media (max-width: 679px) {
+    /* Tight tablet range (521px-710px): keep Mute visible, hide volume slider to prevent overlap */
+    @media (max-width: 710px) {
       html main.app .player-shell:not(.vp-fs-mobile) .player-slider-inline #vpVolume {
         display: none !important;
       }
