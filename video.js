@@ -2106,7 +2106,7 @@ function updatePlaylistRowInPlace(item) {
     if (!row) return;
     const meta = row.querySelector(".vp-queue-meta");
     if (meta) {
-        meta.textContent = Number.isFinite(item.duration) && item.duration > 0 ? formatTime(item.duration) : "--:--";
+        meta.textContent = Number.isFinite(item.duration) && item.duration > 0 ? fmt(item.duration) : "--:--";
     }
     const thumbWrap = row.querySelector(".vp-queue-thumb");
     if (thumbWrap && item.thumb) {
@@ -2318,7 +2318,7 @@ function renderVpPlaylist() {
         nameEl.textContent = label;
         const metaEl = document.createElement("span");
         metaEl.className = "vp-queue-meta";
-        metaEl.textContent = Number.isFinite(item.duration) && item.duration > 0 ? formatTime(item.duration) : "--:--";
+        metaEl.textContent = Number.isFinite(item.duration) && item.duration > 0 ? fmt(item.duration) : "--:--";
         info.appendChild(nameEl);
         info.appendChild(metaEl);
 
