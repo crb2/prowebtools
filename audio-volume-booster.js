@@ -3,7 +3,6 @@
   const avbDrop = document.getElementById("avbDrop");
   const avbGain = document.getElementById("avbGain");
   const avbGainText = document.getElementById("avbGainText");
-  const avbFormat = document.getElementById("avbFormat");
   const avbRunBtn = document.getElementById("avbRunBtn");
   const avbDownloadBtn = document.getElementById("avbDownloadBtn");
   const avbPreviewCard = document.getElementById("avbPreviewCard");
@@ -26,6 +25,27 @@
   const avbVolIcon = document.getElementById("avbVolIcon");
   const avbVolume = document.getElementById("avbVolume");
 
+  // Video Overlay Preview Player elements
+  const videoShell = document.getElementById("avbVideoPreviewShell");
+  const ambientCanvas = document.getElementById("avbAmbientCanvas");
+  const innerAmbientCanvas = document.getElementById("avbInnerAmbientCanvas");
+  const videoEl = document.getElementById("avbVideo");
+  const videoTitle = document.getElementById("avbVideoTitle");
+  const videoCloseBtn = document.getElementById("avbVideoCloseBtn");
+  const videoPlayBtn = document.getElementById("avbVideoPlayBtn");
+  const videoMuteBtn = document.getElementById("avbVideoMuteBtn");
+  const videoVolume = document.getElementById("avbVideoVolume");
+  const videoSeek = document.getElementById("avbVideoSeek");
+  const videoTime = document.getElementById("avbVideoTime");
+  const videoLoopBtn = document.getElementById("avbVideoLoopBtn");
+  const videoAmbientBtn = document.getElementById("avbVideoAmbientBtn");
+  const videoFsBtn = document.getElementById("avbVideoFsBtn");
+
+  const VP_PLAY_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play"><polygon points="6 3 20 12 6 21 6 3"/></svg>`;
+  const VP_PAUSE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pause"><rect width="4" height="16" x="6" y="4"/><rect width="4" height="16" x="14" y="4"/></svg>`;
+  const FS_ENTER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>`;
+  const FS_EXIT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>`;
+
   const PLAY_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play"><polygon points="6 3 20 12 6 21 6 3"/></svg>`;
   const PAUSE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pause"><rect width="4" height="16" x="6" y="4"/><rect width="4" height="16" x="14" y="4"/></svg>`;
   const VOL_2_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
@@ -41,16 +61,125 @@
   let isLooping = false;
   let isMuted = false;
   let lastNonZeroVol = 0.8;
+  let videoMuted = false;
+  let videoLastVol = 1;
+  let videoAmbientOn = true;
+  let videoAmbientTimer = null;
+  let videoHideTimer = null;
+  let activeJob = null;
+  let avbIsRestoring = false;
+  let avbPendingAudioTime = 0;
+  let avbPendingVideoTime = 0;
+  let lastSavedTimeTs = 0;
 
-  // Web Audio graph
+  // Web Audio graph (shared between audio & video preview elements)
   let audioCtx = null;
   let sourceNode = null;
+  let videoSourceNode = null;
   let inputGainNode = null;
   let boostGainNode = null;
   let limiterNode = null;
   let wetGainNode = null;
   let dryGainNode = null;
   let graphReady = false;
+
+  const AVB_SETTINGS_KEY = "pwt_avb_settings";
+  const AVB_DB_NAME = "pwt_avb_db";
+  const AVB_STORE = "media";
+
+  function isVideoFile(file) {
+    if (!file) return false;
+    if (file.type && file.type.startsWith("video/")) return true;
+    return /\.(mp4|webm|mov|mkv|avi|m4v|ogv)$/i.test(file.name || "");
+  }
+
+  function readAvbSettings() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(AVB_SETTINGS_KEY) || "{}");
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function writeAvbSettings(patch) {
+    try {
+      const cur = readAvbSettings();
+      Object.assign(cur, patch);
+      localStorage.setItem(AVB_SETTINGS_KEY, JSON.stringify(cur));
+    } catch (_) {}
+  }
+
+  function openAvbDb() {
+    return new Promise((resolve, reject) => {
+      if (typeof indexedDB === "undefined") { reject(new Error("no idb")); return; }
+      const req = indexedDB.open(AVB_DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(AVB_STORE)) db.createObjectStore(AVB_STORE);
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error("idb error"));
+    });
+  }
+
+  async function saveAvbMedia(file) {
+    try {
+      const db = await openAvbDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(AVB_STORE, "readwrite");
+        tx.objectStore(AVB_STORE).put(file, "current");
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    } catch (_) {}
+  }
+
+  async function loadAvbMedia() {
+    try {
+      const db = await openAvbDb();
+      const rec = await new Promise((resolve, reject) => {
+        const tx = db.transaction(AVB_STORE, "readonly");
+        const r = tx.objectStore(AVB_STORE).get("current");
+        r.onsuccess = () => resolve(r.result || null);
+        r.onerror = () => reject(r.error);
+      });
+      db.close();
+      return rec && rec.size >= 0 && typeof rec.name === "string" ? rec : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  async function deleteAvbMedia() {
+    try {
+      const db = await openAvbDb();
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(AVB_STORE, "readwrite");
+        tx.objectStore(AVB_STORE).delete("current");
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    } catch (_) {}
+  }
+
+  function saveActivePlaybackTime(force = false) {
+    if (avbIsRestoring || !avbSelectedFile) return;
+    const now = performance.now();
+    if (!force && now - lastSavedTimeTs < 900) return;
+    lastSavedTimeTs = now;
+    if (isVideoFile(avbSelectedFile) && videoEl && videoEl.src) {
+      const cur = Number(videoEl.currentTime) || 0;
+      if (avbPendingVideoTime > 0 && cur <= 0) return;
+      writeAvbSettings({ videoTime: Math.max(0, cur) });
+    } else if (avbPreviewAudio && avbPreviewAudio.src) {
+      const cur = Number(avbPreviewAudio.currentTime) || 0;
+      if (avbPendingAudioTime > 0 && cur <= 0) return;
+      writeAvbSettings({ audioTime: Math.max(0, cur) });
+    }
+  }
 
   // Smooth play/pause fade state (zero Bluetooth pop)
   const PLAY_FADE_SEC = 0.35;
@@ -213,42 +342,48 @@
     return `${n}% (${sign}${db.toFixed(1)} dB)`;
   }
 
-  function ensureAudioGraph() {
-    if (graphReady) return true;
-    if (!avbPreviewAudio) return false;
+  function ensureAudioGraph(forVideo = false) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
     if (!Ctx) return false;
     try {
-      audioCtx = new Ctx();
-      sourceNode = audioCtx.createMediaElementSource(avbPreviewAudio);
-      inputGainNode = audioCtx.createGain();
-      inputGainNode.gain.value = 1;
+      if (!graphReady) {
+        audioCtx = new Ctx();
+        inputGainNode = audioCtx.createGain();
+        inputGainNode.gain.value = 1;
 
-      boostGainNode = audioCtx.createGain();
-      boostGainNode.gain.value = getSafeGainMultiplier();
+        boostGainNode = audioCtx.createGain();
+        boostGainNode.gain.value = getSafeGainMultiplier();
 
-      limiterNode = audioCtx.createDynamicsCompressor();
-      limiterNode.threshold.value = -1.5;
-      limiterNode.knee.value = 4;
-      limiterNode.ratio.value = 12;
-      limiterNode.attack.value = 0.002;
-      limiterNode.release.value = 0.1;
+        limiterNode = audioCtx.createDynamicsCompressor();
+        limiterNode.threshold.value = -1.5;
+        limiterNode.knee.value = 4;
+        limiterNode.ratio.value = 12;
+        limiterNode.attack.value = 0.002;
+        limiterNode.release.value = 0.1;
 
-      wetGainNode = audioCtx.createGain();
-      dryGainNode = audioCtx.createGain();
-      wetGainNode.gain.value = isBypassed ? 0 : 1;
-      dryGainNode.gain.value = isBypassed ? 1 : 0;
+        wetGainNode = audioCtx.createGain();
+        dryGainNode = audioCtx.createGain();
+        wetGainNode.gain.value = isBypassed ? 0 : 1;
+        dryGainNode.gain.value = isBypassed ? 1 : 0;
 
-      sourceNode.connect(inputGainNode);
-      inputGainNode.connect(boostGainNode);
-      boostGainNode.connect(limiterNode);
-      limiterNode.connect(wetGainNode);
-      wetGainNode.connect(audioCtx.destination);
+        inputGainNode.connect(boostGainNode);
+        boostGainNode.connect(limiterNode);
+        limiterNode.connect(wetGainNode);
+        wetGainNode.connect(audioCtx.destination);
 
-      inputGainNode.connect(dryGainNode);
-      dryGainNode.connect(audioCtx.destination);
+        inputGainNode.connect(dryGainNode);
+        dryGainNode.connect(audioCtx.destination);
 
-      graphReady = true;
+        graphReady = true;
+      }
+      if (!forVideo && avbPreviewAudio && !sourceNode) {
+        sourceNode = audioCtx.createMediaElementSource(avbPreviewAudio);
+        sourceNode.connect(inputGainNode);
+      }
+      if (forVideo && videoEl && !videoSourceNode) {
+        videoSourceNode = audioCtx.createMediaElementSource(videoEl);
+        videoSourceNode.connect(inputGainNode);
+      }
       applyGainParams();
       return true;
     } catch {
@@ -418,14 +553,76 @@
     } catch {}
   }
 
+  function clearVideoHideTimer() {
+    if (videoHideTimer) { clearTimeout(videoHideTimer); videoHideTimer = null; }
+  }
+
+  function showVideoControls() {
+    if (!videoShell) return;
+    videoShell.classList.remove("vp-controls-hidden");
+    clearVideoHideTimer();
+    if (!videoEl || videoEl.paused || videoEl.ended) return;
+    videoHideTimer = setTimeout(() => {
+      if (videoEl && !videoEl.paused && !videoEl.ended) {
+        videoShell.classList.add("vp-controls-hidden");
+      }
+    }, 2500);
+  }
+
+  function stopVideoAmbient() {
+    if (videoAmbientTimer) { clearInterval(videoAmbientTimer); videoAmbientTimer = null; }
+  }
+
+  function drawVideoAmbient(force = false) {
+    if (!videoAmbientOn || !videoEl || !videoEl.videoWidth || !videoEl.videoHeight) return;
+    if (!force && (videoEl.paused || videoEl.ended)) return;
+    try {
+      if (ambientCanvas) {
+        const ctx = ambientCanvas.getContext("2d");
+        if (ctx) { ctx.drawImage(videoEl, 0, 0, ambientCanvas.width, ambientCanvas.height); ambientCanvas.classList.add("is-active"); }
+      }
+      if (innerAmbientCanvas) {
+        const ictx = innerAmbientCanvas.getContext("2d");
+        if (ictx) { ictx.drawImage(videoEl, 0, 0, innerAmbientCanvas.width, innerAmbientCanvas.height); innerAmbientCanvas.classList.add("is-active"); }
+      }
+    } catch (_) {}
+  }
+
+  function syncVideoAmbient() {
+    stopVideoAmbient();
+    if (!videoShell) return;
+    const active = Boolean(videoAmbientOn && videoEl && videoEl.src && !videoShell.classList.contains("hidden"));
+    videoShell.classList.toggle("has-ambient-on", active);
+    if (!active) {
+      if (ambientCanvas) ambientCanvas.classList.remove("is-active");
+      if (innerAmbientCanvas) innerAmbientCanvas.classList.remove("is-active");
+      return;
+    }
+    drawVideoAmbient(true);
+    videoAmbientTimer = setInterval(() => drawVideoAmbient(false), 120);
+  }
+
   function clearMedia() {
+    if (activeJob) {
+      activeJob.cancel({ clearStatus: true });
+      activeJob = null;
+    }
     cancelFade();
+    clearVideoHideTimer();
+    stopVideoAmbient();
     avbSelectedFile = null;
     avbOutBlob = null;
+    avbPendingAudioTime = 0;
+    avbPendingVideoTime = 0;
     if (avbPreviewAudio) {
       avbPreviewAudio.pause();
       avbPreviewAudio.removeAttribute("src");
       avbPreviewAudio.load();
+    }
+    if (videoEl) {
+      videoEl.pause();
+      videoEl.removeAttribute("src");
+      videoEl.load();
     }
     if (avbPreviewUrl) {
       URL.revokeObjectURL(avbPreviewUrl);
@@ -437,40 +634,87 @@
     if (avbTime) avbTime.textContent = "0:00 / 0:00";
     if (avbPreviewMeta) avbPreviewMeta.textContent = "";
     if (avbPreviewCard) avbPreviewCard.classList.add("hidden");
+    if (videoShell) {
+      videoShell.classList.add("hidden");
+      videoShell.classList.remove("has-ambient-on", "vp-controls-hidden");
+    }
+    if (ambientCanvas) ambientCanvas.classList.remove("is-active");
+    if (innerAmbientCanvas) innerAmbientCanvas.classList.remove("is-active");
     if (avbDrop) avbDrop.classList.remove("hidden");
     if (avbMeta) avbMeta.textContent = "";
     resetExportButtons();
     avbStatusSet("");
+    writeAvbSettings({ audioTime: 0, videoTime: 0 });
+    void deleteAvbMedia();
   }
 
-  function setAvbFile(file) {
-    if (!file || !(file.type.startsWith("audio/") || file.type.startsWith("video/") || /\.(mp3|wav|m4a|aac|flac|ogg|webm|mp4|mov|mkv)$/i.test(file.name || ""))) {
+  function setAvbFile(file, { isRestore = false } = {}) {
+    if (!file || !(file.type.startsWith("audio/") || file.type.startsWith("video/") || /\.(mp3|wav|m4a|aac|flac|ogg|webm|mp4|mov|mkv|avi|m4v|ogv)$/i.test(file.name || ""))) {
       avbStatusSet("Please select audio/video file.", "error");
       return;
     }
+    if (activeJob) {
+      activeJob.cancel({ clearStatus: true });
+      activeJob = null;
+    }
     cancelFade();
+    clearVideoHideTimer();
+    stopVideoAmbient();
+    if (avbPreviewAudio) { avbPreviewAudio.pause(); avbPreviewAudio.removeAttribute("src"); avbPreviewAudio.load(); }
+    if (videoEl) { videoEl.pause(); videoEl.removeAttribute("src"); videoEl.load(); }
+    if (avbPreviewUrl) URL.revokeObjectURL(avbPreviewUrl);
+
+    const isVid = isVideoFile(file);
     avbSelectedFile = file;
     avbOutBlob = null;
-    avbOutputExt = avbFormat ? avbFormat.value : "mp3";
+    avbOutputExt = isVid ? "mp4" : "mp3";
     resetExportButtons();
-    if (avbPreviewUrl) URL.revokeObjectURL(avbPreviewUrl);
     avbPreviewUrl = URL.createObjectURL(file);
-    if (avbPreviewAudio) {
-      avbPreviewAudio.src = avbPreviewUrl;
-      avbPreviewAudio.loop = isLooping;
-      avbPreviewAudio.muted = isMuted;
-      avbPreviewAudio.volume = isMuted ? 0 : (Number(avbVolume ? avbVolume.value : 0.8) || 0.8);
-      avbPreviewAudio.load();
+    if (!isRestore) {
+      avbPendingAudioTime = 0;
+      avbPendingVideoTime = 0;
+      writeAvbSettings({ audioTime: 0, videoTime: 0 });
+      void saveAvbMedia(file);
     }
-    if (avbPreviewMeta) avbPreviewMeta.textContent = cleanDisplayName(file.name);
-    if (avbSeek) { avbSeek.value = "0"; setRangeProgress(avbSeek); }
-    if (avbTime) avbTime.textContent = "0:00 / 0:00";
+
     if (avbDrop) avbDrop.classList.add("hidden");
-    if (avbPreviewCard) avbPreviewCard.classList.remove("hidden");
     if (avbMeta) avbMeta.textContent = "";
-    updatePlayUi(false);
     avbStatusSet("");
-    loadPosterForFile(file);
+
+    if (isVid && videoEl && videoShell) {
+      if (avbPreviewCard) avbPreviewCard.classList.add("hidden");
+      setPosterUrl("");
+      if (videoTitle) videoTitle.textContent = cleanDisplayName(file.name) || "Video";
+      if (videoSeek) { videoSeek.value = "0"; setRangeProgress(videoSeek); }
+      if (videoTime) videoTime.textContent = "0:00 / 0:00";
+      if (videoPlayBtn) videoPlayBtn.innerHTML = VP_PLAY_SVG;
+      videoEl.src = avbPreviewUrl;
+      videoEl.loop = Boolean(videoEl.loop);
+      videoEl.muted = videoMuted;
+      videoEl.volume = videoMuted ? 0 : videoLastVol;
+      if (videoVolume) { videoVolume.value = String(videoEl.volume); setRangeProgress(videoVolume); }
+      videoShell.classList.remove("hidden");
+      syncVideoAmbient();
+      showVideoControls();
+    } else {
+      if (videoShell) {
+        videoShell.classList.add("hidden");
+        videoShell.classList.remove("has-ambient-on", "vp-controls-hidden");
+      }
+      if (avbPreviewAudio) {
+        avbPreviewAudio.src = avbPreviewUrl;
+        avbPreviewAudio.loop = isLooping;
+        avbPreviewAudio.muted = isMuted;
+        avbPreviewAudio.volume = isMuted ? 0 : (Number(avbVolume ? avbVolume.value : 0.8) || 0.8);
+        avbPreviewAudio.load();
+      }
+      if (avbPreviewMeta) avbPreviewMeta.textContent = cleanDisplayName(file.name);
+      if (avbSeek) { avbSeek.value = "0"; setRangeProgress(avbSeek); }
+      if (avbTime) avbTime.textContent = "0:00 / 0:00";
+      if (avbPreviewCard) avbPreviewCard.classList.remove("hidden");
+      updatePlayUi(false);
+      loadPosterForFile(file);
+    }
   }
 
   const GAIN_STORAGE_KEY = "pwt_audio_volume_gain";
@@ -489,9 +733,9 @@
   }
 
   function saveGain(val) {
-    try {
-      localStorage.setItem(GAIN_STORAGE_KEY, String(Math.max(0, Math.min(1000, Math.round(Number(val))))));
-    } catch (_) {}
+    const v = Math.max(0, Math.min(1000, Math.round(Number(val))));
+    try { localStorage.setItem(GAIN_STORAGE_KEY, String(v)); } catch (_) {}
+    writeAvbSettings({ gain: v });
   }
 
   // Event bindings
@@ -509,35 +753,6 @@
       applyGainParams();
     });
     avbGain.addEventListener("change", () => saveGain(avbGain.value));
-  }
-  const FORMAT_STORAGE_KEY = "pwt_audio_volume_format";
-  const VALID_FORMATS = ["mp3", "wav", "m4a"];
-
-  function loadSavedFormat() {
-    try {
-      const raw = String(localStorage.getItem(FORMAT_STORAGE_KEY) || "").toLowerCase();
-      return VALID_FORMATS.includes(raw) ? raw : "mp3";
-    } catch (_) {
-      return "mp3";
-    }
-  }
-
-  function saveFormat(val) {
-    try {
-      const v = String(val || "").toLowerCase();
-      if (VALID_FORMATS.includes(v)) localStorage.setItem(FORMAT_STORAGE_KEY, v);
-    } catch (_) {}
-  }
-
-  if (avbFormat) {
-    avbFormat.value = loadSavedFormat();
-    avbFormat.addEventListener("change", () => {
-      saveFormat(avbFormat.value);
-      resetExportButtons();
-    });
-    if (avbFormat.closest(".pwt-select-wrap")) {
-      avbFormat.dispatchEvent(new Event("change", { bubbles: true }));
-    }
   }
   if (avbDrop) {
     avbDrop.addEventListener("click", () => avbFile && avbFile.click());
@@ -560,6 +775,7 @@
       avbLoopBtn.classList.toggle("is-looping", isLooping);
       avbLoopBtn.setAttribute("aria-pressed", isLooping ? "true" : "false");
       avbLoopBtn.setAttribute("title", isLooping ? "Repeat On" : "Repeat Off");
+      writeAvbSettings({ audioLoop: isLooping });
     });
   }
   if (avbBypassBtn) {
@@ -568,6 +784,7 @@
       avbBypassBtn.textContent = isBypassed ? "Original" : "Boosted";
       avbBypassBtn.classList.toggle("is-bypassed", isBypassed);
       applyGainParams();
+      writeAvbSettings({ audioBypass: isBypassed });
     });
   }
   if (avbSeek) {
@@ -589,6 +806,7 @@
       if (vol > 0) lastNonZeroVol = vol;
       if (avbPreviewAudio) { avbPreviewAudio.muted = isMuted; avbPreviewAudio.volume = vol; }
       if (avbVolIcon) avbVolIcon.innerHTML = getVolumeIconSvg(vol, isMuted);
+      writeAvbSettings({ audioVolume: lastNonZeroVol, audioMuted: isMuted });
     });
   }
   if (avbMuteBtn) {
@@ -598,12 +816,18 @@
       if (avbVolume) { avbVolume.value = String(vol); setRangeProgress(avbVolume); }
       if (avbPreviewAudio) { avbPreviewAudio.muted = isMuted; avbPreviewAudio.volume = vol; }
       if (avbVolIcon) avbVolIcon.innerHTML = getVolumeIconSvg(vol, isMuted);
+      writeAvbSettings({ audioVolume: lastNonZeroVol, audioMuted: isMuted });
     });
   }
   if (avbPreviewAudio) {
     avbPreviewAudio.addEventListener("loadedmetadata", () => {
       const dur = avbPreviewAudio.duration || 0;
       if (avbSeek && Number.isFinite(dur) && dur > 0) avbSeek.max = String(dur);
+      if (avbPendingAudioTime > 0 && dur > 0) {
+        const target = Math.min(dur - 0.1, avbPendingAudioTime);
+        avbPendingAudioTime = 0;
+        if (target > 0) avbPreviewAudio.currentTime = target;
+      }
       if (avbTime) avbTime.textContent = `${formatTime(avbPreviewAudio.currentTime)} / ${formatTime(dur)}`;
     });
     avbPreviewAudio.addEventListener("timeupdate", () => {
@@ -612,8 +836,12 @@
         setRangeProgress(avbSeek);
       }
       if (avbTime) avbTime.textContent = `${formatTime(avbPreviewAudio.currentTime)} / ${formatTime(avbPreviewAudio.duration)}`;
+      saveActivePlaybackTime(false);
     });
-    avbPreviewAudio.addEventListener("seeked", () => syncTonearmToSeek(getTonearmProgress()));
+    avbPreviewAudio.addEventListener("seeked", () => {
+      syncTonearmToSeek(getTonearmProgress());
+      saveActivePlaybackTime(true);
+    });
     avbPreviewAudio.addEventListener("play", () => {
       if (fadeState && fadeState.mode === "out") return;
       if (!fadeState && graphReady && audioCtx && inputGainNode && inputGainNode.gain.value < 0.99) {
@@ -627,6 +855,7 @@
       updatePlayUi(true);
     });
     avbPreviewAudio.addEventListener("pause", () => {
+      saveActivePlaybackTime(true);
       if (fadeState && fadeState.mode === "out") return;
       updatePlayUi(false);
     });
@@ -634,6 +863,165 @@
       if (!isLooping) updatePlayUi(false);
     });
   }
+
+  // --- Video Overlay Preview Player events (with live Web Audio volume boost) ---
+  function toggleVideoPlay() {
+    if (!videoEl || !videoEl.src) return;
+    if (videoEl.paused || videoEl.ended) {
+      ensureAudioGraph(true);
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      videoEl.play().catch(() => {});
+    } else {
+      videoEl.pause();
+    }
+  }
+  if (videoPlayBtn) videoPlayBtn.addEventListener("click", toggleVideoPlay);
+  if (videoEl) {
+    videoEl.addEventListener("click", () => {
+      if (window.innerWidth > 520 && videoShell && videoShell.classList.contains("vp-controls-hidden")) {
+        showVideoControls();
+        return;
+      }
+      toggleVideoPlay();
+    });
+    videoEl.addEventListener("loadedmetadata", () => {
+      const vw = Number(videoEl.videoWidth) || 16;
+      const vh = Number(videoEl.videoHeight) || 9;
+      if (videoShell) videoShell.style.setProperty("--avb-video-aspect", `${vw} / ${vh}`);
+      const dur = Number.isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : 0;
+      if (avbPendingVideoTime > 0 && dur > 0) {
+        const target = Math.min(dur - 0.1, avbPendingVideoTime);
+        avbPendingVideoTime = 0;
+        if (target > 0) videoEl.currentTime = target;
+      }
+      if (videoTime) videoTime.textContent = `${formatTime(videoEl.currentTime)} / ${formatTime(dur)}`;
+      if (videoSeek) {
+        videoSeek.value = dur > 0 ? String((videoEl.currentTime / dur) * 100) : "0";
+        setRangeProgress(videoSeek);
+      }
+      drawVideoAmbient(true);
+    });
+    videoEl.addEventListener("play", () => {
+      if (videoPlayBtn) videoPlayBtn.innerHTML = VP_PAUSE_SVG;
+      syncVideoAmbient();
+      showVideoControls();
+    });
+    videoEl.addEventListener("pause", () => {
+      if (videoPlayBtn) videoPlayBtn.innerHTML = VP_PLAY_SVG;
+      stopVideoAmbient();
+      showVideoControls();
+      saveActivePlaybackTime(true);
+    });
+    videoEl.addEventListener("ended", () => {
+      if (videoPlayBtn) videoPlayBtn.innerHTML = VP_PLAY_SVG;
+      stopVideoAmbient();
+      showVideoControls();
+    });
+    videoEl.addEventListener("seeked", () => {
+      drawVideoAmbient(true);
+      saveActivePlaybackTime(true);
+    });
+    videoEl.addEventListener("timeupdate", () => {
+      const dur = Number.isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : 0;
+      if (videoSeek && !videoSeek.matches(":active") && dur > 0) {
+        videoSeek.value = String((videoEl.currentTime / dur) * 100);
+        setRangeProgress(videoSeek);
+      }
+      if (videoTime) videoTime.textContent = `${formatTime(videoEl.currentTime)} / ${formatTime(dur)}`;
+      drawVideoAmbient(false);
+      saveActivePlaybackTime(false);
+    });
+  }
+  if (videoShell) {
+    ["mousemove", "pointermove", "pointerdown", "touchstart"].forEach((ev) => {
+      videoShell.addEventListener(ev, showVideoControls, { passive: true });
+    });
+    videoShell.addEventListener("mouseleave", () => {
+      if (videoEl && !videoEl.paused && !videoEl.ended && window.innerWidth > 520) {
+        clearVideoHideTimer();
+        videoShell.classList.add("vp-controls-hidden");
+      }
+    });
+  }
+  if (videoCloseBtn) videoCloseBtn.addEventListener("click", clearMedia);
+  if (videoSeek) {
+    videoSeek.addEventListener("input", () => {
+      setRangeProgress(videoSeek);
+      const dur = videoEl && Number.isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : 0;
+      if (dur > 0) {
+        videoEl.currentTime = (Number(videoSeek.value) / 100) * dur;
+        if (videoTime) videoTime.textContent = `${formatTime(videoEl.currentTime)} / ${formatTime(dur)}`;
+      }
+      showVideoControls();
+    });
+  }
+  if (videoMuteBtn) {
+    videoMuteBtn.addEventListener("click", () => {
+      videoMuted = !videoMuted;
+      const v = videoMuted ? 0 : (videoLastVol > 0 ? videoLastVol : 1);
+      if (videoEl) { videoEl.muted = videoMuted; videoEl.volume = v; }
+      if (videoVolume) { videoVolume.value = String(v); setRangeProgress(videoVolume); }
+      videoMuteBtn.innerHTML = getVolumeIconSvg(v, videoMuted);
+      writeAvbSettings({ videoVolume: videoLastVol, videoMuted });
+      showVideoControls();
+    });
+  }
+  if (videoVolume) {
+    setRangeProgress(videoVolume);
+    videoVolume.addEventListener("input", () => {
+      const v = Math.max(0, Math.min(1, Number(videoVolume.value) || 0));
+      videoMuted = v === 0;
+      if (v > 0) videoLastVol = v;
+      if (videoEl) { videoEl.muted = videoMuted; videoEl.volume = v; }
+      if (videoMuteBtn) videoMuteBtn.innerHTML = getVolumeIconSvg(v, videoMuted);
+      setRangeProgress(videoVolume);
+      writeAvbSettings({ videoVolume: videoLastVol, videoMuted });
+      showVideoControls();
+    });
+  }
+  if (videoLoopBtn) {
+    videoLoopBtn.addEventListener("click", () => {
+      if (!videoEl) return;
+      videoEl.loop = !videoEl.loop;
+      videoLoopBtn.classList.toggle("is-on", videoEl.loop);
+      videoLoopBtn.setAttribute("aria-pressed", videoEl.loop ? "true" : "false");
+      videoLoopBtn.title = videoEl.loop ? "Loop On" : "Loop Off";
+      writeAvbSettings({ videoLoop: videoEl.loop });
+      showVideoControls();
+    });
+  }
+  if (videoAmbientBtn) {
+    videoAmbientBtn.addEventListener("click", () => {
+      videoAmbientOn = !videoAmbientOn;
+      videoAmbientBtn.classList.toggle("is-on", videoAmbientOn);
+      videoAmbientBtn.setAttribute("aria-pressed", videoAmbientOn ? "true" : "false");
+      videoAmbientBtn.title = videoAmbientOn ? "Ambient Mode On" : "Ambient Mode Off";
+      syncVideoAmbient();
+      writeAvbSettings({ videoAmbient: videoAmbientOn });
+      showVideoControls();
+    });
+  }
+  if (videoFsBtn) {
+    videoFsBtn.addEventListener("click", () => {
+      if (!videoShell) return;
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (fsEl) {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      } else {
+        if (videoShell.requestFullscreen) videoShell.requestFullscreen().catch(() => {});
+        else if (videoShell.webkitRequestFullscreen) videoShell.webkitRequestFullscreen();
+        else if (videoEl && videoEl.webkitEnterFullscreen) videoEl.webkitEnterFullscreen();
+      }
+      showVideoControls();
+    });
+  }
+  ["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => {
+    document.addEventListener(ev, () => {
+      const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+      if (videoFsBtn) videoFsBtn.innerHTML = isFs ? FS_EXIT_SVG : FS_ENTER_SVG;
+    });
+  });
 
   let avbLastExportedGain = null;
   let avbToastTimer = null;
@@ -814,15 +1202,15 @@
   function getAvbExportKey() {
     if (!avbSelectedFile) return "";
     const f = avbSelectedFile;
-    const fmt = avbFormat.value === "wav" ? "wav" : avbFormat.value === "m4a" ? "m4a" : "mp3";
+    const fmt = isVideoFile(f) ? "mp4" : "mp3";
     const gainPct = Math.round(Math.max(0, Math.min(1000, Number(avbGain ? avbGain.value : 150))));
     return `${f.name}|${f.size}|${f.lastModified}|${fmt}|${gainPct}`;
   }
 
   function triggerAvbDownload() {
     if (!avbOutBlob || !avbSelectedFile) return;
-    const base = window.MediaFfmpeg.baseFromName(avbSelectedFile.name, "audio");
-    const ext = avbOutputExt || (avbFormat.value === "wav" ? "wav" : avbFormat.value === "m4a" ? "m4a" : "mp3");
+    const base = window.MediaFfmpeg.baseFromName(avbSelectedFile.name, "media");
+    const ext = avbOutputExt || (isVideoFile(avbSelectedFile) ? "mp4" : "mp3");
     const a = document.createElement("a");
     a.href = URL.createObjectURL(avbOutBlob);
     a.download = `${base} volume boosted.${ext}`;
@@ -847,16 +1235,19 @@
     }
 
     if (avbDownloadBtn) avbDownloadBtn.classList.add("hidden");
-    const srcDur = avbPreviewAudio && Number.isFinite(avbPreviewAudio.duration) && avbPreviewAudio.duration > 0 ? avbPreviewAudio.duration : 0;
+    const isVid = isVideoFile(avbSelectedFile);
+    const mediaEl = isVid ? videoEl : avbPreviewAudio;
+    const srcDur = mediaEl && Number.isFinite(mediaEl.duration) && mediaEl.duration > 0 ? mediaEl.duration : 0;
     const job = window.MediaFfmpeg.createProcessingJob({
       statusEl: avbStatus,
       setStatus: avbStatusSet,
       disableEls: [avbRunBtn],
       expectedDuration: srcDur
     });
+    activeJob = job;
     const ts = Date.now();
-    const ext = window.MediaFfmpeg.extFromName(avbSelectedFile.name, "dat");
-    const format = avbFormat.value === "wav" ? "wav" : avbFormat.value === "m4a" ? "m4a" : "mp3";
+    const ext = window.MediaFfmpeg.extFromName(avbSelectedFile.name, isVid ? "mp4" : "mp3");
+    const format = isVid ? "mp4" : "mp3";
     const inName = `in_${ts}.${ext}`;
     const outName = `boosted_${ts}.${format}`;
 
@@ -869,25 +1260,37 @@
       const safeGain = getSafeGainMultiplier();
       const gainFilterPrimary = `volume=${safeGain.toFixed(3)},alimiter=limit=0.96`;
       const gainFilterFallback = `volume=${safeGain.toFixed(3)}`;
-      job.setStage("Preparing audio...");
+      job.setStage("Preparing media...");
       await window.MediaFfmpeg.writeFile(ffmpeg, inName, avbSelectedFile);
       if (job.isCancelled()) return;
       job.setStage("Processing... 0%");
 
-      const codecArgs = format === "wav"
-        ? ["-vn", "-c:a", "pcm_s16le"]
-        : format === "m4a"
-          ? ["-vn", "-c:a", "aac", "-b:a", "192k"]
-          : ["-vn", "-c:a", "libmp3lame", "-q:a", "2"];
-
       let encoded = false;
-      for (const filter of [gainFilterPrimary, gainFilterFallback]) {
-        try {
-          await ffmpeg.exec(["-y", "-i", inName, "-af", filter, ...codecArgs, outName]);
-          encoded = true;
-          break;
-        } catch (execErr) {
-          if (job.isTerminateError(execErr)) return;
+      if (isVid) {
+        const videoAttempts = [
+          ["-c:v", "copy", "-af", gainFilterPrimary, "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"],
+          ["-c:v", "copy", "-af", gainFilterFallback, "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"],
+          ["-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-pix_fmt", "yuv420p", "-af", gainFilterPrimary, "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"],
+          ["-c:v", "libx264", "-preset", "ultrafast", "-crf", "23", "-pix_fmt", "yuv420p", "-af", gainFilterFallback, "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"]
+        ];
+        for (const args of videoAttempts) {
+          try {
+            await ffmpeg.exec(["-y", "-i", inName, ...args, outName]);
+            encoded = true;
+            break;
+          } catch (execErr) {
+            if (job.isTerminateError(execErr)) return;
+          }
+        }
+      } else {
+        for (const filter of [gainFilterPrimary, gainFilterFallback]) {
+          try {
+            await ffmpeg.exec(["-y", "-i", inName, "-af", filter, "-vn", "-c:a", "libmp3lame", "-q:a", "2", outName]);
+            encoded = true;
+            break;
+          } catch (execErr) {
+            if (job.isTerminateError(execErr)) return;
+          }
         }
       }
       if (job.isCancelled()) return;
@@ -898,7 +1301,7 @@
       avbOutputExt = format;
       avbLastExportedGain = Math.round(safeGain * 100);
       avbLastExportKey = exportKey;
-      const mime = format === "wav" ? "audio/wav" : format === "m4a" ? "audio/mp4" : "audio/mpeg";
+      const mime = isVid ? "video/mp4" : "audio/mpeg";
       avbOutBlob = new Blob([bytes.buffer], { type: mime });
       triggerAvbDownload();
       avbStatusSet(
@@ -912,6 +1315,7 @@
       avbStatusSet(`Failed: ${err.message || "Unknown error"}`, "error");
     } finally {
       await job.finish([inName, outName]);
+      if (activeJob === job) activeJob = null;
     }
   }
 
@@ -939,7 +1343,9 @@
     });
   }
 
+  window.addEventListener("pagehide", () => saveActivePlaybackTime(true));
   window.addEventListener("beforeunload", () => {
+    saveActivePlaybackTime(true);
     if (avbPreviewUrl) URL.revokeObjectURL(avbPreviewUrl);
     if (avbPosterUrl) URL.revokeObjectURL(avbPosterUrl);
   });
@@ -953,7 +1359,7 @@
 
   window.__pwtExtraShortcuts = [
     {
-      title: "Audio Player",
+      title: "Media Player",
       items: [
         ["Play / Pause", "Space / K"],
         ["Seek backward 5s", "← / J"],
@@ -962,7 +1368,7 @@
         ["Preview volume up / down", "Shift+↑ / Shift+↓"],
         ["Loop On / Off", "R"],
         ["Toggle Boosted / Original", "B"],
-        ["Download Audio", "D"],
+        ["Download Media", "D"],
         ["Close loaded file", "Esc"]
       ]
     }
@@ -975,7 +1381,7 @@
     setTip(avbBypassBtn, isBypassed ? "Original" : "Boosted", "B");
     setTip(avbSeek, "Seek", "← / →");
     setTip(avbVolume, "Volume", "Shift+↑ / ↓");
-    setTip(avbRunBtn, "Download Audio", "D");
+    setTip(avbRunBtn, "Download Media", "D");
     setTip(avbCloseBtn, "Close", "Esc");
   }
 
@@ -992,55 +1398,54 @@
   document.addEventListener("keydown", (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey || isAvbTyping(e.target)) return;
     const key = (e.key || "").toLowerCase();
+    const isVidActive = Boolean(videoShell && !videoShell.classList.contains("hidden"));
 
     if (e.shiftKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
-      if (!avbVolume) return;
+      const volInput = isVidActive ? videoVolume : avbVolume;
+      if (!volInput) return;
       e.preventDefault();
       const step = e.key === "ArrowUp" ? 0.05 : -0.05;
-      const nextVol = Math.max(0, Math.min(1, Math.round(((Number(avbVolume.value) || 0) + step) * 20) / 20));
-      avbVolume.value = String(nextVol);
-      avbVolume.dispatchEvent(new Event("input", { bubbles: true }));
+      const nextVol = Math.max(0, Math.min(1, Math.round(((Number(volInput.value) || 0) + step) * 20) / 20));
+      volInput.value = String(nextVol);
+      volInput.dispatchEvent(new Event("input", { bubbles: true }));
       return;
     }
 
     if (e.shiftKey) return;
 
-    if (e.key === "Escape" && avbCloseBtn && avbPreviewCard && !avbPreviewCard.classList.contains("hidden")) {
+    if (e.key === "Escape" && avbSelectedFile) {
       if (document.querySelector(".nav-drawer.is-open") || document.querySelector(".pwt-kbd-modal-overlay.is-open")) return;
       e.preventDefault();
-      avbCloseBtn.click();
+      clearMedia();
       return;
     }
 
     if (e.code === "Space" || key === "k") {
       const tgt = e.target;
       const tag = tgt && tgt.tagName ? tgt.tagName.toLowerCase() : "";
-      if (e.code === "Space" && (tag === "button" || tag === "a" || tag === "summary") && tgt !== avbPlayBtn) return;
-      if (!avbPlayBtn || (avbPreviewCard && avbPreviewCard.classList.contains("hidden"))) return;
+      if (e.code === "Space" && (tag === "button" || tag === "a" || tag === "summary") && tgt !== avbPlayBtn && tgt !== videoPlayBtn) return;
+      if (!avbSelectedFile) return;
       e.preventDefault();
-      avbPlayBtn.click();
+      if (isVidActive) toggleVideoPlay();
+      else if (avbPlayBtn) avbPlayBtn.click();
       return;
     }
 
-    if (key === "m" && avbMuteBtn) { e.preventDefault(); avbMuteBtn.click(); return; }
-    if (key === "r" && avbLoopBtn) { e.preventDefault(); avbLoopBtn.click(); return; }
+    if (key === "m") { e.preventDefault(); (isVidActive ? videoMuteBtn : avbMuteBtn)?.click(); return; }
+    if (key === "r") { e.preventDefault(); (isVidActive ? videoLoopBtn : avbLoopBtn)?.click(); return; }
     if (key === "b" && avbBypassBtn) { e.preventDefault(); avbBypassBtn.click(); return; }
     if (key === "d" && avbRunBtn && !avbRunBtn.disabled && avbSelectedFile) { e.preventDefault(); avbRunBtn.click(); return; }
 
-    if ((e.key === "ArrowLeft" || key === "j") && avbPreviewAudio && avbPreviewAudio.src) {
+    const activeMedia = isVidActive ? videoEl : avbPreviewAudio;
+    if ((e.key === "ArrowLeft" || key === "j") && activeMedia && activeMedia.src) {
       e.preventDefault();
-      const target = Math.max(0, (avbPreviewAudio.currentTime || 0) - 5);
-      avbPreviewAudio.currentTime = target;
-      if (avbSeek) { avbSeek.value = String(target); setRangeProgress(avbSeek); }
+      activeMedia.currentTime = Math.max(0, (activeMedia.currentTime || 0) - 5);
       return;
     }
-
-    if ((e.key === "ArrowRight" || key === "l") && avbPreviewAudio && avbPreviewAudio.src) {
+    if ((e.key === "ArrowRight" || key === "l") && activeMedia && activeMedia.src) {
       e.preventDefault();
-      const maxDur = Number.isFinite(avbPreviewAudio.duration) ? avbPreviewAudio.duration : 0;
-      const target = Math.min(maxDur || Infinity, (avbPreviewAudio.currentTime || 0) + 5);
-      avbPreviewAudio.currentTime = target;
-      if (avbSeek) { avbSeek.value = String(target); setRangeProgress(avbSeek); }
+      const maxDur = Number.isFinite(activeMedia.duration) ? activeMedia.duration : 0;
+      activeMedia.currentTime = Math.min(maxDur || Infinity, (activeMedia.currentTime || 0) + 5);
     }
   });
 
@@ -1049,4 +1454,78 @@
 
   if (avbGain) setRangeProgress(avbGain);
   if (avbVolume) setRangeProgress(avbVolume);
+
+  async function restoreAvbState() {
+    avbIsRestoring = true;
+    try {
+      const s = readAvbSettings();
+      if (typeof s.gain === "number" && Number.isFinite(s.gain) && avbGain) {
+        const g = Math.max(0, Math.min(1000, Math.round(s.gain)));
+        avbGain.value = String(g);
+        if (avbGainText) avbGainText.textContent = formatGainLabel(g);
+        setRangeProgress(avbGain);
+      }
+      if (typeof s.audioVolume === "number" && Number.isFinite(s.audioVolume)) {
+        lastNonZeroVol = Math.max(0, Math.min(1, s.audioVolume));
+      }
+      if (typeof s.audioMuted === "boolean") isMuted = s.audioMuted;
+      if (typeof s.audioLoop === "boolean") {
+        isLooping = s.audioLoop;
+        if (avbPreviewAudio) avbPreviewAudio.loop = isLooping;
+        if (avbLoopBtn) {
+          avbLoopBtn.classList.toggle("is-looping", isLooping);
+          avbLoopBtn.setAttribute("aria-pressed", isLooping ? "true" : "false");
+          avbLoopBtn.setAttribute("title", isLooping ? "Repeat On" : "Repeat Off");
+        }
+      }
+      if (typeof s.audioBypass === "boolean") {
+        isBypassed = s.audioBypass;
+        if (avbBypassBtn) {
+          avbBypassBtn.textContent = isBypassed ? "Original" : "Boosted";
+          avbBypassBtn.classList.toggle("is-bypassed", isBypassed);
+        }
+      }
+      const aVol = isMuted ? 0 : lastNonZeroVol;
+      if (avbVolume) { avbVolume.value = String(aVol); setRangeProgress(avbVolume); }
+      if (avbVolIcon) avbVolIcon.innerHTML = getVolumeIconSvg(aVol, isMuted);
+
+      if (typeof s.videoVolume === "number" && Number.isFinite(s.videoVolume)) {
+        videoLastVol = Math.max(0, Math.min(1, s.videoVolume));
+      }
+      if (typeof s.videoMuted === "boolean") videoMuted = s.videoMuted;
+      if (typeof s.videoLoop === "boolean" && videoEl) {
+        videoEl.loop = s.videoLoop;
+        if (videoLoopBtn) {
+          videoLoopBtn.classList.toggle("is-on", videoEl.loop);
+          videoLoopBtn.setAttribute("aria-pressed", videoEl.loop ? "true" : "false");
+          videoLoopBtn.title = videoEl.loop ? "Loop On" : "Loop Off";
+        }
+      }
+      if (typeof s.videoAmbient === "boolean") {
+        videoAmbientOn = s.videoAmbient;
+        if (videoAmbientBtn) {
+          videoAmbientBtn.classList.toggle("is-on", videoAmbientOn);
+          videoAmbientBtn.setAttribute("aria-pressed", videoAmbientOn ? "true" : "false");
+          videoAmbientBtn.title = videoAmbientOn ? "Ambient Mode On" : "Ambient Mode Off";
+        }
+      }
+      const vVol = videoMuted ? 0 : videoLastVol;
+      if (videoVolume) { videoVolume.value = String(vVol); setRangeProgress(videoVolume); }
+      if (videoMuteBtn) videoMuteBtn.innerHTML = getVolumeIconSvg(vVol, videoMuted);
+
+      avbPendingAudioTime = typeof s.audioTime === "number" && s.audioTime > 0 ? s.audioTime : 0;
+      avbPendingVideoTime = typeof s.videoTime === "number" && s.videoTime > 0 ? s.videoTime : 0;
+
+      const savedFile = await loadAvbMedia();
+      if (savedFile) setAvbFile(savedFile, { isRestore: true });
+    } finally {
+      avbIsRestoring = false;
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", () => { void restoreAvbState(); });
+  } else {
+    void restoreAvbState();
+  }
 })();
