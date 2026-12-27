@@ -791,20 +791,23 @@
     inset: -26px -22px;
     width: calc(100% + 44px);
     height: calc(100% + 52px);
+    max-width: none !important;
+    max-height: none !important;
     border-radius: 28px;
-    filter: blur(52px) saturate(1.5) brightness(0.72);
+    filter: blur(48px) saturate(1.55) brightness(0.76);
     opacity: 0;
     transition: opacity 0.45s ease;
     pointer-events: none;
     z-index: -1;
     transform: translateZ(0);
+    will-change: opacity;
   }
-  main.app .vp-ambient-canvas.is-active { opacity: 0.62; }
+  main.app .vp-ambient-canvas.is-active { opacity: 0.68; }
   html[data-theme="light"] main.app .vp-ambient-canvas.is-active,
   body[data-theme="light"] main.app .vp-ambient-canvas.is-active,
   [data-theme="light"] main.app .vp-ambient-canvas.is-active {
-    opacity: 0.34;
-    filter: blur(54px) saturate(1.3) brightness(0.95);
+    opacity: 0.36;
+    filter: blur(50px) saturate(1.35) brightness(0.95);
   }
   main.app .player-shell .vp-player-header,
   main.app .player-shell .player-controls { position: relative; z-index: 2; }
@@ -814,12 +817,15 @@
     inset: -20px;
     width: calc(100% + 40px);
     height: calc(100% + 40px);
-    filter: blur(44px) saturate(1.45) brightness(0.64);
+    max-width: none !important;
+    max-height: none !important;
+    filter: blur(40px) saturate(1.45) brightness(0.68);
     opacity: 0;
     transition: opacity 0.4s ease;
     pointer-events: none;
     z-index: 0;
     transform: translateZ(0);
+    will-change: opacity;
   }
   main.app .vp-inner-ambient-canvas.is-active { opacity: 1; }
   main.app .player-shell.has-ambient-on:not(:fullscreen):not(.vp-fs-mobile) #localVideo {
@@ -2419,6 +2425,25 @@
       background: transparent !important;
       background-image: none !important;
       border-radius: 0 !important;
+      overflow: visible !important;
+      z-index: 1 !important;
+    }
+    html main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-ambient-canvas {
+      display: block !important;
+      inset: -30px -18px !important;
+      width: calc(100% + 36px) !important;
+      height: calc(100% + 60px) !important;
+      max-width: none !important;
+      max-height: none !important;
+      filter: blur(40px) saturate(1.6) brightness(0.84) !important;
+    }
+    html main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-ambient-canvas.is-active {
+      opacity: 0.72 !important;
+    }
+    html[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-ambient-canvas.is-active,
+    body[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-ambient-canvas.is-active,
+    [data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-ambient-canvas.is-active {
+      opacity: 0.42 !important;
     }
     html main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-player-frame,
     html[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-player-frame,
@@ -2854,6 +2879,25 @@
       background: transparent !important;
       background-image: none !important;
       border-radius: 0 !important;
+      overflow: visible !important;
+      z-index: 1 !important;
+    }
+    html main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-ambient-canvas {
+      display: block !important;
+      inset: -30px -18px !important;
+      width: calc(100% + 36px) !important;
+      height: calc(100% + 60px) !important;
+      max-width: none !important;
+      max-height: none !important;
+      filter: blur(40px) saturate(1.6) brightness(0.84) !important;
+    }
+    html main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-ambient-canvas.is-active {
+      opacity: 0.72 !important;
+    }
+    html[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-ambient-canvas.is-active,
+    body[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-ambient-canvas.is-active,
+    [data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-ambient-canvas.is-active {
+      opacity: 0.42 !important;
     }
     html main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-player-frame {
       border-radius: 14px !important;
@@ -3041,7 +3085,7 @@
     <script src="../tools-menu.js"></script>
     <script src="../theme.js"></script>
     <script src="../media-ffmpeg.js"></script>
-    <script src="../video.js?v=33"></script>
+    <script src="../video.js?v=34"></script>
 </body>
 </html>
 

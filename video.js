@@ -2789,10 +2789,15 @@ video.addEventListener("loadedmetadata", () => {
     syncTime();
 });
 video.addEventListener("loadedmetadata", syncVideoAspectRatio);
+video.addEventListener("loadedmetadata", () => {
+    syncAmbientButton();
+    drawAmbientFrame(true);
+});
 video.addEventListener("loadeddata", () => {
     syncAmbientButton();
     drawAmbientFrame(true);
 });
+video.addEventListener("timeupdate", () => drawAmbientFrame(false));
 video.addEventListener("seeked", () => drawAmbientFrame(true));
 video.addEventListener("loadedmetadata", refreshCaptionSelector);
 video.addEventListener("loadedmetadata", enableDefaultCaptionIfAvailable);
