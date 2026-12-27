@@ -805,41 +805,103 @@ mscDrop.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventD
 mscDrop.addEventListener("drop", (e) => setMscFile(e.dataTransfer?.files?.[0] || null));
 mscFile.addEventListener("change", () => setMscFile(mscFile.files?.[0] || null));
 
+function parseFfmpegTimeSec(line) {
+  const m = /time=(\d{2}):(\d{2}):(\d{2}(?:\.\d+)?)/.exec(String(line || ""));
+  if (!m) return -1;
+  return (Number(m[1]) * 3600) + (Number(m[2]) * 60) + Number(m[3]);
+}
+
 mscRunBtn.addEventListener("click", async () => {
   if (!mscSelectedFile) { mscStatusSet("Load media first.", "error"); return; }
-  mscRunBtn.disabled = true; mscDownloadBtn.classList.add("hidden");
+  mscRunBtn.disabled = true;
+  mscDownloadBtn.classList.add("hidden");
+  let ffmpeg = null;
+  let logHandler = null;
+  const ts = Date.now();
+  const ext = window.MediaFfmpeg.extFromName(mscSelectedFile.name, "dat");
+  const isAudio = mscSelectedFile.type.startsWith("audio/");
+  const inName = `in_${ts}.${ext}`;
+  mscOutExt = isAudio ? "mp3" : "mp4";
+  const outName = `speed_${ts}.${mscOutExt}`;
+
   try {
     const speed = getSpeed();
-    const ffmpeg = await window.MediaFfmpeg.ensureLoaded((p) => mscStatusSet(`Processing... ${p}%`));
-    const ext = window.MediaFfmpeg.extFromName(mscSelectedFile.name, "dat");
-    const inName = `in_${Date.now()}.${ext}`;
-    const isAudio = mscSelectedFile.type.startsWith("audio/");
-    mscOutExt = isAudio ? "mp3" : "mp4";
-    const outName = `speed_${Date.now()}.${mscOutExt}`;
+    const mediaEl = isAudio ? audioEl : videoEl;
+    const srcDur = mediaEl && Number.isFinite(mediaEl.duration) && mediaEl.duration > 0 ? mediaEl.duration : 0;
+    const expectedDur = srcDur > 0 ? srcDur / speed : 0;
+    let lastPct = -1;
+    let lastUiTs = 0;
 
+    const reportProgress = (pct, currentSec = -1) => {
+      const clamped = Math.max(0, Math.min(99, Math.round(pct)));
+      const now = performance.now();
+      if (clamped === lastPct && now - lastUiTs < 500) return;
+      lastPct = clamped;
+      lastUiTs = now;
+      if (currentSec >= 0 && expectedDur > 0) {
+        mscStatusSet(`Processing... ${clamped}% (${fmtTime(Math.min(currentSec, expectedDur))} / ${fmtTime(expectedDur)})`);
+      } else {
+        mscStatusSet(`Processing... ${clamped}%`);
+      }
+    };
+
+    mscStatusSet("Loading processor...");
+    ffmpeg = await window.MediaFfmpeg.ensureLoaded((p) => {
+      if (p > 0 && lastPct < p) reportProgress(p);
+    });
+
+    logHandler = ({ message }) => {
+      const sec = parseFfmpegTimeSec(message);
+      if (sec >= 0 && expectedDur > 0) {
+        reportProgress((sec / expectedDur) * 100, sec);
+      } else if (sec > 0) {
+        const now = performance.now();
+        if (now - lastUiTs >= 400) {
+          lastUiTs = now;
+          mscStatusSet(`Processing... (${fmtTime(sec)})`);
+        }
+      }
+    };
+    if (typeof ffmpeg.on === "function") ffmpeg.on("log", logHandler);
+
+    mscStatusSet("Preparing media...");
     await window.MediaFfmpeg.writeFile(ffmpeg, inName, mscSelectedFile);
+    mscStatusSet("Processing... 0%");
 
     if (isAudio) {
       await ffmpeg.exec(["-y", "-i", inName, "-filter:a", atempoChain(speed), "-vn", "-c:a", "libmp3lame", "-q:a", "2", outName]);
     } else {
-      const vFilter = `setpts=${(1 / speed).toFixed(6)}*PTS`;
+      const vFilter = speed > 1
+        ? `setpts=${(1 / speed).toFixed(6)}*PTS,fps=30`
+        : `setpts=${(1 / speed).toFixed(6)}*PTS`;
       await ffmpeg.exec([
         "-y", "-i", inName,
         "-filter:v", vFilter,
         "-filter:a", atempoChain(speed),
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-        "-c:a", "aac", "-movflags", "+faststart",
+        "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24",
+        "-pix_fmt", "yuv420p",
+        "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart",
         outName,
       ]);
     }
 
+    mscStatusSet("Finalizing output...");
     const bytes = await window.MediaFfmpeg.readFile(ffmpeg, outName);
     mscOutBlob = new Blob([bytes.buffer], { type: isAudio ? "audio/mpeg" : "video/mp4" });
     mscDownloadBtn.classList.remove("hidden");
     mscStatusSet("Speed change complete.", "success");
   } catch (err) {
     mscStatusSet(`Failed: ${err.message || "Unknown error"}`, "error");
-  } finally { mscRunBtn.disabled = false; }
+  } finally {
+    if (ffmpeg && logHandler && typeof ffmpeg.off === "function") {
+      try { ffmpeg.off("log", logHandler); } catch (_) {}
+    }
+    if (ffmpeg && typeof ffmpeg.deleteFile === "function") {
+      try { await ffmpeg.deleteFile(inName); } catch (_) {}
+      try { await ffmpeg.deleteFile(outName); } catch (_) {}
+    }
+    mscRunBtn.disabled = false;
+  }
 });
 
 mscDownloadBtn.addEventListener("click", () => {

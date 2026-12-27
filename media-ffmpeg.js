@@ -70,12 +70,27 @@
         throw lastError || new Error("Unable to load ffmpeg runtime script.");
     }
 
+    function bindProgress(ffmpeg, onProgress) {
+        if (!ffmpeg) return;
+        if (window.__mediaFfmpegProgressHandler && typeof ffmpeg.off === "function") {
+            try { ffmpeg.off("progress", window.__mediaFfmpegProgressHandler); } catch (_) {}
+        }
+        window.__mediaFfmpegProgressHandler = null;
+        if (typeof onProgress === "function") {
+            const handler = ({ progress }) => {
+                const raw = Number(progress);
+                if (!Number.isFinite(raw)) return;
+                const pct = Math.max(0, Math.min(100, Math.round(raw * 100)));
+                onProgress(pct);
+            };
+            window.__mediaFfmpegProgressHandler = handler;
+            ffmpeg.on("progress", handler);
+        }
+    }
+
     async function ensureLoaded(onProgress) {
         if (window.__mediaFfmpegLoaded && window.__mediaFfmpegInstance) {
-            window.__mediaFfmpegInstance.off?.("progress");
-            if (typeof onProgress === "function") {
-                window.__mediaFfmpegInstance.on("progress", ({ progress }) => onProgress(Math.round((progress || 0) * 100)));
-            }
+            bindProgress(window.__mediaFfmpegInstance, onProgress);
             return window.__mediaFfmpegInstance;
         }
 
@@ -83,9 +98,7 @@
         const { FFmpeg } = window.FFmpegWASM;
         const ffmpeg = new FFmpeg();
 
-        if (typeof onProgress === "function") {
-            ffmpeg.on("progress", ({ progress }) => onProgress(Math.round((progress || 0) * 100)));
-        }
+        bindProgress(ffmpeg, onProgress);
 
         const coreBases = [
             { url: LOCAL_FFMPEG_DIR, remote: false },
