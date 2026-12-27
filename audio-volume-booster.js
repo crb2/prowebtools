@@ -440,7 +440,7 @@
     if (avbDrop) avbDrop.classList.remove("hidden");
     if (avbMeta) avbMeta.textContent = "";
     resetExportButtons();
-    avbStatusSet("Load media to start.");
+    avbStatusSet("");
   }
 
   function setAvbFile(file) {

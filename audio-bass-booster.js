@@ -2179,7 +2179,7 @@
     posterCache.clear();
     if (abbDrop) abbDrop.classList.remove("hidden");
     if (abbMeta) abbMeta.textContent = "";
-    if (abbStatus) abbStatus.textContent = "Load an audio file to start.";
+    if (abbStatus) abbStatus.textContent = "";
     resetExportButtonState();
     if (abbFile) abbFile.value = "";
     renderQueueUi();

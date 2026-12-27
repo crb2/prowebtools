@@ -129,6 +129,6 @@ input.addEventListener("input", () => {
     if (!input.value.trim()) {
         output.value = "";
         metaEl.textContent = "Keys: -- | Size: --";
-        setStatus("Paste JSON to start.");
+        setStatus("");
     }
 });
