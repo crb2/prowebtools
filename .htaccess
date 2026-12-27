@@ -1,4 +1,21 @@
+Options -Indexes
+ServerSignature Off
 RewriteEngine On
+
+# Block dotfiles (.git, .env, .htaccess), backend source files, and temp artifacts
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+RewriteRule ^(server\.js|package(-lock)?\.json|render\.yaml|start-server-silent\.vbs|node_modules(/|$)) - [F,L,NC]
+RewriteRule \.(env|part|tmp|pyd|vbs|log|bak|sh|bat)$ - [F,L,NC]
+
+# Security Headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+    Header always unset X-Powered-By
+</IfModule>
 
 # Legacy-to-canonical tool route redirects
 RewriteRule ^bulk/?$ /youtube-tags-finder/ [R=301,L,NC]

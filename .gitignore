@@ -1,5 +1,12 @@
 node_modules/
 .yt-dlp-tmp/
+.yt-dlp-runtime-temp/
+.env
+.env.*
 *.mp4
 *.mkv
 *.webm
+*.part
+*.tmp
+*.pyd
+*-player-script.js

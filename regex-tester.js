@@ -51,7 +51,13 @@ function runRegex() {
         return;
     }
 
-    matchesEl.innerHTML = found.map((item, i) => `${i + 1}. [${item.index}] ${item.value.replace(/</g, "&lt;")}`).join("<br>");
+    matchesEl.textContent = "";
+    const frag = document.createDocumentFragment();
+    found.forEach((item, i) => {
+        if (i > 0) frag.appendChild(document.createElement("br"));
+        frag.appendChild(document.createTextNode(`${i + 1}. [${item.index}] ${item.value}`));
+    });
+    matchesEl.appendChild(frag);
     setStatus(`Found ${found.length} match(es).`, "success");
 }
 

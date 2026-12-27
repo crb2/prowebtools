@@ -170,6 +170,77 @@ try {
 process.stdout?.on?.("error", () => {});
 process.stderr?.on?.("error", () => {});
 
+app.disable("x-powered-by");
+app.set("trust proxy", 1);
+
+// Security headers for every response
+app.use((req, res, next) => {
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("X-Frame-Options", "SAMEORIGIN");
+    res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+    res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
+    if (req.secure || req.get("x-forwarded-proto") === "https") {
+        res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+    }
+    res.setHeader(
+        "Cross-Origin-Resource-Policy",
+        req.path.startsWith("/api/fetch-") ? "cross-origin" : "same-site"
+    );
+    next();
+});
+
+// Lightweight in-memory rate limiter (no external dependency)
+const rateBuckets = new Map();
+function makeRateLimiter({ windowMs, max, keyPrefix }) {
+    return (req, res, next) => {
+        const now = Date.now();
+        const ip = String(req.ip || req.socket?.remoteAddress || "unknown").slice(0, 64);
+        const key = `${keyPrefix}:${ip}`;
+        let entry = rateBuckets.get(key);
+        if (!entry || now >= entry.resetAt) {
+            entry = { count: 0, resetAt: now + windowMs };
+            rateBuckets.set(key, entry);
+        }
+        entry.count += 1;
+        if (rateBuckets.size > 5000) {
+            for (const [k, v] of rateBuckets.entries()) {
+                if (now >= v.resetAt) rateBuckets.delete(k);
+            }
+        }
+        if (entry.count > max) {
+            res.setHeader("Retry-After", String(Math.ceil((entry.resetAt - now) / 1000)));
+            res.status(429).json({ error: "Too many requests. Please wait and try again." });
+            return;
+        }
+        next();
+    };
+}
+
+const feedbackLimiter = makeRateLimiter({ windowMs: 15 * 60 * 1000, max: 5, keyPrefix: "fb" });
+const fetchLimiter = makeRateLimiter({ windowMs: 60 * 1000, max: 15, keyPrefix: "fetch" });
+const tabLimiter = makeRateLimiter({ windowMs: 60 * 1000, max: 60, keyPrefix: "tab" });
+
+const MAX_CONCURRENT_DOWNLOADS = Math.max(1, Number(process.env.MAX_CONCURRENT_DOWNLOADS) || 3);
+const CONFIGURED_ALLOWED_ORIGINS = String(process.env.ALLOWED_ORIGINS || "https://prowebtools.in,https://www.prowebtools.in")
+    .split(",")
+    .map((s) => s.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+
+function isAllowedCorsOrigin(origin) {
+    if (!origin) return true; // Same-origin / curl / non-browser requests
+    const normalized = String(origin).trim().replace(/\/+$/, "");
+    if (CONFIGURED_ALLOWED_ORIGINS.includes(normalized)) return true;
+    try {
+        const u = new URL(normalized);
+        if ((u.hostname === "localhost" || u.hostname === "127.0.0.1") && /^https?:$/.test(u.protocol)) {
+            return true;
+        }
+    } catch {
+        return false;
+    }
+    return false;
+}
+
 app.use(express.json({ limit: "1mb" }));
 app.use(express.text({ type: ["text/*", "text/plain"], limit: "1mb" }));
 app.use(
@@ -182,34 +253,58 @@ app.use(
             "Content-Disposition"
         ],
         origin(origin, callback) {
-            callback(null, true);
+            if (isAllowedCorsOrigin(origin)) {
+                callback(null, true);
+                return;
+            }
+            callback(null, false);
         }
     })
 );
-app.use(express.static(process.cwd()));
+
+// Block sensitive/backend files and dotfiles before express.static
+const BLOCKED_STATIC_PATHS = /^\/(?:server\.js|package(?:-lock)?\.json|render\.yaml|start-server-silent\.vbs|node_modules(?:\/|$)|\.yt-dlp-)/i;
+const BLOCKED_STATIC_EXT = /\.(?:env|part|tmp|pyd|vbs|log|bak|sh|bat)$/i;
+app.use((req, res, next) => {
+    const p = (() => {
+        try { return decodeURIComponent(req.path || "/"); } catch { return ""; }
+    })();
+    if (!p || p.includes("\0") || p.includes("..")) {
+        res.status(400).end();
+        return;
+    }
+    if (p.split("/").some((seg) => seg.startsWith(".") && seg.length > 1) || BLOCKED_STATIC_PATHS.test(p) || BLOCKED_STATIC_EXT.test(p)) {
+        res.status(404).end();
+        return;
+    }
+    next();
+});
+app.use(express.static(process.cwd(), { dotfiles: "deny" }));
+
+function matchesDomain(hostname, domain) {
+    const host = (hostname || "").toLowerCase();
+    return host === domain || host.endsWith(`.${domain}`);
+}
 
 function isSupportedVideoHost(hostname) {
-    const host = (hostname || "").toLowerCase();
     return (
-        host === "youtu.be" ||
-        host.endsWith("youtube.com") ||
-        host.endsWith("youtube-nocookie.com") ||
-        host === "fb.watch" ||
-        host.endsWith("facebook.com")
+        matchesDomain(hostname, "youtu.be") ||
+        matchesDomain(hostname, "youtube.com") ||
+        matchesDomain(hostname, "youtube-nocookie.com") ||
+        matchesDomain(hostname, "fb.watch") ||
+        matchesDomain(hostname, "facebook.com")
     );
 }
 
 function isFacebookHost(hostname) {
-    const host = (hostname || "").toLowerCase();
-    return host === "fb.watch" || host.endsWith("facebook.com");
+    return matchesDomain(hostname, "fb.watch") || matchesDomain(hostname, "facebook.com");
 }
 
 function isYouTubeHost(hostname) {
-    const host = (hostname || "").toLowerCase();
     return (
-        host === "youtu.be" ||
-        host.endsWith("youtube.com") ||
-        host.endsWith("youtube-nocookie.com")
+        matchesDomain(hostname, "youtu.be") ||
+        matchesDomain(hostname, "youtube.com") ||
+        matchesDomain(hostname, "youtube-nocookie.com")
     );
 }
 
@@ -477,6 +572,9 @@ function resolveRequestedFormatSelector(requestedFormatId) {
     if (heightMatch) {
         return buildExactHeightSelector(Number(heightMatch[1] || 0));
     }
+    if (raw.startsWith("-") || !/^[a-zA-Z0-9._+:\/\[\]-]{1,80}$/.test(raw)) {
+        return "";
+    }
     return raw;
 }
 
@@ -637,10 +735,12 @@ async function resolveShareUrl(urlText) {
                 let resolvedRaw = response.url || candidateUrl;
                 let resolved = normalizeFacebookUrl(resolvedRaw);
 
-                // Some /share/r links stay on a shell URL; parse canonical/og:url from HTML.
-                if (/\/share\//i.test(new URL(resolved).pathname)) {
+                // Some /share/r links stay on a shell URL; parse canonical/og:url from HTML (Facebook hosts only, bounded read).
+                let resolvedHostCheck = "";
+                try { resolvedHostCheck = new URL(resolved).hostname; } catch {}
+                if (isFacebookHost(resolvedHostCheck) && /\/share\//i.test(new URL(resolved).pathname)) {
                     try {
-                        const html = await response.text();
+                        const html = (await response.text()).slice(0, 512 * 1024);
                         const canonical = extractFacebookCanonicalFromHtml(html);
                         if (canonical) {
                             resolved = canonical;
@@ -747,14 +847,17 @@ app.get("/api/health", (_req, res) => {
     res.json({ ok: true, activeTabs: activeDownloaderTabs.size, inProgress: activeDownloadsInProgress });
 });
 
-app.post("/api/heartbeat", (req, res) => {
+app.post("/api/heartbeat", tabLimiter, (req, res) => {
     let tabId = "tab_default";
     if (typeof req.body === "string") {
-        try { tabId = JSON.parse(req.body)?.tabId || tabId; } catch (_) { tabId = req.body; }
+        try { tabId = String(JSON.parse(req.body)?.tabId || tabId); } catch (_) { tabId = req.body; }
     } else if (req.body && typeof req.body === "object") {
         tabId = String(req.body.tabId || tabId);
     }
-    activeDownloaderTabs.set(tabId, Date.now());
+    tabId = tabId.replace(/[\r\n]/g, "").slice(0, 64) || "tab_default";
+    if (activeDownloaderTabs.size < 500 || activeDownloaderTabs.has(tabId)) {
+        activeDownloaderTabs.set(tabId, Date.now());
+    }
     hasHadActiveTab = true;
     if (idleShutdownTimer) {
         clearTimeout(idleShutdownTimer);
@@ -763,13 +866,14 @@ app.post("/api/heartbeat", (req, res) => {
     res.json({ ok: true, activeTabs: activeDownloaderTabs.size });
 });
 
-app.post("/api/tab-closed", (req, res) => {
+app.post("/api/tab-closed", tabLimiter, (req, res) => {
     let tabId = "";
     if (typeof req.body === "string") {
-        try { tabId = JSON.parse(req.body)?.tabId || ""; } catch (_) { tabId = req.body; }
+        try { tabId = String(JSON.parse(req.body)?.tabId || ""); } catch (_) { tabId = req.body; }
     } else if (req.body && typeof req.body === "object") {
         tabId = String(req.body.tabId || "");
     }
+    tabId = tabId.replace(/[\r\n]/g, "").slice(0, 64);
     if (tabId) {
         activeDownloaderTabs.delete(tabId);
     }
@@ -781,16 +885,20 @@ app.get("/", (_req, res) => {
     res.status(200).send("Backend running");
 });
 
-app.post("/api/feedback", async (req, res) => {
-    const name = String(req.body?.name || "").trim();
-    const email = String(req.body?.email || "").trim();
+app.post("/api/feedback", feedbackLimiter, async (req, res) => {
+    const name = String(req.body?.name || "").replace(/[\r\n]+/g, " ").trim();
+    const email = String(req.body?.email || "").replace(/[\r\n]+/g, "").trim();
     const message = String(req.body?.message || "").trim();
 
     if (!name || !email || !message) {
         res.status(400).json({ error: "Name, email, and message are required." });
         return;
     }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (name.length > 120) {
+        res.status(400).json({ error: "Name is too long." });
+        return;
+    }
+    if (email.length > 254 || !/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(email)) {
         res.status(400).json({ error: "Please provide a valid email address." });
         return;
     }
@@ -828,12 +936,12 @@ app.post("/api/feedback", async (req, res) => {
         });
         res.json({ ok: true });
     } catch (error) {
-        const detail = String(error?.message || "");
-        res.status(500).json({ error: detail || "Failed to send feedback email." });
+        console.error("Feedback send error:", error?.message || error);
+        res.status(500).json({ error: "Failed to send feedback email." });
     }
 });
 
-app.post("/api/fetch-video", async (req, res) => {
+app.post("/api/fetch-video", fetchLimiter, async (req, res) => {
     const urlText = String(req.body?.url || "").trim();
     if (!urlText) {
         res.status(400).json({ error: "URL is required." });
@@ -978,7 +1086,7 @@ app.post("/api/fetch-video", async (req, res) => {
     }
 });
 
-app.post("/api/fetch-facebook-video", async (req, res) => {
+app.post("/api/fetch-facebook-video", fetchLimiter, async (req, res) => {
     const urlText = String(req.body?.url || "").trim();
     if (!urlText) {
         res.status(400).json({ error: "URL is required." });
@@ -1486,7 +1594,11 @@ app.post("/api/fetch-facebook-video", async (req, res) => {
     }
 });
 
-app.post("/api/fetch-youtube-video", async (req, res) => {
+app.post("/api/fetch-youtube-video", fetchLimiter, async (req, res) => {
+    if (activeDownloadsInProgress >= MAX_CONCURRENT_DOWNLOADS) {
+        res.status(429).json({ error: "Server is busy processing other videos. Please try again shortly." });
+        return;
+    }
     const urlText = String(req.body?.url || "").trim();
     if (!urlText) {
         res.status(400).json({ error: "URL is required." });
@@ -1929,14 +2041,16 @@ app.post("/api/fetch-youtube-video", async (req, res) => {
     }
 });
 
-// Global error handler ensuring all API routes return JSON errors instead of HTML
+// Global error handler ensuring all API routes return generic JSON errors without leaking internals
 app.use((err, req, res, next) => {
     console.error("Unhandled server error:", err);
     if (res.headersSent) return next(err);
+    const status = Number(err?.status || err?.statusCode) || 500;
+    const safeMsg = status < 500 ? (err?.message || "Bad request") : "Internal server error";
     if (req.path.startsWith("/api/")) {
-        res.status(500).json({ error: err?.message || "Internal server error" });
+        res.status(status).json({ error: safeMsg });
     } else {
-        res.status(500).send("Internal server error");
+        res.status(status).send(safeMsg);
     }
 });
 
