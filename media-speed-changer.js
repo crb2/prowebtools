@@ -196,7 +196,7 @@ async function deleteMscMedia() {
   } catch (_) {}
 }
 
-function saveActivePlaybackTime(force = false) {
+function saveActivePlaybackTime(force = false, { allowZero = false } = {}) {
   if (mscIsRestoring || !mscSelectedFile) return;
   const now = performance.now();
   if (!force && now - mscLastTimeSave < 1000) return;
@@ -204,9 +204,11 @@ function saveActivePlaybackTime(force = false) {
   const isAudio = mscSelectedFile.type.startsWith("audio/");
   if (isAudio && audioEl && audioEl.src && Number.isFinite(audioEl.currentTime)) {
     if (mscPendingAudioTime > 0 && audioEl.currentTime <= 0) return;
+    if (!allowZero && audioEl.currentTime <= 0 && (Number(readMscSettings().audioTime) || 0) > 0) return;
     writeMscSettings({ audioTime: Math.max(0, audioEl.currentTime) });
   } else if (!isAudio && videoEl && videoEl.src && Number.isFinite(videoEl.currentTime)) {
     if (mscPendingVideoTime > 0 && videoEl.currentTime <= 0) return;
+    if (!allowZero && videoEl.currentTime <= 0 && (Number(readMscSettings().videoTime) || 0) > 0) return;
     writeMscSettings({ videoTime: Math.max(0, videoEl.currentTime) });
   }
 }
@@ -555,7 +557,7 @@ if (audioSeek) audioSeek.addEventListener("input", () => {
   }
   setRangeProgress(audioSeek);
   updateTonearm();
-  saveActivePlaybackTime(true);
+  saveActivePlaybackTime(true, { allowZero: true });
 });
 audioEl.addEventListener("play", () => {
   if (audioPlayBtn) audioPlayBtn.innerHTML = PAUSE_SVG;
@@ -566,7 +568,7 @@ audioEl.addEventListener("pause", () => {
   if (audioPlayBtn) audioPlayBtn.innerHTML = PLAY_SVG;
   if (vinylDisc) vinylDisc.classList.remove("is-spinning");
   updateTonearm();
-  saveActivePlaybackTime(true);
+  saveActivePlaybackTime(true, { allowZero: true });
 });
 audioEl.addEventListener("ended", () => {
   if (audioPlayBtn) audioPlayBtn.innerHTML = PLAY_SVG;
@@ -588,7 +590,7 @@ audioEl.addEventListener("loadedmetadata", () => {
   syncSpeedToPlayers();
   updateTonearm();
 });
-audioEl.addEventListener("seeked", () => saveActivePlaybackTime(true));
+audioEl.addEventListener("seeked", () => saveActivePlaybackTime(true, { allowZero: true }));
 audioEl.addEventListener("timeupdate", () => {
   const dur = Number.isFinite(audioEl.duration) && audioEl.duration > 0 ? audioEl.duration : 0;
   if (audioSeek && !audioSeek.matches(":active") && dur > 0) {
@@ -644,7 +646,7 @@ if (videoSeek) videoSeek.addEventListener("input", () => {
   }
   setRangeProgress(videoSeek);
   showVideoControls();
-  saveActivePlaybackTime(true);
+  saveActivePlaybackTime(true, { allowZero: true });
 });
 if (videoFsBtn) videoFsBtn.addEventListener("click", () => {
   const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
@@ -673,7 +675,7 @@ videoEl.addEventListener("pause", () => {
   if (videoPlayBtn) videoPlayBtn.innerHTML = PLAY_SVG;
   stopVideoAmbient();
   showVideoControls();
-  saveActivePlaybackTime(true);
+  saveActivePlaybackTime(true, { allowZero: true });
 });
 videoEl.addEventListener("ended", () => {
   if (videoPlayBtn) videoPlayBtn.innerHTML = PLAY_SVG;
@@ -700,7 +702,7 @@ videoEl.addEventListener("loadedmetadata", () => {
 });
 videoEl.addEventListener("seeked", () => {
   drawVideoAmbient(true);
-  saveActivePlaybackTime(true);
+  saveActivePlaybackTime(true, { allowZero: true });
 });
 videoEl.addEventListener("timeupdate", () => {
   const dur = Number.isFinite(videoEl.duration) && videoEl.duration > 0 ? videoEl.duration : 0;
