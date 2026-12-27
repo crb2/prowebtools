@@ -5,6 +5,7 @@ const settingsPopover = document.getElementById("vpSettingsPopover");
 const videoTitleEl = document.getElementById("vpVideoTitle");
 const ambientBtn = document.getElementById("vpAmbientBtn");
 const ambientCanvas = document.getElementById("vpAmbientCanvas");
+const innerAmbientCanvas = document.getElementById("vpInnerAmbientCanvas");
 const dropZone = document.getElementById("videoPlayerDrop");
 const video = document.getElementById("localVideo");
 const playBtn = document.getElementById("vpPlayBtn");
@@ -68,15 +69,23 @@ let vpAmbientEnabled = true;
 let vpAmbientRaf = 0;
 let vpAmbientLastDraw = 0;
 const vpAmbientCtx = ambientCanvas && ambientCanvas.getContext ? ambientCanvas.getContext("2d", { alpha: false }) : null;
+const vpInnerAmbientCtx = innerAmbientCanvas && innerAmbientCanvas.getContext ? innerAmbientCanvas.getContext("2d", { alpha: false }) : null;
 let vpSubExtractToken = 0;
 
 function syncAmbientButton() {
     if (!ambientBtn) return;
+    const isActive = Boolean(vpAmbientEnabled && video && video.src);
     ambientBtn.classList.toggle("is-on", Boolean(vpAmbientEnabled));
     ambientBtn.title = vpAmbientEnabled ? "Ambient Mode On (A)" : "Ambient Mode Off (A)";
     ambientBtn.setAttribute("aria-pressed", vpAmbientEnabled ? "true" : "false");
     if (ambientCanvas) {
-        ambientCanvas.classList.toggle("is-active", Boolean(vpAmbientEnabled && video && video.src));
+        ambientCanvas.classList.toggle("is-active", isActive);
+    }
+    if (innerAmbientCanvas) {
+        innerAmbientCanvas.classList.toggle("is-active", isActive);
+    }
+    if (playerShell) {
+        playerShell.classList.toggle("has-ambient-on", isActive);
     }
 }
 
@@ -88,6 +97,9 @@ function drawAmbientFrame(force = false) {
     vpAmbientLastDraw = now;
     try {
         vpAmbientCtx.drawImage(video, 0, 0, ambientCanvas.width, ambientCanvas.height);
+        if (vpInnerAmbientCtx && innerAmbientCanvas) {
+            vpInnerAmbientCtx.drawImage(ambientCanvas, 0, 0, innerAmbientCanvas.width, innerAmbientCanvas.height);
+        }
     } catch (_) {}
 }
 
@@ -121,6 +133,14 @@ function clearAmbientCanvas() {
         } catch (_) {}
         ambientCanvas.classList.remove("is-active");
     }
+    if (vpInnerAmbientCtx && innerAmbientCanvas) {
+        try {
+            vpInnerAmbientCtx.fillStyle = "#000000";
+            vpInnerAmbientCtx.fillRect(0, 0, innerAmbientCanvas.width, innerAmbientCanvas.height);
+        } catch (_) {}
+        innerAmbientCanvas.classList.remove("is-active");
+    }
+    if (playerShell) playerShell.classList.remove("has-ambient-on");
 }
 
 function toggleAmbientMode() {
