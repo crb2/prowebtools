@@ -1346,7 +1346,7 @@ convertForm.addEventListener("submit", async (event) => {
     }
 
     if (!file) {
-        setStatus("Please upload a video file or paste a video URL.", true);
+        setStatus("Please choose a video file first.", true);
         return;
     }
 
