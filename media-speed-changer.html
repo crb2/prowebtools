@@ -274,12 +274,63 @@
   [data-theme="light"] main.app .msc-meta-row {
     border-top-color: #DCDCDC;
   }
-  main.app .msc-meta-row:not(:has(:not(:empty))) {
+  main.app .msc-meta-row:not(.is-processing):not(:has(:not(:empty))) {
     display: none !important;
   }
   main.app #mscStatus:empty,
-  main.app #mscType:empty {
+  main.app #mscType:empty,
+  main.app #mscCancelBtn.hidden {
     display: none !important;
+  }
+  html main.app #mscCancelBtn,
+  html[data-theme="dark"] main.app #mscCancelBtn,
+  body[data-theme="dark"] main.app #mscCancelBtn {
+    width: 30px !important;
+    height: 30px !important;
+    min-width: 30px !important;
+    min-height: 30px !important;
+    max-width: 30px !important;
+    max-height: 30px !important;
+    padding: 0 !important;
+    margin: 0 0 0 auto !important;
+    border-radius: 50% !important;
+    aspect-ratio: 1 / 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: #1F1F1F !important;
+    background-image: none !important;
+    border: 1px solid #363636 !important;
+    color: #F1F1F1 !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+    flex-shrink: 0 !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+  }
+  html main.app #mscCancelBtn:hover,
+  html[data-theme="dark"] main.app #mscCancelBtn:hover {
+    background: #2E2E2E !important;
+    border-color: #525252 !important;
+    color: #FFFFFF !important;
+  }
+  html[data-theme="light"] main.app #mscCancelBtn,
+  body[data-theme="light"] main.app #mscCancelBtn,
+  [data-theme="light"] main.app #mscCancelBtn {
+    background: #FFFFFF !important;
+    border-color: #CFCFCF !important;
+    color: #0F0F0F !important;
+  }
+  html[data-theme="light"] main.app #mscCancelBtn:hover,
+  body[data-theme="light"] main.app #mscCancelBtn:hover,
+  [data-theme="light"] main.app #mscCancelBtn:hover {
+    background: #EAEAEA !important;
+    border-color: #A3A3A3 !important;
+  }
+  main.app .msc-meta-row.is-processing {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    flex-wrap: nowrap !important;
   }
   main.app #mscStatus {
     margin: 0 !important;
@@ -1045,7 +1096,7 @@
   <button type="button" class="msc-preset-btn" data-speed="8" aria-pressed="false">8x</button>
   <button type="button" class="msc-preset-btn" data-speed="16" aria-pressed="false">16x</button>
 </div>
-<div class="msc-meta-row"><p id="mscStatus" class="status" aria-live="polite"></p><span id="mscType" class="note"></span></div>
+<div class="msc-meta-row"><p id="mscStatus" class="status" aria-live="polite"></p><span id="mscType" class="note"></span><button id="mscCancelBtn" type="button" class="hidden" title="Cancel processing" aria-label="Cancel processing"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div>
 
 </section>
     <section class="faq-section faq-section--collapsible" data-static-faq="1">
@@ -1109,6 +1160,6 @@
 <script src="tools-menu.js"></script>
 <script src="theme.js"></script>
 <script src="media-ffmpeg.js?v=2"></script>
-<script src="media-speed-changer.js?v=13"></script>
+<script src="media-speed-changer.js?v=14"></script>
 </body>
 </html>

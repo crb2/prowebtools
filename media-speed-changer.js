@@ -9,7 +9,12 @@ const mscSpeedHoverTip = document.getElementById("mscSpeedHoverTip");
 const mscType = document.getElementById("mscType");
 const mscRunBtn = document.getElementById("mscRunBtn");
 const mscDownloadBtn = document.getElementById("mscDownloadBtn");
+const mscCancelBtn = document.getElementById("mscCancelBtn");
+const mscMetaRow = document.querySelector(".msc-meta-row");
 const mscStatus = document.getElementById("mscStatus");
+let mscActiveFfmpeg = null;
+let mscCancelRequested = false;
+let mscIsProcessing = false;
 
 // Audio Preview Player elements
 const audioCard = document.getElementById("mscAudioPreviewCard");
@@ -441,7 +446,34 @@ function clearPlayers() {
   updateTonearm();
 }
 
+function setProcessingUi(active) {
+  mscIsProcessing = Boolean(active);
+  if (mscMetaRow) mscMetaRow.classList.toggle("is-processing", mscIsProcessing);
+  if (mscCancelBtn) mscCancelBtn.classList.toggle("hidden", !mscIsProcessing);
+  if (mscRunBtn) mscRunBtn.disabled = mscIsProcessing;
+}
+
+function cancelProcessing({ clearStatus = false } = {}) {
+  if (!mscIsProcessing && !mscActiveFfmpeg) return;
+  mscCancelRequested = true;
+  const inst = mscActiveFfmpeg || window.__mediaFfmpegInstance;
+  mscActiveFfmpeg = null;
+  if (inst && typeof inst.terminate === "function") {
+    try { inst.terminate(); } catch (_) {}
+  }
+  window.__mediaFfmpegLoaded = false;
+  window.__mediaFfmpegInstance = null;
+  window.__mediaFfmpegProgressHandler = null;
+  setProcessingUi(false);
+  mscStatusSet(clearStatus ? "" : "Processing cancelled.");
+}
+
+if (mscCancelBtn) {
+  mscCancelBtn.addEventListener("click", () => cancelProcessing({ clearStatus: false }));
+}
+
 function resetAll() {
+  if (mscIsProcessing || mscActiveFfmpeg) cancelProcessing({ clearStatus: true });
   clearPlayers();
   mscSelectedFile = null;
   mscOutBlob = null;
@@ -813,8 +845,9 @@ function parseFfmpegTimeSec(line) {
 
 mscRunBtn.addEventListener("click", async () => {
   if (!mscSelectedFile) { mscStatusSet("Load media first.", "error"); return; }
-  mscRunBtn.disabled = true;
+  mscCancelRequested = false;
   mscDownloadBtn.classList.add("hidden");
+  setProcessingUi(true);
   let ffmpeg = null;
   let logHandler = null;
   const ts = Date.now();
@@ -833,6 +866,7 @@ mscRunBtn.addEventListener("click", async () => {
     let lastUiTs = 0;
 
     const reportProgress = (pct, currentSec = -1) => {
+      if (mscCancelRequested) return;
       const clamped = Math.max(0, Math.min(99, Math.round(pct)));
       const now = performance.now();
       if (clamped === lastPct && now - lastUiTs < 500) return;
@@ -847,10 +881,13 @@ mscRunBtn.addEventListener("click", async () => {
 
     mscStatusSet("Loading processor...");
     ffmpeg = await window.MediaFfmpeg.ensureLoaded((p) => {
-      if (p > 0 && lastPct < p) reportProgress(p);
+      if (!mscCancelRequested && p > 0 && lastPct < p) reportProgress(p);
     });
+    if (mscCancelRequested) return;
+    mscActiveFfmpeg = ffmpeg;
 
     logHandler = ({ message }) => {
+      if (mscCancelRequested) return;
       const sec = parseFfmpegTimeSec(message);
       if (sec >= 0 && expectedDur > 0) {
         reportProgress((sec / expectedDur) * 100, sec);
@@ -866,6 +903,7 @@ mscRunBtn.addEventListener("click", async () => {
 
     mscStatusSet("Preparing media...");
     await window.MediaFfmpeg.writeFile(ffmpeg, inName, mscSelectedFile);
+    if (mscCancelRequested) return;
     mscStatusSet("Processing... 0%");
 
     if (isAudio) {
@@ -884,23 +922,31 @@ mscRunBtn.addEventListener("click", async () => {
         outName,
       ]);
     }
+    if (mscCancelRequested) return;
 
     mscStatusSet("Finalizing output...");
     const bytes = await window.MediaFfmpeg.readFile(ffmpeg, outName);
+    if (mscCancelRequested) return;
     mscOutBlob = new Blob([bytes.buffer], { type: isAudio ? "audio/mpeg" : "video/mp4" });
     mscDownloadBtn.classList.remove("hidden");
     mscStatusSet("Speed change complete.", "success");
   } catch (err) {
+    if (mscCancelRequested || /terminate/i.test(String(err && err.message || err))) {
+      return;
+    }
     mscStatusSet(`Failed: ${err.message || "Unknown error"}`, "error");
   } finally {
-    if (ffmpeg && logHandler && typeof ffmpeg.off === "function") {
-      try { ffmpeg.off("log", logHandler); } catch (_) {}
+    if (!mscCancelRequested) {
+      if (ffmpeg && logHandler && typeof ffmpeg.off === "function") {
+        try { ffmpeg.off("log", logHandler); } catch (_) {}
+      }
+      if (ffmpeg && typeof ffmpeg.deleteFile === "function") {
+        try { await ffmpeg.deleteFile(inName); } catch (_) {}
+        try { await ffmpeg.deleteFile(outName); } catch (_) {}
+      }
     }
-    if (ffmpeg && typeof ffmpeg.deleteFile === "function") {
-      try { await ffmpeg.deleteFile(inName); } catch (_) {}
-      try { await ffmpeg.deleteFile(outName); } catch (_) {}
-    }
-    mscRunBtn.disabled = false;
+    mscActiveFfmpeg = null;
+    setProcessingUi(false);
   }
 });
 
