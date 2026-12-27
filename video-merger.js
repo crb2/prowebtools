@@ -981,20 +981,58 @@
       if (job.isCancelled()) return;
 
       let fastOk = false;
-      if (!anyTrimmed) {
-        job.setStage("Processing... 0%");
-        const concatText = inNames.map((n) => `file '${n}'`).join("\n");
+      const fastNames = [];
+      let allFastTrimOk = true;
+      job.setStage("Fast trimming & merging...");
+
+      for (let i = 0; i < clips.length; i += 1) {
+        if (job.isCancelled()) return;
+        const clip = clips[i];
+        if (!isClipTrimmed(clip)) {
+          fastNames.push(inNames[i]);
+          continue;
+        }
+        const fastSeg = `fast_${i}_${ts}.mp4`;
+        tempFiles.push(fastSeg);
+        const start = Math.max(0, clip.trimStart || 0);
+        const end = clip.duration > 0 ? Math.min(clip.duration, clip.trimEnd || clip.duration) : 0;
+        const len = end > start ? end - start : 0;
+        const args = ["-y"];
+        if (start > 0.05) args.push("-ss", fmtFfmpegTime(start));
+        args.push("-i", inNames[i]);
+        if (len > 0.05) args.push("-t", fmtFfmpegTime(len));
+        args.push("-c", "copy", "-avoid_negative_ts", "make_zero", fastSeg);
+        try {
+          const rc = await ffmpeg.exec(args);
+          if (rc === 0) {
+            fastNames.push(fastSeg);
+          } else {
+            allFastTrimOk = false;
+            break;
+          }
+        } catch (err) {
+          if (job.isTerminateError(err)) return;
+          allFastTrimOk = false;
+          break;
+        }
+      }
+
+      if (allFastTrimOk && fastNames.length === clips.length) {
+        const concatText = fastNames.map((n) => `file '${n}'`).join("\n");
         await ffmpeg.writeFile(listName, new TextEncoder().encode(concatText));
         try {
-          await ffmpeg.exec(["-y", "-f", "concat", "-safe", "0", "-i", listName, "-c", "copy", "-movflags", "+faststart", outName]);
-          fastOk = true;
+          const rc = await ffmpeg.exec(["-y", "-f", "concat", "-safe", "0", "-i", listName, "-c", "copy", "-movflags", "+faststart", outName]);
+          if (rc === 0) {
+            const check = await window.MediaFfmpeg.readFile(ffmpeg, outName);
+            if (check && check.byteLength > 1024) fastOk = true;
+          }
         } catch (err) {
           if (job.isTerminateError(err)) return;
         }
       }
 
       if (!fastOk) {
-        // Normalize & trim every clip cleanly to target dimensions from clip 0 (even dims, max 1280px wide for speed/RAM)
+        // Fallback: normalize & trim clips cleanly when codecs/resolutions don't match for stream copy
         const baseW = clips[0].width > 0 ? clips[0].width : 1280;
         const baseH = clips[0].height > 0 ? clips[0].height : 720;
         const scaleRatio = baseW > 1280 ? 1280 / baseW : 1;
@@ -1009,33 +1047,42 @@
           const segName = `seg_${i}_${ts}.mp4`;
           normNames.push(segName);
           tempFiles.push(segName);
-          job.setStage(`Processing clip ${i + 1} / ${clips.length}...`);
+          job.setStage(`Re-encoding clip ${i + 1} / ${clips.length}...`);
 
+          const start = Math.max(0, clip.trimStart || 0);
+          const end = clip.duration > 0 ? Math.min(clip.duration, clip.trimEnd || clip.duration) : 0;
+          const len = end > start ? end - start : 0;
           const trimArgs = [];
-          if (clip.trimStart > 0.05) trimArgs.push("-ss", fmtFfmpegTime(clip.trimStart));
-          if (clip.duration > 0 && clip.trimEnd < clip.duration - 0.05) trimArgs.push("-to", fmtFfmpegTime(clip.trimEnd));
+          if (start > 0.05) trimArgs.push("-ss", fmtFfmpegTime(start));
+          const lenArgs = len > 0.05 && isClipTrimmed(clip) ? ["-t", fmtFfmpegTime(len)] : [];
 
+          let rc = 1;
           try {
-            await ffmpeg.exec([
-              "-y", ...trimArgs, "-i", inNames[i],
+            rc = await ffmpeg.exec([
+              "-y", ...trimArgs, "-i", inNames[i], ...lenArgs,
               "-vf", vf,
-              "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", "-pix_fmt", "yuv420p",
+              "-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency", "-crf", "25", "-pix_fmt", "yuv420p",
               "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "128k",
               segName
             ]);
           } catch (segErr) {
             if (job.isTerminateError(segErr)) return;
+            rc = 1;
+          }
+          if (rc !== 0) {
             // Fallback for silent clips lacking an audio track
             await ffmpeg.exec([
               "-y", "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
-              ...trimArgs, "-i", inNames[i],
+              ...trimArgs, "-i", inNames[i], ...lenArgs,
               "-map", "1:v:0", "-map", "0:a:0", "-shortest",
               "-vf", vf,
-              "-c:v", "libx264", "-preset", "ultrafast", "-crf", "24", "-pix_fmt", "yuv420p",
+              "-c:v", "libx264", "-preset", "ultrafast", "-tune", "zerolatency", "-crf", "25", "-pix_fmt", "yuv420p",
               "-c:a", "aac", "-ar", "44100", "-ac", "2", "-b:a", "128k",
               segName
             ]);
           }
+          // Free source clip from WASM RAM right after encoding it
+          try { await ffmpeg.deleteFile(inNames[i]); } catch (_) {}
         }
         if (job.isCancelled()) return;
 
