@@ -26,7 +26,7 @@
   main.app .msc-controls-row {
     margin-top: 12px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 108px auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
     gap: 10px 12px;
   }
@@ -97,41 +97,75 @@
     display: block;
     box-sizing: border-box;
   }
-  main.app .msc-speed-col {
+  main.app .msc-presets-row {
+    margin-top: 10px;
     display: flex;
-    flex-direction: column;
-    width: 108px;
-    min-width: 96px;
-    max-width: 118px;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
   }
-  main.app .msc-speed-col > label {
-    margin: 0 0 5px 2px;
-    font-size: 0.80rem;
-    font-weight: 700;
-    line-height: 1.2;
-  }
-  main.app .msc-speed-col > label.msc-preset-label-sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
-  }
-  main.app .msc-speed-col .pwt-select-wrap,
-  main.app .msc-speed-col .select-wrap {
-    width: 100% !important;
+  main.app .msc-presets-row::-webkit-scrollbar { display: none; }
+  html main.app #mscSpeedPresets .msc-preset-btn,
+  html[data-theme="dark"] main.app #mscSpeedPresets .msc-preset-btn,
+  body[data-theme="dark"] main.app #mscSpeedPresets .msc-preset-btn {
+    height: 30px !important;
+    min-height: 30px !important;
+    min-width: 0 !important;
+    padding: 0 11px !important;
     margin: 0 !important;
+    border-radius: 999px !important;
+    background: #1A1A1A !important;
+    background-image: none !important;
+    border: 1px solid #2E2E2E !important;
+    color: #D4D4D4 !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    line-height: 1 !important;
+    font-variant-numeric: tabular-nums !important;
+    white-space: nowrap !important;
+    flex: 0 0 auto !important;
+    box-shadow: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
   }
-  main.app .msc-speed-col .pwt-select-trigger,
-  main.app .msc-speed-col select:not(.pwt-select-native) {
-    width: 100% !important;
-    height: 42px !important;
-    min-height: 42px !important;
-    border-radius: 10px !important;
-    padding: 0 12px !important;
-    gap: 6px !important;
-    box-sizing: border-box !important;
+  html main.app #mscSpeedPresets .msc-preset-btn:hover,
+  html[data-theme="dark"] main.app #mscSpeedPresets .msc-preset-btn:hover {
+    background: #282828 !important;
+    border-color: #4A4A4A !important;
+    color: #FFFFFF !important;
+  }
+  html main.app #mscSpeedPresets .msc-preset-btn.is-active,
+  html[data-theme="dark"] main.app #mscSpeedPresets .msc-preset-btn.is-active,
+  body[data-theme="dark"] main.app #mscSpeedPresets .msc-preset-btn.is-active {
+    background: #F1F1F1 !important;
+    border-color: #F1F1F1 !important;
+    color: #0F0F0F !important;
+    font-weight: 700 !important;
+  }
+  html[data-theme="light"] main.app #mscSpeedPresets .msc-preset-btn,
+  body[data-theme="light"] main.app #mscSpeedPresets .msc-preset-btn,
+  [data-theme="light"] main.app #mscSpeedPresets .msc-preset-btn {
+    background: #FFFFFF !important;
+    border-color: #D4D4D4 !important;
+    color: #262626 !important;
+  }
+  html[data-theme="light"] main.app #mscSpeedPresets .msc-preset-btn:hover,
+  body[data-theme="light"] main.app #mscSpeedPresets .msc-preset-btn:hover,
+  [data-theme="light"] main.app #mscSpeedPresets .msc-preset-btn:hover {
+    background: #EFEFEF !important;
+    border-color: #A3A3A3 !important;
+    color: #0F0F0F !important;
+  }
+  html[data-theme="light"] main.app #mscSpeedPresets .msc-preset-btn.is-active,
+  body[data-theme="light"] main.app #mscSpeedPresets .msc-preset-btn.is-active,
+  [data-theme="light"] main.app #mscSpeedPresets .msc-preset-btn.is-active {
+    background: #0F0F0F !important;
+    border-color: #0F0F0F !important;
+    color: #FFFFFF !important;
+    font-weight: 700 !important;
   }
   main.app .msc-actions-col {
     display: inline-flex;
@@ -203,13 +237,8 @@
   /* Tablet */
   @media (min-width: 521px) and (max-width: 760px) {
     main.app .msc-controls-row {
-      grid-template-columns: minmax(0, 1fr) 104px auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       gap: 10px;
-    }
-    main.app .msc-speed-col {
-      width: 104px;
-      min-width: 96px;
-      max-width: 118px;
     }
   }
 
@@ -220,20 +249,22 @@
     }
     main.app .msc-controls-row {
       margin-top: 10px;
-      grid-template-columns: 104px minmax(0, 1fr);
-      gap: 8px 10px;
+      grid-template-columns: 1fr;
+      gap: 8px;
     }
     main.app .msc-slider-col {
-      grid-column: 1 / -1;
       width: 100%;
     }
     main.app #mscSpeedSlider {
-      margin: 2px 0 4px 0;
+      margin: 2px 0 2px 0;
     }
-    main.app .msc-speed-col {
-      width: 104px;
-      min-width: 92px;
-      max-width: 118px;
+    main.app .msc-presets-row {
+      margin-top: 10px;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 2px;
     }
     main.app .msc-actions-col {
       width: 100%;
@@ -254,13 +285,8 @@
 
   /* Very narrow phones */
   @media (max-width: 380px) {
-    main.app .msc-controls-row {
-      grid-template-columns: 1fr;
-    }
-    main.app .msc-speed-col,
     main.app .msc-actions-col {
       width: 100%;
-      max-width: none;
     }
     main.app .msc-actions-col button:not(.hidden) {
       width: 100% !important;
@@ -918,37 +944,23 @@
       <input id="mscSpeedSlider" type="range" min="0.1" max="16" step="0.05" value="1" aria-label="Playback speed slider">
     </div>
   </div>
-  <div class="msc-speed-col">
-    <label for="mscSpeed" class="msc-preset-label-sr">Speed preset</label>
-    <select id="mscSpeed" aria-label="Speed preset">
-      <option value="0.1">0.1x</option>
-      <option value="0.25">0.25x</option>
-      <option value="0.5">0.5x</option>
-      <option value="0.6">0.6x</option>
-      <option value="0.75">0.75x</option>
-      <option value="0.85">0.85x</option>
-      <option value="0.9">0.9x</option>
-      <option value="1" selected>1x</option>
-      <option value="1.1">1.1x</option>
-      <option value="1.25">1.25x</option>
-      <option value="1.5">1.5x</option>
-      <option value="1.75">1.75x</option>
-      <option value="2">2x</option>
-      <option value="2.5">2.5x</option>
-      <option value="3">3x</option>
-      <option value="4">4x</option>
-      <option value="5">5x</option>
-      <option value="6">6x</option>
-      <option value="8">8x</option>
-      <option value="10">10x</option>
-      <option value="12">12x</option>
-      <option value="16">16x</option>
-    </select>
-  </div>
   <div class="convert-actions msc-actions-col">
     <button id="mscRunBtn" type="button">Download Media</button>
     <button id="mscDownloadBtn" type="button" class="download-btn hidden">Download Output</button>
   </div>
+</div>
+<div id="mscSpeedPresets" class="msc-presets-row" role="group" aria-label="Speed presets">
+  <button type="button" class="msc-preset-btn" data-speed="0.25" aria-pressed="false">0.25x</button>
+  <button type="button" class="msc-preset-btn" data-speed="0.5" aria-pressed="false">0.5x</button>
+  <button type="button" class="msc-preset-btn" data-speed="0.75" aria-pressed="false">0.75x</button>
+  <button type="button" class="msc-preset-btn is-active" data-speed="1" aria-pressed="true">1x</button>
+  <button type="button" class="msc-preset-btn" data-speed="1.25" aria-pressed="false">1.25x</button>
+  <button type="button" class="msc-preset-btn" data-speed="1.5" aria-pressed="false">1.5x</button>
+  <button type="button" class="msc-preset-btn" data-speed="2" aria-pressed="false">2x</button>
+  <button type="button" class="msc-preset-btn" data-speed="3" aria-pressed="false">3x</button>
+  <button type="button" class="msc-preset-btn" data-speed="4" aria-pressed="false">4x</button>
+  <button type="button" class="msc-preset-btn" data-speed="8" aria-pressed="false">8x</button>
+  <button type="button" class="msc-preset-btn" data-speed="16" aria-pressed="false">16x</button>
 </div>
 <div class="msc-meta-row"><p id="mscStatus" class="status" aria-live="polite"></p><span id="mscType" class="note"></span></div>
 
@@ -1014,7 +1026,7 @@
 <script src="../tools-menu.js"></script>
 <script src="../theme.js"></script>
 <script src="../media-ffmpeg.js"></script>
-<script src="../media-speed-changer.js?v=10"></script>
+<script src="../media-speed-changer.js?v=11"></script>
 </body>
 </html>
 

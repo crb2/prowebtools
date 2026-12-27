@@ -1,6 +1,7 @@
 const mscFile = document.getElementById("mscFile");
 const mscDrop = document.getElementById("mscDrop");
-const mscSpeed = document.getElementById("mscSpeed");
+const mscSpeedPresets = document.getElementById("mscSpeedPresets");
+const mscPresetBtns = mscSpeedPresets ? Array.from(mscSpeedPresets.querySelectorAll(".msc-preset-btn")) : [];
 const mscSpeedSlider = document.getElementById("mscSpeedSlider");
 const mscSpeedText = document.getElementById("mscSpeedText");
 const mscSpeedHoverTip = document.getElementById("mscSpeedHoverTip");
@@ -223,7 +224,17 @@ function getSpeed() {
   return Math.max(0.1, Math.min(16, Number(mscCurrentSpeed) || 1));
 }
 
-function setSpeed(nextVal, { fromPreset = false } = {}) {
+function syncPresetButtons(speed) {
+  if (!mscPresetBtns.length) return;
+  mscPresetBtns.forEach((btn) => {
+    const btnSpeed = Number(btn.dataset.speed);
+    const active = Math.abs(btnSpeed - speed) < 0.001;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+}
+
+function setSpeed(nextVal) {
   const speed = Math.max(0.1, Math.min(16, Math.round((Number(nextVal) || 1) * 100) / 100));
   mscCurrentSpeed = speed;
   const label = `${formatSpeed(speed)}x`;
@@ -232,14 +243,7 @@ function setSpeed(nextVal, { fromPreset = false } = {}) {
     mscSpeedSlider.value = String(speed);
     setRangeProgress(mscSpeedSlider);
   }
-  if (!fromPreset && mscSpeed) {
-    const match = Array.from(mscSpeed.options).find((o) => Math.abs(Number(o.value) - speed) < 0.001);
-    if (match) {
-      mscSpeed.value = match.value;
-    }
-    const trigLabel = mscSpeed.parentElement && mscSpeed.parentElement.querySelector(".pwt-select-label");
-    if (trigLabel) trigLabel.textContent = label;
-  }
+  syncPresetButtons(speed);
   syncSpeedToPlayers();
   if (!mscIsRestoring) writeMscSettings({ speed });
 }
@@ -257,7 +261,7 @@ function syncSpeedToPlayers() {
   applyPlaybackRate(audioEl, audioBypass ? 1 : speed);
   applyPlaybackRate(videoEl, speed);
   if (audioBypassBtn) {
-    audioBypassBtn.textContent = audioBypass ? "Original" : `${speed}x`;
+    audioBypassBtn.textContent = audioBypass ? "Original" : `${formatSpeed(speed)}x`;
     audioBypassBtn.classList.toggle("is-bypassed", audioBypass);
   }
 }
@@ -549,8 +553,11 @@ if (mscSpeedSlider) {
     mscSpeedSlider.addEventListener("blur", hideSpeedHoverTip);
   }
 }
-mscSpeed.addEventListener("change", () => setSpeed(mscSpeed.value, { fromPreset: true }));
-mscSpeed.addEventListener("input", () => setSpeed(mscSpeed.value, { fromPreset: true }));
+mscPresetBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    setSpeed(btn.dataset.speed);
+  });
+});
 
 // --- Audio Player events ---
 function toggleAudioPlay() {
