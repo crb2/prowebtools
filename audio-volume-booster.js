@@ -1238,11 +1238,13 @@
     const isVid = isVideoFile(avbSelectedFile);
     const mediaEl = isVid ? videoEl : avbPreviewAudio;
     const srcDur = mediaEl && Number.isFinite(mediaEl.duration) && mediaEl.duration > 0 ? mediaEl.duration : 0;
+    const abortCtrl = new AbortController();
     const job = window.MediaFfmpeg.createProcessingJob({
       statusEl: avbStatus,
       setStatus: avbStatusSet,
       disableEls: [avbRunBtn],
-      expectedDuration: srcDur
+      expectedDuration: srcDur,
+      onCancel: () => abortCtrl.abort()
     });
     activeJob = job;
     const ts = Date.now();
@@ -1251,13 +1253,45 @@
     const inName = `in_${ts}.${ext}`;
     const outName = `boosted_${ts}.${format}`;
 
-    job.start("Loading processor...");
+    job.start("Preparing media...");
     try {
+      const safeGain = getSafeGainMultiplier();
+
+      // 1. Prefer WebCodecs GPU/packet video copy + fast PCM gain boost for videos
+      if (isVid && window.MediaGpuEngine && window.MediaGpuEngine.isSupported() && window.MediaGpuEngine.isAudioSupported()) {
+        try {
+          job.setStage("Processing (GPU)... 0%");
+          const gpuOut = await window.MediaGpuEngine.boostVolume(avbSelectedFile, safeGain, {
+            signal: abortCtrl.signal,
+            onProgress: (p) => {
+              if (!job.isCancelled()) job.setStage(`Processing (GPU)... ${Math.min(99, Math.round(p * 100))}%`);
+            }
+          });
+          if (job.isCancelled()) return;
+          avbOutputExt = "mp4";
+          avbLastExportedGain = Math.round(safeGain * 100);
+          avbLastExportKey = exportKey;
+          avbOutBlob = gpuOut.blob;
+          triggerAvbDownload();
+          avbStatusSet(
+            avbLastExportedGain === 0
+              ? "Downloaded (0% gain — muted)."
+              : `Downloaded (${avbLastExportedGain}% effective gain).`,
+            "success"
+          );
+          return;
+        } catch (gpuErr) {
+          if (job.isCancelled() || gpuErr?.name === "AbortError") return;
+          console.warn("GPU boostVolume fallback to FFmpeg CPU:", gpuErr);
+        }
+      }
+
+      // 2. Automatic CPU fallback via FFmpeg.wasm
+      job.setStage("Loading processor...");
       const ffmpeg = await window.MediaFfmpeg.ensureLoaded((p) => job.onLoadProgress(p));
       if (job.isCancelled()) return;
       job.bindFfmpeg(ffmpeg);
 
-      const safeGain = getSafeGainMultiplier();
       const gainFilterPrimary = `volume=${safeGain.toFixed(3)},alimiter=limit=0.96`;
       const gainFilterFallback = `volume=${safeGain.toFixed(3)}`;
       job.setStage("Preparing media...");
@@ -1311,7 +1345,7 @@
         "success"
       );
     } catch (err) {
-      if (job.isTerminateError(err)) return;
+      if (job.isTerminateError(err) || err?.name === "AbortError") return;
       avbStatusSet(`Failed: ${err.message || "Unknown error"}`, "error");
     } finally {
       await job.finish([inName, outName]);

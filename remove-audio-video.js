@@ -482,11 +482,13 @@
 
     if (ravDownloadBtn) ravDownloadBtn.classList.add("hidden");
     const srcDur = ravPreview && Number.isFinite(ravPreview.duration) && ravPreview.duration > 0 ? ravPreview.duration : 0;
+    const abortCtrl = new AbortController();
     const job = window.MediaFfmpeg.createProcessingJob({
       statusEl: ravStatus,
       setStatus: ravSetStatus,
       disableEls: [ravConvertBtn],
-      expectedDuration: srcDur
+      expectedDuration: srcDur,
+      onCancel: () => abortCtrl.abort()
     });
     activeJob = job;
     const ts = Date.now();
@@ -494,8 +496,32 @@
     const inName = `input_${ts}.${ext}`;
     const outName = `silent_${ts}.mp4`;
 
-    job.start("Loading processor...");
+    job.start("Preparing video...");
     try {
+      // 1. Prefer WebCodecs GPU / packet stream-copy (instant, zero quality loss)
+      if (window.MediaGpuEngine && window.MediaGpuEngine.isSupported()) {
+        try {
+          job.setStage("Processing (GPU)... 0%");
+          const gpuOut = await window.MediaGpuEngine.removeAudio(ravSelectedFile, {
+            signal: abortCtrl.signal,
+            onProgress: (p) => {
+              if (!job.isCancelled()) job.setStage(`Processing (GPU)... ${Math.min(99, Math.round(p * 100))}%`);
+            }
+          });
+          if (job.isCancelled()) return;
+          ravOutputBlob = gpuOut.blob;
+          ravLastExportKey = exportKey;
+          triggerDownload();
+          ravSetStatus("Downloaded silent video.", "success");
+          return;
+        } catch (gpuErr) {
+          if (job.isCancelled() || gpuErr?.name === "AbortError") return;
+          console.warn("GPU removeAudio fallback to FFmpeg CPU:", gpuErr);
+        }
+      }
+
+      // 2. Automatic CPU fallback via FFmpeg.wasm
+      job.setStage("Loading processor...");
       const ffmpeg = await window.MediaFfmpeg.ensureLoaded((p) => job.onLoadProgress(p));
       if (job.isCancelled()) return;
       job.bindFfmpeg(ffmpeg);
@@ -521,7 +547,7 @@
       triggerDownload();
       ravSetStatus("Downloaded silent video.", "success");
     } catch (err) {
-      if (job.isTerminateError(err)) return;
+      if (job.isTerminateError(err) || err?.name === "AbortError") return;
       ravSetStatus(`Failed: ${err.message || "Unknown error"}`, "error");
     } finally {
       await job.finish([inName, outName]);

@@ -14,6 +14,7 @@ const mscMetaRow = document.querySelector(".msc-meta-row");
 const mscStatus = document.getElementById("mscStatus");
 let mscActiveFfmpeg = null;
 let mscCancelRequested = false;
+let mscActiveAbort = null;
 let mscIsProcessing = false;
 
 // Audio Preview Player elements
@@ -455,8 +456,12 @@ function setProcessingUi(active) {
 }
 
 function cancelProcessing({ clearStatus = false } = {}) {
-  if (!mscIsProcessing && !mscActiveFfmpeg) return;
+  if (!mscIsProcessing && !mscActiveFfmpeg && !mscActiveAbort) return;
   mscCancelRequested = true;
+  if (mscActiveAbort) {
+    try { mscActiveAbort.abort(); } catch (_) {}
+    mscActiveAbort = null;
+  }
   const inst = mscActiveFfmpeg || window.__mediaFfmpegInstance;
   mscActiveFfmpeg = null;
   if (inst && typeof inst.terminate === "function") {
@@ -883,8 +888,11 @@ mscRunBtn.addEventListener("click", async () => {
   const ext = window.MediaFfmpeg.extFromName(mscSelectedFile.name, "dat");
   const isAudio = mscSelectedFile.type.startsWith("audio/");
   const inName = `in_${ts}.${ext}`;
+  const gpuVidName = `gpuv_${ts}.mp4`;
+  const audioOnlyName = `spda_${ts}.m4a`;
   mscOutExt = isAudio ? "mp3" : "mp4";
   const outName = `speed_${ts}.${mscOutExt}`;
+  mscActiveAbort = new AbortController();
 
   try {
     const speed = getSpeed();
@@ -908,6 +916,68 @@ mscRunBtn.addEventListener("click", async () => {
       }
     };
 
+    // 1. For videos, prefer WebCodecs GPU hardware video scaling + fast FFmpeg audio-only atempo
+    let gpuVideoOk = false;
+    if (!isAudio && window.MediaGpuEngine && window.MediaGpuEngine.isSupported()) {
+      try {
+        mscStatusSet("Processing (GPU)... 0%");
+        const gpuRes = await window.MediaGpuEngine.changeVideoSpeedOnly(mscSelectedFile, speed, {
+          signal: mscActiveAbort.signal,
+          onProgress: (p) => {
+            if (!mscCancelRequested) {
+              const pct = Math.min(99, Math.round(p * 100));
+              mscStatusSet(`Processing (GPU)... ${pct}%`);
+            }
+          }
+        });
+        if (mscCancelRequested) return;
+
+        mscStatusSet("Adjusting audio...");
+        ffmpeg = await window.MediaFfmpeg.ensureLoaded(() => {});
+        if (mscCancelRequested) return;
+        mscActiveFfmpeg = ffmpeg;
+        await ffmpeg.writeFile(gpuVidName, new Uint8Array(gpuRes.buffer));
+        await window.MediaFfmpeg.writeFile(ffmpeg, inName, mscSelectedFile);
+        if (mscCancelRequested) return;
+
+        let rcAudio = 1;
+        try {
+          rcAudio = await ffmpeg.exec(["-y", "-i", inName, "-filter:a", atempoChain(speed), "-vn", "-c:a", "aac", "-b:a", "128k", audioOnlyName]);
+        } catch (ae) {
+          if (mscCancelRequested) return;
+          rcAudio = 1;
+        }
+        mscStatusSet("Finalizing output...");
+        if (rcAudio === 0) {
+          const rcMux = await ffmpeg.exec(["-y", "-i", gpuVidName, "-i", audioOnlyName, "-c:v", "copy", "-c:a", "copy", "-shortest", "-movflags", "+faststart", outName]);
+          if (rcMux === 0) {
+            const bytes = await window.MediaFfmpeg.readFile(ffmpeg, outName);
+            if (bytes && bytes.byteLength > 1024) {
+              mscOutBlob = new Blob([bytes.buffer], { type: "video/mp4" });
+              gpuVideoOk = true;
+            }
+          }
+        }
+        if (!gpuVideoOk) {
+          // Silent video without audio track: return GPU video directly
+          mscOutBlob = gpuRes.blob;
+          gpuVideoOk = true;
+        }
+      } catch (gpuErr) {
+        if (mscCancelRequested || gpuErr?.name === "AbortError") return;
+        console.warn("GPU speed change fallback to FFmpeg CPU:", gpuErr);
+      }
+    }
+
+    if (gpuVideoOk) {
+      if (mscCancelRequested) return;
+      mscLastExportKey = exportKey;
+      triggerMscDownload();
+      mscStatusSet(`Downloaded (${formatSpeed(speed)}x).`, "success");
+      return;
+    }
+
+    // 2. Audio-only or automatic CPU fallback via FFmpeg.wasm
     mscStatusSet("Loading processor...");
     ffmpeg = await window.MediaFfmpeg.ensureLoaded((p) => {
       if (!mscCancelRequested && p > 0 && lastPct < p) reportProgress(p);
@@ -961,7 +1031,7 @@ mscRunBtn.addEventListener("click", async () => {
     triggerMscDownload();
     mscStatusSet(`Downloaded (${formatSpeed(speed)}x).`, "success");
   } catch (err) {
-    if (mscCancelRequested || /terminate/i.test(String(err && err.message || err))) {
+    if (mscCancelRequested || err?.name === "AbortError" || /terminate/i.test(String(err && err.message || err))) {
       return;
     }
     mscStatusSet(`Failed: ${err.message || "Unknown error"}`, "error");
@@ -972,9 +1042,12 @@ mscRunBtn.addEventListener("click", async () => {
       }
       if (ffmpeg && typeof ffmpeg.deleteFile === "function") {
         try { await ffmpeg.deleteFile(inName); } catch (_) {}
+        try { await ffmpeg.deleteFile(gpuVidName); } catch (_) {}
+        try { await ffmpeg.deleteFile(audioOnlyName); } catch (_) {}
         try { await ffmpeg.deleteFile(outName); } catch (_) {}
       }
     }
+    mscActiveAbort = null;
     mscActiveFfmpeg = null;
     setProcessingUi(false);
   }
