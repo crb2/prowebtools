@@ -2729,41 +2729,84 @@
       display: contents !important;
     }
     /* Timeline spans full width above Play/Pause row */
-    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek {
+    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek,
+    html[data-theme="dark"] main.app .player-shell:not(.vp-fs-mobile) #vpSeek,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpSeek,
+    body[data-theme="dark"] main.app .player-shell:not(.vp-fs-mobile) #vpSeek,
+    body[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpSeek {
       order: 1 !important;
       flex: 1 1 100% !important;
       width: 100% !important;
       height: 18px !important;
       min-width: 0 !important;
       margin: 0 2px 0 2px !important;
+      --pwt-s-fill: #FFFFFF !important;
+      --pwt-s-rest: rgba(255, 255, 255, 0.30) !important;
+      --pwt-s-border: transparent !important;
+      --pwt-s-thumb: #FFFFFF !important;
+      --pwt-s-thumb-border: transparent !important;
       --fill-a: #FFFFFF !important;
       --fill-b: #FFFFFF !important;
       --rest: rgba(255, 255, 255, 0.30) !important;
+      accent-color: #FFFFFF !important;
       background: transparent !important;
       box-shadow: none !important;
     }
-    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-webkit-slider-runnable-track {
+    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-webkit-slider-runnable-track,
+    html[data-theme="dark"] main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-webkit-slider-runnable-track,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-webkit-slider-runnable-track {
       height: 7px !important;
+      border: 0 !important;
+      border-radius: 999px !important;
+      box-shadow: none !important;
+      background: linear-gradient(
+        90deg,
+        #FFFFFF 0%,
+        #FFFFFF var(--progress, 0%),
+        rgba(255, 255, 255, 0.30) var(--progress, 0%),
+        rgba(255, 255, 255, 0.30) 100%
+      ) !important;
       transition: height 0.14s ease !important;
     }
-    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek:hover::-webkit-slider-runnable-track {
+    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek:hover::-webkit-slider-runnable-track,
+    html[data-theme="dark"] main.app .player-shell:not(.vp-fs-mobile) #vpSeek:hover::-webkit-slider-runnable-track,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpSeek:hover::-webkit-slider-runnable-track {
       height: 9px !important;
     }
-    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-webkit-slider-thumb {
+    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-webkit-slider-thumb,
+    html[data-theme="dark"] main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-webkit-slider-thumb,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-webkit-slider-thumb {
       width: 16px !important;
       height: 16px !important;
-      margin-top: -5px !important;
+      margin-top: -4.5px !important;
       background: #FFFFFF !important;
       border: 0 !important;
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55) !important;
     }
-    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek:hover::-webkit-slider-thumb {
-      margin-top: -4px !important;
+    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek:hover::-webkit-slider-thumb,
+    html[data-theme="dark"] main.app .player-shell:not(.vp-fs-mobile) #vpSeek:hover::-webkit-slider-thumb,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpSeek:hover::-webkit-slider-thumb {
+      margin-top: -3.5px !important;
     }
-    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-moz-range-track {
+    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-moz-range-track,
+    html[data-theme="dark"] main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-moz-range-track,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-moz-range-track {
       height: 7px !important;
+      border: 0 !important;
+      border-radius: 999px !important;
+      background: rgba(255, 255, 255, 0.30) !important;
     }
-    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-moz-range-thumb {
+    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-moz-range-progress,
+    html[data-theme="dark"] main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-moz-range-progress,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-moz-range-progress {
+      height: 7px !important;
+      border: 0 !important;
+      border-radius: 999px !important;
+      background: #FFFFFF !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-moz-range-thumb,
+    html[data-theme="dark"] main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-moz-range-thumb,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-moz-range-thumb {
       width: 16px !important;
       height: 16px !important;
       background: #FFFFFF !important;
@@ -2793,31 +2836,70 @@
       gap: 6px !important;
       background: transparent !important;
     }
-    html main.app .player-shell:not(.vp-fs-mobile) #vpVolume {
+    html main.app .player-shell:not(.vp-fs-mobile) #vpVolume,
+    html[data-theme="dark"] main.app .player-shell:not(.vp-fs-mobile) #vpVolume,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpVolume,
+    body[data-theme="dark"] main.app .player-shell:not(.vp-fs-mobile) #vpVolume,
+    body[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpVolume {
       width: 84px !important;
       max-width: 84px !important;
       min-width: 0 !important;
       flex: 0 0 84px !important;
+      --pwt-s-fill: #FFFFFF !important;
+      --pwt-s-rest: rgba(255, 255, 255, 0.30) !important;
+      --pwt-s-border: transparent !important;
+      --pwt-s-thumb: #FFFFFF !important;
+      --pwt-s-thumb-border: transparent !important;
       --fill-a: #FFFFFF !important;
       --fill-b: #FFFFFF !important;
       --rest: rgba(255, 255, 255, 0.30) !important;
+      accent-color: #FFFFFF !important;
       background: transparent !important;
     }
-    html main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-webkit-slider-runnable-track {
+    html main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-webkit-slider-runnable-track,
+    html[data-theme="dark"] main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-webkit-slider-runnable-track,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-webkit-slider-runnable-track {
       height: 7px !important;
+      border: 0 !important;
+      border-radius: 999px !important;
+      box-shadow: none !important;
+      background: linear-gradient(
+        90deg,
+        #FFFFFF 0%,
+        #FFFFFF var(--progress, 0%),
+        rgba(255, 255, 255, 0.30) var(--progress, 0%),
+        rgba(255, 255, 255, 0.30) 100%
+      ) !important;
     }
-    html main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-webkit-slider-thumb {
+    html main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-webkit-slider-thumb,
+    html[data-theme="dark"] main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-webkit-slider-thumb,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-webkit-slider-thumb {
       width: 16px !important;
       height: 16px !important;
-      margin-top: -5px !important;
+      margin-top: -4.5px !important;
       background: #FFFFFF !important;
       border: 0 !important;
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
     }
-    html main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-moz-range-track {
+    html main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-moz-range-track,
+    html[data-theme="dark"] main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-moz-range-track,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-moz-range-track {
       height: 7px !important;
+      border: 0 !important;
+      border-radius: 999px !important;
+      background: rgba(255, 255, 255, 0.30) !important;
     }
-    html main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-moz-range-thumb {
+    html main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-moz-range-progress,
+    html[data-theme="dark"] main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-moz-range-progress,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-moz-range-progress {
+      height: 7px !important;
+      border: 0 !important;
+      border-radius: 999px !important;
+      background: #FFFFFF !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-moz-range-thumb,
+    html[data-theme="dark"] main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-moz-range-thumb,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-moz-range-thumb {
       width: 16px !important;
       height: 16px !important;
       background: #FFFFFF !important;
