@@ -447,9 +447,9 @@ function closeCustomFormatMenu() {
 function openCustomFormatMenu() {
     if (!audioFormatMenu || !audioFormatTrigger) return;
     audioFormatMenu.classList.remove("hidden");
-    audioFormatMenu.classList.add("is-modal");
+    audioFormatMenu.classList.remove("is-modal");
     if (audioFormatBackdrop) {
-        audioFormatBackdrop.classList.remove("hidden");
+        audioFormatBackdrop.classList.add("hidden");
     }
     audioFormatTrigger.setAttribute("aria-expanded", "true");
 }

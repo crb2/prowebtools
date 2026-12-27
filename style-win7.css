@@ -8298,6 +8298,76 @@ body[data-theme="light"] main.app button.pwt-cancel-btn:not(.hidden):hover,
     }
 }
 
+#convertForm.card {
+    position: relative;
+    z-index: 5;
+    overflow: visible !important;
+}
+
+.convert-inline-row .select-wrap {
+    position: relative;
+}
+
+.convert-inline-row .custom-format-menu {
+    position: absolute !important;
+    top: calc(100% + 6px) !important;
+    left: 0 !important;
+    right: auto !important;
+    transform: none !important;
+    width: 100% !important;
+    min-width: 260px;
+    max-width: calc(100vw - 24px);
+    max-height: none;
+    overflow: visible;
+    z-index: 60 !important;
+    padding: 5px !important;
+    border-radius: 10px !important;
+    display: grid;
+    gap: 3px;
+    box-sizing: border-box;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42) !important;
+}
+
+html[data-theme="light"] .convert-inline-row .custom-format-menu,
+body[data-theme="light"] .convert-inline-row .custom-format-menu {
+    box-shadow: 0 10px 24px rgba(0, 0, 0, 0.14) !important;
+}
+
+.convert-inline-row .custom-format-menu.hidden {
+    display: none !important;
+}
+
+.convert-inline-row .custom-format-option {
+    width: 100% !important;
+    min-height: 34px !important;
+    padding: 6px 10px !important;
+    font-size: 0.86rem !important;
+    line-height: 1.25 !important;
+    border-radius: 7px !important;
+    text-align: left !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    white-space: nowrap !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin: 0 !important;
+    box-sizing: border-box !important;
+}
+
+@media (max-width: 520px) {
+    .convert-inline-row .custom-format-menu {
+        width: max-content !important;
+        min-width: 100% !important;
+        max-width: calc(100vw - 30px) !important;
+    }
+
+    .convert-inline-row .custom-format-option {
+        font-size: 0.84rem !important;
+        padding: 7px 10px !important;
+    }
+}
+
 .convert-grid > .cv-drop-slot.hidden {
     display: none;
 }
