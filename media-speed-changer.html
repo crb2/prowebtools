@@ -26,9 +26,9 @@
   main.app .msc-controls-row {
     margin-top: 12px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) 88px auto;
     align-items: end;
-    gap: 10px 12px;
+    gap: 10px 10px;
   }
   main.app .msc-slider-col {
     display: flex;
@@ -96,6 +96,76 @@
     margin: 8px 0;
     display: block;
     box-sizing: border-box;
+  }
+  main.app .msc-custom-speed-wrap {
+    height: 42px;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1px solid #2E2E2E;
+    background: #141414;
+    box-sizing: border-box;
+    transition: border-color 0.14s ease;
+  }
+  main.app .msc-custom-speed-wrap:focus-within {
+    border-color: #F1F1F1;
+  }
+  html[data-theme="light"] main.app .msc-custom-speed-wrap,
+  body[data-theme="light"] main.app .msc-custom-speed-wrap,
+  [data-theme="light"] main.app .msc-custom-speed-wrap {
+    background: #FFFFFF;
+    border-color: #CCCCCC;
+  }
+  html[data-theme="light"] main.app .msc-custom-speed-wrap:focus-within,
+  body[data-theme="light"] main.app .msc-custom-speed-wrap:focus-within,
+  [data-theme="light"] main.app .msc-custom-speed-wrap:focus-within {
+    border-color: #0F0F0F;
+  }
+  html main.app #mscSpeedInput,
+  html[data-theme="light"] main.app #mscSpeedInput,
+  body[data-theme="light"] main.app #mscSpeedInput {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    background-image: none !important;
+    color: #F1F1F1 !important;
+    font-size: 0.90rem !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums !important;
+    text-align: right !important;
+    -moz-appearance: textfield !important;
+    appearance: textfield !important;
+  }
+  html[data-theme="light"] main.app #mscSpeedInput,
+  body[data-theme="light"] main.app #mscSpeedInput,
+  [data-theme="light"] main.app #mscSpeedInput {
+    color: #0F0F0F !important;
+  }
+  main.app #mscSpeedInput::-webkit-outer-spin-button,
+  main.app #mscSpeedInput::-webkit-inner-spin-button {
+    -webkit-appearance: none !important;
+    margin: 0 !important;
+  }
+  main.app .msc-custom-speed-unit {
+    margin-left: 3px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #9A9A9A;
+    user-select: none;
+    flex-shrink: 0;
+  }
+  html[data-theme="light"] main.app .msc-custom-speed-unit,
+  body[data-theme="light"] main.app .msc-custom-speed-unit,
+  [data-theme="light"] main.app .msc-custom-speed-unit {
+    color: #525252;
   }
   main.app .msc-presets-row {
     margin-top: 10px;
@@ -237,7 +307,7 @@
   /* Tablet */
   @media (min-width: 521px) and (max-width: 760px) {
     main.app .msc-controls-row {
-      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) 84px auto;
       gap: 10px;
     }
   }
@@ -249,16 +319,87 @@
     }
     main.app .msc-controls-row {
       margin-top: 10px;
-      grid-template-columns: 1fr;
-      gap: 8px;
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 8px 10px;
     }
     main.app .msc-slider-col {
+      grid-column: 1 / -1;
       width: 100%;
     }
     main.app #mscSpeedSlider {
       margin: 2px 0 2px 0;
     }
-    main.app .msc-presets-row {
+    main.app .msc-custom-speed-wrap {
+    height: 42px;
+    min-height: 42px;
+    display: inline-flex;
+    align-items: center;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1px solid #2E2E2E;
+    background: #141414;
+    box-sizing: border-box;
+    transition: border-color 0.14s ease;
+  }
+  main.app .msc-custom-speed-wrap:focus-within {
+    border-color: #F1F1F1;
+  }
+  html[data-theme="light"] main.app .msc-custom-speed-wrap,
+  body[data-theme="light"] main.app .msc-custom-speed-wrap,
+  [data-theme="light"] main.app .msc-custom-speed-wrap {
+    background: #FFFFFF;
+    border-color: #CCCCCC;
+  }
+  html[data-theme="light"] main.app .msc-custom-speed-wrap:focus-within,
+  body[data-theme="light"] main.app .msc-custom-speed-wrap:focus-within,
+  [data-theme="light"] main.app .msc-custom-speed-wrap:focus-within {
+    border-color: #0F0F0F;
+  }
+  html main.app #mscSpeedInput,
+  html[data-theme="light"] main.app #mscSpeedInput,
+  body[data-theme="light"] main.app #mscSpeedInput {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    background-image: none !important;
+    color: #F1F1F1 !important;
+    font-size: 0.90rem !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums !important;
+    text-align: right !important;
+    -moz-appearance: textfield !important;
+    appearance: textfield !important;
+  }
+  html[data-theme="light"] main.app #mscSpeedInput,
+  body[data-theme="light"] main.app #mscSpeedInput,
+  [data-theme="light"] main.app #mscSpeedInput {
+    color: #0F0F0F !important;
+  }
+  main.app #mscSpeedInput::-webkit-outer-spin-button,
+  main.app #mscSpeedInput::-webkit-inner-spin-button {
+    -webkit-appearance: none !important;
+    margin: 0 !important;
+  }
+  main.app .msc-custom-speed-unit {
+    margin-left: 3px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: #9A9A9A;
+    user-select: none;
+    flex-shrink: 0;
+  }
+  html[data-theme="light"] main.app .msc-custom-speed-unit,
+  body[data-theme="light"] main.app .msc-custom-speed-unit,
+  [data-theme="light"] main.app .msc-custom-speed-unit {
+    color: #525252;
+  }
+  main.app .msc-presets-row {
       margin-top: 10px;
       flex-wrap: nowrap;
       overflow-x: auto;
@@ -944,6 +1085,10 @@
       <input id="mscSpeedSlider" type="range" min="0.1" max="16" step="0.05" value="1" aria-label="Playback speed slider">
     </div>
   </div>
+  <div class="msc-custom-speed-wrap" title="Enter custom speed (0.1x – 16x)">
+    <input id="mscSpeedInput" type="number" min="0.1" max="16" step="0.05" value="1" inputmode="decimal" aria-label="Custom speed value">
+    <span class="msc-custom-speed-unit" aria-hidden="true">x</span>
+  </div>
   <div class="convert-actions msc-actions-col">
     <button id="mscRunBtn" type="button">Download Media</button>
     <button id="mscDownloadBtn" type="button" class="download-btn hidden">Download Output</button>
@@ -1026,6 +1171,6 @@
 <script src="tools-menu.js"></script>
 <script src="theme.js"></script>
 <script src="media-ffmpeg.js"></script>
-<script src="media-speed-changer.js?v=11"></script>
+<script src="media-speed-changer.js?v=12"></script>
 </body>
 </html>

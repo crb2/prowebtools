@@ -3,6 +3,7 @@ const mscDrop = document.getElementById("mscDrop");
 const mscSpeedPresets = document.getElementById("mscSpeedPresets");
 const mscPresetBtns = mscSpeedPresets ? Array.from(mscSpeedPresets.querySelectorAll(".msc-preset-btn")) : [];
 const mscSpeedSlider = document.getElementById("mscSpeedSlider");
+const mscSpeedInput = document.getElementById("mscSpeedInput");
 const mscSpeedText = document.getElementById("mscSpeedText");
 const mscSpeedHoverTip = document.getElementById("mscSpeedHoverTip");
 const mscType = document.getElementById("mscType");
@@ -234,7 +235,7 @@ function syncPresetButtons(speed) {
   });
 }
 
-function setSpeed(nextVal) {
+function setSpeed(nextVal, { fromInput = false } = {}) {
   const speed = Math.max(0.1, Math.min(16, Math.round((Number(nextVal) || 1) * 100) / 100));
   mscCurrentSpeed = speed;
   const label = `${formatSpeed(speed)}x`;
@@ -242,6 +243,9 @@ function setSpeed(nextVal) {
   if (mscSpeedSlider) {
     mscSpeedSlider.value = String(speed);
     setRangeProgress(mscSpeedSlider);
+  }
+  if (!fromInput && mscSpeedInput) {
+    mscSpeedInput.value = formatSpeed(speed);
   }
   syncPresetButtons(speed);
   syncSpeedToPlayers();
@@ -558,6 +562,35 @@ mscPresetBtns.forEach((btn) => {
     setSpeed(btn.dataset.speed);
   });
 });
+
+if (mscSpeedInput) {
+  const commitCustomSpeed = () => {
+    const raw = String(mscSpeedInput.value || "").trim();
+    const parsed = parseFloat(raw);
+    if (!Number.isFinite(parsed)) {
+      mscSpeedInput.value = formatSpeed(getSpeed());
+      return;
+    }
+    const clamped = Math.max(0.1, Math.min(16, Math.round(parsed * 100) / 100));
+    setSpeed(clamped);
+    mscSpeedInput.value = formatSpeed(clamped);
+  };
+  mscSpeedInput.addEventListener("input", () => {
+    const parsed = parseFloat(mscSpeedInput.value);
+    if (Number.isFinite(parsed) && parsed >= 0.1 && parsed <= 16) {
+      setSpeed(parsed, { fromInput: true });
+    }
+  });
+  mscSpeedInput.addEventListener("change", commitCustomSpeed);
+  mscSpeedInput.addEventListener("blur", commitCustomSpeed);
+  mscSpeedInput.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      commitCustomSpeed();
+      mscSpeedInput.blur();
+    }
+  });
+}
 
 // --- Audio Player events ---
 function toggleAudioPlay() {
