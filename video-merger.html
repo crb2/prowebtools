@@ -473,7 +473,9 @@
         border-color: #CFCFCF !important;
         color: #0F0F0F !important;
       }
-      html main.app .vm-trim-set-btn {
+      html main.app #vmTrimPanel .vm-trim-set-btn,
+      html[data-theme="dark"] main.app #vmTrimPanel .vm-trim-set-btn,
+      body[data-theme="dark"] main.app #vmTrimPanel .vm-trim-set-btn {
         height: 28px !important;
         min-height: 28px !important;
         padding: 0 9px !important;
@@ -488,9 +490,15 @@
         box-shadow: none !important;
         white-space: nowrap !important;
       }
-      html[data-theme="light"] main.app .vm-trim-set-btn,
-      body[data-theme="light"] main.app .vm-trim-set-btn {
+      html[data-theme="dark"] main.app #vmTrimPanel .vm-trim-set-btn:hover {
+        background: #2C2C2C !important;
+        border-color: #525252 !important;
+        color: #FFFFFF !important;
+      }
+      html[data-theme="light"] main.app #vmTrimPanel .vm-trim-set-btn,
+      body[data-theme="light"] main.app #vmTrimPanel .vm-trim-set-btn {
         background: #FFFFFF !important;
+        background-image: none !important;
         border-color: #CFCFCF !important;
         color: #0F0F0F !important;
       }
@@ -740,7 +748,9 @@
       html[data-theme="light"] main.app .vm-item-meta.is-trimmed,
       body[data-theme="light"] main.app .vm-item-meta.is-trimmed { color: #0F0F0F; }
 
-      html main.app .vm-item-remove {
+      html main.app #mergeList .vm-item-remove,
+      html[data-theme="dark"] main.app #mergeList .vm-item-remove,
+      body[data-theme="dark"] main.app #mergeList .vm-item-remove {
         width: 28px !important;
         height: 28px !important;
         min-width: 28px !important;
@@ -758,13 +768,21 @@
         box-shadow: none !important;
         flex-shrink: 0 !important;
       }
-      html main.app .vm-item-remove:hover {
+      html main.app #mergeList .vm-item-remove:hover,
+      html[data-theme="dark"] main.app #mergeList .vm-item-remove:hover {
         background: #2A2A2A !important;
         border-color: #404040 !important;
         color: #FFFFFF !important;
       }
-      html[data-theme="light"] main.app .vm-item-remove:hover,
-      body[data-theme="light"] main.app .vm-item-remove:hover {
+      html[data-theme="light"] main.app #mergeList .vm-item-remove,
+      body[data-theme="light"] main.app #mergeList .vm-item-remove {
+        background: transparent !important;
+        background-image: none !important;
+        border-color: transparent !important;
+        color: #525252 !important;
+      }
+      html[data-theme="light"] main.app #mergeList .vm-item-remove:hover,
+      body[data-theme="light"] main.app #mergeList .vm-item-remove:hover {
         background: #E0E0E0 !important;
         border-color: #C4C4C4 !important;
         color: #0F0F0F !important;
