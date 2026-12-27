@@ -795,10 +795,21 @@ async function vpExtractAndSwitchAudioTrack(trackIdx) {
             const args = canCopy
                 ? ["-vn", "-sn", "-dn", "-map", track.mapSpec, "-c:a", "copy"]
                 : ["-vn", "-sn", "-dn", "-map", track.mapSpec, "-c:a", "aac", "-b:a", "192k"];
-            if (ext === "m4a") args.push("-movflags", "+faststart");
 
             const data = await vpWithMountedVideo(file, async (ffmpeg, inputPath) => {
                 const outName = `vpaud_${Date.now()}_${track.streamPos}.${ext}`;
+                let lastPct = -1;
+                const onProg = ({ progress }) => {
+                    if (token !== vpAltAudioToken) return;
+                    const raw = Number(progress);
+                    if (!Number.isFinite(raw)) return;
+                    const pct = Math.max(0, Math.min(99, Math.round(raw * 100)));
+                    if (pct !== lastPct) {
+                        lastPct = pct;
+                        setStatus(`Loading audio: ${track.label}... ${pct}%`, "loading");
+                    }
+                };
+                if (typeof ffmpeg.on === "function") ffmpeg.on("progress", onProg);
                 try {
                     const rc = await ffmpeg.exec(["-y", "-i", inputPath, ...args, outName]);
                     if (typeof rc === "number" && rc !== 0) throw new Error(`Audio extract failed (${rc})`);
@@ -806,6 +817,7 @@ async function vpExtractAndSwitchAudioTrack(trackIdx) {
                     if (!bytes || bytes.byteLength < 64) throw new Error("Empty audio track");
                     return bytes;
                 } finally {
+                    if (typeof ffmpeg.off === "function") ffmpeg.off("progress", onProg);
                     try { await ffmpeg.deleteFile?.(outName); } catch {}
                 }
             });
