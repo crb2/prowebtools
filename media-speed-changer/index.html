@@ -24,21 +24,22 @@
   main.app > section.card { margin-top: 12px; padding: 16px; }
 
   main.app .msc-controls-row {
-    margin-top: 14px;
+    margin-top: 12px;
     display: flex;
     align-items: flex-end;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
   }
   main.app .msc-speed-col {
     display: flex;
     flex-direction: column;
-    flex: 0 0 180px;
-    min-width: 140px;
+    flex: 0 0 108px;
+    min-width: 96px;
+    max-width: 118px;
   }
   main.app .msc-speed-col > label {
-    margin: 0 0 6px 2px;
-    font-size: 0.82rem;
+    margin: 0 0 5px 2px;
+    font-size: 0.80rem;
     font-weight: 700;
     line-height: 1.2;
   }
@@ -54,19 +55,20 @@
     min-height: 42px !important;
     border-radius: 10px !important;
     padding: 0 12px !important;
+    gap: 6px !important;
     box-sizing: border-box !important;
   }
   main.app .msc-actions-col {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
     margin: 0 !important;
   }
   main.app .msc-actions-col button:not(.hidden) {
     height: 42px !important;
     min-height: 42px !important;
-    padding: 0 22px !important;
+    padding: 0 20px !important;
     border-radius: 10px !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -78,13 +80,13 @@
     display: none !important;
   }
   main.app .msc-meta-row {
-    margin-top: 14px;
-    padding-top: 12px;
+    margin-top: 12px;
+    padding-top: 10px;
     border-top: 1px solid #262626;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 6px 16px;
+    gap: 6px 14px;
     flex-wrap: wrap;
   }
   html[data-theme="light"] main.app .msc-meta-row,
@@ -113,8 +115,9 @@
   /* Tablet */
   @media (min-width: 521px) and (max-width: 760px) {
     main.app .msc-speed-col {
-      flex: 1 1 160px;
-      max-width: 240px;
+      flex: 0 0 106px;
+      min-width: 96px;
+      max-width: 118px;
     }
     main.app .msc-actions-col {
       flex: 0 0 auto;
@@ -127,26 +130,27 @@
       padding: 14px;
     }
     main.app .msc-controls-row {
-      margin-top: 12px;
-      gap: 10px;
+      margin-top: 10px;
+      gap: 8px;
     }
     main.app .msc-speed-col {
-      flex: 1 1 120px;
-      min-width: 0;
+      flex: 0 0 104px;
+      min-width: 92px;
+      max-width: 118px;
     }
     main.app .msc-actions-col {
-      flex: 0 0 auto;
+      flex: 1 1 auto;
       gap: 8px;
     }
     main.app .msc-actions-col button:not(.hidden) {
-      padding: 0 18px !important;
+      padding: 0 16px !important;
     }
     main.app .msc-meta-row {
-      margin-top: 12px;
-      padding-top: 10px;
+      margin-top: 10px;
+      padding-top: 9px;
       flex-direction: column;
       align-items: flex-start;
-      gap: 4px;
+      gap: 3px;
     }
   }
 
@@ -159,6 +163,7 @@
     main.app .msc-speed-col,
     main.app .msc-actions-col {
       width: 100%;
+      max-width: none;
       flex: 1 1 auto;
     }
     main.app .msc-actions-col button:not(.hidden) {
