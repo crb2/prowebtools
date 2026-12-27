@@ -12,15 +12,15 @@
 </script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Audio Volume Booster Online Free | Pro Web Tools</title>
-<meta name="description" content="Boost audio volume and export louder output with configurable gain.">
+<title>Media Volume Booster Online Free | Pro Web Tools</title>
+<meta name="description" content="Boost audio and video volume and export louder media with configurable gain.">
 <link rel="icon" type="image/svg+xml" href="favicon-audio-volume-booster.svg?v=2">
 <link rel="stylesheet" href="style-win7.css?v=32">
 <style>
  .avb-controls-row {
     margin-top: 14px;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 118px auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     gap: 12px;
     align-items: end;
  }
@@ -28,11 +28,6 @@
  .avb-gain-col { display: flex; flex-direction: column; justify-content: flex-end; }
  .avb-gain-col label { margin-bottom: 6px; }
  .avb-gain-col #avbGain { width: 100%; height: 26px; margin: 8px 0; display: block; box-sizing: border-box; }
- .avb-format-col { display: flex; flex-direction: column; }
- .avb-format-col label { margin-bottom: 6px; }
- .avb-format-col .pwt-select-wrap,
- .avb-format-col .pwt-select-trigger,
- .avb-format-col select:not(.pwt-select-native) { height: 42px !important; min-height: 42px !important; box-sizing: border-box !important; }
  .avb-actions-col { display: inline-flex; align-items: center; gap: 8px; margin: 0 !important; }
  .avb-actions-col button:not(.hidden) { height: 42px !important; min-height: 42px !important; padding: 0 20px !important; box-sizing: border-box !important; display: inline-flex !important; align-items: center !important; justify-content: center !important; white-space: nowrap !important; }
  .avb-actions-col button.hidden { display: none !important; }
@@ -188,12 +183,11 @@
     .avb-vol-wrap { display: none !important; }
  }
  @media (max-width: 700px) {
-    .avb-controls-row { grid-template-columns: 112px minmax(0, 1fr); gap: 10px; }
-    .avb-gain-col { grid-column: 1 / -1; width: 100%; }
+    .avb-controls-row { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .avb-gain-col { width: 100%; }
     .avb-gain-col #avbGain { margin: 0; }
-    .avb-format-col label { display: none; }
-    .avb-actions-col { justify-self: start; }
-    .avb-actions-col button:not(.hidden) { width: auto !important; padding: 0 22px !important; }
+    .avb-actions-col { width: 100%; }
+    .avb-actions-col button:not(.hidden) { width: 100% !important; flex: 1 1 100%; padding: 0 20px !important; }
  }
  @media (max-width: 640px) {
     .avb-player-body { flex-direction: column; align-items: center; gap: 14px; }
@@ -220,6 +214,330 @@
     #avbLoopBtn { order: 4; }
     #avbBypassBtn { order: 5; }
  }
+
+ /* --- Video Overlay Preview (matches Media Speed Changer / Local Video Player) --- */
+ body main.app { isolation: isolate; }
+ body main.app > section.card:has(.avb-vp-shell:not(.hidden)) { overflow: visible !important; }
+ main.app #avbDrop.hidden,
+ main.app .avb-vp-shell.hidden { display: none !important; }
+ main.app .avb-vp-shell {
+    position: relative;
+    margin-bottom: 14px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible !important;
+    z-index: 1;
+ }
+ main.app .avb-vp-ambient {
+    position: absolute;
+    inset: -26px -22px;
+    width: calc(100% + 44px);
+    height: calc(100% + 52px);
+    max-width: none !important;
+    max-height: none !important;
+    border-radius: 28px;
+    filter: blur(48px) saturate(1.55) brightness(0.76);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+    pointer-events: none;
+    z-index: -1;
+ }
+ main.app .avb-vp-ambient.is-active { opacity: 0.68; }
+ html[data-theme="light"] main.app .avb-vp-ambient.is-active,
+ body[data-theme="light"] main.app .avb-vp-ambient.is-active {
+    opacity: 0.36;
+    filter: blur(50px) saturate(1.35) brightness(0.95);
+ }
+ main.app .avb-vp-frame {
+    position: relative;
+    z-index: 1;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #000000;
+ }
+ main.app .avb-vp-inner-ambient {
+    position: absolute;
+    inset: -24px;
+    width: calc(100% + 48px);
+    height: calc(100% + 48px);
+    max-width: none !important;
+    max-height: none !important;
+    filter: blur(40px) saturate(1.45) brightness(0.68);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+    z-index: 0;
+ }
+ main.app .avb-vp-inner-ambient.is-active { opacity: 1; }
+ main.app #avbVideo {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    max-height: 70vh;
+    aspect-ratio: var(--avb-video-aspect, 16 / 9);
+    object-fit: contain;
+    background: #000000;
+    border: 0;
+    cursor: pointer;
+ }
+ main.app .avb-vp-shell.has-ambient-on #avbVideo { background: transparent; }
+ main.app .avb-vp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    position: relative;
+    z-index: 4;
+ }
+ main.app #avbVideoTitle {
+    min-width: 0;
+    flex: 1 1 auto;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+ }
+ html main.app #avbVideoCloseBtn {
+    width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important;
+    padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1 / 1 !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    background: transparent !important; background-image: none !important;
+    border: 0 !important; color: #FFFFFF !important; box-shadow: none !important;
+ }
+ html main.app #avbVideoCloseBtn:hover { background: rgba(255, 255, 255, 0.18) !important; }
+ main.app .avb-vp-controls {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    padding: 10px 12px;
+ }
+ main.app .avb-vp-controls #avbVideoSeek {
+    order: 1;
+    flex: 1 1 100%;
+    width: 100%;
+    height: 18px !important;
+    margin: 0 !important;
+ }
+ main.app .avb-vp-time {
+    order: 4;
+    color: #FFFFFF;
+    font-size: 0.84rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    margin: 0 0 0 6px;
+ }
+ main.app .avb-vp-right {
+    order: 5;
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+ }
+ main.app .avb-vp-vol-wrap {
+    order: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+ }
+ main.app #avbVideoVolume {
+    width: 78px !important;
+    max-width: 78px !important;
+    min-width: 0 !important;
+ }
+ @media (min-width: 521px) {
+    main.app .avb-vp-header {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      padding: 12px 12px 24px 16px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0) 100%);
+      transition: opacity 0.22s ease, visibility 0s linear 0s;
+    }
+    main.app #avbVideoTitle { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
+    main.app .avb-vp-controls {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 28px 12px 8px 12px;
+      gap: 0 4px;
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.36) 60%, rgba(0, 0, 0, 0) 100%);
+      transition: opacity 0.22s ease, visibility 0s linear 0s;
+    }
+    main.app .avb-vp-shell.vp-controls-hidden .avb-vp-header,
+    main.app .avb-vp-shell.vp-controls-hidden .avb-vp-controls {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      transition: opacity 0.22s ease, visibility 0s linear 0.22s !important;
+    }
+    main.app .avb-vp-shell.vp-controls-hidden #avbVideo { cursor: none; }
+    html main.app #avbVideoPlayBtn,
+    html main.app #avbVideoMuteBtn,
+    html main.app #avbVideoLoopBtn,
+    html main.app #avbVideoAmbientBtn,
+    html main.app #avbVideoFsBtn,
+    html[data-theme="light"] main.app #avbVideoPlayBtn,
+    html[data-theme="light"] main.app #avbVideoMuteBtn,
+    html[data-theme="light"] main.app #avbVideoLoopBtn,
+    html[data-theme="light"] main.app #avbVideoAmbientBtn,
+    html[data-theme="light"] main.app #avbVideoFsBtn,
+    body[data-theme="light"] main.app #avbVideoPlayBtn,
+    body[data-theme="light"] main.app #avbVideoMuteBtn,
+    body[data-theme="light"] main.app #avbVideoLoopBtn,
+    body[data-theme="light"] main.app #avbVideoAmbientBtn,
+    body[data-theme="light"] main.app #avbVideoFsBtn {
+      width: 38px !important; height: 38px !important; min-width: 38px !important; min-height: 38px !important;
+      padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1 / 1 !important;
+      display: inline-flex !important; align-items: center !important; justify-content: center !important;
+      background: transparent !important; background-image: none !important;
+      border: 0 !important; color: #FFFFFF !important; box-shadow: none !important; position: relative;
+    }
+    html main.app #avbVideoPlayBtn:hover,
+    html main.app #avbVideoMuteBtn:hover,
+    html main.app #avbVideoLoopBtn:hover,
+    html main.app #avbVideoAmbientBtn:hover,
+    html main.app #avbVideoFsBtn:hover,
+    html[data-theme="light"] main.app #avbVideoPlayBtn:hover,
+    html[data-theme="light"] main.app #avbVideoMuteBtn:hover,
+    html[data-theme="light"] main.app #avbVideoLoopBtn:hover,
+    html[data-theme="light"] main.app #avbVideoAmbientBtn:hover,
+    html[data-theme="light"] main.app #avbVideoFsBtn:hover {
+      background: rgba(255, 255, 255, 0.16) !important;
+      color: #FFFFFF !important;
+    }
+    html main.app #avbVideoPlayBtn { order: 2; width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; }
+    html main.app #avbVideoPlayBtn .lucide-play { transform: translateX(1px); }
+    html main.app #avbVideoLoopBtn.is-on::after,
+    html main.app #avbVideoAmbientBtn.is-on::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 4px;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 2px;
+      border-radius: 999px;
+      background: #FFFFFF;
+    }
+    html main.app #avbVideoSeek,
+    html[data-theme="light"] main.app #avbVideoSeek,
+    body[data-theme="light"] main.app #avbVideoSeek,
+    html main.app #avbVideoVolume,
+    html[data-theme="light"] main.app #avbVideoVolume,
+    body[data-theme="light"] main.app #avbVideoVolume {
+      --pwt-s-fill: #FFFFFF !important;
+      --pwt-s-rest: rgba(255, 255, 255, 0.30) !important;
+      --pwt-s-border: transparent !important;
+      --pwt-s-thumb: #FFFFFF !important;
+      --pwt-s-thumb-border: transparent !important;
+      accent-color: #FFFFFF !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    html main.app #avbVideoSeek::-webkit-slider-runnable-track,
+    html[data-theme="light"] main.app #avbVideoSeek::-webkit-slider-runnable-track,
+    html main.app #avbVideoVolume::-webkit-slider-runnable-track,
+    html[data-theme="light"] main.app #avbVideoVolume::-webkit-slider-runnable-track {
+      height: 6px !important; border: 0 !important; border-radius: 999px !important; box-shadow: none !important;
+      background: linear-gradient(90deg, #FFFFFF 0%, #FFFFFF var(--progress, 0%), rgba(255, 255, 255, 0.30) var(--progress, 0%), rgba(255, 255, 255, 0.30) 100%) !important;
+    }
+    html main.app #avbVideoSeek::-webkit-slider-thumb,
+    html[data-theme="light"] main.app #avbVideoSeek::-webkit-slider-thumb,
+    html main.app #avbVideoVolume::-webkit-slider-thumb,
+    html[data-theme="light"] main.app #avbVideoVolume::-webkit-slider-thumb {
+      width: 14px !important; height: 14px !important; margin-top: -4px !important;
+      background: #FFFFFF !important; border: 0 !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55) !important;
+    }
+    html main.app #avbVideoSeek::-moz-range-track,
+    html main.app #avbVideoVolume::-moz-range-track { height: 6px !important; border: 0 !important; background: rgba(255, 255, 255, 0.30) !important; }
+    html main.app #avbVideoSeek::-moz-range-progress,
+    html main.app #avbVideoVolume::-moz-range-progress { height: 6px !important; border: 0 !important; background: #FFFFFF !important; }
+    html main.app #avbVideoSeek::-moz-range-thumb,
+    html main.app #avbVideoVolume::-moz-range-thumb { width: 14px !important; height: 14px !important; border: 0 !important; background: #FFFFFF !important; }
+ }
+ @media (max-width: 520px) {
+    main.app .avb-vp-frame { border: 1px solid #262626; background: #141414; }
+    html[data-theme="light"] main.app .avb-vp-frame,
+    body[data-theme="light"] main.app .avb-vp-frame { border-color: #D4D4D4; background: #F5F5F5; }
+    main.app .avb-vp-shell.has-ambient-on .avb-vp-frame { background: #000000; }
+    html[data-theme="light"] main.app .avb-vp-shell.has-ambient-on .avb-vp-frame,
+    body[data-theme="light"] main.app .avb-vp-shell.has-ambient-on .avb-vp-frame { background: #FFFFFF; }
+    html[data-theme="light"] main.app .avb-vp-shell.has-ambient-on .avb-vp-inner-ambient,
+    body[data-theme="light"] main.app .avb-vp-shell.has-ambient-on .avb-vp-inner-ambient {
+      filter: blur(42px) saturate(1.45) brightness(0.95) !important;
+    }
+    main.app .avb-vp-header { background: #141414; border-bottom: 1px solid #262626; padding: 8px 8px 8px 12px; }
+    main.app .avb-vp-controls { background: #141414; border-top: 1px solid #262626; padding: 10px 10px; gap: 8px 6px; }
+    html[data-theme="light"] main.app .avb-vp-header,
+    html[data-theme="light"] main.app .avb-vp-controls,
+    body[data-theme="light"] main.app .avb-vp-header,
+    body[data-theme="light"] main.app .avb-vp-controls { background: #F5F5F5; border-color: #D4D4D4; }
+    main.app .avb-vp-shell.has-ambient-on .avb-vp-header { background: rgba(16, 16, 16, 0.42); border-bottom-color: rgba(255, 255, 255, 0.10); }
+    main.app .avb-vp-shell.has-ambient-on .avb-vp-controls { background: rgba(16, 16, 16, 0.46); border-top-color: rgba(255, 255, 255, 0.10); }
+    html[data-theme="light"] main.app .avb-vp-shell.has-ambient-on .avb-vp-header,
+    body[data-theme="light"] main.app .avb-vp-shell.has-ambient-on .avb-vp-header { background: rgba(245, 245, 245, 0.56); border-bottom-color: rgba(0, 0, 0, 0.10); }
+    html[data-theme="light"] main.app .avb-vp-shell.has-ambient-on .avb-vp-controls,
+    body[data-theme="light"] main.app .avb-vp-shell.has-ambient-on .avb-vp-controls { background: rgba(245, 245, 245, 0.58); border-top-color: rgba(0, 0, 0, 0.10); }
+    html[data-theme="light"] main.app #avbVideoTitle,
+    html[data-theme="light"] main.app .avb-vp-time,
+    body[data-theme="light"] main.app #avbVideoTitle,
+    body[data-theme="light"] main.app .avb-vp-time { color: #0F0F0F; }
+    main.app .avb-vp-vol-wrap { display: none !important; }
+    html main.app #avbVideoCloseBtn,
+    html main.app #avbVideoPlayBtn,
+    html main.app #avbVideoLoopBtn,
+    html main.app #avbVideoAmbientBtn,
+    html main.app #avbVideoFsBtn {
+      width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important;
+      padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1 / 1 !important;
+      display: inline-flex !important; align-items: center !important; justify-content: center !important;
+      background: #1F1F1F !important; background-image: none !important;
+      border: 1px solid #333333 !important; color: #F1F1F1 !important; box-shadow: none !important;
+    }
+    html[data-theme="light"] main.app #avbVideoCloseBtn,
+    html[data-theme="light"] main.app #avbVideoPlayBtn,
+    html[data-theme="light"] main.app #avbVideoLoopBtn,
+    html[data-theme="light"] main.app #avbVideoAmbientBtn,
+    html[data-theme="light"] main.app #avbVideoFsBtn,
+    body[data-theme="light"] main.app #avbVideoCloseBtn,
+    body[data-theme="light"] main.app #avbVideoPlayBtn,
+    body[data-theme="light"] main.app #avbVideoLoopBtn,
+    body[data-theme="light"] main.app #avbVideoAmbientBtn,
+    body[data-theme="light"] main.app #avbVideoFsBtn {
+      background: #FFFFFF !important; border-color: #CFCFCF !important; color: #0F0F0F !important;
+    }
+    html main.app #avbVideoLoopBtn.is-on,
+    html main.app #avbVideoAmbientBtn.is-on {
+      background: #F1F1F1 !important; border-color: #F1F1F1 !important; color: #0F0F0F !important;
+    }
+    html[data-theme="light"] main.app #avbVideoLoopBtn.is-on,
+    html[data-theme="light"] main.app #avbVideoAmbientBtn.is-on,
+    body[data-theme="light"] main.app #avbVideoLoopBtn.is-on,
+    body[data-theme="light"] main.app #avbVideoAmbientBtn.is-on {
+      background: #0F0F0F !important; border-color: #0F0F0F !important; color: #FFFFFF !important;
+    }
+    html main.app #avbVideoPlayBtn { order: 2; }
+    main.app .avb-vp-time { order: 3; font-size: 0.78rem; margin: 0 0 0 4px; }
+    main.app .avb-vp-right { order: 4; margin-left: auto; }
+ }
+ main.app .avb-vp-shell:fullscreen,
+ main.app .avb-vp-shell:-webkit-full-screen {
+    width: 100vw !important; height: 100vh !important; margin: 0 !important;
+    background: #000000 !important; display: flex !important; align-items: center !important; justify-content: center !important;
+ }
+ main.app .avb-vp-shell:fullscreen .avb-vp-ambient,
+ main.app .avb-vp-shell:-webkit-full-screen .avb-vp-ambient { display: none !important; }
+ main.app .avb-vp-shell:fullscreen .avb-vp-frame,
+ main.app .avb-vp-shell:-webkit-full-screen .avb-vp-frame { width: 100% !important; height: 100% !important; border: 0 !important; border-radius: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+ main.app .avb-vp-shell:fullscreen #avbVideo,
+ main.app .avb-vp-shell:-webkit-full-screen #avbVideo { width: 100% !important; height: 100% !important; max-height: 100vh !important; }
 </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I increase the volume of an audio file online for free?","acceptedAnswer":{"@type":"Answer","text":"Upload your quiet audio or video file (MP3, WAV, M4A, AAC, FLAC, OGG, or MP4), select your desired volume gain percentage, preview the result if available, and export the louder file directly from your browser."}},{"@type":"Question","name":"How much should I boost quiet audio without distortion?","acceptedAnswer":{"@type":"Answer","text":"Start around 125%–150% (+2 to +3.5 dB) for podcasts, lectures, and voice notes, or 150%–200% for very quiet recordings. Boosting beyond 250%–300% can raise background hiss or introduce clipping on loud peaks."}},{"@type":"Question","name":"Why does boosting volume sometimes make audio crackle or clip?","acceptedAnswer":{"@type":"Answer","text":"When digital peaks exceed 0 dBFS , waveforms flatten and sound harsh. Keep gain moderate, lower it slightly if drums or vocals distort, and prefer exporting to WAV or high-bitrate MP3/M4A."}},{"@type":"Question","name":"What audio and video formats are supported?","acceptedAnswer":{"@type":"Answer","text":"You can load common audio files like MP3, WAV, M4A, AAC, FLAC, and OGG, as well as video containers like MP4 and WebM to extract and amplify quiet audio tracks."}},{"@type":"Question","name":"Are my audio recordings kept private?","acceptedAnswer":{"@type":"Answer","text":"Yes. Processing runs locally inside your browser whenever supported, so private voice memos, meetings, interviews, and music tracks do not leave your device."}},{"@type":"Question","name":"Is this tool useful for quiet YouTube videos, podcasts, and lectures?","acceptedAnswer":{"@type":"Answer","text":"Yes. It is designed to fix soft smartphone recordings, whisper-quiet classroom lectures, screen recordings, and low-volume background music before uploading or sharing."}},{"@type":"Question","name":"Can I boost audio volume on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. It works in modern mobile browsers on Android and iOS. For very long recordings or multi-hundred-megabyte files, desktop browsers process faster due to larger available memory."}}]}</script>
 </head>
@@ -230,8 +548,8 @@
 <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span><span class="theme-icon moon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button>
 <details class="tools-menu"><summary class="tools-menu-trigger">All Tools</summary><div class="tools-menu-panel"></div></details>
 </div></div>
-<h1>Audio Volume Booster</h1>
-<p class="subtitle">Increase audio loudness and export a boosted audio file.</p>
+<h1>Media Volume Booster</h1>
+<p class="subtitle">Increase audio or video loudness and export a boosted media file.</p>
 <section class="card">
 <input id="avbFile" class="sr-only-input" type="file" accept="audio/*,video/*">
 <section id="avbPreviewCard" class="audio-preview hidden" aria-live="polite">
@@ -295,11 +613,47 @@
 </div>
 </div>
 </section>
-<div id="avbDrop" class="drop-zone" role="button" tabindex="0"><p class="drop-title">Drag and drop audio or video here</p><p class="drop-subtitle">Accepts audio &amp; video • Exports audio only (MP3, WAV, M4A)</p></div>
+<div id="avbVideoPreviewShell" class="avb-vp-shell hidden" aria-live="polite">
+  <canvas id="avbAmbientCanvas" class="avb-vp-ambient" width="64" height="36" aria-hidden="true"></canvas>
+  <div class="avb-vp-frame">
+    <canvas id="avbInnerAmbientCanvas" class="avb-vp-inner-ambient" width="64" height="36" aria-hidden="true"></canvas>
+    <div class="avb-vp-header">
+      <span id="avbVideoTitle"></span>
+      <button id="avbVideoCloseBtn" type="button" title="Remove video" aria-label="Remove video">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <video id="avbVideo" playsinline preload="metadata"></video>
+    <div class="avb-vp-controls">
+      <input id="avbVideoSeek" type="range" min="0" max="100" step="0.05" value="0" aria-label="Seek video">
+      <button id="avbVideoPlayBtn" class="avb-vp-btn" type="button" aria-label="Play" title="Play">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+      </button>
+      <div class="avb-vp-vol-wrap">
+        <button id="avbVideoMuteBtn" class="avb-vp-btn" type="button" aria-label="Mute" title="Mute">
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+        <input id="avbVideoVolume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Video preview volume">
+      </div>
+      <span id="avbVideoTime" class="avb-vp-time">0:00 / 0:00</span>
+      <div class="avb-vp-right">
+        <button id="avbVideoLoopBtn" class="avb-vp-btn" type="button" aria-label="Loop Off" aria-pressed="false" title="Loop Off">
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+        </button>
+        <button id="avbVideoAmbientBtn" class="avb-vp-btn is-on" type="button" aria-label="Toggle Ambient Mode" aria-pressed="true" title="Ambient Mode On">
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
+        </button>
+        <button id="avbVideoFsBtn" class="avb-vp-btn" type="button" aria-label="Fullscreen" title="Fullscreen">
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div id="avbDrop" class="drop-zone" role="button" tabindex="0"><p class="drop-title">Drag and drop media here</p><p class="drop-subtitle">or click to choose file</p></div>
 <div class="avb-controls-row">
 <div class="avb-gain-col"><label for="avbGain">Gain: <span id="avbGainText">150% (+3.5 dB)</span></label><input id="avbGain" type="range" min="0" max="1000" step="5" value="150"></div>
-<div class="avb-format-col"><label for="avbFormat">Output Format</label><select id="avbFormat"><option value="mp3">MP3</option><option value="wav">WAV</option><option value="m4a">M4A</option></select></div>
-<div class="convert-actions avb-actions-col"><button id="avbRunBtn" type="button">Download Audio</button><button id="avbDownloadBtn" type="button" class="download-btn hidden">Download Boosted Audio</button></div>
+<div class="convert-actions avb-actions-col"><button id="avbRunBtn" type="button">Download Media</button><button id="avbDownloadBtn" type="button" class="download-btn hidden">Download Boosted Media</button></div>
 </div>
 <p id="avbStatus" class="status" aria-live="polite"></p>
 <p id="avbMeta" class="note"></p>
@@ -343,9 +697,9 @@
         </details>
     </section>
 
-    <section class="pwt-mobile-about" aria-label="About Audio Volume Booster">
-        <h2>About Audio Volume Booster</h2>
-        <p>Fix quiet recordings, low-volume songs, soft podcasts, and hard-to-hear phone videos online for free. You can turn sound all the way down to silence (0%) or boost it all the way up to 1000% (+20 dB), hear the exact result live on the built-in preview player, and download a louder audio file in seconds.</p>
+    <section class="pwt-mobile-about" aria-label="About Media Volume Booster">
+        <h2>About Media Volume Booster</h2>
+        <p>Fix quiet recordings, low-volume songs, soft podcasts, and hard-to-hear phone videos online for free. You can turn sound all the way down to silence (0%) or boost it all the way up to 1000% (+20 dB), hear the exact result live on the built-in audio or video preview player, and download a louder file in seconds.</p>
         <h3>Why People Love Using It</h3>
         <ul>
             <li><strong>Accepts Both Audio &amp; Video Files:</strong> Drop in a quiet song, voice memo, lecture, or even a video file (like MP4, MOV, or MKV). The tool lifts the sound and saves a clean audio-only file.</li>
@@ -357,15 +711,15 @@
         <h3>How to Use It</h3>
         <ol>
             <li>Choose or drag in an audio or video file from your device.</li>
-            <li>Press play and slide the Gain control up (or down) while switching between Boosted and Original to find the clearest loudness.</li>
-            <li>Pick MP3, WAV, or M4A as your output format and tap Download Audio to save your new audio file.</li>
+            <li>Press play and slide the Gain control up (or down) while previewing to find the clearest loudness.</li>
+            <li>Tap Download Media to save your louder audio (MP3) or video (MP4) file.</li>
         </ol>
         <p><strong>Helpful Tip &amp; Privacy:</strong> When boosting very quiet voices or songs, try moving up gradually and listening on headphones or speakers so the sound stays comfortable and clear. Everything runs privately inside your browser—your files never leave your device.</p>
     </section>
 </main>
-<script src="tools-menu.js?v=2"></script>
+<script src="tools-menu.js?v=3"></script>
 <script src="theme.js"></script>
 <script src="media-ffmpeg.js?v=3"></script>
-<script src="audio-volume-booster.js?v=10"></script>
+<script src="audio-volume-booster.js?v=11"></script>
 </body>
 </html>
