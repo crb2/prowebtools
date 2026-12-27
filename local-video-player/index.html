@@ -2798,16 +2798,42 @@
       }
     }
   }
-  /* Mobile non-fullscreen header spacing inside vp-player-frame */
+  /* Mobile non-fullscreen top header overlay inside vp-player-frame (fades out cleanly while playing) */
   @media (max-width: 520px) {
-    html main.app .player-shell:not(.vp-fs-mobile) .vp-player-header {
-      padding: 6px 6px 6px 10px !important;
-      margin: 0 !important;
-      border-bottom: 1px solid #262626 !important;
+    html main.app .player-shell:not(.vp-fs-mobile) .vp-player-frame {
+      position: relative;
     }
-    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) .vp-player-header,
-    body[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) .vp-player-header {
-      border-bottom-color: #D4D4D4 !important;
+    html main.app .player-shell:not(.vp-fs-mobile) .vp-player-header {
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 6 !important;
+      padding: 8px 8px 22px 10px !important;
+      margin: 0 !important;
+      border-bottom: 0 !important;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.28) 58%, rgba(0, 0, 0, 0) 100%) !important;
+      transition: opacity 0.2s ease, visibility 0s linear 0s !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpVideoTitle {
+      color: #FFFFFF !important;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75) !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpCloseBtn,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpCloseBtn,
+    body[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpCloseBtn {
+      background: rgba(0, 0, 0, 0.36) !important;
+      background-color: rgba(0, 0, 0, 0.36) !important;
+      background-image: none !important;
+      border: 0 !important;
+      border-radius: 50% !important;
+      color: #FFFFFF !important;
+    }
+    html main.app .player-shell.vp-web-controls-hidden:not(.vp-fs-mobile) .vp-player-header {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      transition: opacity 0.22s ease, visibility 0s linear 0.22s !important;
     }
   }
 </style>
@@ -2957,7 +2983,7 @@
     <script src="../tools-menu.js"></script>
     <script src="../theme.js"></script>
     <script src="../media-ffmpeg.js"></script>
-    <script src="../video.js?v=29"></script>
+    <script src="../video.js?v=30"></script>
 </body>
 </html>
 

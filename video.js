@@ -3227,7 +3227,7 @@ document.addEventListener("pointerdown", runFirstInteractionScan, true);
 document.addEventListener("keydown", runFirstInteractionScan, true);
 document.addEventListener("touchstart", runFirstInteractionScan, true);
 
-// ==================== YouTube-style Web Overlay Auto-Hide (>= 521px) ====================
+// ==================== YouTube-style Title & Controls Auto-Hide ====================
 (() => {
     const frameEl = document.querySelector(".vp-player-frame");
     const headerEl = document.querySelector(".vp-player-header");
@@ -3236,9 +3236,8 @@ document.addEventListener("touchstart", runFirstInteractionScan, true);
 
     const WEB_HIDE_MS = 2500;
     let webHideTimer = 0;
-    let hoveringChrome = false;
 
-    const isWebOverlay = () => window.innerWidth >= 521 && !vpFsMobileActive;
+    const isOverlayAutoHide = () => !vpFsMobileActive;
     const isMenuOpen = () => (
         (settingsPopover && !settingsPopover.hidden) ||
         Boolean(document.querySelector(".pwt-select-menu"))
@@ -3254,24 +3253,27 @@ document.addEventListener("touchstart", runFirstInteractionScan, true);
     function showWebControls(delayMs = WEB_HIDE_MS) {
         playerShell.classList.remove("vp-web-controls-hidden");
         clearWebHideTimer();
-        if (!isWebOverlay() || !video || !video.src || video.paused || video.ended) return;
-        if (hoveringChrome || isMenuOpen()) return;
+        if (!isOverlayAutoHide() || !video || !video.src || video.paused || video.ended) return;
+        if (isMenuOpen()) return;
         webHideTimer = setTimeout(() => {
-            if (!isWebOverlay() || !video || !video.src || video.paused || video.ended) return;
-            if (hoveringChrome || isMenuOpen()) return;
+            if (!isOverlayAutoHide() || !video || !video.src || video.paused || video.ended) return;
+            if (isMenuOpen()) return;
             playerShell.classList.add("vp-web-controls-hidden");
         }, delayMs);
     }
 
+    // Any mouse/touch movement or interaction wakes overlays and resets the idle timer,
+    // even if the cursor stays still on Play or the title bar (just like YouTube).
     frameEl.addEventListener("pointerenter", () => showWebControls());
     frameEl.addEventListener("pointermove", () => showWebControls());
     frameEl.addEventListener("pointerdown", () => showWebControls());
+    frameEl.addEventListener("touchstart", () => showWebControls(), { passive: true });
     frameEl.addEventListener("pointerleave", () => {
-        if (!isWebOverlay() || !video || !video.src || video.paused || video.ended) return;
+        if (!isOverlayAutoHide() || !video || !video.src || video.paused || video.ended) return;
         if (isMenuOpen()) return;
         clearWebHideTimer();
         webHideTimer = setTimeout(() => {
-            if (!isWebOverlay() || !video || !video.src || video.paused || video.ended) return;
+            if (!isOverlayAutoHide() || !video || !video.src || video.paused || video.ended) return;
             if (isMenuOpen()) return;
             playerShell.classList.add("vp-web-controls-hidden");
         }, 350);
@@ -3279,14 +3281,10 @@ document.addEventListener("touchstart", runFirstInteractionScan, true);
 
     [headerEl, controlsEl].forEach((el) => {
         if (!el) return;
-        el.addEventListener("pointerenter", () => {
-            hoveringChrome = true;
-            showWebControls();
-        });
-        el.addEventListener("pointerleave", () => {
-            hoveringChrome = false;
-            showWebControls();
-        });
+        el.addEventListener("pointermove", () => showWebControls());
+        el.addEventListener("pointerdown", () => showWebControls());
+        el.addEventListener("input", () => showWebControls(), true);
+        el.addEventListener("click", () => showWebControls());
     });
 
     if (video) {
@@ -3302,10 +3300,10 @@ document.addEventListener("touchstart", runFirstInteractionScan, true);
     }
 
     document.addEventListener("keydown", () => {
-        if (isWebOverlay() && video && video.src) showWebControls();
+        if (isOverlayAutoHide() && video && video.src) showWebControls();
     });
     window.addEventListener("resize", () => {
-        if (!isWebOverlay()) {
+        if (!isOverlayAutoHide()) {
             clearWebHideTimer();
             playerShell.classList.remove("vp-web-controls-hidden");
         }
