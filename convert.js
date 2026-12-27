@@ -162,10 +162,7 @@ function cancelActiveConversion() {
 
 function setStatus(message, isError = false) {
     convertStatus.textContent = message;
-    const isConvertingProgress = /^Converting\.\.\.\s*\d+%/i.test(String(message || ""));
-    const isLoadingState = /^Loading(\s|\.\.\.)/i.test(String(message || ""));
-    convertStatus.classList.toggle("is-converting", isConvertingProgress);
-    convertStatus.classList.toggle("is-loading", isLoadingState && !isConvertingProgress);
+    convertStatus.classList.remove("is-converting", "is-loading");
     if (isError === true) {
         convertStatus.style.color = "#ef4444";
         return;

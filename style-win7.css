@@ -1309,40 +1309,6 @@ button.theme-toggle {
     margin: 0;
 }
 
-.status.is-converting {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.status.is-converting::after {
-    content: "";
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    border: 2px solid rgba(250, 204, 21, 0.35);
-    border-top-color: #2A2A2A;
-    animation: statusSpin 0.9s linear infinite;
-}
-
-.status.is-loading {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.status.is-loading::after {
-    content: "";
-    width: 26px;
-    height: 8px;
-    border-radius: 999px;
-    background:
-        radial-gradient(circle at 4px 4px, #2A2A2A 0 3px, transparent 3.2px),
-        radial-gradient(circle at 13px 4px, #2A2A2A 0 3px, transparent 3.2px),
-        radial-gradient(circle at 22px 4px, #2A2A2A 0 3px, transparent 3.2px);
-    animation: statusDots 0.9s ease-in-out infinite;
-}
-
 /* Video Player Tool */
 .player-shell {
     margin-top: 12px;
