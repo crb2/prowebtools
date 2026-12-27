@@ -1653,6 +1653,248 @@
       gap: 2px !important;
     }
   }
+  /* YouTube-style mobile & tablet fullscreen transparent overlay */
+  main.app .player-shell.vp-fs-mobile {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    height: 100dvh !important;
+    max-width: none !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #000000 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    overflow: hidden !important;
+  }
+  main.app .player-shell.vp-fs-mobile .vp-player-header,
+  main.app .player-shell.vp-fs-mobile .vp-ambient-canvas {
+    display: none !important;
+  }
+  main.app .player-shell.vp-fs-mobile #localVideo,
+  main.app .player-shell.vp-fs-mobile .local-video {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+    object-fit: contain !important;
+    border-radius: 0 !important;
+    clip-path: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    background: #000000 !important;
+  }
+  main.app .player-shell.vp-fs-mobile .player-controls {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: linear-gradient(to bottom, rgba(0, 0, 0, 0.56) 0%, rgba(0, 0, 0, 0) 24%, rgba(0, 0, 0, 0) 72%, rgba(0, 0, 0, 0.62) 100%) !important;
+    box-shadow: none !important;
+    pointer-events: none !important;
+    opacity: 1 !important;
+    transition: opacity 0.25s ease !important;
+    z-index: 5 !important;
+  }
+  main.app .player-shell.vp-fs-mobile.vp-fs-controls-hidden .player-controls {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  main.app .player-shell.vp-fs-mobile .player-seek-row,
+  main.app .player-shell.vp-fs-mobile .player-row-main,
+  main.app .player-shell.vp-fs-mobile .player-icon-right {
+    position: static !important;
+    background: transparent !important;
+    border: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    width: auto !important;
+    height: auto !important;
+    pointer-events: none !important;
+  }
+  main.app .player-shell.vp-fs-mobile .player-slider-inline {
+    display: none !important;
+  }
+  /* Enable pointer events only on visible interactive overlay controls */
+  main.app .player-shell.vp-fs-mobile:not(.vp-fs-controls-hidden) #vpPlayBtn,
+  main.app .player-shell.vp-fs-mobile:not(.vp-fs-controls-hidden) #vpPipBtn,
+  main.app .player-shell.vp-fs-mobile:not(.vp-fs-controls-hidden) #vpAmbientBtn,
+  main.app .player-shell.vp-fs-mobile:not(.vp-fs-controls-hidden) #vpCaptionToggleBtn,
+  main.app .player-shell.vp-fs-mobile:not(.vp-fs-controls-hidden) #vpSettingsBtn,
+  main.app .player-shell.vp-fs-mobile:not(.vp-fs-controls-hidden) #vpFsBtn,
+  main.app .player-shell.vp-fs-mobile:not(.vp-fs-controls-hidden) #vpSeek,
+  main.app .player-shell.vp-fs-mobile:not(.vp-fs-controls-hidden) #vpTime {
+    pointer-events: auto !important;
+  }
+  /* Center Play / Pause button */
+  main.app .player-shell.vp-fs-mobile #vpPlayBtn {
+    position: absolute !important;
+    top: 50% !important;
+    left: 50% !important;
+    transform: translate(-50%, -50%) !important;
+    width: 60px !important;
+    height: 60px !important;
+    min-width: 60px !important;
+    min-height: 60px !important;
+    max-width: 60px !important;
+    max-height: 60px !important;
+    border-radius: 50% !important;
+    background: rgba(0, 0, 0, 0.48) !important;
+    border: 1px solid rgba(255, 255, 255, 0.28) !important;
+    color: #FFFFFF !important;
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+    z-index: 6 !important;
+  }
+  main.app .player-shell.vp-fs-mobile #vpPlayBtn svg { width: 24px !important; height: 24px !important; }
+  /* Translucent glass style for corner buttons inside fullscreen video */
+  main.app .player-shell.vp-fs-mobile #vpPipBtn,
+  main.app .player-shell.vp-fs-mobile #vpAmbientBtn,
+  main.app .player-shell.vp-fs-mobile #vpCaptionToggleBtn,
+  main.app .player-shell.vp-fs-mobile #vpSettingsBtn,
+  main.app .player-shell.vp-fs-mobile #vpFsBtn {
+    position: absolute !important;
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+    min-height: 38px !important;
+    max-width: 38px !important;
+    max-height: 38px !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    border-radius: 50% !important;
+    background: rgba(0, 0, 0, 0.42) !important;
+    border: 1px solid rgba(255, 255, 255, 0.22) !important;
+    color: #FFFFFF !important;
+    backdrop-filter: blur(6px) !important;
+    -webkit-backdrop-filter: blur(6px) !important;
+    z-index: 6 !important;
+  }
+  main.app .player-shell.vp-fs-mobile #vpAmbientBtn.is-on,
+  main.app .player-shell.vp-fs-mobile #vpCaptionToggleBtn.is-on {
+    background: rgba(255, 255, 255, 0.92) !important;
+    border-color: rgba(255, 255, 255, 0.92) !important;
+    color: #0F0F0F !important;
+  }
+  main.app .player-shell.vp-fs-mobile #vpSettingsBtn.is-open {
+    background: rgba(255, 255, 255, 0.22) !important;
+    border-color: rgba(255, 255, 255, 0.65) !important;
+  }
+  /* Upper-left corner: PiP */
+  main.app .player-shell.vp-fs-mobile #vpPipBtn {
+    top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+    left: calc(14px + env(safe-area-inset-left, 0px)) !important;
+    font-size: 0.72rem !important;
+  }
+  /* Upper-right corner: Ambient, CC, Settings */
+  main.app .player-shell.vp-fs-mobile #vpSettingsBtn {
+    top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+    right: calc(14px + env(safe-area-inset-right, 0px)) !important;
+  }
+  main.app .player-shell.vp-fs-mobile #vpCaptionToggleBtn {
+    top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+    right: calc(62px + env(safe-area-inset-right, 0px)) !important;
+    font-size: 0.72rem !important;
+  }
+  main.app .player-shell.vp-fs-mobile #vpAmbientBtn {
+    top: calc(14px + env(safe-area-inset-top, 0px)) !important;
+    right: calc(110px + env(safe-area-inset-right, 0px)) !important;
+  }
+  /* Lower-right corner: Exit Fullscreen */
+  main.app .player-shell.vp-fs-mobile #vpFsBtn {
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
+    right: calc(14px + env(safe-area-inset-right, 0px)) !important;
+  }
+  /* Bottom seek bar + time */
+  main.app .player-shell.vp-fs-mobile #vpSeek {
+    position: absolute !important;
+    left: calc(16px + env(safe-area-inset-left, 0px)) !important;
+    right: calc(64px + env(safe-area-inset-right, 0px)) !important;
+    bottom: calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+    width: auto !important;
+    margin: 0 !important;
+    z-index: 6 !important;
+  }
+  main.app .player-shell.vp-fs-mobile #vpTime {
+    position: absolute !important;
+    left: calc(16px + env(safe-area-inset-left, 0px)) !important;
+    bottom: calc(50px + env(safe-area-inset-bottom, 0px)) !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    color: #FFFFFF !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85) !important;
+    z-index: 6 !important;
+  }
+  /* Temp Loop & Speed rows inside Settings popover during mobile/tablet fullscreen */
+  #vpSettingsPopover .vp-popover-row-inline {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+  #vpSettingsPopover .vp-popover-fs-only #vpLoopBtn {
+    position: static !important;
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    min-height: 34px !important;
+    max-width: 34px !important;
+    max-height: 34px !important;
+  }
+  #vpSettingsPopover .vp-popover-fs-only .vp-speed-inline {
+    width: 100% !important;
+  }
+  #vpSettingsPopover .vp-popover-fs-only .vp-speed-inline .pwt-select-wrap {
+    width: 100% !important;
+  }
+  #vpSettingsPopover .vp-popover-fs-only .vp-speed-inline .pwt-select-trigger {
+    width: 100% !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    border-radius: 10px !important;
+    padding: 0 10px !important;
+    justify-content: space-between !important;
+    font-size: 0.82rem !important;
+  }
+  #vpSettingsPopover .vp-popover-fs-only .vp-speed-inline .pwt-select-label {
+    flex: 1 1 auto !important;
+    text-align: left !important;
+  }
+  main.app .player-shell.vp-fs-mobile #vpSettingsPopover {
+    max-height: calc(100dvh - 80px) !important;
+    overflow-y: auto !important;
+    z-index: 10020 !important;
+    pointer-events: auto !important;
+    background: rgba(15, 15, 15, 0.94) !important;
+    border-color: rgba(255, 255, 255, 0.16) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+  }
+  /* Keep settings popover dark inside dark fullscreen video even on light theme */
+  main.app .player-shell.vp-fs-mobile #vpSettingsPopover .vp-popover-label {
+    color: #E5E5E5 !important;
+  }
+  main.app .player-shell.vp-fs-mobile #vpSettingsPopover .pwt-select-trigger {
+    background: #1A1A1A !important;
+    border-color: #333333 !important;
+    color: #F1F1F1 !important;
+  }
+  main.app .player-shell.vp-fs-mobile #vpSettingsPopover #vpLoadCaptionBtn {
+    background: #242424 !important;
+    border-color: #3A3A3A !important;
+    color: #FFFFFF !important;
+  }
+  body:has(.player-shell.vp-fs-mobile) .floating-scroll-btn { display: none !important; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&display=swap">
 </head>
@@ -1816,7 +2058,7 @@
     <script src="../tools-menu.js"></script>
     <script src="../theme.js"></script>
     <script src="../media-ffmpeg.js"></script>
-    <script src="../video.js?v=23"></script>
+    <script src="../video.js?v=24"></script>
 </body>
 </html>
 

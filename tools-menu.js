@@ -2810,6 +2810,8 @@ function initModernSelects() {
             }
             closeOpenMenu(false);
             rebuildOptions();
+            const fsHost = document.fullscreenElement || document.webkitFullscreenElement || document.body;
+            if (menu.parentNode !== fsHost) fsHost.appendChild(menu);
             menu.classList.add("is-open");
             positionMenu(trigger, menu);
             menu.setAttribute("aria-hidden", "false");

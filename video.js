@@ -467,6 +467,8 @@ const VP_VOL_1_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height=
 const VP_VOL_2_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
 const VP_REPEAT_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-repeat"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>';
 const VP_REPEAT_1_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-repeat-1"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/><path d="M11 10h1v4"/></svg>';
+const VP_FS_ENTER_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-maximize"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+const VP_FS_EXIT_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-minimize"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
 
 function getVpVolumeSvg() {
     const vol = Number(volume ? volume.value : 1);
@@ -485,6 +487,11 @@ function syncButtons() {
     loopBtn.classList.toggle("is-on", isLooping);
     loopBtn.setAttribute("aria-pressed", isLooping ? "true" : "false");
     loopBtn.title = isLooping ? "Loop On" : "Loop Off";
+    if (fsBtn) {
+        const inFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+        fsBtn.innerHTML = inFs ? VP_FS_EXIT_SVG : VP_FS_ENTER_SVG;
+        fsBtn.title = inFs ? "Exit Fullscreen" : "Fullscreen";
+    }
 }
 
 function syncCaptionToggleButton() {
@@ -740,18 +747,154 @@ async function toggleFullscreen() {
     }
 }
 
+// ==================== Mobile / Tablet Fullscreen YT-Style Overlay ====================
+const VP_FS_HIDE_DELAY_MS = 3000;
+let vpFsHideTimer = 0;
+let vpFsMobileActive = false;
+let vpLoopHomePlaceholder = null;
+let vpSpeedHomePlaceholder = null;
+let vpFsLoopRow = null;
+let vpFsSpeedRow = null;
+const vpSpeedInlineEl = document.querySelector(".vp-speed-inline");
+const vpControlsEl = document.querySelector(".player-controls");
+
+function isMobileOrTabletFullscreenTarget() {
+    try {
+        if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) return true;
+    } catch (_) {}
+    if (/Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent || "")) return true;
+    const w = window.innerWidth || 0;
+    const h = window.innerHeight || 0;
+    return w <= 1024 || Math.min(w, h) <= 820;
+}
+
+function clearVpFsHideTimer() {
+    if (vpFsHideTimer) {
+        clearTimeout(vpFsHideTimer);
+        vpFsHideTimer = 0;
+    }
+}
+
+function showVpFsControls({ scheduleHide = true } = {}) {
+    if (!playerShell) return;
+    playerShell.classList.remove("vp-fs-controls-hidden");
+    clearVpFsHideTimer();
+    if (!scheduleHide || !vpFsMobileActive) return;
+    if (video.paused || video.ended) return;
+    if (settingsPopover && !settingsPopover.hidden) return;
+    if (document.querySelector(".pwt-select-menu.is-open")) return;
+    vpFsHideTimer = setTimeout(() => {
+        if (!vpFsMobileActive) return;
+        if (video.paused || video.ended) return;
+        if (settingsPopover && !settingsPopover.hidden) return;
+        if (document.querySelector(".pwt-select-menu.is-open")) return;
+        playerShell.classList.add("vp-fs-controls-hidden");
+    }, VP_FS_HIDE_DELAY_MS);
+}
+
+function hideVpFsControlsNow() {
+    if (!playerShell || !vpFsMobileActive) return;
+    clearVpFsHideTimer();
+    if (typeof closeVpSettingsPopover === "function") closeVpSettingsPopover();
+    playerShell.classList.add("vp-fs-controls-hidden");
+}
+
+function moveLoopAndSpeedIntoSettings() {
+    if (!settingsPopover) return;
+    if (loopBtn && !vpLoopHomePlaceholder && loopBtn.parentNode) {
+        vpLoopHomePlaceholder = document.createComment("vp-loop-home");
+        loopBtn.parentNode.insertBefore(vpLoopHomePlaceholder, loopBtn);
+    }
+    if (vpSpeedInlineEl && !vpSpeedHomePlaceholder && vpSpeedInlineEl.parentNode) {
+        vpSpeedHomePlaceholder = document.createComment("vp-speed-home");
+        vpSpeedInlineEl.parentNode.insertBefore(vpSpeedHomePlaceholder, vpSpeedInlineEl);
+    }
+    if (!vpFsLoopRow) {
+        vpFsLoopRow = document.createElement("div");
+        vpFsLoopRow.className = "vp-popover-item vp-popover-row-inline vp-popover-fs-only";
+        const lbl = document.createElement("span");
+        lbl.className = "vp-popover-label";
+        lbl.textContent = "Loop";
+        vpFsLoopRow.appendChild(lbl);
+    }
+    if (!vpFsSpeedRow) {
+        vpFsSpeedRow = document.createElement("div");
+        vpFsSpeedRow.className = "vp-popover-item vp-popover-fs-only";
+        const lbl = document.createElement("label");
+        lbl.className = "vp-popover-label";
+        lbl.setAttribute("for", "vpSpeed");
+        lbl.textContent = "Speed";
+        vpFsSpeedRow.appendChild(lbl);
+    }
+    if (loopBtn && loopBtn.parentNode !== vpFsLoopRow) {
+        vpFsLoopRow.appendChild(loopBtn);
+    }
+    if (vpSpeedInlineEl && vpSpeedInlineEl.parentNode !== vpFsSpeedRow) {
+        vpFsSpeedRow.appendChild(vpSpeedInlineEl);
+    }
+    // Insert Speed and Loop at top of Settings popover
+    if (vpFsSpeedRow.parentNode !== settingsPopover) {
+        settingsPopover.insertBefore(vpFsSpeedRow, settingsPopover.firstChild);
+    }
+    if (vpFsLoopRow.parentNode !== settingsPopover) {
+        settingsPopover.insertBefore(vpFsLoopRow, settingsPopover.firstChild);
+    }
+}
+
+function restoreLoopAndSpeedFromSettings() {
+    if (loopBtn && vpLoopHomePlaceholder && vpLoopHomePlaceholder.parentNode) {
+        vpLoopHomePlaceholder.parentNode.insertBefore(loopBtn, vpLoopHomePlaceholder.nextSibling);
+    }
+    if (vpSpeedInlineEl && vpSpeedHomePlaceholder && vpSpeedHomePlaceholder.parentNode) {
+        vpSpeedHomePlaceholder.parentNode.insertBefore(vpSpeedInlineEl, vpSpeedHomePlaceholder.nextSibling);
+    }
+    if (vpFsLoopRow && vpFsLoopRow.parentNode) vpFsLoopRow.remove();
+    if (vpFsSpeedRow && vpFsSpeedRow.parentNode) vpFsSpeedRow.remove();
+}
+
+function syncFullscreenMobileMode() {
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    const isPlayerFs = Boolean(fsEl && playerShell && (fsEl === playerShell || playerShell.contains(fsEl)));
+    const shouldActivate = isPlayerFs && isMobileOrTabletFullscreenTarget();
+
+    if (shouldActivate && !vpFsMobileActive) {
+        vpFsMobileActive = true;
+        playerShell.classList.add("vp-fs-mobile");
+        moveLoopAndSpeedIntoSettings();
+        showVpFsControls({ scheduleHide: true });
+    } else if (!shouldActivate && vpFsMobileActive) {
+        vpFsMobileActive = false;
+        clearVpFsHideTimer();
+        playerShell.classList.remove("vp-fs-mobile", "vp-fs-controls-hidden");
+        restoreLoopAndSpeedFromSettings();
+        if (typeof closeVpSettingsPopover === "function") closeVpSettingsPopover();
+    } else if (shouldActivate) {
+        showVpFsControls({ scheduleHide: true });
+    }
+    syncButtons();
+}
+
 document.addEventListener("fullscreenchange", () => {
-    if (document.fullscreenElement) {
+    const fsEl = document.fullscreenElement;
+    if (fsEl) {
         void lockFullscreenOrientation();
     } else {
         unlockFullscreenOrientation();
     }
+    syncFullscreenMobileMode();
 });
 document.addEventListener("webkitfullscreenchange", () => {
-    if (document.webkitFullscreenElement) {
+    const fsEl = document.webkitFullscreenElement;
+    if (fsEl) {
         void lockFullscreenOrientation();
     } else {
         unlockFullscreenOrientation();
+    }
+    syncFullscreenMobileMode();
+});
+window.addEventListener("resize", () => {
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+        syncFullscreenMobileMode();
     }
 });
 
@@ -1736,10 +1879,35 @@ dropZone.addEventListener("drop", async (e) => {
     }
 });
 
-playBtn.addEventListener("click", togglePlay);
-video.addEventListener("click", () => {
-    if (video.src) void togglePlay();
+playBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    void togglePlay();
+    if (vpFsMobileActive) showVpFsControls({ scheduleHide: true });
 });
+video.addEventListener("click", () => {
+    if (!video.src) return;
+    if (vpFsMobileActive) {
+        if (settingsPopover && !settingsPopover.hidden) {
+            closeVpSettingsPopover();
+            showVpFsControls({ scheduleHide: true });
+            return;
+        }
+        if (playerShell && playerShell.classList.contains("vp-fs-controls-hidden")) {
+            showVpFsControls({ scheduleHide: true });
+        } else {
+            hideVpFsControlsNow();
+        }
+        return;
+    }
+    void togglePlay();
+});
+if (vpControlsEl) {
+    ["pointerdown", "touchstart", "input", "click"].forEach((evt) => {
+        vpControlsEl.addEventListener(evt, () => {
+            if (vpFsMobileActive) showVpFsControls({ scheduleHide: true });
+        }, { passive: true });
+    });
+}
 muteBtn.addEventListener("click", toggleMute);
 loopBtn.addEventListener("click", toggleLoop);
 
@@ -1915,12 +2083,18 @@ video.addEventListener("ratechange", () => {
     if (!dualEnabled || !auxAudio) return;
     auxAudio.playbackRate = video.playbackRate || 1;
 });
+video.addEventListener("play", () => {
+    startAmbientLoop();
+    syncButtons();
+    if (vpFsMobileActive) showVpFsControls({ scheduleHide: true });
+});
 video.addEventListener("pause", () => {
     if (auxAudio) auxAudio.pause();
     stopAmbientLoop();
     drawAmbientFrame(true);
     saveCurrentPlaybackTime(true);
     syncButtons();
+    if (vpFsMobileActive) showVpFsControls({ scheduleHide: false });
 });
 video.addEventListener("ended", () => {
     // Explicit restart fallback for mobile/WebAudio blob URLs if native loop stalls
@@ -2070,16 +2244,22 @@ function positionVpSettingsPopover() {
     if (!settingsBtn || !settingsPopover || settingsPopover.hidden) return;
     const rect = settingsBtn.getBoundingClientRect();
     const controlsEl = document.querySelector(".player-controls");
-    const anchorTop = controlsEl ? Math.min(rect.top, controlsEl.getBoundingClientRect().top) : rect.top;
     const vw = window.innerWidth || document.documentElement.clientWidth;
     const vh = window.innerHeight || document.documentElement.clientHeight;
     const popW = Math.min(200, vw - 16);
     settingsPopover.style.width = `${popW}px`;
-    const popH = settingsPopover.offsetHeight || 190;
-    let left = controlsEl ? controlsEl.getBoundingClientRect().right - popW : rect.right - popW;
+    const popH = settingsPopover.offsetHeight || 220;
+    let left = (vpFsMobileActive || !controlsEl) ? rect.right - popW : controlsEl.getBoundingClientRect().right - popW;
     if (left < 8) left = 8;
     if (left + popW > vw - 8) left = Math.max(8, vw - popW - 8);
     settingsPopover.style.left = `${Math.round(left)}px`;
+    if (vpFsMobileActive) {
+        // In mobile/tablet fullscreen, Settings gear is upper-right — open cleanly below it
+        settingsPopover.style.top = `${Math.round(rect.bottom + 8)}px`;
+        settingsPopover.style.bottom = "auto";
+        return;
+    }
+    const anchorTop = controlsEl ? Math.min(rect.top, controlsEl.getBoundingClientRect().top) : rect.top;
     const spaceAbove = anchorTop - 10;
     if (spaceAbove >= popH || spaceAbove >= vh - rect.bottom - 10) {
         settingsPopover.style.bottom = `${Math.round(vh - anchorTop + 8)}px`;
@@ -2095,6 +2275,7 @@ function closeVpSettingsPopover() {
     settingsPopover.hidden = true;
     settingsBtn.classList.remove("is-open");
     settingsBtn.setAttribute("aria-expanded", "false");
+    if (vpFsMobileActive) showVpFsControls({ scheduleHide: true });
 }
 
 function toggleVpSettingsPopover() {
@@ -2104,6 +2285,7 @@ function toggleVpSettingsPopover() {
         settingsBtn.classList.add("is-open");
         settingsBtn.setAttribute("aria-expanded", "true");
         positionVpSettingsPopover();
+        if (vpFsMobileActive) showVpFsControls({ scheduleHide: false });
     } else {
         closeVpSettingsPopover();
     }
