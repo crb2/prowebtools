@@ -65,31 +65,42 @@ const formatConfig = {
         ext: "mp3",
         mime: "audio/mpeg",
         argSets: [
-            ["-vn", "-c:a", "libmp3lame", "-q:a", "2"],
-            ["-vn", "-c:a", "mp3", "-q:a", "2"]
+            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "copy"],
+            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "libmp3lame", "-q:a", "2"],
+            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "mp3", "-q:a", "2"]
         ]
     },
     wav: {
         ext: "wav",
         mime: "audio/wav",
-        argSets: [["-vn", "-c:a", "pcm_s16le"]]
+        argSets: [
+            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "copy"],
+            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "pcm_s16le"]
+        ]
     },
     aac: {
         ext: "m4a",
         mime: "audio/mp4",
-        argSets: [["-vn", "-c:a", "aac", "-b:a", "192k"]]
+        argSets: [
+            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "copy", "-movflags", "+faststart"],
+            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart"]
+        ]
     },
     flac: {
         ext: "flac",
         mime: "audio/flac",
-        argSets: [["-vn", "-c:a", "flac"]]
+        argSets: [
+            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "copy"],
+            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "flac"]
+        ]
     },
     ogg: {
         ext: "ogg",
         mime: "audio/ogg",
         argSets: [
-            ["-vn", "-c:a", "libvorbis", "-q:a", "5"],
-            ["-vn", "-c:a", "libopus", "-b:a", "128k"]
+            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "copy"],
+            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "libvorbis", "-q:a", "5"],
+            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "libopus", "-b:a", "128k"]
         ]
     }
 };
@@ -1177,20 +1188,58 @@ async function ensureFfmpegLoaded() {
 
 async function convertWithFfmpeg(file, format, trimArgs = []) {
     const config = formatConfig[format] || formatConfig.wav;
-    const safeName = `job_${Date.now()}`;
+    const stamp = Date.now();
+    const safeName = `job_${stamp}`;
     const downloadBaseName = sanitizeBaseName(outputBaseNameInput ? outputBaseNameInput.value : getDownloadBaseName(file.name));
-    const inputName = `input_${Date.now()}_${safeName}`;
-    const internalOutputName = `output_${Date.now()}.${config.ext}`;
+    const internalOutputName = `output_${stamp}.${config.ext}`;
     const downloadName = `${downloadBaseName}.${config.ext}`;
 
-    await ffmpeg.writeFile(inputName, await fileToUint8Array(file));
+    // Prefer zero-copy WORKERFS mount so large videos aren't copied into WASM RAM.
+    let mountDir = "";
+    let inputPath = "";
+    let wroteMemfs = false;
+    const canMount = typeof ffmpeg.mount === "function" && typeof ffmpeg.createDir === "function" && file instanceof File;
+    if (canMount) {
+        try {
+            mountDir = `/wk_${stamp}`;
+            await ffmpeg.createDir(mountDir);
+            await ffmpeg.mount("WORKERFS", { files: [file] }, mountDir);
+            inputPath = `${mountDir}/${file.name}`;
+        } catch {
+            if (mountDir) {
+                try { await ffmpeg.unmount(mountDir); } catch {}
+                try { await ffmpeg.deleteDir(mountDir); } catch {}
+            }
+            mountDir = "";
+            inputPath = "";
+        }
+    }
+
+    if (!inputPath) {
+        inputPath = `input_${stamp}_${safeName}`;
+        await ffmpeg.writeFile(inputPath, await fileToUint8Array(file));
+        wroteMemfs = true;
+    }
+
     try {
         let encoded = false;
         let lastError = null;
+        let data = null;
 
         for (const args of config.argSets) {
             try {
-                await ffmpeg.exec(["-y", "-i", inputName, ...trimArgs, ...args, internalOutputName]);
+                try { await ffmpeg.deleteFile(internalOutputName); } catch {}
+                const rc = await ffmpeg.exec(["-y", "-i", inputPath, ...trimArgs, ...args, internalOutputName]);
+                if (typeof rc === "number" && rc !== 0) {
+                    lastError = new Error(`FFmpeg exited with code ${rc}`);
+                    continue;
+                }
+                const out = await ffmpeg.readFile(internalOutputName);
+                if (!out || out.byteLength < 64) {
+                    lastError = new Error("Empty output generated");
+                    continue;
+                }
+                data = out;
                 encoded = true;
                 break;
             } catch (error) {
@@ -1198,20 +1247,21 @@ async function convertWithFfmpeg(file, format, trimArgs = []) {
             }
         }
 
-        if (!encoded) {
+        if (!encoded || !data) {
             throw lastError || new Error("No working encoder found for selected format");
         }
 
-        const data = await ffmpeg.readFile(internalOutputName);
         const blob = new Blob([data], { type: config.mime });
         return { blob, outputName: downloadName };
     } finally {
-        try {
-            await ffmpeg.deleteFile(inputName);
-        } catch {}
-        try {
-            await ffmpeg.deleteFile(internalOutputName);
-        } catch {}
+        try { await ffmpeg.deleteFile(internalOutputName); } catch {}
+        if (mountDir) {
+            try { await ffmpeg.unmount(mountDir); } catch {}
+            try { await ffmpeg.deleteDir(mountDir); } catch {}
+        }
+        if (wroteMemfs) {
+            try { await ffmpeg.deleteFile(inputPath); } catch {}
+        }
     }
 }
 
