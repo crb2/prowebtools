@@ -2641,7 +2641,7 @@ function initModernSelects() {
         const viewportH = window.innerHeight || document.documentElement.clientHeight;
         const viewportW = window.innerWidth || document.documentElement.clientWidth;
         const gap = 6;
-        const menuWidth = Math.max(rect.width, 160);
+        const menuWidth = Math.max(rect.width, 96);
 
         menu.style.minWidth = `${Math.round(menuWidth)}px`;
         menu.style.maxWidth = `${Math.min(340, viewportW - 16)}px`;
