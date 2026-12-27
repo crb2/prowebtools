@@ -178,6 +178,503 @@
       flex: 1 1 100%;
     }
   }
+
+  /* Live Preview Players (Audio Vinyl Player + Video Overlay Player) */
+  body main.app { isolation: isolate; }
+  body main.app > section.card:has(.msc-vp-shell:not(.hidden)) { overflow: visible !important; }
+  main.app .msc-audio-preview.hidden,
+  main.app .msc-vp-shell.hidden { display: none !important; }
+
+  /* --- Audio Vinyl Preview (matches Audio Volume Booster) --- */
+  main.app #mscAudioPreviewCard {
+    margin-bottom: 14px;
+    border: 1px solid #2A2A2A;
+    border-radius: 14px;
+    padding: 14px;
+    background: #0F0F0F;
+    box-shadow: none !important;
+  }
+  html[data-theme="light"] main.app #mscAudioPreviewCard,
+  body[data-theme="light"] main.app #mscAudioPreviewCard,
+  [data-theme="light"] main.app #mscAudioPreviewCard {
+    background: #FFFFFF;
+    border-color: #D4D4D4;
+  }
+  main.app .msc-audio-header {
+    margin: 0 0 10px;
+    font-size: 0.94rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #F1F1F1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #1E1E1E;
+  }
+  html[data-theme="light"] main.app .msc-audio-header,
+  body[data-theme="light"] main.app .msc-audio-header,
+  [data-theme="light"] main.app .msc-audio-header {
+    color: #0F0F0F;
+    border-bottom-color: #E5E5E5;
+  }
+  main.app .msc-audio-heading-left { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+  main.app .msc-live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid #166534;
+    background: #052E16;
+    color: #4ADE80;
+    white-space: nowrap;
+  }
+  main.app .msc-live-badge::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #22C55E; }
+  html[data-theme="light"] main.app .msc-live-badge,
+  body[data-theme="light"] main.app .msc-live-badge,
+  [data-theme="light"] main.app .msc-live-badge {
+    background: #DCFCE7;
+    border-color: #86EFAC;
+    color: #166534;
+  }
+  html[data-theme="light"] main.app .msc-live-badge::before,
+  body[data-theme="light"] main.app .msc-live-badge::before { background: #16A34A; }
+
+  html main.app #mscAudioCloseBtn {
+    width: 32px !important; height: 32px !important; min-width: 32px !important; min-height: 32px !important;
+    padding: 0 !important; border-radius: 8px !important; aspect-ratio: 1 / 1 !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    background: #141414 !important; background-image: none !important;
+    border: 1px solid #2E2E2E !important; color: #F1F1F1 !important; box-shadow: none !important;
+  }
+  html[data-theme="light"] main.app #mscAudioCloseBtn,
+  body[data-theme="light"] main.app #mscAudioCloseBtn,
+  [data-theme="light"] main.app #mscAudioCloseBtn {
+    background: #F5F5F5 !important; border-color: #D4D4D4 !important; color: #0F0F0F !important;
+  }
+
+  main.app .msc-audio-body { display: flex; align-items: center; gap: 20px; }
+  main.app #mscVinylWrap {
+    position: relative !important;
+    overflow: visible !important;
+    margin-top: 8px !important;
+    width: 196px !important;
+    height: 196px !important;
+    flex: 0 0 196px !important;
+    cursor: pointer !important;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    transition: transform 0.14s ease;
+  }
+  main.app #mscVinylWrap:active { transform: scale(0.975); }
+  main.app #mscVinylWrap:focus, main.app #mscVinylWrap:focus-visible { outline: none !important; }
+  main.app #mscVinylDisc { width: 196px !important; height: 196px !important; }
+  main.app #mscVinylWrap .abb-vinyl-label { width: 122px !important; height: 122px !important; }
+  main.app .msc-tonearm { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 4; }
+  main.app .msc-tonearm-arm { transform-box: view-box; transform-origin: 88px 8px; transform: rotate(26deg); will-change: transform; }
+  html[data-theme="light"] main.app .msc-tonearm .ta-pivot-outer,
+  body[data-theme="light"] main.app .msc-tonearm .ta-pivot-outer { fill: #2A2A2A; stroke: #666666; }
+  html[data-theme="light"] main.app .msc-tonearm .ta-rod,
+  body[data-theme="light"] main.app .msc-tonearm .ta-rod { stroke: #2A2A2A; }
+  html[data-theme="light"] main.app .msc-tonearm .ta-rod-shine,
+  body[data-theme="light"] main.app .msc-tonearm .ta-rod-shine { stroke: #A3A3A3; }
+  html[data-theme="light"] main.app .msc-tonearm .ta-head,
+  body[data-theme="light"] main.app .msc-tonearm .ta-head { fill: #1A1A1A; stroke: #4A4A4A; }
+  html[data-theme="light"] main.app .msc-tonearm .ta-stylus,
+  body[data-theme="light"] main.app .msc-tonearm .ta-stylus { fill: #0F0F0F; }
+
+  main.app .msc-audio-main { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-width: 0; flex: 1 1 auto; }
+  main.app #mscAudioMeta {
+    order: 1; margin: 0 !important; font-size: 1.02rem; font-weight: 700; color: #F1F1F1;
+    line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  html[data-theme="light"] main.app #mscAudioMeta,
+  body[data-theme="light"] main.app #mscAudioMeta,
+  [data-theme="light"] main.app #mscAudioMeta { color: #0F0F0F; }
+  main.app .msc-audio-controls { order: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+  main.app .msc-audio-controls #mscAudioSeek { order: 1; flex: 1 1 100%; width: 100%; margin: 0; }
+  main.app .msc-audio-time {
+    order: 2; flex: 1 1 100%; width: 100%; text-align: left; font-size: 0.8rem; font-weight: 600;
+    font-variant-numeric: tabular-nums; line-height: 1; margin: -4px 0 4px 0; color: #D4D4D4;
+  }
+  html[data-theme="light"] main.app .msc-audio-time,
+  body[data-theme="light"] main.app .msc-audio-time,
+  [data-theme="light"] main.app .msc-audio-time { color: #262626; }
+
+  html main.app #mscAudioPlayBtn,
+  html main.app #mscAudioLoopBtn,
+  html main.app #mscAudioMuteBtn {
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    line-height: 0 !important; padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1 / 1 !important;
+    background: #1F1F1F !important; background-image: none !important;
+    border: 1px solid #333333 !important; color: #F1F1F1 !important; box-shadow: none !important;
+  }
+  html[data-theme="light"] main.app #mscAudioPlayBtn,
+  html[data-theme="light"] main.app #mscAudioLoopBtn,
+  html[data-theme="light"] main.app #mscAudioMuteBtn,
+  body[data-theme="light"] main.app #mscAudioPlayBtn,
+  body[data-theme="light"] main.app #mscAudioLoopBtn,
+  body[data-theme="light"] main.app #mscAudioMuteBtn {
+    background: #FFFFFF !important; border-color: #CFCFCF !important; color: #0F0F0F !important;
+  }
+  html main.app #mscAudioPlayBtn { order: 3; width: 46px !important; height: 46px !important; min-width: 46px !important; min-height: 46px !important; }
+  html main.app #mscAudioPlayBtn .lucide-play { transform: translateX(1px); }
+  html main.app #mscAudioLoopBtn { order: 4; width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important; }
+  html main.app #mscAudioLoopBtn.is-on {
+    background: #F1F1F1 !important; border-color: #F1F1F1 !important; color: #0F0F0F !important;
+  }
+  html[data-theme="light"] main.app #mscAudioLoopBtn.is-on,
+  body[data-theme="light"] main.app #mscAudioLoopBtn.is-on {
+    background: #0F0F0F !important; border-color: #0F0F0F !important; color: #FFFFFF !important;
+  }
+  html main.app #mscAudioBypassBtn {
+    order: 5; height: 36px !important; min-height: 36px !important; padding: 0 14px !important;
+    border-radius: 999px !important; font-size: 0.78rem !important; font-weight: 700 !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    white-space: nowrap !important; box-shadow: none !important;
+    background: #F1F1F1 !important; background-image: none !important;
+    border: 1px solid #F1F1F1 !important; color: #0F0F0F !important;
+  }
+  html main.app #mscAudioBypassBtn.is-bypassed {
+    background: #1F1F1F !important; border-color: #333333 !important; color: #D4D4D4 !important;
+  }
+  html[data-theme="light"] main.app #mscAudioBypassBtn,
+  body[data-theme="light"] main.app #mscAudioBypassBtn {
+    background: #0F0F0F !important; border-color: #0F0F0F !important; color: #FFFFFF !important;
+  }
+  html[data-theme="light"] main.app #mscAudioBypassBtn.is-bypassed,
+  body[data-theme="light"] main.app #mscAudioBypassBtn.is-bypassed {
+    background: #FFFFFF !important; border-color: #CFCFCF !important; color: #262626 !important;
+  }
+  main.app .msc-audio-vol-wrap {
+    order: 6; display: flex; align-items: center; gap: 8px; margin-left: auto; min-width: 190px; flex: 0 0 190px;
+  }
+  main.app .msc-audio-vol-wrap label { font-size: 0.78rem; font-weight: 700; color: #F1F1F1; margin: 0; white-space: nowrap; }
+  html[data-theme="light"] main.app .msc-audio-vol-wrap label,
+  body[data-theme="light"] main.app .msc-audio-vol-wrap label { color: #0F0F0F; }
+  html main.app #mscAudioMuteBtn { width: 36px !important; height: 36px !important; min-width: 36px !important; min-height: 36px !important; }
+  main.app .msc-audio-vol-wrap input[type="range"] { flex: 1 1 auto; width: 100%; min-width: 80px; }
+
+  @media (max-width: 1080px), (hover: none), (pointer: coarse) {
+    main.app .msc-audio-vol-wrap { display: none !important; }
+  }
+  @media (max-width: 640px) {
+    main.app .msc-audio-body { flex-direction: column; align-items: center; gap: 14px; }
+    main.app #mscVinylWrap { margin-top: 12px !important; }
+    main.app #mscVinylWrap, main.app #mscVinylDisc { width: min(230px, 68vw) !important; height: min(230px, 68vw) !important; flex: 0 0 min(230px, 68vw) !important; }
+    main.app #mscVinylWrap .abb-vinyl-label { width: min(144px, 42vw) !important; height: min(144px, 42vw) !important; }
+    main.app .msc-audio-main { width: 100%; align-items: center; }
+    main.app #mscAudioMeta { text-align: center; white-space: normal; width: 100%; }
+    main.app .msc-audio-controls { width: 100%; justify-content: center; }
+    main.app .msc-audio-controls #mscAudioSeek { width: calc(100% - 78px); flex: 1 1 auto; order: 2; }
+    main.app .msc-audio-time { width: auto; flex: 0 0 auto; order: 1; margin: 0; font-size: 0.72rem; }
+    html main.app #mscAudioPlayBtn { order: 3; }
+    html main.app #mscAudioLoopBtn { order: 4; }
+    html main.app #mscAudioBypassBtn { order: 5; }
+  }
+
+  /* --- Video Overlay Preview (matches Local Video Player) --- */
+  main.app .msc-vp-shell {
+    position: relative;
+    margin-bottom: 14px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible !important;
+    z-index: 1;
+  }
+  main.app .msc-vp-ambient {
+    position: absolute;
+    inset: -26px -22px;
+    width: calc(100% + 44px);
+    height: calc(100% + 52px);
+    max-width: none !important;
+    max-height: none !important;
+    border-radius: 28px;
+    filter: blur(48px) saturate(1.55) brightness(0.76);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+    pointer-events: none;
+    z-index: -1;
+  }
+  main.app .msc-vp-ambient.is-active { opacity: 0.68; }
+  html[data-theme="light"] main.app .msc-vp-ambient.is-active,
+  body[data-theme="light"] main.app .msc-vp-ambient.is-active {
+    opacity: 0.36;
+    filter: blur(50px) saturate(1.35) brightness(0.95);
+  }
+  main.app .msc-vp-frame {
+    position: relative;
+    z-index: 1;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #000000;
+  }
+  main.app .msc-vp-inner-ambient {
+    position: absolute;
+    inset: -24px;
+    width: calc(100% + 48px);
+    height: calc(100% + 48px);
+    max-width: none !important;
+    max-height: none !important;
+    filter: blur(40px) saturate(1.45) brightness(0.68);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+    z-index: 0;
+  }
+  main.app .msc-vp-inner-ambient.is-active { opacity: 1; }
+  main.app #mscVideo {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    max-height: 70vh;
+    aspect-ratio: var(--msc-video-aspect, 16 / 9);
+    object-fit: contain;
+    background: #000000;
+    border: 0;
+    cursor: pointer;
+  }
+  main.app .msc-vp-shell.has-ambient-on #mscVideo { background: transparent; }
+
+  main.app .msc-vp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    position: relative;
+    z-index: 4;
+  }
+  main.app #mscVideoTitle {
+    min-width: 0;
+    flex: 1 1 auto;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html main.app #mscVideoCloseBtn {
+    width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important;
+    padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1 / 1 !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    background: transparent !important; background-image: none !important;
+    border: 0 !important; color: #FFFFFF !important; box-shadow: none !important;
+  }
+  html main.app #mscVideoCloseBtn:hover { background: rgba(255, 255, 255, 0.18) !important; }
+
+  main.app .msc-vp-controls {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    padding: 10px 12px;
+  }
+  main.app .msc-vp-controls #mscVideoSeek {
+    order: 1;
+    flex: 1 1 100%;
+    width: 100%;
+    height: 18px !important;
+    margin: 0 !important;
+  }
+  main.app .msc-vp-time {
+    order: 4;
+    color: #FFFFFF;
+    font-size: 0.84rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    margin: 0 0 0 6px;
+  }
+  main.app .msc-vp-right {
+    order: 5;
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  main.app .msc-vp-vol-wrap {
+    order: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  main.app #mscVideoVolume {
+    width: 78px !important;
+    max-width: 78px !important;
+    min-width: 0 !important;
+  }
+
+  /* Desktop / Tablet YouTube-style overlay inside video frame */
+  @media (min-width: 521px) {
+    main.app .msc-vp-header {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      padding: 12px 12px 24px 16px;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0) 100%);
+      transition: opacity 0.22s ease, visibility 0s linear 0s;
+    }
+    main.app #mscVideoTitle { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
+    main.app .msc-vp-controls {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 28px 12px 8px 12px;
+      gap: 0 4px;
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.36) 60%, rgba(0, 0, 0, 0) 100%);
+      transition: opacity 0.22s ease, visibility 0s linear 0s;
+    }
+    main.app .msc-vp-shell.vp-controls-hidden .msc-vp-header,
+    main.app .msc-vp-shell.vp-controls-hidden .msc-vp-controls {
+      opacity: 0 !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+      transition: opacity 0.22s ease, visibility 0s linear 0.22s !important;
+    }
+    main.app .msc-vp-shell.vp-controls-hidden #mscVideo { cursor: none; }
+
+    html main.app .msc-vp-shell .msc-vp-btn,
+    html[data-theme="light"] main.app .msc-vp-shell .msc-vp-btn,
+    body[data-theme="light"] main.app .msc-vp-shell .msc-vp-btn {
+      width: 38px !important; height: 38px !important; min-width: 38px !important; min-height: 38px !important;
+      padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1 / 1 !important;
+      display: inline-flex !important; align-items: center !important; justify-content: center !important;
+      background: transparent !important; background-image: none !important;
+      border: 0 !important; color: #FFFFFF !important; box-shadow: none !important; position: relative;
+    }
+    html main.app .msc-vp-shell .msc-vp-btn:hover,
+    html[data-theme="light"] main.app .msc-vp-shell .msc-vp-btn:hover,
+    body[data-theme="light"] main.app .msc-vp-shell .msc-vp-btn:hover {
+      background: rgba(255, 255, 255, 0.16) !important;
+    }
+    html main.app #mscVideoPlayBtn { order: 2; width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; }
+    html main.app #mscVideoPlayBtn .lucide-play { transform: translateX(1px); }
+    html main.app .msc-vp-shell .msc-vp-btn.is-on::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 4px;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 2px;
+      border-radius: 999px;
+      background: #FFFFFF;
+    }
+    /* Force white seek & volume sliders inside dark overlay regardless of page theme */
+    html main.app #mscVideoSeek,
+    html[data-theme="light"] main.app #mscVideoSeek,
+    body[data-theme="light"] main.app #mscVideoSeek,
+    html main.app #mscVideoVolume,
+    html[data-theme="light"] main.app #mscVideoVolume,
+    body[data-theme="light"] main.app #mscVideoVolume {
+      --pwt-s-fill: #FFFFFF !important;
+      --pwt-s-rest: rgba(255, 255, 255, 0.30) !important;
+      --pwt-s-border: transparent !important;
+      --pwt-s-thumb: #FFFFFF !important;
+      --pwt-s-thumb-border: transparent !important;
+      accent-color: #FFFFFF !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    html main.app #mscVideoSeek::-webkit-slider-runnable-track,
+    html[data-theme="light"] main.app #mscVideoSeek::-webkit-slider-runnable-track,
+    html main.app #mscVideoVolume::-webkit-slider-runnable-track,
+    html[data-theme="light"] main.app #mscVideoVolume::-webkit-slider-runnable-track {
+      height: 6px !important; border: 0 !important; border-radius: 999px !important; box-shadow: none !important;
+      background: linear-gradient(90deg, #FFFFFF 0%, #FFFFFF var(--progress, 0%), rgba(255, 255, 255, 0.30) var(--progress, 0%), rgba(255, 255, 255, 0.30) 100%) !important;
+    }
+    html main.app #mscVideoSeek::-webkit-slider-thumb,
+    html[data-theme="light"] main.app #mscVideoSeek::-webkit-slider-thumb,
+    html main.app #mscVideoVolume::-webkit-slider-thumb,
+    html[data-theme="light"] main.app #mscVideoVolume::-webkit-slider-thumb {
+      width: 14px !important; height: 14px !important; margin-top: -4px !important;
+      background: #FFFFFF !important; border: 0 !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55) !important;
+    }
+    html main.app #mscVideoSeek::-moz-range-track,
+    html main.app #mscVideoVolume::-moz-range-track { height: 6px !important; border: 0 !important; background: rgba(255, 255, 255, 0.30) !important; }
+    html main.app #mscVideoSeek::-moz-range-progress,
+    html main.app #mscVideoVolume::-moz-range-progress { height: 6px !important; border: 0 !important; background: #FFFFFF !important; }
+    html main.app #mscVideoSeek::-moz-range-thumb,
+    html main.app #mscVideoVolume::-moz-range-thumb { width: 14px !important; height: 14px !important; border: 0 !important; background: #FFFFFF !important; }
+  }
+
+  /* Mobile video preview: title above, controls below, frosted ambient glass */
+  @media (max-width: 520px) {
+    main.app .msc-vp-frame { border: 1px solid #262626; background: #141414; }
+    html[data-theme="light"] main.app .msc-vp-frame,
+    body[data-theme="light"] main.app .msc-vp-frame { border-color: #D4D4D4; background: #F5F5F5; }
+    main.app .msc-vp-shell.has-ambient-on .msc-vp-frame { background: #000000; }
+    html[data-theme="light"] main.app .msc-vp-shell.has-ambient-on .msc-vp-frame,
+    body[data-theme="light"] main.app .msc-vp-shell.has-ambient-on .msc-vp-frame { background: #FFFFFF; }
+    html[data-theme="light"] main.app .msc-vp-shell.has-ambient-on .msc-vp-inner-ambient,
+    body[data-theme="light"] main.app .msc-vp-shell.has-ambient-on .msc-vp-inner-ambient {
+      filter: blur(42px) saturate(1.45) brightness(0.95) !important;
+    }
+    main.app .msc-vp-header { background: #141414; border-bottom: 1px solid #262626; padding: 8px 8px 8px 12px; }
+    main.app .msc-vp-controls { background: #141414; border-top: 1px solid #262626; padding: 10px 10px; gap: 8px 6px; }
+    html[data-theme="light"] main.app .msc-vp-header,
+    html[data-theme="light"] main.app .msc-vp-controls,
+    body[data-theme="light"] main.app .msc-vp-header,
+    body[data-theme="light"] main.app .msc-vp-controls { background: #F5F5F5; border-color: #D4D4D4; }
+    main.app .msc-vp-shell.has-ambient-on .msc-vp-header { background: rgba(16, 16, 16, 0.42); border-bottom-color: rgba(255, 255, 255, 0.10); }
+    main.app .msc-vp-shell.has-ambient-on .msc-vp-controls { background: rgba(16, 16, 16, 0.46); border-top-color: rgba(255, 255, 255, 0.10); }
+    html[data-theme="light"] main.app .msc-vp-shell.has-ambient-on .msc-vp-header,
+    body[data-theme="light"] main.app .msc-vp-shell.has-ambient-on .msc-vp-header { background: rgba(245, 245, 245, 0.56); border-bottom-color: rgba(0, 0, 0, 0.10); }
+    html[data-theme="light"] main.app .msc-vp-shell.has-ambient-on .msc-vp-controls,
+    body[data-theme="light"] main.app .msc-vp-shell.has-ambient-on .msc-vp-controls { background: rgba(245, 245, 245, 0.58); border-top-color: rgba(0, 0, 0, 0.10); }
+    html[data-theme="light"] main.app #mscVideoTitle,
+    html[data-theme="light"] main.app .msc-vp-time,
+    body[data-theme="light"] main.app #mscVideoTitle,
+    body[data-theme="light"] main.app .msc-vp-time { color: #0F0F0F; }
+    main.app .msc-vp-vol-wrap { display: none !important; }
+    html main.app #mscVideoCloseBtn,
+    html main.app .msc-vp-shell .msc-vp-btn {
+      width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important;
+      padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1 / 1 !important;
+      display: inline-flex !important; align-items: center !important; justify-content: center !important;
+      background: #1F1F1F !important; background-image: none !important;
+      border: 1px solid #333333 !important; color: #F1F1F1 !important; box-shadow: none !important;
+    }
+    html[data-theme="light"] main.app #mscVideoCloseBtn,
+    html[data-theme="light"] main.app .msc-vp-shell .msc-vp-btn,
+    body[data-theme="light"] main.app #mscVideoCloseBtn,
+    body[data-theme="light"] main.app .msc-vp-shell .msc-vp-btn {
+      background: #FFFFFF !important; border-color: #CFCFCF !important; color: #0F0F0F !important;
+    }
+    html main.app .msc-vp-shell .msc-vp-btn.is-on {
+      background: #F1F1F1 !important; border-color: #F1F1F1 !important; color: #0F0F0F !important;
+    }
+    html[data-theme="light"] main.app .msc-vp-shell .msc-vp-btn.is-on,
+    body[data-theme="light"] main.app .msc-vp-shell .msc-vp-btn.is-on {
+      background: #0F0F0F !important; border-color: #0F0F0F !important; color: #FFFFFF !important;
+    }
+    html main.app #mscVideoPlayBtn { order: 2; }
+    main.app .msc-vp-time { order: 3; font-size: 0.78rem; margin: 0 0 0 4px; }
+    main.app .msc-vp-right { order: 4; margin-left: auto; }
+  }
+
+  /* Fullscreen video preview */
+  main.app .msc-vp-shell:fullscreen,
+  main.app .msc-vp-shell:-webkit-full-screen {
+    width: 100vw !important; height: 100vh !important; margin: 0 !important;
+    background: #000000 !important; display: flex !important; align-items: center !important; justify-content: center !important;
+  }
+  main.app .msc-vp-shell:fullscreen .msc-vp-ambient,
+  main.app .msc-vp-shell:-webkit-full-screen .msc-vp-ambient { display: none !important; }
+  main.app .msc-vp-shell:fullscreen .msc-vp-frame,
+  main.app .msc-vp-shell:-webkit-full-screen .msc-vp-frame { width: 100% !important; height: 100% !important; border: 0 !important; border-radius: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+  main.app .msc-vp-shell:fullscreen #mscVideo,
+  main.app .msc-vp-shell:-webkit-full-screen #mscVideo { width: 100% !important; height: 100% !important; max-height: 100vh !important; }
 </style>
 
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I change the playback speed of audio or video online?","acceptedAnswer":{"@type":"Answer","text":"Upload your audio or video file (MP3, WAV, M4A, MP4, WebM, MOV, etc.), pick your desired speed multiplier (for example 0.5x slow motion, 1.25x , 1.5x , or 2x fast), process it in your browser, and download the sped-up or slowed-down output."}},{"@type":"Question","name":"What speeds are best for podcasts, lectures, reels, and slow motion?","acceptedAnswer":{"@type":"Answer","text":"0.5x–0.75x : Slow-motion sports clips, guitar/dance practice, or transcription. 1.25x–1.5x : Faster lectures, tutorials, podcasts, and voice notes. 1.75x–2.0x : Timelapse highlights, sped-up TikToks/Reels, and quick review."}},{"@type":"Question","name":"Does changing speed keep audio in sync with video?","acceptedAnswer":{"@type":"Answer","text":"Yes. Both video frame timing and audio stream speed are scaled together so speech and motion remain synchronized in the exported file."}},{"@type":"Question","name":"Does speeding up audio make voices sound like a chipmunk?","acceptedAnswer":{"@type":"Answer","text":"Modern audio time-stretching preserves natural pitch whenever pitch-preservation filtering is applied, keeping speech clear and intelligible at speeds like 1.25x – 1.75x ."}},{"@type":"Question","name":"Are my videos and recordings uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Processing runs locally inside your browser on your own device, so private lectures, drafts, and videos never leave your computer or phone."}},{"@type":"Question","name":"Why does rendering take longer for HD or long videos?","acceptedAnswer":{"@type":"Answer","text":"Re-encoding video frames happens inside your browser CPU/memory. Close extra tabs, try a shorter clip first, or use a desktop browser for large 1080p/4K files."}},{"@type":"Question","name":"Can I use Media Speed Changer on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. It works on modern Android and iOS browsers for short clips and audio notes; longer videos run faster on desktop."}}]}</script>
@@ -189,6 +686,104 @@
 <p class="subtitle">Speed up or slow down media and export the result.</p>
 <section class="card">
 <input id="mscFile" class="sr-only-input" type="file" accept="audio/*,video/*">
+<section id="mscAudioPreviewCard" class="msc-audio-preview hidden" aria-live="polite">
+  <h2 class="msc-audio-header">
+    <span class="msc-audio-heading-left">
+      <span>Real-Time Speed Preview</span>
+      <span class="msc-live-badge">Live</span>
+    </span>
+    <button id="mscAudioCloseBtn" type="button" title="Remove audio" aria-label="Remove audio">
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </h2>
+  <audio id="mscAudio" preload="metadata"></audio>
+  <div class="msc-audio-body">
+    <div id="mscVinylWrap" role="button" tabindex="0" aria-label="Play or pause audio">
+      <div id="mscVinylDisc" class="abb-vinyl-disc">
+        <div class="abb-vinyl-grooves"></div>
+        <div class="abb-vinyl-label">
+          <img id="mscVinylPoster" class="abb-vinyl-poster hidden" alt="Cover art">
+          <span id="mscVinylFallback" class="abb-vinyl-fallback">
+            <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          </span>
+        </div>
+      </div>
+      <svg class="msc-tonearm" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <circle class="ta-pivot-outer" cx="88" cy="8" r="7.5" fill="#1F1F1F" stroke="#525252" stroke-width="1.4"/>
+        <circle cx="88" cy="8" r="4.2" fill="#2E2E2E" stroke="#7A7A7A" stroke-width="0.9"/>
+        <g id="mscTonearmArm" class="msc-tonearm-arm">
+          <rect x="91" y="5.1" width="6.5" height="5.8" rx="1.6" fill="#2B2B2B" stroke="#6B6B6B" stroke-width="0.9"/>
+          <path class="ta-rod" d="M 88 8 L 62 9.2 L 50 11.8" stroke="#CFCFCF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path class="ta-rod-shine" d="M 87.5 7.2 L 62 8.4 L 50.5 10.9" stroke="#F5F5F5" stroke-width="0.85" stroke-linecap="round" opacity="0.85"/>
+          <g transform="translate(49.5, 12) rotate(-12)">
+            <rect class="ta-head" x="-8.5" y="-2.7" width="9.8" height="5.4" rx="1.4" fill="#1A1A1A" stroke="#8C8C8C" stroke-width="0.9"/>
+            <line x1="-6.8" y1="0" x2="-1.2" y2="0" stroke="#F1F1F1" stroke-width="0.9" stroke-linecap="round"/>
+            <circle class="ta-stylus" cx="-7.5" cy="1.8" r="1.15" fill="#F1F1F1"/>
+          </g>
+          <circle cx="88" cy="8" r="2.1" fill="#F1F1F1"/>
+        </g>
+      </svg>
+    </div>
+    <div class="msc-audio-main">
+      <p id="mscAudioMeta" class="note"></p>
+      <div class="msc-audio-controls">
+        <input id="mscAudioSeek" type="range" min="0" max="100" step="0.1" value="0" aria-label="Seek audio">
+        <span id="mscAudioTime" class="msc-audio-time">0:00 / 0:00</span>
+        <button id="mscAudioPlayBtn" type="button" aria-label="Play" title="Play">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+        </button>
+        <button id="mscAudioLoopBtn" type="button" aria-label="Repeat Off" aria-pressed="false" title="Repeat Off">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+        </button>
+        <button id="mscAudioBypassBtn" type="button" title="Toggle between selected speed and 1x original">1x</button>
+        <div class="msc-audio-vol-wrap">
+          <button id="mscAudioMuteBtn" type="button" aria-label="Mute preview audio" title="Mute">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+          <label for="mscAudioVolume">Vol</label>
+          <input id="mscAudioVolume" type="range" min="0" max="1" step="0.05" value="0.8" aria-label="Audio preview volume">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="mscVideoPreviewShell" class="msc-vp-shell hidden" aria-live="polite">
+  <canvas id="mscAmbientCanvas" class="msc-vp-ambient" width="64" height="36" aria-hidden="true"></canvas>
+  <div class="msc-vp-frame">
+    <canvas id="mscInnerAmbientCanvas" class="msc-vp-inner-ambient" width="64" height="36" aria-hidden="true"></canvas>
+    <div class="msc-vp-header">
+      <span id="mscVideoTitle"></span>
+      <button id="mscVideoCloseBtn" type="button" title="Remove video" aria-label="Remove video">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <video id="mscVideo" playsinline preload="metadata"></video>
+    <div class="msc-vp-controls">
+      <input id="mscVideoSeek" type="range" min="0" max="100" step="0.05" value="0" aria-label="Seek video">
+      <button id="mscVideoPlayBtn" class="msc-vp-btn" type="button" aria-label="Play" title="Play">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+      </button>
+      <div class="msc-vp-vol-wrap">
+        <button id="mscVideoMuteBtn" class="msc-vp-btn" type="button" aria-label="Mute" title="Mute">
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+        <input id="mscVideoVolume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Video preview volume">
+      </div>
+      <span id="mscVideoTime" class="msc-vp-time">0:00 / 0:00</span>
+      <div class="msc-vp-right">
+        <button id="mscVideoLoopBtn" class="msc-vp-btn" type="button" aria-label="Loop Off" aria-pressed="false" title="Loop Off">
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+        </button>
+        <button id="mscVideoAmbientBtn" class="msc-vp-btn is-on" type="button" aria-label="Toggle Ambient Mode" aria-pressed="true" title="Ambient Mode On">
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
+        </button>
+        <button id="mscVideoFsBtn" class="msc-vp-btn" type="button" aria-label="Fullscreen" title="Fullscreen">
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
 <div id="mscDrop" class="drop-zone" role="button" tabindex="0"><p class="drop-title">Drag and drop media here</p><p class="drop-subtitle">or click to choose file</p></div>
 <div class="msc-controls-row"><div class="msc-speed-col"><label for="mscSpeed">Speed</label><select id="mscSpeed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></div><div class="convert-actions msc-actions-col"><button id="mscRunBtn" type="button">Download Media</button><button id="mscDownloadBtn" type="button" class="download-btn hidden">Download Output</button></div></div>
 <div class="msc-meta-row"><p id="mscStatus" class="status" aria-live="polite"></p><span id="mscType" class="note"></span></div>
@@ -255,6 +850,6 @@
 <script src="tools-menu.js"></script>
 <script src="theme.js"></script>
 <script src="media-ffmpeg.js"></script>
-<script src="media-speed-changer.js"></script>
+<script src="media-speed-changer.js?v=2"></script>
 </body>
 </html>
