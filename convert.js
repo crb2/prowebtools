@@ -234,7 +234,11 @@ function updateOutputExtUi() {
 }
 
 function getComposedOutputName() {
-    const base = sanitizeBaseName(outputBaseNameInput ? outputBaseNameInput.value : "");
+    const file = getActiveFile();
+    const rawBase = outputBaseNameInput
+        ? outputBaseNameInput.value
+        : (file ? getDownloadBaseName(selectedDisplayName || file.name) : "");
+    const base = sanitizeBaseName(rawBase);
     return `${base}${currentOutputExt}`;
 }
 
@@ -457,12 +461,14 @@ function updateReadyOutputLabel() {
     if (outputBlob) {
         outputFileName = outputName;
     }
-    if (currentResultMeta) {
-        convertInfo.textContent = `${currentResultMeta.prefix}${currentResultMeta.detail}`;
-    } else if (outputBlob) {
-        convertInfo.textContent = "Ready to download normal/bass boosted audio.";
-    } else {
-        convertInfo.textContent = "Ready to convert.";
+    if (convertInfo) {
+        if (currentResultMeta) {
+            convertInfo.textContent = `${currentResultMeta.prefix}${currentResultMeta.detail}`;
+        } else if (outputBlob) {
+            convertInfo.textContent = "Ready to download audio.";
+        } else {
+            convertInfo.textContent = "Ready to convert.";
+        }
     }
 }
 
@@ -755,14 +761,18 @@ async function getVideoDuration(file) {
 async function showSelectedFile(file) {
     if (!file) {
         setTimeInputMode(0);
-        fileStatsInput.value = "";
-        fileStatsInput.title = "";
+        if (fileStatsInput) {
+            fileStatsInput.value = "";
+            fileStatsInput.title = "";
+        }
         autoResizeFileStats();
         if (fileDetailsMeta) {
             fileDetailsMeta.textContent = "Size: -- | Duration: --";
         }
         updateFileNameHint("", false);
-        convertInfo.textContent = "Choose a video and click convert.";
+        if (convertInfo) {
+            convertInfo.textContent = "Choose a video and click convert.";
+        }
         return;
     }
 
@@ -779,8 +789,10 @@ async function showSelectedFile(file) {
     const localName = resolveLocalDisplayName(file);
     const rawDisplayName = isLinkedSource ? cleanDisplayName(selectedDisplayName || file.name) : localName;
     const finalDisplayName = window.pwtCleanFileName ? window.pwtCleanFileName(rawDisplayName) : rawDisplayName;
-    fileStatsInput.value = finalDisplayName;
-    fileStatsInput.title = fileStatsInput.value;
+    if (fileStatsInput) {
+        fileStatsInput.value = finalDisplayName;
+        fileStatsInput.title = fileStatsInput.value;
+    }
     updateFileNameHint(finalDisplayName, isLinkedSource);
     autoResizeFileStats();
     if (fileDetailsMeta) {
@@ -800,14 +812,18 @@ async function setSelectedFile(file, keepVideoUrl = false) {
         selectedFile = null;
         selectedDurationSeconds = 0;
         setTimeInputMode(0);
-        fileStatsInput.value = "";
-        fileStatsInput.title = "";
+        if (fileStatsInput) {
+            fileStatsInput.value = "";
+            fileStatsInput.title = "";
+        }
         autoResizeFileStats();
         if (fileDetailsMeta) {
             fileDetailsMeta.textContent = "Size: -- | Duration: --";
         }
         updateFileNameHint("", false);
-        convertInfo.textContent = "Choose a video and click convert.";
+        if (convertInfo) {
+            convertInfo.textContent = "Choose a video and click convert.";
+        }
         setStatus("Only video or audio source files are supported for conversion.", true);
         return;
     }
@@ -1103,7 +1119,9 @@ async function ensureFfmpegLoaded() {
     await ensureFfmpegScripts();
 
     setStatus("Loading...");
-    convertInfo.textContent = "First run may take a little longer while encoder files are loaded.";
+    if (convertInfo) {
+        convertInfo.textContent = "First run may take a little longer while encoder files are loaded.";
+    }
 
     const { FFmpeg } = window.FFmpegWASM;
     ffmpeg = new FFmpeg();
@@ -1347,7 +1365,9 @@ convertForm.addEventListener("submit", async (event) => {
     convertBtn.disabled = true;
     downloadBtn.disabled = true;
     setStatus("Preparing conversion...");
-    convertInfo.textContent = "Processing your file locally in browser.";
+    if (convertInfo) {
+        convertInfo.textContent = "Processing your file locally in browser.";
+    }
 
     try {
         await ensureFfmpegLoaded();
@@ -1398,7 +1418,9 @@ convertForm.addEventListener("submit", async (event) => {
         } catch (fallbackError) {
             clearOutput();
             const fallbackReason = safeErrorMessage(fallbackError);
-            convertInfo.textContent = "Conversion failed. Try a smaller file or a different browser.";
+            if (convertInfo) {
+                convertInfo.textContent = "Conversion failed. Try a smaller file or a different browser.";
+            }
             setStatus(`Encoder failed: ${reason}. Fallback failed: ${fallbackReason}.`, true);
         }
     } finally {
