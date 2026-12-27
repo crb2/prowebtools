@@ -948,7 +948,6 @@
 
     if (mergeDownloadBtn) mergeDownloadBtn.classList.add("hidden");
     const totalExpectedDur = clips.reduce((acc, c) => acc + Math.max(0, (c.trimEnd || c.duration || 0) - (c.trimStart || 0)), 0);
-    const anyTrimmed = clips.some((c) => isClipTrimmed(c));
     const job = window.MediaFfmpeg.createProcessingJob({
       statusEl: mergeStatus,
       setStatus: mergeSetStatus,
