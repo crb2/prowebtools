@@ -235,6 +235,7 @@ let vpCurrentFile = null;
 let vpEmbeddedAudioTracks = [];
 let vpEmbeddedSubTracks = [];
 let vpSelectedEmbeddedAudio = 0;
+let vpDefaultEmbeddedAudio = 0;
 let vpAltAudioEl = null;
 let vpAltAudioActive = false;
 let vpAltAudioToken = 0;
@@ -759,8 +760,8 @@ async function vpExtractAndSwitchAudioTrack(trackIdx) {
     const file = vpCurrentFile;
     const track = vpEmbeddedAudioTracks[trackIdx];
     if (!file || !track) return;
-    if (trackIdx === 0) {
-        vpSelectedEmbeddedAudio = 0;
+    if (trackIdx === vpDefaultEmbeddedAudio) {
+        vpSelectedEmbeddedAudio = trackIdx;
         vpStopAltAudio({ clearSrc: false });
         applyVolumeAndMute();
         setStatus(`Audio track: ${track.label}`, "success");
@@ -870,6 +871,9 @@ async function probeAndLoadEmbeddedTracks(file, token, { autoExtractSub = true }
 
         vpEmbeddedAudioTracks = parsed.audio || [];
         vpEmbeddedSubTracks = parsed.subs || [];
+        const defIdx = vpEmbeddedAudioTracks.findIndex((t) => t.isDefault);
+        vpDefaultEmbeddedAudio = defIdx >= 0 ? defIdx : 0;
+        vpSelectedEmbeddedAudio = vpDefaultEmbeddedAudio;
 
         // Supplement any unnamed tracks with direct MP4 moov/trak metadata (mdhd, elng, hdlr, udta/name)
         try {
@@ -2526,6 +2530,7 @@ async function loadVideo(file, options = {}) {
     vpEmbeddedAudioTracks = [];
     vpEmbeddedSubTracks = [];
     vpSelectedEmbeddedAudio = 0;
+    vpDefaultEmbeddedAudio = 0;
     vpClearAltAudioCache();
 
     if (!isRestore) {
@@ -2974,6 +2979,7 @@ async function clearVpPlaylist() {
     vpEmbeddedAudioTracks = [];
     vpEmbeddedSubTracks = [];
     vpSelectedEmbeddedAudio = 0;
+    vpDefaultEmbeddedAudio = 0;
     vpClearAltAudioCache();
     captionCounter = 0;
     activeCaptionTrack = -1;
