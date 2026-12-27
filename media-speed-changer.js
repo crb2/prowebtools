@@ -203,8 +203,10 @@ function saveActivePlaybackTime(force = false) {
   mscLastTimeSave = now;
   const isAudio = mscSelectedFile.type.startsWith("audio/");
   if (isAudio && audioEl && audioEl.src && Number.isFinite(audioEl.currentTime)) {
+    if (mscPendingAudioTime > 0 && audioEl.currentTime <= 0) return;
     writeMscSettings({ audioTime: Math.max(0, audioEl.currentTime) });
   } else if (!isAudio && videoEl && videoEl.src && Number.isFinite(videoEl.currentTime)) {
+    if (mscPendingVideoTime > 0 && videoEl.currentTime <= 0) return;
     writeMscSettings({ videoTime: Math.max(0, videoEl.currentTime) });
   }
 }
