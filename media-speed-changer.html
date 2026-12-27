@@ -274,17 +274,21 @@
   [data-theme="light"] main.app .msc-meta-row {
     border-top-color: #DCDCDC;
   }
-  main.app .msc-meta-row:not(.is-processing):not(:has(:not(:empty))) {
+  main.app .msc-meta-row:not(.is-processing):not(:has(#mscStatus:not(:empty), #mscType:not(:empty))) {
     display: none !important;
   }
   main.app #mscStatus:empty,
   main.app #mscType:empty,
-  main.app #mscCancelBtn.hidden {
+  html main.app #mscCancelBtn.hidden,
+  html[data-theme="dark"] main.app #mscCancelBtn.hidden,
+  html[data-theme="light"] main.app #mscCancelBtn.hidden,
+  body[data-theme="dark"] main.app #mscCancelBtn.hidden,
+  body[data-theme="light"] main.app #mscCancelBtn.hidden {
     display: none !important;
   }
-  html main.app #mscCancelBtn,
-  html[data-theme="dark"] main.app #mscCancelBtn,
-  body[data-theme="dark"] main.app #mscCancelBtn {
+  html main.app #mscCancelBtn:not(.hidden),
+  html[data-theme="dark"] main.app #mscCancelBtn:not(.hidden),
+  body[data-theme="dark"] main.app #mscCancelBtn:not(.hidden) {
     width: 30px !important;
     height: 30px !important;
     min-width: 30px !important;
