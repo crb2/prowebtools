@@ -99,16 +99,16 @@ function volSvg(vol, muted) {
 let mscCurrentSpeed = 1;
 
 function formatSpeed(val) {
-  const n = Math.max(0.25, Math.min(4, Number(val) || 1));
+  const n = Math.max(0.1, Math.min(16, Number(val) || 1));
   return Number(n.toFixed(2)).toString();
 }
 
 function getSpeed() {
-  return Math.max(0.25, Math.min(4, Number(mscCurrentSpeed) || 1));
+  return Math.max(0.1, Math.min(16, Number(mscCurrentSpeed) || 1));
 }
 
 function setSpeed(nextVal, { fromPreset = false } = {}) {
-  const speed = Math.max(0.25, Math.min(4, Math.round((Number(nextVal) || 1) * 100) / 100));
+  const speed = Math.max(0.1, Math.min(16, Math.round((Number(nextVal) || 1) * 100) / 100));
   mscCurrentSpeed = speed;
   const label = `${formatSpeed(speed)}x`;
   if (mscSpeedText) mscSpeedText.textContent = label;
@@ -129,7 +129,7 @@ function setSpeed(nextVal, { fromPreset = false } = {}) {
 
 function applyPlaybackRate(el, rate) {
   if (!el) return;
-  el.playbackRate = rate;
+  try { el.playbackRate = Math.max(0.0625, Math.min(16, rate)); } catch (_) {}
   try { el.preservesPitch = true; } catch (_) {}
   try { el.webkitPreservesPitch = true; } catch (_) {}
   try { el.mozPreservesPitch = true; } catch (_) {}
