@@ -1895,37 +1895,52 @@
   }
   body:has(.player-shell.vp-fs-mobile) .floating-scroll-btn { display: none !important; }
 
-  /* Web / desktop: combine video and controls into one container with a divider */
-  @media (min-width: 521px) {
-    main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) #localVideo,
-    main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .local-video {
-      border-radius: 12px 12px 0 0 !important;
-      clip-path: inset(0 round 12px 12px 0 0) !important;
-      -webkit-mask-image: none !important;
-      mask-image: none !important;
-      border: 1px solid #262626 !important;
-      border-bottom: 0 !important;
-    }
-    html[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) #localVideo,
-    body[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) #localVideo,
-    [data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) #localVideo,
-    html[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .local-video,
-    body[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .local-video,
-    [data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .local-video {
-      border-color: #D4D4D4 !important;
-    }
-    main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .player-controls {
-      margin-top: 0 !important;
-      border-radius: 0 0 12px 12px !important;
-      border: 1px solid #262626 !important;
-      border-top: 1px solid #2A2A2A !important;
-    }
-    html[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .player-controls,
-    body[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .player-controls,
-    [data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .player-controls {
-      border-color: #D4D4D4 !important;
-      border-top-color: #D4D4D4 !important;
-    }
+  /* Unified video + controls frame: eliminates border/clip-path corner artifacts on hardware <video> */
+  main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-player-frame {
+    position: relative;
+    z-index: 1;
+    border-radius: 12px;
+    border: 1px solid #262626;
+    overflow: hidden;
+    background: #141414;
+    background-clip: padding-box;
+  }
+  html[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-player-frame,
+  body[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-player-frame,
+  [data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-player-frame {
+    border-color: #D4D4D4;
+    background: #F5F5F5;
+  }
+  main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) #localVideo,
+  main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .local-video {
+    border: 0 !important;
+    border-radius: 0 !important;
+    clip-path: none !important;
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    transform: none !important;
+  }
+  main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .player-controls {
+    margin-top: 0 !important;
+    border: 0 !important;
+    border-top: 1px solid #262626 !important;
+    border-radius: 0 !important;
+  }
+  html[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .player-controls,
+  body[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .player-controls,
+  [data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .player-controls {
+    border-top-color: #D4D4D4 !important;
+  }
+  main.app .player-shell:fullscreen .vp-player-frame,
+  main.app .player-shell:-webkit-full-screen .vp-player-frame,
+  main.app .player-shell.vp-fs-mobile .vp-player-frame {
+    position: static !important;
+    width: 100% !important;
+    height: 100% !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    overflow: visible !important;
+    background: transparent !important;
   }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&display=swap">
@@ -1961,6 +1976,7 @@
                     <div id="vpVideoTitle" class="vp-video-title"></div>
                     <button id="vpCloseBtn" type="button" class="vp-close-btn" aria-label="Close video" title="Close video"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
                 </div>
+                <div class="vp-player-frame">
                 <video id="localVideo" class="local-video" playsinline preload="metadata"></video>
 
                 <div class="player-controls">
@@ -2019,6 +2035,7 @@
                     </div>
 
                     
+                </div>
                 </div>
             </div>
 
