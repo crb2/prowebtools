@@ -8192,10 +8192,11 @@ body[data-theme="light"] main.app button.pwt-cancel-btn:not(.hidden):hover,
     }
 }
 
-/* Convert Video to Audio: single-line format select + 1-click Download button */
+/* Convert Video to Audio: compact single-line format select + 1-click Download button */
 .convert-inline-row {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
+    justify-content: flex-start;
     gap: 10px;
     width: 100%;
     max-width: 100%;
@@ -8204,13 +8205,23 @@ body[data-theme="light"] main.app button.pwt-cancel-btn:not(.hidden):hover,
 }
 
 .convert-inline-row .convert-format-col {
-    flex: 1 1 0%;
-    width: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 1 auto;
     min-width: 0;
 }
 
+.convert-inline-row .convert-format-col > label {
+    margin: 0 !important;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    font-size: 0.92rem;
+    line-height: 1;
+}
+
 .convert-inline-row .select-wrap {
-    width: 100%;
+    width: 280px;
     max-width: 100%;
     min-width: 0;
 }
@@ -8220,9 +8231,10 @@ body[data-theme="light"] main.app button.pwt-cancel-btn:not(.hidden):hover,
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    height: 46px;
-    line-height: 44px;
-    padding: 0 34px 0 14px !important;
+    height: 40px;
+    line-height: 38px;
+    font-size: 0.92rem;
+    padding: 0 32px 0 12px !important;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -8240,9 +8252,10 @@ body[data-theme="light"] main.app button.pwt-cancel-btn:not(.hidden):hover,
 .convert-inline-row #downloadBtn {
     flex: 0 0 auto;
     width: auto !important;
-    height: 46px;
+    height: 40px;
     margin: 0;
     padding: 0 18px;
+    font-size: 0.92rem;
     white-space: nowrap;
     display: inline-flex;
     align-items: center;
@@ -8251,15 +8264,35 @@ body[data-theme="light"] main.app button.pwt-cancel-btn:not(.hidden):hover,
 
 @media (max-width: 520px) {
     .convert-inline-row {
+        align-items: flex-end;
         gap: 8px;
     }
 
+    .convert-inline-row .convert-format-col {
+        display: block;
+        flex: 1 1 0%;
+        width: 0;
+    }
+
+    .convert-inline-row .convert-format-col > label {
+        display: block;
+        margin: 0 0 6px !important;
+        font-size: 0.86rem;
+    }
+
+    .convert-inline-row .select-wrap {
+        width: 100%;
+    }
+
     .convert-inline-row #audioFormatTrigger {
-        font-size: 0.92rem;
-        padding: 0 32px 0 12px !important;
+        height: 42px;
+        line-height: 40px;
+        font-size: 0.9rem;
+        padding: 0 30px 0 12px !important;
     }
 
     .convert-inline-row #downloadBtn {
+        height: 42px;
         padding: 0 12px;
         font-size: 0.88rem;
     }
