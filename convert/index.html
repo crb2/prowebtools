@@ -103,21 +103,19 @@
                         <label for="audioFormat">Audio Format</label>
                         <div class="select-wrap custom-format-select">
                             <select id="audioFormat" class="custom-format-native" aria-hidden="true" tabindex="-1">
-                                <option value="mp3" selected>MP3 (most used audio format)</option>
-                                <option value="wav">WAV (Uncompress audio)</option>
-                                <option value="aac">AAC (High quality audio, small file)</option>
-                                <option value="flac">FLAC (Lossless compression)</option>
-                                <option value="ogg">OGG (Open source format)</option>
+                                <option value="mp3" selected>MP3 (.mp3) — Plays everywhere</option>
+                                <option value="wav">WAV (.wav) — Editing, uncompressed</option>
+                                <option value="aac">AAC (.m4a) — Small & fast</option>
+                                <option value="flac">FLAC (.flac) — Full quality, smaller</option>
+                                <option value="ogg">OGG (.ogg) — Compact web audio</option>
                             </select>
-                            <button id="audioFormatTrigger" type="button" class="custom-format-trigger" aria-haspopup="listbox" aria-expanded="false">
-                                MP3 (most used audio format)
-                            </button>
+                            <button id="audioFormatTrigger" type="button" class="custom-format-trigger" aria-haspopup="listbox" aria-expanded="false">MP3 (.mp3) — Plays everywhere</button>
                             <div id="audioFormatMenu" class="custom-format-menu hidden" role="listbox">
-                                <button type="button" class="custom-format-option is-active" data-value="mp3" role="option" aria-selected="true">MP3 (most used audio format)</button>
-                                <button type="button" class="custom-format-option" data-value="wav" role="option" aria-selected="false">WAV (Uncompress audio)</button>
-                                <button type="button" class="custom-format-option" data-value="aac" role="option" aria-selected="false">AAC (High quality audio, small file)</button>
-                                <button type="button" class="custom-format-option" data-value="flac" role="option" aria-selected="false">FLAC (Lossless compression)</button>
-                                <button type="button" class="custom-format-option" data-value="ogg" role="option" aria-selected="false">OGG (Open source format)</button>
+                                <button type="button" class="custom-format-option is-active" data-value="mp3" role="option" aria-selected="true">MP3 (.mp3) — Plays everywhere</button>
+                                <button type="button" class="custom-format-option" data-value="wav" role="option" aria-selected="false">WAV (.wav) — Editing, uncompressed</button>
+                                <button type="button" class="custom-format-option" data-value="aac" role="option" aria-selected="false">AAC (.m4a) — Small & fast</button>
+                                <button type="button" class="custom-format-option" data-value="flac" role="option" aria-selected="false">FLAC (.flac) — Full quality, smaller</button>
+                                <button type="button" class="custom-format-option" data-value="ogg" role="option" aria-selected="false">OGG (.ogg) — Compact web audio</button>
                             </div>
                             <div id="audioFormatBackdrop" class="tool-modal-backdrop hidden" aria-hidden="true"></div>
                         </div>
