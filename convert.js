@@ -812,7 +812,7 @@ async function showSelectedFile(file) {
     updateReadyOutputLabel();
 }
 
-async function setSelectedFile(file, keepVideoUrl = false) {
+async function setSelectedFile(file, keepVideoUrl = false, options = {}) {
     if (file && file.type && !file.type.startsWith("video/") && !file.type.startsWith("audio/")) {
         selectedFile = null;
         selectedDurationSeconds = 0;
@@ -842,6 +842,9 @@ async function setSelectedFile(file, keepVideoUrl = false) {
     }
     clearOutput();
     setStatus("");
+    if (typeof window.__cvSetPlayerFile === "function") {
+        window.__cvSetPlayerFile(file, options);
+    }
     await showSelectedFile(file);
 }
 
@@ -1469,6 +1472,11 @@ audioFormatSelect.addEventListener("change", () => {
     syncCustomFormatUi();
     currentOutputExt = `.${getOutputExtByFormat(audioFormatSelect.value)}`;
     updateOutputExtUi();
+    try {
+        const cur = JSON.parse(localStorage.getItem("pwt_convert_settings") || "{}");
+        cur.format = audioFormatSelect.value;
+        localStorage.setItem("pwt_convert_settings", JSON.stringify(cur));
+    } catch (_) {}
     if (outputBlob) {
         clearOutput();
         setStatus("Format changed. Convert again to generate new output.");
@@ -1744,3 +1752,457 @@ window.addEventListener("beforeunload", () => {
         URL.revokeObjectURL(previewObjectUrl);
     }
 });
+
+// --- Custom Video Overlay Player + IndexedDB/localStorage persistence ---
+(function initConvertVideoPlayer() {
+    const vpWrap = document.getElementById("cvPreviewWrap");
+    const vpVideo = document.getElementById("cvPreview");
+    const vpDropSlot = document.getElementById("cvDropSlot");
+    const ambientCanvas = document.getElementById("cvAmbientCanvas");
+    const innerAmbientCanvas = document.getElementById("cvInnerAmbientCanvas");
+    const vpTitle = document.getElementById("cvVideoTitle");
+    const vpCloseBtn = document.getElementById("cvVideoCloseBtn");
+    const vpPlayBtn = document.getElementById("cvVideoPlayBtn");
+    const vpMuteBtn = document.getElementById("cvVideoMuteBtn");
+    const vpVolume = document.getElementById("cvVideoVolume");
+    const vpSeek = document.getElementById("cvVideoSeek");
+    const vpTime = document.getElementById("cvVideoTime");
+    const vpLoopBtn = document.getElementById("cvVideoLoopBtn");
+    const vpAmbientBtn = document.getElementById("cvVideoAmbientBtn");
+    const vpFsBtn = document.getElementById("cvVideoFsBtn");
+    if (!vpWrap || !vpVideo) return;
+
+    const VP_PLAY_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play"><polygon points="6 3 20 12 6 21 6 3"/></svg>`;
+    const VP_PAUSE_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-pause"><rect width="4" height="16" x="6" y="4"/><rect width="4" height="16" x="14" y="4"/></svg>`;
+    const VOL_2_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`;
+    const VOL_1_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-1"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>`;
+    const VOL_X_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-x"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg>`;
+    const FS_ENTER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>`;
+    const FS_EXIT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>`;
+
+    const SETTINGS_KEY = "pwt_convert_settings";
+    const DB_NAME = "pwt_convert_db";
+    const STORE = "media";
+
+    let vpUrl = "";
+    let vpMuted = false;
+    let vpLastVol = 1;
+    let vpAmbientOn = true;
+    let vpAmbientTimer = null;
+    let vpHideTimer = null;
+    let vpIsRestoring = false;
+    let vpPendingTime = 0;
+    let lastSaveTs = 0;
+
+    function fmtSec(sec) {
+        const s = Math.max(0, Math.floor(Number.isFinite(sec) ? sec : 0));
+        return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    }
+
+    function setProgress(el) {
+        if (!el) return;
+        const min = Number.isFinite(Number(el.min)) ? Number(el.min) : 0;
+        const max = Number.isFinite(Number(el.max)) ? Number(el.max) : 100;
+        const val = Number.isFinite(Number(el.value)) ? Number(el.value) : min;
+        const pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+        el.style.setProperty("--progress", `${pct}%`);
+    }
+
+    function volSvg(v, m) {
+        if (m || !(v > 0)) return VOL_X_SVG;
+        return v < 0.5 ? VOL_1_SVG : VOL_2_SVG;
+    }
+
+    function readSettings() {
+        try {
+            const p = JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}");
+            return p && typeof p === "object" ? p : {};
+        } catch (_) { return {}; }
+    }
+
+    function writeSettings(patch) {
+        try {
+            const cur = readSettings();
+            Object.assign(cur, patch);
+            localStorage.setItem(SETTINGS_KEY, JSON.stringify(cur));
+        } catch (_) {}
+    }
+
+    function openDb() {
+        return new Promise((resolve, reject) => {
+            if (typeof indexedDB === "undefined") { reject(new Error("no idb")); return; }
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = () => {
+                if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE);
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error || new Error("idb error"));
+        });
+    }
+
+    async function saveMedia(file) {
+        try {
+            const db = await openDb();
+            await new Promise((res, rej) => {
+                const tx = db.transaction(STORE, "readwrite");
+                tx.objectStore(STORE).put(file, "current");
+                tx.oncomplete = res;
+                tx.onerror = () => rej(tx.error);
+            });
+            db.close();
+        } catch (_) {}
+    }
+
+    async function loadMedia() {
+        try {
+            const db = await openDb();
+            const rec = await new Promise((res, rej) => {
+                const tx = db.transaction(STORE, "readonly");
+                const r = tx.objectStore(STORE).get("current");
+                r.onsuccess = () => res(r.result || null);
+                r.onerror = () => rej(r.error);
+            });
+            db.close();
+            return rec && rec.size >= 0 && typeof rec.name === "string" ? rec : null;
+        } catch (_) { return null; }
+    }
+
+    async function deleteMedia() {
+        try {
+            const db = await openDb();
+            await new Promise((res, rej) => {
+                const tx = db.transaction(STORE, "readwrite");
+                tx.objectStore(STORE).delete("current");
+                tx.oncomplete = res;
+                tx.onerror = () => rej(tx.error);
+            });
+            db.close();
+        } catch (_) {}
+    }
+
+    function saveTime(force = false) {
+        if (vpIsRestoring || !selectedFile || !vpVideo.src) return;
+        const now = performance.now();
+        if (!force && now - lastSaveTs < 900) return;
+        lastSaveTs = now;
+        const cur = Number(vpVideo.currentTime) || 0;
+        if (vpPendingTime > 0 && cur <= 0) return;
+        writeSettings({ videoTime: Math.max(0, cur) });
+    }
+
+    function clearHideTimer() {
+        if (vpHideTimer) { clearTimeout(vpHideTimer); vpHideTimer = null; }
+    }
+
+    function showControls() {
+        vpWrap.classList.remove("vp-controls-hidden");
+        clearHideTimer();
+        if (vpVideo.paused || vpVideo.ended) return;
+        vpHideTimer = setTimeout(() => {
+            if (!vpVideo.paused && !vpVideo.ended) vpWrap.classList.add("vp-controls-hidden");
+        }, 2500);
+    }
+
+    function stopAmbient() {
+        if (vpAmbientTimer) { clearInterval(vpAmbientTimer); vpAmbientTimer = null; }
+    }
+
+    function drawAmbient(force = false) {
+        if (!vpAmbientOn || !vpVideo.videoWidth || !vpVideo.videoHeight) return;
+        if (!force && (vpVideo.paused || vpVideo.ended)) return;
+        try {
+            if (ambientCanvas) {
+                const ctx = ambientCanvas.getContext("2d");
+                if (ctx) { ctx.drawImage(vpVideo, 0, 0, ambientCanvas.width, ambientCanvas.height); ambientCanvas.classList.add("is-active"); }
+            }
+            if (innerAmbientCanvas) {
+                const ictx = innerAmbientCanvas.getContext("2d");
+                if (ictx) { ictx.drawImage(vpVideo, 0, 0, innerAmbientCanvas.width, innerAmbientCanvas.height); innerAmbientCanvas.classList.add("is-active"); }
+            }
+        } catch (_) {}
+    }
+
+    function syncAmbient() {
+        stopAmbient();
+        const active = Boolean(vpAmbientOn && vpVideo.src && !vpWrap.classList.contains("hidden"));
+        vpWrap.classList.toggle("has-ambient-on", active);
+        if (!active) {
+            if (ambientCanvas) ambientCanvas.classList.remove("is-active");
+            if (innerAmbientCanvas) innerAmbientCanvas.classList.remove("is-active");
+            return;
+        }
+        drawAmbient(true);
+        vpAmbientTimer = setInterval(() => drawAmbient(false), 120);
+    }
+
+    function setDropHidden(hidden) {
+        if (vpDropSlot) vpDropSlot.classList.toggle("hidden", hidden);
+        if (dropZone) dropZone.classList.toggle("hidden", hidden);
+    }
+
+    function clearPlayer() {
+        clearHideTimer();
+        stopAmbient();
+        vpPendingTime = 0;
+        vpVideo.pause();
+        vpVideo.removeAttribute("src");
+        vpVideo.load();
+        if (vpUrl) { URL.revokeObjectURL(vpUrl); vpUrl = ""; }
+        vpWrap.classList.add("hidden");
+        vpWrap.classList.remove("has-ambient-on", "vp-controls-hidden");
+        if (ambientCanvas) ambientCanvas.classList.remove("is-active");
+        if (innerAmbientCanvas) innerAmbientCanvas.classList.remove("is-active");
+        setDropHidden(false);
+        selectedFile = null;
+        selectedDurationSeconds = 0;
+        if (videoFileInput) videoFileInput.value = "";
+        clearOutput();
+        setStatus("");
+        writeSettings({ videoTime: 0 });
+        void deleteMedia();
+    }
+
+    window.__cvSetPlayerFile = function setPlayerFile(file, opts = {}) {
+        clearHideTimer();
+        stopAmbient();
+        if (!file) {
+            clearPlayer();
+            return;
+        }
+        const isVideo = Boolean((file.type && file.type.startsWith("video/")) || /\.(mp4|webm|mov|mkv|avi|m4v|ogv)$/i.test(file.name || ""));
+        if (!isVideo) {
+            if (vpUrl) { URL.revokeObjectURL(vpUrl); vpUrl = ""; }
+            vpVideo.pause();
+            vpVideo.removeAttribute("src");
+            vpVideo.load();
+            vpWrap.classList.add("hidden");
+            setDropHidden(false);
+            return;
+        }
+        if (vpUrl) URL.revokeObjectURL(vpUrl);
+        vpUrl = URL.createObjectURL(file);
+        if (!opts.isRestore) {
+            vpPendingTime = 0;
+            writeSettings({ videoTime: 0 });
+            void saveMedia(file);
+        }
+        const cleanName = window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, "");
+        if (vpTitle) vpTitle.textContent = cleanName || "Video";
+        if (vpSeek) { vpSeek.value = "0"; setProgress(vpSeek); }
+        if (vpTime) vpTime.textContent = "0:00 / 0:00";
+        if (vpPlayBtn) vpPlayBtn.innerHTML = VP_PLAY_SVG;
+
+        vpVideo.src = vpUrl;
+        vpVideo.muted = vpMuted;
+        vpVideo.volume = vpMuted ? 0 : vpLastVol;
+        if (vpVolume) { vpVolume.value = String(vpVideo.volume); setProgress(vpVolume); }
+        vpWrap.classList.remove("hidden");
+        setDropHidden(true);
+        syncAmbient();
+        showControls();
+    };
+
+    function togglePlay() {
+        if (!vpVideo.src) return;
+        if (vpVideo.paused || vpVideo.ended) vpVideo.play().catch(() => {});
+        else vpVideo.pause();
+    }
+
+    if (vpPlayBtn) vpPlayBtn.addEventListener("click", togglePlay);
+    vpVideo.addEventListener("click", () => {
+        if (window.innerWidth > 520 && vpWrap.classList.contains("vp-controls-hidden")) {
+            showControls();
+            return;
+        }
+        togglePlay();
+    });
+    vpVideo.addEventListener("loadedmetadata", () => {
+        const vw = Number(vpVideo.videoWidth) || 16;
+        const vh = Number(vpVideo.videoHeight) || 9;
+        vpWrap.style.setProperty("--cv-video-aspect", `${vw} / ${vh}`);
+        const dur = Number.isFinite(vpVideo.duration) && vpVideo.duration > 0 ? vpVideo.duration : 0;
+        if (vpPendingTime > 0 && dur > 0) {
+            const target = Math.min(dur - 0.1, vpPendingTime);
+            vpPendingTime = 0;
+            if (target > 0) vpVideo.currentTime = target;
+        }
+        if (vpTime) vpTime.textContent = `${fmtSec(vpVideo.currentTime)} / ${fmtSec(dur)}`;
+        if (vpSeek) {
+            vpSeek.value = dur > 0 ? String((vpVideo.currentTime / dur) * 100) : "0";
+            setProgress(vpSeek);
+        }
+        drawAmbient(true);
+    });
+    vpVideo.addEventListener("play", () => {
+        if (vpPlayBtn) vpPlayBtn.innerHTML = VP_PAUSE_SVG;
+        syncAmbient();
+        showControls();
+    });
+    vpVideo.addEventListener("pause", () => {
+        if (vpPlayBtn) vpPlayBtn.innerHTML = VP_PLAY_SVG;
+        stopAmbient();
+        showControls();
+        saveTime(true);
+    });
+    vpVideo.addEventListener("ended", () => {
+        if (vpPlayBtn) vpPlayBtn.innerHTML = VP_PLAY_SVG;
+        stopAmbient();
+        showControls();
+    });
+    vpVideo.addEventListener("seeked", () => {
+        drawAmbient(true);
+        saveTime(true);
+    });
+    vpVideo.addEventListener("timeupdate", () => {
+        const dur = Number.isFinite(vpVideo.duration) && vpVideo.duration > 0 ? vpVideo.duration : 0;
+        if (vpSeek && !vpSeek.matches(":active") && dur > 0) {
+            vpSeek.value = String((vpVideo.currentTime / dur) * 100);
+            setProgress(vpSeek);
+        }
+        if (vpTime) vpTime.textContent = `${fmtSec(vpVideo.currentTime)} / ${fmtSec(dur)}`;
+        drawAmbient(false);
+        saveTime(false);
+    });
+    ["mousemove", "pointermove", "pointerdown", "touchstart"].forEach((ev) => {
+        vpWrap.addEventListener(ev, showControls, { passive: true });
+    });
+    vpWrap.addEventListener("mouseleave", () => {
+        if (!vpVideo.paused && !vpVideo.ended && window.innerWidth > 520) {
+            clearHideTimer();
+            vpWrap.classList.add("vp-controls-hidden");
+        }
+    });
+    if (vpCloseBtn) vpCloseBtn.addEventListener("click", clearPlayer);
+    if (vpSeek) {
+        vpSeek.addEventListener("input", () => {
+            setProgress(vpSeek);
+            const dur = Number.isFinite(vpVideo.duration) && vpVideo.duration > 0 ? vpVideo.duration : 0;
+            if (dur > 0) {
+                vpVideo.currentTime = (Number(vpSeek.value) / 100) * dur;
+                if (vpTime) vpTime.textContent = `${fmtSec(vpVideo.currentTime)} / ${fmtSec(dur)}`;
+            }
+            showControls();
+        });
+    }
+    if (vpMuteBtn) {
+        vpMuteBtn.addEventListener("click", () => {
+            vpMuted = !vpMuted;
+            const v = vpMuted ? 0 : (vpLastVol > 0 ? vpLastVol : 1);
+            vpVideo.muted = vpMuted;
+            vpVideo.volume = v;
+            if (vpVolume) { vpVolume.value = String(v); setProgress(vpVolume); }
+            vpMuteBtn.innerHTML = volSvg(v, vpMuted);
+            writeSettings({ videoVolume: vpLastVol, videoMuted: vpMuted });
+            showControls();
+        });
+    }
+    if (vpVolume) {
+        setProgress(vpVolume);
+        vpVolume.addEventListener("input", () => {
+            const v = Math.max(0, Math.min(1, Number(vpVolume.value) || 0));
+            vpMuted = v === 0;
+            if (v > 0) vpLastVol = v;
+            vpVideo.muted = vpMuted;
+            vpVideo.volume = v;
+            if (vpMuteBtn) vpMuteBtn.innerHTML = volSvg(v, vpMuted);
+            setProgress(vpVolume);
+            writeSettings({ videoVolume: vpLastVol, videoMuted: vpMuted });
+            showControls();
+        });
+    }
+    if (vpLoopBtn) {
+        vpLoopBtn.addEventListener("click", () => {
+            vpVideo.loop = !vpVideo.loop;
+            vpLoopBtn.classList.toggle("is-on", vpVideo.loop);
+            vpLoopBtn.setAttribute("aria-pressed", vpVideo.loop ? "true" : "false");
+            vpLoopBtn.title = vpVideo.loop ? "Loop On" : "Loop Off";
+            writeSettings({ videoLoop: vpVideo.loop });
+            showControls();
+        });
+    }
+    if (vpAmbientBtn) {
+        vpAmbientBtn.addEventListener("click", () => {
+            vpAmbientOn = !vpAmbientOn;
+            vpAmbientBtn.classList.toggle("is-on", vpAmbientOn);
+            vpAmbientBtn.setAttribute("aria-pressed", vpAmbientOn ? "true" : "false");
+            vpAmbientBtn.title = vpAmbientOn ? "Ambient Mode On" : "Ambient Mode Off";
+            syncAmbient();
+            writeSettings({ videoAmbient: vpAmbientOn });
+            showControls();
+        });
+    }
+    if (vpFsBtn) {
+        vpFsBtn.addEventListener("click", () => {
+            const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+            if (fsEl) {
+                if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+                else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+            } else {
+                if (vpWrap.requestFullscreen) vpWrap.requestFullscreen().catch(() => {});
+                else if (vpWrap.webkitRequestFullscreen) vpWrap.webkitRequestFullscreen();
+                else if (vpVideo.webkitEnterFullscreen) vpVideo.webkitEnterFullscreen();
+            }
+            showControls();
+        });
+    }
+    ["fullscreenchange", "webkitfullscreenchange"].forEach((ev) => {
+        document.addEventListener(ev, () => {
+            const isFs = Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+            if (vpFsBtn) vpFsBtn.innerHTML = isFs ? FS_EXIT_SVG : FS_ENTER_SVG;
+        });
+    });
+
+    window.addEventListener("pagehide", () => saveTime(true));
+    window.addEventListener("beforeunload", () => {
+        saveTime(true);
+        if (vpUrl) URL.revokeObjectURL(vpUrl);
+    });
+
+    async function restoreState() {
+        vpIsRestoring = true;
+        try {
+            const s = readSettings();
+            if (typeof s.format === "string" && formatConfig[s.format] && audioFormatSelect) {
+                audioFormatSelect.value = s.format;
+                syncCustomFormatUi();
+                currentOutputExt = `.${getOutputExtByFormat(s.format)}`;
+                updateOutputExtUi();
+            }
+            if (typeof s.videoVolume === "number" && Number.isFinite(s.videoVolume)) {
+                vpLastVol = Math.max(0, Math.min(1, s.videoVolume));
+            }
+            if (typeof s.videoMuted === "boolean") vpMuted = s.videoMuted;
+            if (typeof s.videoLoop === "boolean") {
+                vpVideo.loop = s.videoLoop;
+                if (vpLoopBtn) {
+                    vpLoopBtn.classList.toggle("is-on", vpVideo.loop);
+                    vpLoopBtn.setAttribute("aria-pressed", vpVideo.loop ? "true" : "false");
+                    vpLoopBtn.title = vpVideo.loop ? "Loop On" : "Loop Off";
+                }
+            }
+            if (typeof s.videoAmbient === "boolean") {
+                vpAmbientOn = s.videoAmbient;
+                if (vpAmbientBtn) {
+                    vpAmbientBtn.classList.toggle("is-on", vpAmbientOn);
+                    vpAmbientBtn.setAttribute("aria-pressed", vpAmbientOn ? "true" : "false");
+                    vpAmbientBtn.title = vpAmbientOn ? "Ambient Mode On" : "Ambient Mode Off";
+                }
+            }
+            const vVol = vpMuted ? 0 : vpLastVol;
+            if (vpVolume) { vpVolume.value = String(vVol); setProgress(vpVolume); }
+            if (vpMuteBtn) vpMuteBtn.innerHTML = volSvg(vVol, vpMuted);
+            vpPendingTime = typeof s.videoTime === "number" && s.videoTime > 0 ? s.videoTime : 0;
+
+            const savedFile = await loadMedia();
+            if (savedFile) await setSelectedFile(savedFile, false, { isRestore: true });
+        } finally {
+            vpIsRestoring = false;
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => { void restoreState(); });
+    } else {
+        void restoreState();
+    }
+})();

@@ -8265,4 +8265,341 @@ body[data-theme="light"] main.app button.pwt-cancel-btn:not(.hidden):hover,
     }
 }
 
+.convert-grid > .cv-drop-slot.hidden {
+    display: none;
+}
+
+/* Convert Video to Audio: Video Overlay Player (matches Remove Audio / Speed Changer / Volume Booster) */
+main.app .cv-vp-shell {
+    position: relative;
+    margin-bottom: 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    overflow: visible !important;
+    z-index: 1;
+}
+main.app .cv-vp-shell.hidden {
+    display: none !important;
+}
+main.app .cv-vp-ambient {
+    position: absolute;
+    inset: -26px -22px;
+    width: calc(100% + 44px);
+    height: calc(100% + 52px);
+    max-width: none !important;
+    max-height: none !important;
+    border-radius: 28px;
+    filter: blur(48px) saturate(1.55) brightness(0.76);
+    opacity: 0;
+    transition: opacity 0.45s ease;
+    pointer-events: none;
+    z-index: -1;
+}
+main.app .cv-vp-ambient.is-active { opacity: 0.68; }
+html[data-theme="light"] main.app .cv-vp-ambient.is-active,
+body[data-theme="light"] main.app .cv-vp-ambient.is-active {
+    opacity: 0.36;
+    filter: blur(50px) saturate(1.35) brightness(0.95);
+}
+main.app .cv-vp-frame {
+    position: relative;
+    z-index: 1;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #000000;
+}
+main.app .cv-vp-inner-ambient {
+    position: absolute;
+    inset: -24px;
+    width: calc(100% + 48px);
+    height: calc(100% + 48px);
+    max-width: none !important;
+    max-height: none !important;
+    filter: blur(40px) saturate(1.45) brightness(0.68);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+    z-index: 0;
+}
+main.app .cv-vp-inner-ambient.is-active { opacity: 1; }
+main.app #cvPreview {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    max-height: 70vh;
+    aspect-ratio: var(--cv-video-aspect, 16 / 9);
+    object-fit: contain;
+    background: #000000;
+    border: 0;
+    cursor: pointer;
+}
+main.app .cv-vp-shell.has-ambient-on #cvPreview { background: transparent; }
+
+main.app .cv-vp-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    position: relative;
+    z-index: 4;
+}
+main.app #cvVideoTitle {
+    min-width: 0;
+    flex: 1 1 auto;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+html main.app #cvVideoCloseBtn {
+    width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important;
+    padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1 / 1 !important;
+    display: inline-flex !important; align-items: center !important; justify-content: center !important;
+    background: transparent !important; background-image: none !important;
+    border: 0 !important; color: #FFFFFF !important; box-shadow: none !important;
+}
+html main.app #cvVideoCloseBtn:hover { background: rgba(255, 255, 255, 0.18) !important; }
+
+main.app .cv-vp-controls {
+    position: relative;
+    z-index: 4;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    padding: 10px 12px;
+}
+main.app .cv-vp-controls #cvVideoSeek {
+    order: 1;
+    flex: 1 1 100%;
+    width: 100%;
+    height: 18px !important;
+    margin: 0 !important;
+}
+main.app .cv-vp-time {
+    order: 4;
+    color: #FFFFFF;
+    font-size: 0.84rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    margin: 0 0 0 6px;
+}
+main.app .cv-vp-right {
+    order: 5;
+    margin-left: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+}
+main.app .cv-vp-vol-wrap {
+    order: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+main.app #cvVideoVolume {
+    width: 78px !important;
+    max-width: 78px !important;
+    min-width: 0 !important;
+}
+
+@media (min-width: 521px) {
+    main.app .cv-vp-header {
+        position: absolute;
+        top: 0; left: 0; right: 0;
+        padding: 12px 12px 24px 16px;
+        background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0) 100%);
+        transition: opacity 0.22s ease, visibility 0s linear 0s;
+    }
+    main.app #cvVideoTitle { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
+    main.app .cv-vp-controls {
+        position: absolute;
+        left: 0; right: 0; bottom: 0;
+        padding: 28px 12px 8px 12px;
+        gap: 0 4px;
+        background: linear-gradient(0deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.36) 60%, rgba(0, 0, 0, 0) 100%);
+        transition: opacity 0.22s ease, visibility 0s linear 0s;
+    }
+    main.app .cv-vp-shell.vp-controls-hidden .cv-vp-header,
+    main.app .cv-vp-shell.vp-controls-hidden .cv-vp-controls {
+        opacity: 0 !important;
+        visibility: hidden !important;
+        pointer-events: none !important;
+        transition: opacity 0.22s ease, visibility 0s linear 0.22s !important;
+    }
+    main.app .cv-vp-shell.vp-controls-hidden #cvPreview { cursor: none; }
+    html main.app #cvVideoPlayBtn,
+    html main.app #cvVideoMuteBtn,
+    html main.app #cvVideoLoopBtn,
+    html main.app #cvVideoAmbientBtn,
+    html main.app #cvVideoFsBtn,
+    html[data-theme="light"] main.app #cvVideoPlayBtn,
+    html[data-theme="light"] main.app #cvVideoMuteBtn,
+    html[data-theme="light"] main.app #cvVideoLoopBtn,
+    html[data-theme="light"] main.app #cvVideoAmbientBtn,
+    html[data-theme="light"] main.app #cvVideoFsBtn,
+    body[data-theme="light"] main.app #cvVideoPlayBtn,
+    body[data-theme="light"] main.app #cvVideoMuteBtn,
+    body[data-theme="light"] main.app #cvVideoLoopBtn,
+    body[data-theme="light"] main.app #cvVideoAmbientBtn,
+    body[data-theme="light"] main.app #cvVideoFsBtn {
+        width: 38px !important; height: 38px !important; min-width: 38px !important; min-height: 38px !important;
+        padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1 / 1 !important;
+        display: inline-flex !important; align-items: center !important; justify-content: center !important;
+        background: transparent !important; background-image: none !important;
+        border: 0 !important; color: #FFFFFF !important; box-shadow: none !important; position: relative;
+    }
+    html main.app #cvVideoPlayBtn:hover,
+    html main.app #cvVideoMuteBtn:hover,
+    html main.app #cvVideoLoopBtn:hover,
+    html main.app #cvVideoAmbientBtn:hover,
+    html main.app #cvVideoFsBtn:hover,
+    html[data-theme="light"] main.app #cvVideoPlayBtn:hover,
+    html[data-theme="light"] main.app #cvVideoMuteBtn:hover,
+    html[data-theme="light"] main.app #cvVideoLoopBtn:hover,
+    html[data-theme="light"] main.app #cvVideoAmbientBtn:hover,
+    html[data-theme="light"] main.app #cvVideoFsBtn:hover {
+        background: rgba(255, 255, 255, 0.16) !important;
+        color: #FFFFFF !important;
+    }
+    html main.app #cvVideoPlayBtn { order: 2; width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; }
+    html main.app #cvVideoPlayBtn .lucide-play { transform: translateX(1px); }
+    html main.app #cvVideoLoopBtn.is-on::after,
+    html main.app #cvVideoAmbientBtn.is-on::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 4px;
+        transform: translateX(-50%);
+        width: 14px;
+        height: 2px;
+        border-radius: 999px;
+        background: #FFFFFF;
+    }
+    html main.app #cvVideoSeek,
+    html[data-theme="light"] main.app #cvVideoSeek,
+    body[data-theme="light"] main.app #cvVideoSeek,
+    html main.app #cvVideoVolume,
+    html[data-theme="light"] main.app #cvVideoVolume,
+    body[data-theme="light"] main.app #cvVideoVolume {
+        --pwt-s-fill: #FFFFFF !important;
+        --pwt-s-rest: rgba(255, 255, 255, 0.30) !important;
+        --pwt-s-border: transparent !important;
+        --pwt-s-thumb: #FFFFFF !important;
+        --pwt-s-thumb-border: transparent !important;
+        accent-color: #FFFFFF !important;
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+    html main.app #cvVideoSeek::-webkit-slider-runnable-track,
+    html[data-theme="light"] main.app #cvVideoSeek::-webkit-slider-runnable-track,
+    html main.app #cvVideoVolume::-webkit-slider-runnable-track,
+    html[data-theme="light"] main.app #cvVideoVolume::-webkit-slider-runnable-track {
+        height: 6px !important; border: 0 !important; border-radius: 999px !important; box-shadow: none !important;
+        background: linear-gradient(90deg, #FFFFFF 0%, #FFFFFF var(--progress, 0%), rgba(255, 255, 255, 0.30) var(--progress, 0%), rgba(255, 255, 255, 0.30) 100%) !important;
+    }
+    html main.app #cvVideoSeek::-webkit-slider-thumb,
+    html[data-theme="light"] main.app #cvVideoSeek::-webkit-slider-thumb,
+    html main.app #cvVideoVolume::-webkit-slider-thumb,
+    html[data-theme="light"] main.app #cvVideoVolume::-webkit-slider-thumb {
+        width: 14px !important; height: 14px !important; margin-top: -4px !important;
+        background: #FFFFFF !important; border: 0 !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55) !important;
+    }
+    html main.app #cvVideoSeek::-moz-range-track,
+    html main.app #cvVideoVolume::-moz-range-track { height: 6px !important; border: 0 !important; background: rgba(255, 255, 255, 0.30) !important; }
+    html main.app #cvVideoSeek::-moz-range-progress,
+    html main.app #cvVideoVolume::-moz-range-progress { height: 6px !important; border: 0 !important; background: #FFFFFF !important; }
+    html main.app #cvVideoSeek::-moz-range-thumb,
+    html main.app #cvVideoVolume::-moz-range-thumb { width: 14px !important; height: 14px !important; border: 0 !important; background: #FFFFFF !important; }
+}
+
+@media (max-width: 520px) {
+    main.app .cv-vp-shell:not(.hidden) {
+        width: calc(100% + 28px) !important;
+        max-width: none !important;
+        margin: -14px -14px 12px -14px !important;
+    }
+    main.app .cv-vp-frame { border: 0; border-bottom: 1px solid #262626; border-radius: 13px 13px 0 0; background: #141414; }
+    html[data-theme="light"] main.app .cv-vp-frame,
+    body[data-theme="light"] main.app .cv-vp-frame { border-bottom-color: #D4D4D4; background: #F5F5F5; }
+    main.app .cv-vp-shell.has-ambient-on .cv-vp-frame { background: #000000; }
+    html[data-theme="light"] main.app .cv-vp-shell.has-ambient-on .cv-vp-frame,
+    body[data-theme="light"] main.app .cv-vp-shell.has-ambient-on .cv-vp-frame { background: #FFFFFF; }
+    html[data-theme="light"] main.app .cv-vp-shell.has-ambient-on .cv-vp-inner-ambient,
+    body[data-theme="light"] main.app .cv-vp-shell.has-ambient-on .cv-vp-inner-ambient {
+        filter: blur(42px) saturate(1.45) brightness(0.95) !important;
+    }
+    main.app .cv-vp-header { background: #141414; border-bottom: 1px solid #262626; padding: 8px 8px 8px 12px; }
+    main.app .cv-vp-controls { background: #141414; border-top: 1px solid #262626; padding: 10px 10px; gap: 8px 6px; }
+    html[data-theme="light"] main.app .cv-vp-header,
+    html[data-theme="light"] main.app .cv-vp-controls,
+    body[data-theme="light"] main.app .cv-vp-header,
+    body[data-theme="light"] main.app .cv-vp-controls { background: #F5F5F5; border-color: #D4D4D4; }
+    main.app .cv-vp-shell.has-ambient-on .cv-vp-header { background: rgba(16, 16, 16, 0.42); border-bottom-color: rgba(255, 255, 255, 0.10); }
+    main.app .cv-vp-shell.has-ambient-on .cv-vp-controls { background: rgba(16, 16, 16, 0.46); border-top-color: rgba(255, 255, 255, 0.10); }
+    html[data-theme="light"] main.app .cv-vp-shell.has-ambient-on .cv-vp-header,
+    body[data-theme="light"] main.app .cv-vp-shell.has-ambient-on .cv-vp-header { background: rgba(245, 245, 245, 0.56); border-bottom-color: rgba(0, 0, 0, 0.10); }
+    html[data-theme="light"] main.app .cv-vp-shell.has-ambient-on .cv-vp-controls,
+    body[data-theme="light"] main.app .cv-vp-shell.has-ambient-on .cv-vp-controls { background: rgba(245, 245, 245, 0.58); border-top-color: rgba(0, 0, 0, 0.10); }
+    html[data-theme="light"] main.app #cvVideoTitle,
+    html[data-theme="light"] main.app .cv-vp-time,
+    body[data-theme="light"] main.app #cvVideoTitle,
+    body[data-theme="light"] main.app .cv-vp-time { color: #0F0F0F; }
+    main.app .cv-vp-vol-wrap { display: none !important; }
+    html main.app #cvVideoCloseBtn,
+    html main.app #cvVideoPlayBtn,
+    html main.app #cvVideoLoopBtn,
+    html main.app #cvVideoAmbientBtn,
+    html main.app #cvVideoFsBtn {
+        width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important;
+        padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1 / 1 !important;
+        display: inline-flex !important; align-items: center !important; justify-content: center !important;
+        background: #1F1F1F !important; background-image: none !important;
+        border: 1px solid #333333 !important; color: #F1F1F1 !important; box-shadow: none !important;
+    }
+    html[data-theme="light"] main.app #cvVideoCloseBtn,
+    html[data-theme="light"] main.app #cvVideoPlayBtn,
+    html[data-theme="light"] main.app #cvVideoLoopBtn,
+    html[data-theme="light"] main.app #cvVideoAmbientBtn,
+    html[data-theme="light"] main.app #cvVideoFsBtn,
+    body[data-theme="light"] main.app #cvVideoCloseBtn,
+    body[data-theme="light"] main.app #cvVideoPlayBtn,
+    body[data-theme="light"] main.app #cvVideoLoopBtn,
+    body[data-theme="light"] main.app #cvVideoAmbientBtn,
+    body[data-theme="light"] main.app #cvVideoFsBtn {
+        background: #FFFFFF !important; border-color: #CFCFCF !important; color: #0F0F0F !important;
+    }
+    html main.app #cvVideoLoopBtn.is-on,
+    html main.app #cvVideoAmbientBtn.is-on {
+        background: #F1F1F1 !important; border-color: #F1F1F1 !important; color: #0F0F0F !important;
+    }
+    html[data-theme="light"] main.app #cvVideoLoopBtn.is-on,
+    html[data-theme="light"] main.app #cvVideoAmbientBtn.is-on,
+    body[data-theme="light"] main.app #cvVideoLoopBtn.is-on,
+    body[data-theme="light"] main.app #cvVideoAmbientBtn.is-on {
+        background: #0F0F0F !important; border-color: #0F0F0F !important; color: #FFFFFF !important;
+    }
+    html main.app #cvVideoPlayBtn { order: 2; }
+    main.app .cv-vp-time { order: 3; font-size: 0.78rem; margin: 0 0 0 4px; }
+    main.app .cv-vp-right { order: 4; margin-left: auto; }
+}
+
+main.app .cv-vp-shell:fullscreen,
+main.app .cv-vp-shell:-webkit-full-screen {
+    width: 100vw !important; height: 100vh !important; margin: 0 !important;
+    background: #000000 !important; display: flex !important; align-items: center !important; justify-content: center !important;
+}
+main.app .cv-vp-shell:fullscreen .cv-vp-ambient,
+main.app .cv-vp-shell:-webkit-full-screen .cv-vp-ambient { display: none !important; }
+main.app .cv-vp-shell:fullscreen .cv-vp-frame,
+main.app .cv-vp-shell:-webkit-full-screen .cv-vp-frame { width: 100% !important; height: 100% !important; border: 0 !important; border-radius: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+main.app .cv-vp-shell:fullscreen #cvPreview,
+main.app .cv-vp-shell:-webkit-full-screen #cvPreview { width: 100% !important; height: 100% !important; max-height: 100vh !important; }
+
 
