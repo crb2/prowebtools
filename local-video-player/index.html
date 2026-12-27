@@ -1808,11 +1808,20 @@
     background: rgba(255, 255, 255, 0.22) !important;
     border-color: rgba(255, 255, 255, 0.65) !important;
   }
+  main.app #vpPipBtn .vp-pip-icon { display: none; }
+  main.app #vpPipBtn .vp-pip-label { display: inline; }
   /* Upper-left corner: PiP */
   main.app .player-shell.vp-fs-mobile #vpPipBtn {
     top: calc(14px + env(safe-area-inset-top, 0px)) !important;
     left: calc(14px + env(safe-area-inset-left, 0px)) !important;
     font-size: 0.72rem !important;
+  }
+  main.app .player-shell.vp-fs-mobile #vpPipBtn .vp-pip-label { display: none !important; }
+  main.app .player-shell.vp-fs-mobile #vpPipBtn .vp-pip-icon {
+    display: block !important;
+    width: 18px !important;
+    height: 18px !important;
+    flex-shrink: 0 !important;
   }
   /* Upper-right corner: Ambient, CC, Settings */
   main.app .player-shell.vp-fs-mobile #vpSettingsBtn {
@@ -2436,7 +2445,7 @@
                             </div>
                             <button id="vpCaptionToggleBtn" type="button" class="preview-btn caption-toggle-btn" title="Captions Off">CC</button>
                             <button id="vpSettingsBtn" type="button" class="preview-btn vp-settings-btn" title="Settings" aria-label="Player settings" aria-haspopup="dialog" aria-expanded="false" aria-controls="vpSettingsPopover"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-settings"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button>
-                            <button id="vpPipBtn" type="button" class="preview-btn" title="Picture in Picture">PiP</button>
+                            <button id="vpPipBtn" type="button" class="preview-btn" title="Picture in Picture" aria-label="Picture in Picture"><span class="vp-pip-label">PiP</span><svg class="vp-pip-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 9V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v10c0 1.1.9 2 2 2h4"/><rect width="10" height="7" x="12" y="13" rx="2"/></svg></button>
                             <button id="vpFsBtn" type="button" class="preview-btn" title="Fullscreen"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-maximize"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg></button>
                         </div>
                         <div id="vpSettingsPopover" class="vp-settings-popover" role="dialog" aria-label="Player settings" hidden>
