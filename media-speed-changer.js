@@ -343,7 +343,7 @@ function setMscFile(file) {
   if (mscDrop) mscDrop.classList.add("hidden");
 
   if (isAudio) {
-    if (mscType) mscType.textContent = "Detected audio input (export MP3).";
+    if (mscType) mscType.textContent = "";
     if (audioMeta) audioMeta.textContent = displayName;
     if (audioSeek) { audioSeek.value = "0"; setRangeProgress(audioSeek); }
     if (audioTime) audioTime.textContent = "0:00 / 0:00";
@@ -360,7 +360,7 @@ function setMscFile(file) {
       if (vinylFallback) vinylFallback.classList.add("hidden");
     });
   } else {
-    if (mscType) mscType.textContent = "Detected video input (export MP4).";
+    if (mscType) mscType.textContent = "";
     if (videoTitle) videoTitle.textContent = displayName;
     if (videoSeek) { videoSeek.value = "0"; setRangeProgress(videoSeek); }
     if (videoTime) videoTime.textContent = "0:00 / 0:00";
@@ -373,7 +373,7 @@ function setMscFile(file) {
     syncVideoAmbient();
     showVideoControls();
   }
-  mscStatusSet(`Loaded: ${displayName}`);
+  mscStatusSet("");
 }
 
 // --- Speed change live sync ---
