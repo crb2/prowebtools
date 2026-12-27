@@ -40,8 +40,23 @@ const speedSteps = [0.5, 0.75, 1, 1.25, 1.5, 2];
 
 const VP_SETTINGS_KEY = "pwt_local_video_settings";
 const VP_DB_NAME = "pwt_local_video_db";
-const VP_DB_VERSION = 1;
+const VP_DB_VERSION = 2;
 const VP_DB_STORE = "media";
+const VP_PLAYLIST_STORE = "playlist";
+
+const queuePanel = document.getElementById("vpQueuePanel");
+const queueToggleBtn = document.getElementById("vpQueueToggleBtn");
+const queueCountEl = document.getElementById("vpQueueCount");
+const queueListEl = document.getElementById("vpQueueList");
+const addMoreBtn = document.getElementById("vpAddMoreBtn");
+const clearQueueBtn = document.getElementById("vpClearQueueBtn");
+const addFilesInput = document.getElementById("vpAddFilesInput");
+
+let vpPlaylist = [];
+let vpActiveIndex = -1;
+let vpQueueCollapsed = false;
+let vpDraggedQueueIdx = null;
+let vpDropInsertBeforeIdx = null;
 
 let vpRestoreCancelled = false;
 let vpPendingResumeTime = 0;
@@ -301,11 +316,118 @@ function openVpDb() {
                 if (!db.objectStoreNames.contains(VP_DB_STORE)) {
                     db.createObjectStore(VP_DB_STORE);
                 }
+                if (!db.objectStoreNames.contains(VP_PLAYLIST_STORE)) {
+                    db.createObjectStore(VP_PLAYLIST_STORE, { keyPath: "id" });
+                }
             };
             req.onsuccess = () => resolve(req.result);
             req.onerror = () => resolve(null);
         } catch (_) {
             resolve(null);
+        }
+    });
+}
+
+async function idbSavePlaylist() {
+    const db = await openVpDb();
+    if (!db) return false;
+    return new Promise((resolve) => {
+        try {
+            const tx = db.transaction(VP_PLAYLIST_STORE, "readwrite");
+            const store = tx.objectStore(VP_PLAYLIST_STORE);
+            store.clear();
+            vpPlaylist.forEach((item, idx) => {
+                store.put({
+                    id: item.id,
+                    name: item.name,
+                    displayTitle: item.displayTitle || "",
+                    type: item.type || "video/mp4",
+                    size: item.size || 0,
+                    lastModified: item.lastModified || Date.now(),
+                    duration: Number.isFinite(item.duration) && item.duration > 0 ? item.duration : null,
+                    thumb: item.thumb || "",
+                    order: idx,
+                    blob: item.file
+                });
+            });
+            tx.oncomplete = () => { db.close(); resolve(true); };
+            tx.onerror = () => { db.close(); resolve(false); };
+            tx.onabort = () => { db.close(); resolve(false); };
+        } catch (_) {
+            db.close();
+            resolve(false);
+        }
+    });
+}
+
+async function idbUpdatePlaylistItem(item) {
+    if (!item || !item.id) return;
+    const db = await openVpDb();
+    if (!db) return;
+    return new Promise((resolve) => {
+        try {
+            const tx = db.transaction(VP_PLAYLIST_STORE, "readwrite");
+            const store = tx.objectStore(VP_PLAYLIST_STORE);
+            const req = store.get(item.id);
+            req.onsuccess = () => {
+                const rec = req.result;
+                if (rec) {
+                    rec.displayTitle = item.displayTitle || rec.displayTitle || "";
+                    rec.duration = Number.isFinite(item.duration) && item.duration > 0 ? item.duration : rec.duration;
+                    rec.thumb = item.thumb || rec.thumb || "";
+                    store.put(rec);
+                }
+            };
+            tx.oncomplete = () => { db.close(); resolve(); };
+            tx.onerror = () => { db.close(); resolve(); };
+        } catch (_) {
+            db.close();
+            resolve();
+        }
+    });
+}
+
+async function idbGetPlaylist() {
+    const db = await openVpDb();
+    if (!db) return [];
+    return new Promise((resolve) => {
+        try {
+            if (!db.objectStoreNames.contains(VP_PLAYLIST_STORE)) {
+                db.close();
+                return resolve([]);
+            }
+            const tx = db.transaction(VP_PLAYLIST_STORE, "readonly");
+            const req = tx.objectStore(VP_PLAYLIST_STORE).getAll();
+            req.onsuccess = () => {
+                db.close();
+                const items = Array.isArray(req.result) ? req.result : [];
+                items.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+                resolve(items);
+            };
+            req.onerror = () => { db.close(); resolve([]); };
+        } catch (_) {
+            db.close();
+            resolve([]);
+        }
+    });
+}
+
+async function idbClearPlaylist() {
+    const db = await openVpDb();
+    if (!db) return;
+    return new Promise((resolve) => {
+        try {
+            if (!db.objectStoreNames.contains(VP_PLAYLIST_STORE)) {
+                db.close();
+                return resolve();
+            }
+            const tx = db.transaction(VP_PLAYLIST_STORE, "readwrite");
+            tx.objectStore(VP_PLAYLIST_STORE).clear();
+            tx.oncomplete = () => { db.close(); resolve(); };
+            tx.onerror = () => { db.close(); resolve(); };
+        } catch (_) {
+            db.close();
+            resolve();
         }
     });
 }
@@ -1725,6 +1847,11 @@ async function loadVideo(file, options = {}) {
     }
 
     video.src = videoUrl;
+    if (options.thumb) {
+        video.poster = options.thumb;
+    } else {
+        video.removeAttribute("poster");
+    }
     video.style.setProperty("--video-aspect", "16 / 9");
     video.load();
     if (!isRestore) {
@@ -1769,13 +1896,15 @@ async function loadVideo(file, options = {}) {
             size: file.size || 0,
             lastModified: file.lastModified || Date.now()
         });
-        try {
-            const playPromise = video.play();
-            if (playPromise && typeof playPromise.then === "function") {
-                playPromise.then(() => syncButtons()).catch(() => syncButtons());
+        if (options.autoPlay !== false) {
+            try {
+                const playPromise = video.play();
+                if (playPromise && typeof playPromise.then === "function") {
+                    playPromise.then(() => syncButtons()).catch(() => syncButtons());
+                }
+            } catch (_) {
+                syncButtons();
             }
-        } catch (_) {
-            syncButtons();
         }
         // Automatically detect & extract embedded subtitle track (CC defaults ON)
         void extractEmbeddedSubtitlesIfPresent(file, myExtractToken);
@@ -1790,6 +1919,11 @@ async function loadVideo(file, options = {}) {
                 videoTitleEl.textContent = embeddedTitle;
                 videoTitleEl.title = embeddedTitle;
             }
+            if (vpActiveIndex >= 0 && vpPlaylist[vpActiveIndex] && vpPlaylist[vpActiveIndex].file === file) {
+                vpPlaylist[vpActiveIndex].displayTitle = embeddedTitle;
+                renderVpPlaylist();
+                void idbUpdatePlaylistItem(vpPlaylist[vpActiveIndex]);
+            }
             void idbPut("video", {
                 blob: file,
                 name: file.name || "video",
@@ -1802,6 +1936,571 @@ async function loadVideo(file, options = {}) {
     }
 }
 
+// ==================== Video Playlist & Queue + Thumbnails ====================
+const VP_QUEUE_GRIP_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="5" r="1.8"/><circle cx="15" cy="5" r="1.8"/><circle cx="9" cy="12" r="1.8"/><circle cx="15" cy="12" r="1.8"/><circle cx="9" cy="19" r="1.8"/><circle cx="15" cy="19" r="1.8"/></svg>';
+const VP_QUEUE_UP_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>';
+const VP_QUEUE_DOWN_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>';
+const VP_QUEUE_X_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+const VP_QUEUE_FILM_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 9 15 12 10 15 10 9" fill="currentColor" stroke="none"/></svg>';
+const VP_QUEUE_DND_TYPE = "application/x-pwt-vp-queue";
+
+function isValidVideoFile(file) {
+    if (!file) return false;
+    return Boolean((file.type && file.type.startsWith("video/")) || /\.(mp4|webm|mov|mkv|m4v|avi|ogg|ogv)$/i.test(file.name || ""));
+}
+
+function makePlaylistId() {
+    return `vp_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function getPlaylistItemLabel(item) {
+    if (!item) return "Video";
+    if (item.displayTitle) return item.displayTitle;
+    const raw = item.name || "Video";
+    return window.pwtCleanFileName ? window.pwtCleanFileName(raw) : String(raw).replace(/\.[a-z0-9]{2,5}$/i, "").replace(/_+/g, " ").trim() || "Video";
+}
+
+function readUint32BE(bytes, off) {
+    return ((bytes[off] << 24) | (bytes[off + 1] << 16) | (bytes[off + 2] << 8) | bytes[off + 3]) >>> 0;
+}
+
+function extractMp4CoverBlob(bytes) {
+    for (let i = 4; i < bytes.length - 24; i++) {
+        if (bytes[i] === 0x63 && bytes[i + 1] === 0x6f && bytes[i + 2] === 0x76 && bytes[i + 3] === 0x72) {
+            const covrSize = readUint32BE(bytes, i - 4);
+            if (covrSize < 24 || i - 4 + covrSize > bytes.length) continue;
+            const dataIdx = i + 4;
+            if (bytes[dataIdx + 4] === 0x64 && bytes[dataIdx + 5] === 0x61 && bytes[dataIdx + 6] === 0x74 && bytes[dataIdx + 7] === 0x61) {
+                const dataSize = readUint32BE(bytes, dataIdx);
+                const typeFlag = readUint32BE(bytes, dataIdx + 8);
+                const imgStart = dataIdx + 16;
+                const imgEnd = dataIdx + dataSize;
+                if (imgEnd > imgStart && imgEnd <= bytes.length) {
+                    const mime = typeFlag === 14 ? "image/png" : "image/jpeg";
+                    return new Blob([bytes.subarray(imgStart, imgEnd)], { type: mime });
+                }
+            }
+        }
+    }
+    return null;
+}
+
+function blobToThumbDataUrl(blob, maxW = 320, maxH = 180) {
+    return new Promise((resolve) => {
+        const url = URL.createObjectURL(blob);
+        const img = new Image();
+        img.onload = () => {
+            try {
+                const ratio = Math.min(maxW / (img.naturalWidth || maxW), maxH / (img.naturalHeight || maxH), 1);
+                const w = Math.max(1, Math.round((img.naturalWidth || maxW) * ratio));
+                const h = Math.max(1, Math.round((img.naturalHeight || maxH) * ratio));
+                const c = document.createElement("canvas");
+                c.width = w;
+                c.height = h;
+                c.getContext("2d").drawImage(img, 0, 0, w, h);
+                resolve(c.toDataURL("image/jpeg", 0.84));
+            } catch (_) {
+                resolve("");
+            } finally {
+                URL.revokeObjectURL(url);
+            }
+        };
+        img.onerror = () => { URL.revokeObjectURL(url); resolve(""); };
+        img.src = url;
+    });
+}
+
+function captureVideoFrameAndDuration(file, needThumb = true) {
+    return new Promise((resolve) => {
+        const probe = document.createElement("video");
+        const url = URL.createObjectURL(file);
+        let done = false;
+        let duration = null;
+        const finish = (thumb = "") => {
+            if (done) return;
+            done = true;
+            try { probe.pause(); probe.removeAttribute("src"); probe.load(); } catch (_) {}
+            URL.revokeObjectURL(url);
+            resolve({ thumb, duration });
+        };
+        probe.muted = true;
+        probe.playsInline = true;
+        probe.preload = "metadata";
+        probe.src = url;
+        probe.onloadedmetadata = () => {
+            if (Number.isFinite(probe.duration) && probe.duration > 0) duration = probe.duration;
+            if (!needThumb) return finish("");
+            try {
+                probe.currentTime = Math.min(2, Math.max(0.1, (probe.duration || 0) * 0.15));
+            } catch (_) {
+                finish("");
+            }
+        };
+        probe.onseeked = () => {
+            try {
+                if (!probe.videoWidth || !probe.videoHeight) return finish("");
+                const targetW = 240;
+                const targetH = 135;
+                const canvas = document.createElement("canvas");
+                canvas.width = targetW;
+                canvas.height = targetH;
+                const ctx = canvas.getContext("2d");
+                const srcRatio = probe.videoWidth / probe.videoHeight;
+                const dstRatio = targetW / targetH;
+                let sx = 0, sy = 0, sw = probe.videoWidth, sh = probe.videoHeight;
+                if (srcRatio > dstRatio) {
+                    sw = sh * dstRatio;
+                    sx = (probe.videoWidth - sw) / 2;
+                } else {
+                    sh = sw / dstRatio;
+                    sy = (probe.videoHeight - sh) / 2;
+                }
+                ctx.drawImage(probe, sx, sy, sw, sh, 0, 0, targetW, targetH);
+                finish(canvas.toDataURL("image/jpeg", 0.82));
+            } catch (_) {
+                finish("");
+            }
+        };
+        probe.onerror = () => finish("");
+        setTimeout(() => finish(""), 5000);
+    });
+}
+
+async function probePlaylistItemThumb(item) {
+    if (!item || !item.file) return;
+    let thumb = item.thumb || "";
+    try {
+        if (!thumb) {
+            const sliceLen = Math.min(item.file.size || 0, 4 * 1024 * 1024);
+            if (sliceLen > 64) {
+                const buf = await item.file.slice(0, sliceLen).arrayBuffer();
+                const coverBlob = extractMp4CoverBlob(new Uint8Array(buf));
+                if (coverBlob) thumb = await blobToThumbDataUrl(coverBlob);
+            }
+        }
+        const needFrame = !thumb;
+        const { thumb: frameThumb, duration } = await captureVideoFrameAndDuration(item.file, needFrame);
+        if (!thumb && frameThumb) thumb = frameThumb;
+        let changed = false;
+        if (thumb && thumb !== item.thumb) {
+            item.thumb = thumb;
+            changed = true;
+        }
+        if (Number.isFinite(duration) && duration > 0 && item.duration !== duration) {
+            item.duration = duration;
+            changed = true;
+        }
+        if (changed) {
+            if (vpPlaylist[vpActiveIndex] && vpPlaylist[vpActiveIndex].id === item.id && item.thumb) {
+                video.poster = item.thumb;
+            }
+            updatePlaylistRowInPlace(item);
+            void idbUpdatePlaylistItem(item);
+        }
+    } catch (_) {}
+}
+
+function updatePlaylistRowInPlace(item) {
+    if (!queueListEl || !item) return;
+    const row = queueListEl.querySelector(`.vp-queue-item[data-id="${item.id}"]`);
+    if (!row) return;
+    const meta = row.querySelector(".vp-queue-meta");
+    if (meta) {
+        meta.textContent = Number.isFinite(item.duration) && item.duration > 0 ? formatTime(item.duration) : "--:--";
+    }
+    const thumbWrap = row.querySelector(".vp-queue-thumb");
+    if (thumbWrap && item.thumb) {
+        let img = thumbWrap.querySelector("img");
+        if (!img) {
+            const numBadge = thumbWrap.querySelector(".vp-queue-thumb-num");
+            thumbWrap.innerHTML = "";
+            img = document.createElement("img");
+            img.alt = "";
+            thumbWrap.appendChild(img);
+            if (numBadge) thumbWrap.appendChild(numBadge);
+        }
+        if (img.src !== item.thumb) img.src = item.thumb;
+    }
+}
+
+function syncVpQueueHeader() {
+    if (!queuePanel) return;
+    queuePanel.classList.toggle("hidden", vpPlaylist.length === 0);
+    queuePanel.classList.toggle("is-collapsed", vpQueueCollapsed);
+    if (queueCountEl) queueCountEl.textContent = String(vpPlaylist.length);
+    if (queueToggleBtn) {
+        queueToggleBtn.setAttribute("aria-expanded", vpQueueCollapsed ? "false" : "true");
+        queueToggleBtn.setAttribute("title", vpQueueCollapsed ? "Expand playlist" : "Collapse playlist");
+    }
+}
+
+function clearVpQueueDropIndicators() {
+    if (!queueListEl) return;
+    queueListEl.querySelectorAll(".is-drop-before, .is-drop-after").forEach((el) => {
+        el.classList.remove("is-drop-before", "is-drop-after");
+    });
+}
+
+function isVpQueueReorderDrag(e) {
+    if (vpDraggedQueueIdx !== null) return true;
+    const types = e.dataTransfer?.types;
+    if (!types) return false;
+    for (let i = 0; i < types.length; i++) {
+        if (types[i] === VP_QUEUE_DND_TYPE) return true;
+    }
+    return false;
+}
+
+function reorderVpPlaylist(fromIdx, insertBeforeIdx) {
+    if (fromIdx < 0 || fromIdx >= vpPlaylist.length) return;
+    let target = Math.max(0, Math.min(vpPlaylist.length, insertBeforeIdx));
+    if (target === fromIdx || target === fromIdx + 1) return;
+    const activeId = vpPlaylist[vpActiveIndex]?.id || null;
+    const [moved] = vpPlaylist.splice(fromIdx, 1);
+    if (fromIdx < target) target -= 1;
+    vpPlaylist.splice(target, 0, moved);
+    if (activeId) vpActiveIndex = vpPlaylist.findIndex((it) => it.id === activeId);
+    renderVpPlaylist();
+    void idbSavePlaylist();
+}
+
+function moveVpPlaylistItem(idx, delta) {
+    const next = idx + delta;
+    if (next < 0 || next >= vpPlaylist.length) return;
+    const activeId = vpPlaylist[vpActiveIndex]?.id || null;
+    const [moved] = vpPlaylist.splice(idx, 1);
+    vpPlaylist.splice(next, 0, moved);
+    if (activeId) vpActiveIndex = vpPlaylist.findIndex((it) => it.id === activeId);
+    renderVpPlaylist();
+    void idbSavePlaylist();
+}
+
+async function selectPlaylistIndex(idx, options = {}) {
+    if (idx < 0 || idx >= vpPlaylist.length) return;
+    vpActiveIndex = idx;
+    const item = vpPlaylist[idx];
+    writeVpSettings({ activePlaylistId: item.id, currentTime: Number(options.resumeTime) || 0 });
+    renderVpPlaylist();
+    await loadVideo(item.file, {
+        isRestore: Boolean(options.isRestore),
+        resumeTime: Number(options.resumeTime) || 0,
+        displayTitle: item.displayTitle || "",
+        thumb: item.thumb || "",
+        autoPlay: options.autoPlay !== false
+    });
+}
+
+async function removePlaylistItem(idx) {
+    if (idx < 0 || idx >= vpPlaylist.length) return;
+    const wasActive = idx === vpActiveIndex;
+    vpPlaylist.splice(idx, 1);
+    if (vpPlaylist.length === 0) {
+        await clearVpPlaylist();
+        return;
+    }
+    if (wasActive) {
+        const nextIdx = Math.min(idx, vpPlaylist.length - 1);
+        await selectPlaylistIndex(nextIdx, { autoPlay: !video.paused });
+    } else if (idx < vpActiveIndex) {
+        vpActiveIndex -= 1;
+        renderVpPlaylist();
+    } else {
+        renderVpPlaylist();
+    }
+    void idbSavePlaylist();
+}
+
+async function clearVpPlaylist() {
+    vpPlaylist = [];
+    vpActiveIndex = -1;
+    vpSubExtractToken += 1;
+    vpRestoreCancelled = true;
+    vpPendingResumeTime = 0;
+    vpCurrentFileName = "";
+    if (videoTitleEl) {
+        videoTitleEl.textContent = "";
+        videoTitleEl.title = "";
+    }
+    video.pause();
+    if (videoUrl) {
+        URL.revokeObjectURL(videoUrl);
+        videoUrl = "";
+    }
+    video.removeAttribute("poster");
+    Array.from(video.querySelectorAll("track")).forEach((t) => {
+        if (t.src && t.src.startsWith("blob:")) {
+            try { URL.revokeObjectURL(t.src); } catch {}
+        }
+        t.remove();
+    });
+    captionCounter = 0;
+    activeCaptionTrack = -1;
+    refreshCaptionSelector();
+    video.removeAttribute("src");
+    video.load();
+    clearAmbientCanvas();
+    if (playerShell) playerShell.classList.add("hidden");
+    if (dropZone) dropZone.classList.remove("hidden");
+    if (fileInput) fileInput.value = "";
+    if (addFilesInput) addFilesInput.value = "";
+    writeVpSettings({ currentTime: 0, activePlaylistId: "" });
+    void idbDelete("video");
+    void idbDelete("caption");
+    void idbClearPlaylist();
+    renderVpPlaylist();
+    setStatus("");
+    syncTime();
+    syncButtons();
+}
+
+function renderVpPlaylist() {
+    syncVpQueueHeader();
+    if (!queueListEl) return;
+    queueListEl.innerHTML = "";
+    const isTouchLayout = () => Boolean(
+        window.matchMedia &&
+        window.matchMedia("(max-width: 1080px), (hover: none), (pointer: coarse)").matches
+    );
+    vpPlaylist.forEach((item, idx) => {
+        const row = document.createElement("div");
+        row.className = `vp-queue-item${idx === vpActiveIndex ? " is-active" : ""}`;
+        row.setAttribute("role", "listitem");
+        row.dataset.id = item.id;
+
+        if (vpPlaylist.length > 1) {
+            row.draggable = true;
+            row.addEventListener("dragstart", (e) => {
+                vpDraggedQueueIdx = idx;
+                row.classList.add("is-dragging");
+                if (e.dataTransfer) {
+                    e.dataTransfer.effectAllowed = "move";
+                    try { e.dataTransfer.setData(VP_QUEUE_DND_TYPE, String(idx)); } catch {}
+                }
+            });
+            row.addEventListener("dragend", () => {
+                row.classList.remove("is-dragging");
+                clearVpQueueDropIndicators();
+                vpDraggedQueueIdx = null;
+                vpDropInsertBeforeIdx = null;
+            });
+            const dragHandle = document.createElement("span");
+            dragHandle.className = "vp-queue-drag-handle";
+            dragHandle.setAttribute("aria-hidden", "true");
+            dragHandle.innerHTML = VP_QUEUE_GRIP_SVG;
+            row.appendChild(dragHandle);
+        }
+
+        const playArea = document.createElement("button");
+        playArea.type = "button";
+        playArea.className = "vp-queue-item-main";
+        const label = getPlaylistItemLabel(item);
+        playArea.setAttribute("aria-label", `Play ${label}`);
+
+        const thumbWrap = document.createElement("span");
+        thumbWrap.className = "vp-queue-thumb";
+        if (item.thumb) {
+            const img = document.createElement("img");
+            img.src = item.thumb;
+            img.alt = "";
+            thumbWrap.appendChild(img);
+        } else {
+            thumbWrap.innerHTML = VP_QUEUE_FILM_SVG;
+        }
+        const numBadge = document.createElement("span");
+        numBadge.className = "vp-queue-thumb-num";
+        numBadge.textContent = String(idx + 1);
+        thumbWrap.appendChild(numBadge);
+
+        const info = document.createElement("span");
+        info.className = "vp-queue-info";
+        const nameEl = document.createElement("span");
+        nameEl.className = "vp-queue-name";
+        nameEl.textContent = label;
+        const metaEl = document.createElement("span");
+        metaEl.className = "vp-queue-meta";
+        metaEl.textContent = Number.isFinite(item.duration) && item.duration > 0 ? formatTime(item.duration) : "--:--";
+        info.appendChild(nameEl);
+        info.appendChild(metaEl);
+
+        playArea.appendChild(thumbWrap);
+        playArea.appendChild(info);
+
+        playArea.addEventListener("click", () => {
+            if (isTouchLayout()) void selectPlaylistIndex(idx, { autoPlay: true });
+        });
+        playArea.addEventListener("dblclick", (e) => {
+            if (isTouchLayout()) return;
+            e.preventDefault();
+            void selectPlaylistIndex(idx, { autoPlay: true });
+        });
+        playArea.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                void selectPlaylistIndex(idx, { autoPlay: true });
+            }
+        });
+
+        const actions = document.createElement("div");
+        actions.className = "vp-queue-item-actions";
+
+        const upBtn = document.createElement("button");
+        upBtn.type = "button";
+        upBtn.className = "vp-queue-icon-btn";
+        upBtn.title = "Move up";
+        upBtn.setAttribute("aria-label", `Move ${label} up`);
+        upBtn.disabled = idx === 0;
+        upBtn.innerHTML = VP_QUEUE_UP_SVG;
+        upBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            moveVpPlaylistItem(idx, -1);
+        });
+
+        const downBtn = document.createElement("button");
+        downBtn.type = "button";
+        downBtn.className = "vp-queue-icon-btn";
+        downBtn.title = "Move down";
+        downBtn.setAttribute("aria-label", `Move ${label} down`);
+        downBtn.disabled = idx === vpPlaylist.length - 1;
+        downBtn.innerHTML = VP_QUEUE_DOWN_SVG;
+        downBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            moveVpPlaylistItem(idx, 1);
+        });
+
+        const removeBtn = document.createElement("button");
+        removeBtn.type = "button";
+        removeBtn.className = "vp-queue-icon-btn vp-queue-remove-btn";
+        removeBtn.title = "Remove video";
+        removeBtn.setAttribute("aria-label", `Remove ${label}`);
+        removeBtn.innerHTML = VP_QUEUE_X_SVG;
+        removeBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            void removePlaylistItem(idx);
+        });
+
+        actions.appendChild(upBtn);
+        actions.appendChild(downBtn);
+        actions.appendChild(removeBtn);
+
+        row.appendChild(playArea);
+        row.appendChild(actions);
+        queueListEl.appendChild(row);
+    });
+}
+
+async function addFilesToPlaylist(files, options = {}) {
+    const valid = Array.from(files || []).filter(isValidVideoFile);
+    if (!valid.length) {
+        if (!options.silent) setStatus("Please choose a valid video file.", "error");
+        return;
+    }
+    const startIdx = vpPlaylist.length;
+    const newItems = valid.map((file) => ({
+        id: makePlaylistId(),
+        file,
+        name: file.name || "video.mp4",
+        displayTitle: "",
+        type: file.type || "video/mp4",
+        size: file.size || 0,
+        lastModified: file.lastModified || Date.now(),
+        duration: null,
+        thumb: ""
+    }));
+    vpPlaylist.push(...newItems);
+    const shouldPlayNew = Boolean(options.playFirst || vpActiveIndex < 0);
+    renderVpPlaylist();
+    await idbSavePlaylist();
+    if (shouldPlayNew) {
+        await selectPlaylistIndex(startIdx, { autoPlay: true });
+    }
+    // Extract thumbnails & durations in background without blocking playback
+    newItems.forEach((it) => { void probePlaylistItemThumb(it); });
+}
+
+if (queueToggleBtn) {
+    queueToggleBtn.addEventListener("click", () => {
+        vpQueueCollapsed = !vpQueueCollapsed;
+        syncVpQueueHeader();
+        writeVpSettings({ queueCollapsed: vpQueueCollapsed });
+    });
+}
+if (addMoreBtn && addFilesInput) {
+    addMoreBtn.addEventListener("click", () => addFilesInput.click());
+    addFilesInput.addEventListener("change", () => {
+        const files = addFilesInput.files;
+        if (files && files.length) void addFilesToPlaylist(files, { playFirst: vpActiveIndex < 0 });
+        addFilesInput.value = "";
+    });
+}
+if (clearQueueBtn) {
+    clearQueueBtn.addEventListener("click", () => { void clearVpPlaylist(); });
+}
+if (queueListEl) {
+    queueListEl.addEventListener("dragover", (e) => {
+        if (!isVpQueueReorderDrag(e)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const rows = Array.from(queueListEl.querySelectorAll(".vp-queue-item"));
+        if (!rows.length) return;
+        let targetEl = null;
+        let insertAfter = false;
+        for (let i = 0; i < rows.length; i++) {
+            const rect = rows[i].getBoundingClientRect();
+            if (e.clientY < rect.top + rect.height / 2) {
+                targetEl = rows[i];
+                insertAfter = false;
+                vpDropInsertBeforeIdx = i;
+                break;
+            }
+        }
+        if (!targetEl) {
+            targetEl = rows[rows.length - 1];
+            insertAfter = true;
+            vpDropInsertBeforeIdx = rows.length;
+        }
+        clearVpQueueDropIndicators();
+        targetEl.classList.add(insertAfter ? "is-drop-after" : "is-drop-before");
+    });
+    queueListEl.addEventListener("drop", (e) => {
+        if (!isVpQueueReorderDrag(e)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const fromIdx = vpDraggedQueueIdx;
+        const insertIdx = vpDropInsertBeforeIdx;
+        clearVpQueueDropIndicators();
+        vpDraggedQueueIdx = null;
+        vpDropInsertBeforeIdx = null;
+        if (fromIdx !== null && insertIdx !== null) reorderVpPlaylist(fromIdx, insertIdx);
+    });
+    queueListEl.addEventListener("dragleave", (e) => {
+        if (!isVpQueueReorderDrag(e)) return;
+        if (!queueListEl.contains(e.relatedTarget)) clearVpQueueDropIndicators();
+    });
+}
+if (queuePanel) {
+    ["dragenter", "dragover"].forEach((name) => {
+        queuePanel.addEventListener(name, (e) => {
+            if (isVpQueueReorderDrag(e)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            queuePanel.classList.add("is-dragover");
+        });
+    });
+    ["dragleave", "dragend", "drop"].forEach((name) => {
+        queuePanel.addEventListener(name, (e) => {
+            if (name !== "drop" && isVpQueueReorderDrag(e)) return;
+            queuePanel.classList.remove("is-dragover");
+        });
+    });
+    queuePanel.addEventListener("drop", (e) => {
+        if (isVpQueueReorderDrag(e)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        const files = Array.from(e.dataTransfer?.files || []).filter(isValidVideoFile);
+        if (files.length) void addFilesToPlaylist(files, { playFirst: vpActiveIndex < 0 });
+    });
+}
+
 function isTypingTarget(target) {
     if (!target) return false;
     const tag = (target.tagName || "").toLowerCase();
@@ -1811,46 +2510,14 @@ function isTypingTarget(target) {
 if (closeBtn) {
     closeBtn.addEventListener("click", () => {
         if (typeof closeVpSettingsPopover === "function") closeVpSettingsPopover();
-        vpSubExtractToken += 1;
-        vpRestoreCancelled = true;
-        vpPendingResumeTime = 0;
-        vpCurrentFileName = "";
-        if (videoTitleEl) {
-            videoTitleEl.textContent = "";
-            videoTitleEl.title = "";
-        }
-        video.pause();
-        if (videoUrl) {
-            URL.revokeObjectURL(videoUrl);
-            videoUrl = "";
-        }
-        Array.from(video.querySelectorAll("track")).forEach((t) => {
-            if (t.src && t.src.startsWith("blob:")) {
-                try { URL.revokeObjectURL(t.src); } catch {}
-            }
-            t.remove();
-        });
-        captionCounter = 0;
-        activeCaptionTrack = -1;
-        refreshCaptionSelector();
-        video.removeAttribute("src");
-        video.load();
-        clearAmbientCanvas();
-        if (playerShell) playerShell.classList.add("hidden");
-        if (dropZone) dropZone.classList.remove("hidden");
-        if (fileInput) fileInput.value = "";
-        writeVpSettings({ currentTime: 0 });
-        void idbDelete("video");
-        void idbDelete("caption");
-        setStatus("");
-        syncTime();
-        syncButtons();
+        void clearVpPlaylist();
     });
 }
 
 fileInput.addEventListener("change", () => {
-    const file = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
-    loadVideo(file);
+    const files = fileInput.files;
+    if (files && files.length) void addFilesToPlaylist(files, { playFirst: true });
+    fileInput.value = "";
 });
 
 dropZone.addEventListener("click", () => fileInput.click());
@@ -1879,10 +2546,10 @@ dropZone.addEventListener("keydown", (e) => {
 
 dropZone.addEventListener("drop", async (e) => {
     const files = Array.from(e.dataTransfer && e.dataTransfer.files ? e.dataTransfer.files : []);
-    const vidFile = files.find((f) => (f.type && f.type.startsWith("video/")) || /\.(mp4|webm|mov|mkv|m4v|avi|ogg|ogv)$/i.test(f.name || ""));
+    const vidFiles = files.filter(isValidVideoFile);
     const subFile = files.find((f) => VP_CAPTION_EXT_RE.test(f.name || ""));
-    if (vidFile) {
-        await loadVideo(vidFile);
+    if (vidFiles.length) {
+        await addFilesToPlaylist(vidFiles, { playFirst: true });
     }
     if (subFile && video.src) {
         try {
@@ -2066,6 +2733,14 @@ video.addEventListener("loadedmetadata", refreshCaptionSelector);
 video.addEventListener("loadedmetadata", enableDefaultCaptionIfAvailable);
 video.addEventListener("canplay", enableDefaultCaptionIfAvailable);
 video.addEventListener("loadedmetadata", refreshAudioTrackSelector);
+video.addEventListener("loadedmetadata", () => {
+    const cur = vpPlaylist[vpActiveIndex];
+    if (cur && Number.isFinite(video.duration) && video.duration > 0 && cur.duration !== video.duration) {
+        cur.duration = video.duration;
+        updatePlaylistRowInPlace(cur);
+        void idbUpdatePlaylistItem(cur);
+    }
+});
 if (video.textTracks && typeof video.textTracks.addEventListener === "function") {
     video.textTracks.addEventListener("addtrack", () => {
         refreshCaptionSelector();
@@ -2135,6 +2810,11 @@ video.addEventListener("ended", () => {
             }
             return;
         } catch (_) {}
+    }
+    // Auto-advance to the next video in playlist when available
+    if (vpActiveIndex >= 0 && vpActiveIndex < vpPlaylist.length - 1) {
+        void selectPlaylistIndex(vpActiveIndex + 1, { autoPlay: true });
+        return;
     }
     if (auxAudio) auxAudio.pause();
     stopAmbientLoop();
@@ -2378,27 +3058,81 @@ function bindVpShortcutTooltips() {
 bindVpShortcutTooltips();
 setTimeout(bindVpShortcutTooltips, 180);
 
-// Restore saved video & caption from IndexedDB on reload / reopen tab
+// Restore saved playlist (or legacy single video) & caption from IndexedDB on reload / reopen tab
 void (async () => {
     const savedSettings = readVpSettings();
-    const savedVideo = await idbGet("video");
-    if (vpRestoreCancelled || !savedVideo || !savedVideo.blob) return;
-    const restoredFile = savedVideo.blob instanceof File
-        ? savedVideo.blob
-        : new File([savedVideo.blob], savedVideo.name || "video.mp4", {
-            type: savedVideo.type || "video/mp4",
-            lastModified: savedVideo.lastModified || Date.now()
-        });
-    await loadVideo(restoredFile, {
-        isRestore: true,
-        resumeTime: Number(savedSettings.currentTime) || 0,
-        displayTitle: savedVideo.displayTitle || ""
-    });
-    const savedCap = await idbGet("caption");
+    vpQueueCollapsed = savedSettings.queueCollapsed === true;
+    const savedPlaylist = await idbGetPlaylist();
     if (vpRestoreCancelled) return;
+
+    if (savedPlaylist.length > 0) {
+        vpPlaylist = savedPlaylist.map((rec) => {
+            const restoredFile = rec.blob instanceof File
+                ? rec.blob
+                : new File([rec.blob], rec.name || "video.mp4", {
+                    type: rec.type || "video/mp4",
+                    lastModified: rec.lastModified || Date.now()
+                });
+            return {
+                id: rec.id || makePlaylistId(),
+                file: restoredFile,
+                name: rec.name || "video.mp4",
+                displayTitle: rec.displayTitle || "",
+                type: rec.type || "video/mp4",
+                size: rec.size || restoredFile.size || 0,
+                lastModified: rec.lastModified || Date.now(),
+                duration: Number.isFinite(rec.duration) && rec.duration > 0 ? rec.duration : null,
+                thumb: rec.thumb || ""
+            };
+        });
+        const targetIdx = savedSettings.activePlaylistId
+            ? Math.max(0, vpPlaylist.findIndex((it) => it.id === savedSettings.activePlaylistId))
+            : 0;
+        await selectPlaylistIndex(targetIdx, {
+            isRestore: true,
+            resumeTime: Number(savedSettings.currentTime) || 0,
+            autoPlay: false
+        });
+        // Backfill thumbnails/durations for any item missing them
+        vpPlaylist.forEach((it) => {
+            if (!it.thumb || !it.duration) void probePlaylistItemThumb(it);
+        });
+    } else {
+        // Legacy single-video migration
+        const savedVideo = await idbGet("video");
+        if (vpRestoreCancelled || !savedVideo || !savedVideo.blob) return;
+        const restoredFile = savedVideo.blob instanceof File
+            ? savedVideo.blob
+            : new File([savedVideo.blob], savedVideo.name || "video.mp4", {
+                type: savedVideo.type || "video/mp4",
+                lastModified: savedVideo.lastModified || Date.now()
+            });
+        const migratedItem = {
+            id: makePlaylistId(),
+            file: restoredFile,
+            name: savedVideo.name || "video.mp4",
+            displayTitle: savedVideo.displayTitle || "",
+            type: savedVideo.type || "video/mp4",
+            size: savedVideo.size || restoredFile.size || 0,
+            lastModified: savedVideo.lastModified || Date.now(),
+            duration: null,
+            thumb: ""
+        };
+        vpPlaylist = [migratedItem];
+        await selectPlaylistIndex(0, {
+            isRestore: true,
+            resumeTime: Number(savedSettings.currentTime) || 0,
+            autoPlay: false
+        });
+        void idbSavePlaylist();
+        void probePlaylistItemThumb(migratedItem);
+    }
+
+    const activeItem = vpPlaylist[vpActiveIndex];
+    const savedCap = await idbGet("caption");
+    if (vpRestoreCancelled || !activeItem) return;
     if (!savedCap || !savedCap.vttText) {
-        // Retry embedded subtitle detection if none was previously saved
-        void extractEmbeddedSubtitlesIfPresent(restoredFile, vpSubExtractToken);
+        void extractEmbeddedSubtitlesIfPresent(activeItem.file, vpSubExtractToken);
         return;
     }
     try {
