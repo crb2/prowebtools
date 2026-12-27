@@ -20,6 +20,7 @@ const speed = document.getElementById("vpSpeed");
 const pipBtn = document.getElementById("vpPipBtn");
 const fsBtn = document.getElementById("vpFsBtn");
 const audioTrackSelect = document.getElementById("vpAudioTrack");
+const audioTrackPctEl = document.getElementById("vpAudioTrackPct");
 const captionFileInput = document.getElementById("vpCaptionFile");
 const captionLangSelect = document.getElementById("vpCaptionLang");
 const loadCaptionBtn = document.getElementById("vpLoadCaptionBtn");
@@ -681,7 +682,19 @@ function vpStopAltAudio({ clearSrc = false } = {}) {
     }
 }
 
+function vpSetAudioTrackProgress(text) {
+    if (!audioTrackPctEl) return;
+    if (!text) {
+        audioTrackPctEl.textContent = "";
+        audioTrackPctEl.classList.add("hidden");
+        return;
+    }
+    audioTrackPctEl.textContent = text;
+    audioTrackPctEl.classList.remove("hidden");
+}
+
 function vpClearAltAudioCache() {
+    vpSetAudioTrackProgress("");
     vpStopAltAudio({ clearSrc: true });
     for (const url of vpAltAudioCache.values()) {
         try { URL.revokeObjectURL(url); } catch {}
@@ -761,6 +774,8 @@ async function vpExtractAndSwitchAudioTrack(trackIdx) {
     const track = vpEmbeddedAudioTracks[trackIdx];
     if (!file || !track) return;
     if (trackIdx === vpDefaultEmbeddedAudio) {
+        vpAltAudioToken += 1;
+        vpSetAudioTrackProgress("");
         vpSelectedEmbeddedAudio = trackIdx;
         vpStopAltAudio({ clearSrc: false });
         applyVolumeAndMute();
@@ -773,6 +788,7 @@ async function vpExtractAndSwitchAudioTrack(trackIdx) {
     const el = vpEnsureAltAudioEl();
 
     if (vpAltAudioCache.has(cacheKey)) {
+        vpSetAudioTrackProgress("");
         vpSelectedEmbeddedAudio = trackIdx;
         vpAltAudioActive = true;
         el.src = vpAltAudioCache.get(cacheKey);
@@ -784,7 +800,7 @@ async function vpExtractAndSwitchAudioTrack(trackIdx) {
         return;
     }
 
-    setStatus(`Loading audio: ${track.label}...`, "loading");
+    vpSetAudioTrackProgress("0%");
     try {
         const blobUrl = await vpEnqueueFfmpeg(async () => {
             if (token !== vpAltAudioToken) return "";
@@ -807,7 +823,7 @@ async function vpExtractAndSwitchAudioTrack(trackIdx) {
                     const pct = Math.max(0, Math.min(99, Math.round(raw * 100)));
                     if (pct !== lastPct) {
                         lastPct = pct;
-                        setStatus(`Loading audio: ${track.label}... ${pct}%`, "loading");
+                        vpSetAudioTrackProgress(`${pct}%`);
                     }
                 };
                 if (typeof ffmpeg.on === "function") ffmpeg.on("progress", onProg);
@@ -825,6 +841,7 @@ async function vpExtractAndSwitchAudioTrack(trackIdx) {
             return URL.createObjectURL(new Blob([data], { type: mime }));
         });
         if (token !== vpAltAudioToken || !blobUrl) return;
+        vpSetAudioTrackProgress("");
         vpAltAudioCache.set(cacheKey, blobUrl);
         vpSelectedEmbeddedAudio = trackIdx;
         vpAltAudioActive = true;
@@ -836,6 +853,7 @@ async function vpExtractAndSwitchAudioTrack(trackIdx) {
         setTimeout(() => { if (statusEl && statusEl.textContent.startsWith("Audio track:")) setStatus(""); }, 2200);
     } catch (err) {
         if (token !== vpAltAudioToken) return;
+        vpSetAudioTrackProgress("");
         if (audioTrackSelect) {
             audioTrackSelect.value = String(vpSelectedEmbeddedAudio);
             syncCustomSelectVisual(audioTrackSelect);

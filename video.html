@@ -1568,6 +1568,23 @@
     color: #D4D4D4 !important;
     line-height: 1.2 !important;
   }
+  #vpSettingsPopover .vp-popover-label-row {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+  }
+  #vpSettingsPopover #vpAudioTrackPct {
+    font-size: 0.74rem !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums !important;
+    color: #F1F1F1 !important;
+    opacity: 0.9 !important;
+    white-space: nowrap !important;
+  }
+  #vpSettingsPopover #vpAudioTrackPct.hidden { display: none !important; }
+  html[data-theme="light"] #vpSettingsPopover #vpAudioTrackPct,
+  [data-theme="light"] #vpSettingsPopover #vpAudioTrackPct { color: #0F0F0F !important; }
   html[data-theme="light"] #vpSettingsPopover .vp-popover-label,
   [data-theme="light"] #vpSettingsPopover .vp-popover-label { color: #262626 !important; }
   #vpSettingsPopover .select-wrap { width: 100% !important; margin: 0 !important; }
@@ -3333,7 +3350,10 @@
                         </div>
                         <div id="vpSettingsPopover" class="vp-settings-popover" role="dialog" aria-label="Player settings" hidden>
                             <div class="vp-popover-item">
-                                <label class="vp-popover-label" for="vpAudioTrack">Audio Track</label>
+                                <div class="vp-popover-label-row">
+                                    <label class="vp-popover-label" for="vpAudioTrack">Audio Track</label>
+                                    <span id="vpAudioTrackPct" class="hidden" aria-live="polite"></span>
+                                </div>
                                 <div class="select-wrap">
                                     <select id="vpAudioTrack" class="player-speed" title="Audio track" aria-label="Audio track">
                                         <option value="">Default</option>
@@ -3449,6 +3469,6 @@
     <script src="tools-menu.js?v=5"></script>
     <script src="theme.js"></script>
     <script src="media-ffmpeg.js?v=3"></script>
-    <script src="video.js?v=38"></script>
+    <script src="video.js?v=39"></script>
 </body>
 </html>
