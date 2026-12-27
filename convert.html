@@ -16,7 +16,7 @@
     <meta name="description" content="Convert video to audio online for free in your browser. Upload video files up to 2 GB and download extracted audio quickly.">
     <meta name="keywords" content="convert video to audio online, video to audio converter, extract audio from video, free audio converter">
     <link rel="icon" type="image/svg+xml" href="favicon-convert.svg?v=2">
-    <link rel="stylesheet" href="style-win7.css?v=32">
+    <link rel="stylesheet" href="style-win7.css?v=34">
     
         <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I convert video to audio (MP3, WAV, M4A) online for free?","acceptedAnswer":{"@type":"Answer","text":"Drag and drop your video file (MP4, MKV, MOV, WebM, AVI, and more), pick your output format ( MP3 , WAV , M4A , AAC , OGG , or FLAC ), optionally tweak volume or bitrate, and click Convert to extract and download your audio."}},{"@type":"Question","name":"Which audio format should I choose: MP3, WAV, M4A, or FLAC?","acceptedAnswer":{"@type":"Answer","text":"MP3 : Universal compatibility on phones, car stereos, and speakers. M4A / AAC : Better efficiency and crisp sound at smaller file sizes (ideal for Apple & mobile). WAV : Uncompressed studio-quality master for video editing or mixing. FLAC : Lossless compression with smaller size than WAV."}},{"@type":"Question","name":"Can I extract audio from large MP4, MKV, or MOV videos?","acceptedAnswer":{"@type":"Answer","text":"Yes. Conversion runs locally in your browser using client-side FFmpeg/WebAssembly, so you are not blocked by server upload limits. Actual max file size depends on your device's available RAM—desktop handles multi-hundred-MB videos fastest."}},{"@type":"Question","name":"Are my videos uploaded to a server during conversion?","acceptedAnswer":{"@type":"Answer","text":"No. Audio extraction takes place locally inside your browser memory, keeping personal videos, recordings, and copyrighted projects completely private on your device."}},{"@type":"Question","name":"What bitrate should I select for MP3?","acceptedAnswer":{"@type":"Answer","text":"Use 128 kbps for podcasts and speech, 192 kbps for balanced everyday music, or 320 kbps for maximum MP3 fidelity."}},{"@type":"Question","name":"Why is conversion slow or stuck on my device?","acceptedAnswer":{"@type":"Answer","text":"Client-side video decoding uses your CPU and RAM. Close heavy background tabs, try exporting a shorter clip, or switch to desktop Chrome/Edge if processing a very long HD/4K file on mobile."}},{"@type":"Question","name":"Does it work on Android and iPhone?","acceptedAnswer":{"@type":"Answer","text":"Yes. Modern mobile browsers support extraction on short-to-medium clips; for hour-long podcasts or 4K videos, a laptop or desktop finishes much faster."}},{"@type":"Question","name":"What keyboard shortcuts are available in Convert Video to Audio Online?","acceptedAnswer":{"@type":"Answer","text":"Use these shortcuts to work faster: Esc : Close open format and volume panels quickly."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
@@ -61,28 +61,31 @@
                         <p class="drop-subtitle">or click to choose file</p>
                     </div>
                 </div>
-                <div>
-                    <label for="audioFormat">Audio Format</label>
-                    <div class="select-wrap custom-format-select">
-                        <select id="audioFormat" class="custom-format-native" aria-hidden="true" tabindex="-1">
-                            <option value="mp3" selected>MP3 (most used audio format)</option>
-                            <option value="wav">WAV (Uncompress audio)</option>
-                            <option value="aac">AAC (High quality audio, small file)</option>
-                            <option value="flac">FLAC (Lossless compression)</option>
-                            <option value="ogg">OGG (Open source format)</option>
-                        </select>
-                        <button id="audioFormatTrigger" type="button" class="custom-format-trigger" aria-haspopup="listbox" aria-expanded="false">
-                            MP3 (most used audio format)
-                        </button>
-                        <div id="audioFormatMenu" class="custom-format-menu hidden" role="listbox">
-                            <button type="button" class="custom-format-option is-active" data-value="mp3" role="option" aria-selected="true">MP3 (most used audio format)</button>
-                            <button type="button" class="custom-format-option" data-value="wav" role="option" aria-selected="false">WAV (Uncompress audio)</button>
-                            <button type="button" class="custom-format-option" data-value="aac" role="option" aria-selected="false">AAC (High quality audio, small file)</button>
-                            <button type="button" class="custom-format-option" data-value="flac" role="option" aria-selected="false">FLAC (Lossless compression)</button>
-                            <button type="button" class="custom-format-option" data-value="ogg" role="option" aria-selected="false">OGG (Open source format)</button>
+                <div class="full-row convert-inline-row">
+                    <div class="convert-format-col">
+                        <label for="audioFormat">Audio Format</label>
+                        <div class="select-wrap custom-format-select">
+                            <select id="audioFormat" class="custom-format-native" aria-hidden="true" tabindex="-1">
+                                <option value="mp3" selected>MP3 (most used audio format)</option>
+                                <option value="wav">WAV (Uncompress audio)</option>
+                                <option value="aac">AAC (High quality audio, small file)</option>
+                                <option value="flac">FLAC (Lossless compression)</option>
+                                <option value="ogg">OGG (Open source format)</option>
+                            </select>
+                            <button id="audioFormatTrigger" type="button" class="custom-format-trigger" aria-haspopup="listbox" aria-expanded="false">
+                                MP3 (most used audio format)
+                            </button>
+                            <div id="audioFormatMenu" class="custom-format-menu hidden" role="listbox">
+                                <button type="button" class="custom-format-option is-active" data-value="mp3" role="option" aria-selected="true">MP3 (most used audio format)</button>
+                                <button type="button" class="custom-format-option" data-value="wav" role="option" aria-selected="false">WAV (Uncompress audio)</button>
+                                <button type="button" class="custom-format-option" data-value="aac" role="option" aria-selected="false">AAC (High quality audio, small file)</button>
+                                <button type="button" class="custom-format-option" data-value="flac" role="option" aria-selected="false">FLAC (Lossless compression)</button>
+                                <button type="button" class="custom-format-option" data-value="ogg" role="option" aria-selected="false">OGG (Open source format)</button>
+                            </div>
+                            <div id="audioFormatBackdrop" class="tool-modal-backdrop hidden" aria-hidden="true"></div>
                         </div>
-                        <div id="audioFormatBackdrop" class="tool-modal-backdrop hidden" aria-hidden="true"></div>
-                    </div>
+                        </div>
+                    <button id="downloadBtn" type="submit">Download Audio</button>
                 </div>
             </div>
             <div id="previewWrap" class="audio-preview hidden">
@@ -108,10 +111,6 @@
                         </div>
                     </div>
                 </div>
-            </div>
-            <div class="convert-actions">
-                <button id="convertBtn" type="submit">Convert to Audio</button>
-                <button id="downloadBtn" type="button" class="download-btn" disabled>Download Audio</button>
             </div>
             <p id="convertStatus" class="status" aria-live="polite"></p>
         </form>
@@ -182,6 +181,6 @@
     <script src="tools-menu.js?v=5"></script>
     <script src="theme.js"></script>
     <script src="vendor/ffmpeg/ffmpeg.js"></script>
-    <script src="convert.js?v=2"></script>
+    <script src="convert.js?v=3"></script>
 </body>
 </html>
