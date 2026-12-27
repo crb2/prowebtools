@@ -2387,6 +2387,311 @@
     html main.app #vpQueuePanel .vp-queue-item-actions button.vp-queue-icon-btn:not(.vp-queue-remove-btn) { display: none !important; }
     main.app .vp-queue-name { font-size: 0.78rem; }
   }
+
+  /* ==================== YouTube-style Web Overlay Player (>= 521px, non-mobile-fs) ==================== */
+  @media (min-width: 521px) {
+    html main.app .player-shell:not(.vp-fs-mobile) .vp-player-frame {
+      background: #000000 !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) .vp-player-header {
+      position: absolute !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      z-index: 6 !important;
+      margin: 0 !important;
+      padding: 12px 14px 28px 16px !important;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.30) 58%, rgba(0, 0, 0, 0) 100%) !important;
+      box-sizing: border-box !important;
+      transition: opacity 0.24s ease, transform 0.24s ease !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpVideoTitle {
+      color: #FFFFFF !important;
+      font-size: 1rem !important;
+      font-weight: 600 !important;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75) !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpCloseBtn,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpCloseBtn,
+    body[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpCloseBtn {
+      background: transparent !important;
+      background-color: transparent !important;
+      background-image: none !important;
+      border: 0 !important;
+      border-radius: 50% !important;
+      box-shadow: none !important;
+      color: #FFFFFF !important;
+      width: 34px !important;
+      height: 34px !important;
+      min-width: 34px !important;
+      min-height: 34px !important;
+      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.65));
+      transition: background-color 0.16s ease, opacity 0.16s ease !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpCloseBtn:hover,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpCloseBtn:hover,
+    body[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpCloseBtn:hover {
+      background: rgba(255, 255, 255, 0.18) !important;
+      background-color: rgba(255, 255, 255, 0.18) !important;
+      color: #FFFFFF !important;
+    }
+
+    html main.app .player-shell:not(.vp-fs-mobile) .player-controls,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) .player-controls,
+    body[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) .player-controls {
+      position: absolute !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      z-index: 6 !important;
+      margin: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding: 34px 12px 10px 12px !important;
+      background: linear-gradient(0deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.36) 60%, rgba(0, 0, 0, 0) 100%) !important;
+      background-color: transparent !important;
+      display: flex !important;
+      flex-direction: row !important;
+      flex-wrap: wrap !important;
+      align-items: center !important;
+      gap: 6px 4px !important;
+      box-sizing: border-box !important;
+      transition: opacity 0.24s ease, transform 0.24s ease !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) .player-seek-row,
+    html main.app .player-shell:not(.vp-fs-mobile) .player-row-main {
+      display: contents !important;
+    }
+    /* Timeline spans full width above Play/Pause row */
+    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek {
+      order: 1 !important;
+      flex: 1 1 100% !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      margin: 0 2px 4px 2px !important;
+      --fill-a: #FFFFFF !important;
+      --fill-b: #FFFFFF !important;
+      --rest: rgba(255, 255, 255, 0.30) !important;
+      background: transparent !important;
+      box-shadow: none !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-webkit-slider-runnable-track {
+      height: 5px !important;
+      transition: height 0.14s ease !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek:hover::-webkit-slider-runnable-track {
+      height: 7px !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-webkit-slider-thumb {
+      width: 14px !important;
+      height: 14px !important;
+      margin-top: -5px !important;
+      background: #FFFFFF !important;
+      border: 0 !important;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55) !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek:hover::-webkit-slider-thumb {
+      margin-top: -4px !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-moz-range-track {
+      height: 5px !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpSeek::-moz-range-thumb {
+      width: 14px !important;
+      height: 14px !important;
+      background: #FFFFFF !important;
+      border: 0 !important;
+    }
+
+    /* Lower-left: Play/Pause, Volume, Time */
+    html main.app .player-shell:not(.vp-fs-mobile) #vpPlayBtn {
+      order: 2 !important;
+      flex: 0 0 36px !important;
+      width: 36px !important;
+      height: 36px !important;
+      min-width: 36px !important;
+      min-height: 36px !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) .player-slider-inline {
+      order: 3 !important;
+      flex: 0 1 auto !important;
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: 124px !important;
+      padding: 0 !important;
+      gap: 4px !important;
+      background: transparent !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpVolume {
+      width: 72px !important;
+      max-width: 72px !important;
+      min-width: 0 !important;
+      flex: 0 0 72px !important;
+      --fill-a: #FFFFFF !important;
+      --fill-b: #FFFFFF !important;
+      --rest: rgba(255, 255, 255, 0.30) !important;
+      background: transparent !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-webkit-slider-runnable-track {
+      height: 4px !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-webkit-slider-thumb {
+      width: 12px !important;
+      height: 12px !important;
+      margin-top: -4px !important;
+      background: #FFFFFF !important;
+      border: 0 !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-moz-range-track {
+      height: 4px !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpVolume::-moz-range-thumb {
+      width: 12px !important;
+      height: 12px !important;
+      background: #FFFFFF !important;
+      border: 0 !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpTime,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpTime {
+      order: 4 !important;
+      flex: 0 0 auto !important;
+      width: auto !important;
+      min-width: 0 !important;
+      margin: 0 0 0 6px !important;
+      padding: 0 !important;
+      color: #FFFFFF !important;
+      font-size: 0.78rem !important;
+      font-weight: 600 !important;
+      line-height: 1 !important;
+      text-align: left !important;
+      white-space: nowrap !important;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7) !important;
+    }
+
+    /* Lower-right: Loop, Ambient, Speed, CC, Settings, PiP, Fullscreen */
+    html main.app .player-shell:not(.vp-fs-mobile) .player-icon-right {
+      order: 5 !important;
+      margin-left: auto !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 2px !important;
+      flex: 0 0 auto !important;
+    }
+
+    /* Transparent buttons until hover (YouTube style, always white over dark video gradient) */
+    html main.app .player-shell:not(.vp-fs-mobile) #vpPlayBtn,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpMuteBtn,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpLoopBtn,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpAmbientBtn,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpCaptionToggleBtn,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpSettingsBtn,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpPipBtn,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpFsBtn,
+    html main.app .player-shell:not(.vp-fs-mobile) .vp-speed-inline .pwt-select-trigger,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpPlayBtn,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpMuteBtn,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpLoopBtn,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpAmbientBtn,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpCaptionToggleBtn,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpSettingsBtn,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpPipBtn,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpFsBtn,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) .vp-speed-inline .pwt-select-trigger {
+      background: transparent !important;
+      background-color: transparent !important;
+      background-image: none !important;
+      border: 0 !important;
+      border-color: transparent !important;
+      box-shadow: none !important;
+      color: #FFFFFF !important;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+      transition: background-color 0.16s ease, opacity 0.16s ease !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpPlayBtn:hover,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpMuteBtn:hover,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpLoopBtn:hover,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpAmbientBtn:hover,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpCaptionToggleBtn:hover,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpSettingsBtn:hover,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpPipBtn:hover,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpFsBtn:hover,
+    html main.app .player-shell:not(.vp-fs-mobile) .vp-speed-inline .pwt-select-trigger:hover,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpPlayBtn:hover,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpMuteBtn:hover,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpLoopBtn:hover,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpAmbientBtn:hover,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpCaptionToggleBtn:hover,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpSettingsBtn:hover,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpPipBtn:hover,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpFsBtn:hover,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) .vp-speed-inline .pwt-select-trigger:hover {
+      background: rgba(255, 255, 255, 0.16) !important;
+      background-color: rgba(255, 255, 255, 0.16) !important;
+      color: #FFFFFF !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) .vp-speed-inline .pwt-select-trigger {
+      height: 32px !important;
+      min-height: 32px !important;
+      padding: 0 8px !important;
+      border-radius: 999px !important;
+      color: #FFFFFF !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) .vp-speed-inline .pwt-select-label,
+    html main.app .player-shell:not(.vp-fs-mobile) .vp-speed-inline .pwt-select-chevron {
+      color: #FFFFFF !important;
+    }
+    /* Subtle YouTube-style ON underline indicators (no solid pill background) */
+    html main.app .player-shell:not(.vp-fs-mobile) #vpAmbientBtn:not(.is-on),
+    html main.app .player-shell:not(.vp-fs-mobile) #vpCaptionToggleBtn:not(.is-on),
+    html main.app .player-shell:not(.vp-fs-mobile) #vpLoopBtn:not(.is-on) {
+      opacity: 0.72 !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpAmbientBtn.is-on,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpCaptionToggleBtn.is-on,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpLoopBtn.is-on,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpAmbientBtn.is-on,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpCaptionToggleBtn.is-on,
+    html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpLoopBtn.is-on {
+      background: transparent !important;
+      background-color: transparent !important;
+      color: #FFFFFF !important;
+      opacity: 1 !important;
+      box-shadow: inset 0 -2px 0 #FFFFFF !important;
+    }
+    html main.app .player-shell:not(.vp-fs-mobile) #vpAmbientBtn.is-on:hover,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpCaptionToggleBtn.is-on:hover,
+    html main.app .player-shell:not(.vp-fs-mobile) #vpLoopBtn.is-on:hover {
+      background: rgba(255, 255, 255, 0.16) !important;
+      background-color: rgba(255, 255, 255, 0.16) !important;
+    }
+    /* Auto-hide when idle during playback */
+    html main.app .player-shell.vp-web-controls-hidden:not(.vp-fs-mobile) .vp-player-header {
+      opacity: 0 !important;
+      transform: translateY(-6px) !important;
+      pointer-events: none !important;
+    }
+    html main.app .player-shell.vp-web-controls-hidden:not(.vp-fs-mobile) .player-controls {
+      opacity: 0 !important;
+      transform: translateY(6px) !important;
+      pointer-events: none !important;
+    }
+    html main.app .player-shell.vp-web-controls-hidden:not(.vp-fs-mobile) .vp-player-frame,
+    html main.app .player-shell.vp-web-controls-hidden:not(.vp-fs-mobile) #localVideo {
+      cursor: none !important;
+    }
+    /* Tight tablet range (521px-679px): keep Mute visible, hide volume slider to prevent overlap */
+    @media (max-width: 679px) {
+      html main.app .player-shell:not(.vp-fs-mobile) .player-slider-inline #vpVolume {
+        display: none !important;
+      }
+      html main.app .player-shell:not(.vp-fs-mobile) .player-slider-inline {
+        max-width: none !important;
+        gap: 0 !important;
+      }
+    }
+  }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&display=swap">
 </head>
@@ -2418,11 +2723,11 @@
 
             <div class="player-shell hidden">
                 <canvas id="vpAmbientCanvas" class="vp-ambient-canvas" width="64" height="36" aria-hidden="true"></canvas>
+                <div class="vp-player-frame">
                 <div class="vp-player-header">
                     <div id="vpVideoTitle" class="vp-video-title"></div>
                     <button id="vpCloseBtn" type="button" class="vp-close-btn" aria-label="Close video" title="Close video"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
                 </div>
-                <div class="vp-player-frame">
                 <video id="localVideo" class="local-video" playsinline preload="metadata"></video>
 
                 <div class="player-controls">
@@ -2574,6 +2879,6 @@
     <script src="tools-menu.js"></script>
     <script src="theme.js"></script>
     <script src="media-ffmpeg.js"></script>
-    <script src="video.js?v=26"></script>
+    <script src="video.js?v=27"></script>
 </body>
 </html>

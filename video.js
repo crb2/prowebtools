@@ -3157,3 +3157,88 @@ function runFirstInteractionScan() {
 document.addEventListener("pointerdown", runFirstInteractionScan, true);
 document.addEventListener("keydown", runFirstInteractionScan, true);
 document.addEventListener("touchstart", runFirstInteractionScan, true);
+
+// ==================== YouTube-style Web Overlay Auto-Hide (>= 521px) ====================
+(() => {
+    const frameEl = document.querySelector(".vp-player-frame");
+    const headerEl = document.querySelector(".vp-player-header");
+    const controlsEl = document.querySelector(".player-controls");
+    if (!frameEl || !playerShell) return;
+
+    const WEB_HIDE_MS = 2500;
+    let webHideTimer = 0;
+    let hoveringChrome = false;
+
+    const isWebOverlay = () => window.innerWidth >= 521 && !vpFsMobileActive;
+    const isMenuOpen = () => (
+        (settingsPopover && !settingsPopover.hidden) ||
+        Boolean(document.querySelector(".pwt-select-menu"))
+    );
+
+    function clearWebHideTimer() {
+        if (webHideTimer) {
+            clearTimeout(webHideTimer);
+            webHideTimer = 0;
+        }
+    }
+
+    function showWebControls(delayMs = WEB_HIDE_MS) {
+        playerShell.classList.remove("vp-web-controls-hidden");
+        clearWebHideTimer();
+        if (!isWebOverlay() || !video || !video.src || video.paused || video.ended) return;
+        if (hoveringChrome || isMenuOpen()) return;
+        webHideTimer = setTimeout(() => {
+            if (!isWebOverlay() || !video || !video.src || video.paused || video.ended) return;
+            if (hoveringChrome || isMenuOpen()) return;
+            playerShell.classList.add("vp-web-controls-hidden");
+        }, delayMs);
+    }
+
+    frameEl.addEventListener("pointerenter", () => showWebControls());
+    frameEl.addEventListener("pointermove", () => showWebControls());
+    frameEl.addEventListener("pointerdown", () => showWebControls());
+    frameEl.addEventListener("pointerleave", () => {
+        if (!isWebOverlay() || !video || !video.src || video.paused || video.ended) return;
+        if (isMenuOpen()) return;
+        clearWebHideTimer();
+        webHideTimer = setTimeout(() => {
+            if (!isWebOverlay() || !video || !video.src || video.paused || video.ended) return;
+            if (isMenuOpen()) return;
+            playerShell.classList.add("vp-web-controls-hidden");
+        }, 350);
+    });
+
+    [headerEl, controlsEl].forEach((el) => {
+        if (!el) return;
+        el.addEventListener("pointerenter", () => {
+            hoveringChrome = true;
+            showWebControls();
+        });
+        el.addEventListener("pointerleave", () => {
+            hoveringChrome = false;
+            showWebControls();
+        });
+    });
+
+    if (video) {
+        video.addEventListener("play", () => showWebControls());
+        video.addEventListener("pause", () => {
+            clearWebHideTimer();
+            playerShell.classList.remove("vp-web-controls-hidden");
+        });
+        video.addEventListener("ended", () => {
+            clearWebHideTimer();
+            playerShell.classList.remove("vp-web-controls-hidden");
+        });
+    }
+
+    document.addEventListener("keydown", () => {
+        if (isWebOverlay() && video && video.src) showWebControls();
+    });
+    window.addEventListener("resize", () => {
+        if (!isWebOverlay()) {
+            clearWebHideTimer();
+            playerShell.classList.remove("vp-web-controls-hidden");
+        }
+    });
+})();
