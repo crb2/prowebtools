@@ -3786,13 +3786,14 @@ function positionVpSettingsPopover() {
         settingsPopover.style.bottom = "auto";
         return;
     }
-    const anchorTop = controlsEl ? Math.min(rect.top, controlsEl.getBoundingClientRect().top) : rect.top;
-    const spaceAbove = anchorTop - 10;
-    if (spaceAbove >= popH || spaceAbove >= vh - rect.bottom - 10) {
-        settingsPopover.style.bottom = `${Math.round(vh - anchorTop + 8)}px`;
+    const seekTop = seek ? seek.getBoundingClientRect().top : 0;
+    const anchorTop = seekTop > 0 ? Math.min(rect.top, seekTop) : rect.top;
+    const spaceAbove = anchorTop - 8;
+    if (spaceAbove >= popH || spaceAbove >= vh - rect.bottom - 8) {
+        settingsPopover.style.bottom = `${Math.round(vh - anchorTop + 6)}px`;
         settingsPopover.style.top = "auto";
     } else {
-        settingsPopover.style.top = `${Math.round(rect.bottom + 8)}px`;
+        settingsPopover.style.top = `${Math.round(rect.bottom + 6)}px`;
         settingsPopover.style.bottom = "auto";
     }
 }
