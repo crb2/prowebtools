@@ -16,7 +16,7 @@
     <meta name="description" content="Convert video to audio online for free in your browser. Upload video files up to 2 GB and download extracted audio quickly.">
     <meta name="keywords" content="convert video to audio online, video to audio converter, extract audio from video, free audio converter">
     <link rel="icon" type="image/svg+xml" href="../favicon-convert.svg?v=2">
-    <link rel="stylesheet" href="../style-win7.css?v=37">
+    <link rel="stylesheet" href="../style-win7.css?v=38">
     
         <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I convert video to audio (MP3, WAV, M4A) online for free?","acceptedAnswer":{"@type":"Answer","text":"Drag and drop your video file (MP4, MKV, MOV, WebM, AVI, and more), pick your output format ( MP3 , WAV , M4A , AAC , OGG , or FLAC ), optionally tweak volume or bitrate, and click Convert to extract and download your audio."}},{"@type":"Question","name":"Which audio format should I choose: MP3, WAV, M4A, or FLAC?","acceptedAnswer":{"@type":"Answer","text":"MP3 : Universal compatibility on phones, car stereos, and speakers. M4A / AAC : Better efficiency and crisp sound at smaller file sizes (ideal for Apple & mobile). WAV : Uncompressed studio-quality master for video editing or mixing. FLAC : Lossless compression with smaller size than WAV."}},{"@type":"Question","name":"Can I extract audio from large MP4, MKV, or MOV videos?","acceptedAnswer":{"@type":"Answer","text":"Yes. Conversion runs locally in your browser using client-side FFmpeg/WebAssembly, so you are not blocked by server upload limits. Actual max file size depends on your device's available RAM—desktop handles multi-hundred-MB videos fastest."}},{"@type":"Question","name":"Are my videos uploaded to a server during conversion?","acceptedAnswer":{"@type":"Answer","text":"No. Audio extraction takes place locally inside your browser memory, keeping personal videos, recordings, and copyrighted projects completely private on your device."}},{"@type":"Question","name":"What bitrate should I select for MP3?","acceptedAnswer":{"@type":"Answer","text":"Use 128 kbps for podcasts and speech, 192 kbps for balanced everyday music, or 320 kbps for maximum MP3 fidelity."}},{"@type":"Question","name":"Why is conversion slow or stuck on my device?","acceptedAnswer":{"@type":"Answer","text":"Client-side video decoding uses your CPU and RAM. Close heavy background tabs, try exporting a shorter clip, or switch to desktop Chrome/Edge if processing a very long HD/4K file on mobile."}},{"@type":"Question","name":"Does it work on Android and iPhone?","acceptedAnswer":{"@type":"Answer","text":"Yes. Modern mobile browsers support extraction on short-to-medium clips; for hour-long podcasts or 4K videos, a laptop or desktop finishes much faster."}},{"@type":"Question","name":"What keyboard shortcuts are available in Convert Video to Audio Online?","acceptedAnswer":{"@type":"Answer","text":"Use these shortcuts to work faster: Esc : Close open format and volume panels quickly."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
@@ -52,8 +52,45 @@
         <p class="subtitle">Upload your video and extract audio in a glossy one-click workflow. Works directly in your browser.</p>
 
         <form id="convertForm" class="card">
+            <div id="cvPreviewWrap" class="cv-vp-shell hidden" aria-live="polite">
+                <canvas id="cvAmbientCanvas" class="cv-vp-ambient" width="64" height="36" aria-hidden="true"></canvas>
+                <div class="cv-vp-frame">
+                    <canvas id="cvInnerAmbientCanvas" class="cv-vp-inner-ambient" width="64" height="36" aria-hidden="true"></canvas>
+                    <div class="cv-vp-header">
+                        <span id="cvVideoTitle"></span>
+                        <button id="cvVideoCloseBtn" type="button" title="Remove video" aria-label="Remove video">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                    </div>
+                    <video id="cvPreview" playsinline preload="metadata"></video>
+                    <div class="cv-vp-controls">
+                        <input id="cvVideoSeek" type="range" min="0" max="100" step="0.05" value="0" aria-label="Seek video">
+                        <button id="cvVideoPlayBtn" class="cv-vp-btn" type="button" aria-label="Play" title="Play">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                        </button>
+                        <div class="cv-vp-vol-wrap">
+                            <button id="cvVideoMuteBtn" class="cv-vp-btn" type="button" aria-label="Mute" title="Mute">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                            </button>
+                            <input id="cvVideoVolume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Video preview volume">
+                        </div>
+                        <span id="cvVideoTime" class="cv-vp-time">0:00 / 0:00</span>
+                        <div class="cv-vp-right">
+                            <button id="cvVideoLoopBtn" class="cv-vp-btn" type="button" aria-label="Loop Off" aria-pressed="false" title="Loop Off">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                            </button>
+                            <button id="cvVideoAmbientBtn" class="cv-vp-btn is-on" type="button" aria-label="Toggle Ambient Mode" aria-pressed="true" title="Ambient Mode On">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
+                            </button>
+                            <button id="cvVideoFsBtn" class="cv-vp-btn" type="button" aria-label="Fullscreen" title="Fullscreen">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
             <div class="convert-grid">
-                <div>
+                <div id="cvDropSlot" class="cv-drop-slot">
                     <label for="videoFile" style="display:none;">Upload Video File</label>
                     <input id="videoFile" class="sr-only-input" type="file" accept="video/*">
                     <div id="dropZone" class="drop-zone" role="button" tabindex="0" aria-label="Upload video file by click or drag and drop">
@@ -181,7 +218,7 @@
     <script src="../tools-menu.js?v=5"></script>
     <script src="../theme.js"></script>
     <script src="../vendor/ffmpeg/ffmpeg.js"></script>
-    <script src="../convert.js?v=4"></script>
+    <script src="../convert.js?v=5"></script>
 </body>
 </html>
 
