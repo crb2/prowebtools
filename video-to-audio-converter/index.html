@@ -163,30 +163,6 @@
                     <button id="downloadBtn" type="submit">Download Audio</button>
                 </div>
             </div>
-            <div id="previewWrap" class="audio-preview hidden">
-                <div class="preview-head">
-                    <div class="preview-title-wrap">
-                        <p class="preview-title">Preview Trimmed Audio</p>
-                        <span id="previewMeta" class="preview-meta hidden">0.0 MB - 0 kb/s</span>
-                    </div>
-                    <span class="preview-pill">Listen Before Export</span>
-                </div>
-                <audio id="audioPreview" class="preview-audio" preload="metadata"></audio>
-                <div class="preview-controls">
-                    <button id="previewPlayBtn" type="button" class="preview-btn" aria-label="Play preview">Play</button>
-                    <input id="previewSeek" class="preview-seek" type="range" min="0" max="100" step="0.01" value="0" aria-label="Seek preview">
-                    <span id="previewTime" class="preview-time">0:00 / 0:00</span>
-                    <div id="previewVolumeWrap" class="preview-volume-wrap">
-                        <button id="previewVolumeBtn" type="button" class="preview-btn preview-volume-btn" aria-label="Volume">Vol</button>
-                        <div id="previewVolumePanel" class="preview-volume-panel">
-                            <label class="preview-slider-label" for="previewVolume">Volume</label>
-                            <input id="previewVolume" class="preview-volume" type="range" min="0" max="1" step="0.01" value="0.5" aria-label="Volume slider">
-                            <label class="preview-slider-label" for="previewBass">Bass Boost</label>
-                            <input id="previewBass" class="preview-bass" type="range" min="0" max="100" step="1" value="0" aria-label="Bass boost slider">
-                        </div>
-                    </div>
-                </div>
-            </div>
             <p id="convertStatus" class="status" aria-live="polite"></p>
         </form>
 
