@@ -10,3 +10,5 @@ node_modules/
 *.tmp
 *.pyd
 *-player-script.js
+tmp_style_frames/
+dist/
