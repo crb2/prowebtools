@@ -809,6 +809,27 @@
   main.app .player-shell .vp-player-header,
   main.app .player-shell .player-controls { position: relative; z-index: 2; }
   main.app .player-shell #localVideo { position: relative; z-index: 1; }
+  main.app .vp-inner-ambient-canvas {
+    position: absolute;
+    inset: -20px;
+    width: calc(100% + 40px);
+    height: calc(100% + 40px);
+    filter: blur(44px) saturate(1.45) brightness(0.64);
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+    z-index: 0;
+    transform: translateZ(0);
+  }
+  main.app .vp-inner-ambient-canvas.is-active { opacity: 1; }
+  main.app .player-shell.has-ambient-on:not(:fullscreen):not(.vp-fs-mobile) #localVideo {
+    background: transparent !important;
+  }
+  main.app .player-shell:fullscreen .vp-inner-ambient-canvas,
+  main.app .player-shell:-webkit-full-screen .vp-inner-ambient-canvas,
+  main.app .player-shell.vp-fs-mobile .vp-inner-ambient-canvas {
+    display: none !important;
+  }
   main.app .player-shell:fullscreen .vp-ambient-canvas,
   main.app .player-shell:-webkit-full-screen .vp-ambient-canvas {
     display: none !important;
@@ -2891,6 +2912,7 @@
             <div class="player-shell hidden">
                 <canvas id="vpAmbientCanvas" class="vp-ambient-canvas" width="64" height="36" aria-hidden="true"></canvas>
                 <div class="vp-player-frame">
+                <canvas id="vpInnerAmbientCanvas" class="vp-inner-ambient-canvas" width="64" height="36" aria-hidden="true"></canvas>
                 <div class="vp-player-header">
                     <div id="vpVideoTitle" class="vp-video-title"></div>
                     <button id="vpCloseBtn" type="button" class="vp-close-btn" aria-label="Close video" title="Close video"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
@@ -3007,7 +3029,7 @@
     <script src="../tools-menu.js"></script>
     <script src="../theme.js"></script>
     <script src="../media-ffmpeg.js"></script>
-    <script src="../video.js?v=30"></script>
+    <script src="../video.js?v=31"></script>
 </body>
 </html>
 
