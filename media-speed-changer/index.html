@@ -882,11 +882,16 @@
     html main.app #mscVideoVolume::-moz-range-thumb { width: 14px !important; height: 14px !important; border: 0 !important; background: #FFFFFF !important; }
   }
 
-  /* Mobile video preview: title above, controls below, frosted ambient glass */
+  /* Mobile video preview: full-width flush inside card, title above, controls below, frosted ambient glass */
   @media (max-width: 520px) {
-    main.app .msc-vp-frame { border: 1px solid #262626; background: #141414; }
+    main.app .msc-vp-shell:not(.hidden) {
+      width: calc(100% + 28px) !important;
+      max-width: none !important;
+      margin: -14px -14px 12px -14px !important;
+    }
+    main.app .msc-vp-frame { border: 0; border-bottom: 1px solid #262626; border-radius: 13px 13px 0 0; background: #141414; }
     html[data-theme="light"] main.app .msc-vp-frame,
-    body[data-theme="light"] main.app .msc-vp-frame { border-color: #D4D4D4; background: #F5F5F5; }
+    body[data-theme="light"] main.app .msc-vp-frame { border-bottom-color: #D4D4D4; background: #F5F5F5; }
     main.app .msc-vp-shell.has-ambient-on .msc-vp-frame { background: #000000; }
     html[data-theme="light"] main.app .msc-vp-shell.has-ambient-on .msc-vp-frame,
     body[data-theme="light"] main.app .msc-vp-shell.has-ambient-on .msc-vp-frame { background: #FFFFFF; }
