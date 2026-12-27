@@ -634,7 +634,7 @@ if (videoVolume) videoVolume.addEventListener("input", () => {
   videoEl.volume = v;
   if (videoMuteBtn) videoMuteBtn.innerHTML = volSvg(v, videoMuted);
   setRangeProgress(videoVolume);
-  writeMscSettings({ videoMuted, videoVolume: audioLastVol });
+  writeMscSettings({ videoMuted, videoVolume: videoLastVol });
 });
 if (videoSeek) videoSeek.addEventListener("input", () => {
   if (Number.isFinite(videoEl.duration) && videoEl.duration > 0) {
