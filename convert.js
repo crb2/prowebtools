@@ -1307,10 +1307,12 @@ async function convertWithFfmpeg(file, format, trimArgs = []) {
         attempts.push(...config.argSets);
 
         let encoded = false;
+        let usedCopy = false;
         let lastError = null;
         let data = null;
 
-        for (const args of attempts) {
+        for (let i = 0; i < attempts.length; i++) {
+            const args = attempts[i];
             try {
                 try { await ffmpeg.deleteFile(internalOutputName); } catch {}
                 const rc = await ffmpeg.exec(["-y", "-i", inputPath, ...trimArgs, ...args, internalOutputName]);
@@ -1325,6 +1327,7 @@ async function convertWithFfmpeg(file, format, trimArgs = []) {
                 }
                 data = out;
                 encoded = true;
+                usedCopy = Boolean(allowCopy && i === 0);
                 break;
             } catch (error) {
                 lastError = error;
@@ -1336,7 +1339,7 @@ async function convertWithFfmpeg(file, format, trimArgs = []) {
         }
 
         const blob = new Blob([data], { type: config.mime });
-        return { blob, outputName: downloadName, srcCodec, usedCopy: allowCopy && attempts[0] && encoded };
+        return { blob, outputName: downloadName, srcCodec, usedCopy };
     } finally {
         try { await ffmpeg.deleteFile(internalOutputName); } catch {}
         if (mountDir) {
