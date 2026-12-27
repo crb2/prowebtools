@@ -16,6 +16,157 @@
 <meta name="description" content="Change playback speed of audio/video and export processed output.">
 <link rel="icon" type="image/svg+xml" href="../favicon-media-speed-changer.svg?v=2">
 <link rel="stylesheet" href="../style-win7.css?v=30">
+<style id="pwt-msc-layout">
+  /* Compact header & subheading matching Audio Volume Booster / Local Video Player */
+  .headline-bar { margin-bottom: 12px !important; }
+  main.app > h1 { margin-top: 0; margin-bottom: 0; font-size: clamp(1.35rem, 2.4vw, 1.85rem); line-height: 1.2; }
+  main.app > .subtitle { margin-top: 4px; margin-bottom: 0; font-size: 0.84rem; line-height: 1.38; }
+  main.app > section.card { margin-top: 12px; padding: 16px; }
+
+  main.app .msc-controls-row {
+    margin-top: 14px;
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  main.app .msc-speed-col {
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 180px;
+    min-width: 140px;
+  }
+  main.app .msc-speed-col > label {
+    margin: 0 0 6px 2px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  main.app .msc-speed-col .pwt-select-wrap,
+  main.app .msc-speed-col .select-wrap {
+    width: 100% !important;
+    margin: 0 !important;
+  }
+  main.app .msc-speed-col .pwt-select-trigger,
+  main.app .msc-speed-col select:not(.pwt-select-native) {
+    width: 100% !important;
+    height: 42px !important;
+    min-height: 42px !important;
+    border-radius: 10px !important;
+    padding: 0 12px !important;
+    box-sizing: border-box !important;
+  }
+  main.app .msc-actions-col {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 0 !important;
+  }
+  main.app .msc-actions-col button:not(.hidden) {
+    height: 42px !important;
+    min-height: 42px !important;
+    padding: 0 22px !important;
+    border-radius: 10px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+  main.app .msc-actions-col button.hidden {
+    display: none !important;
+  }
+  main.app .msc-meta-row {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #262626;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 16px;
+    flex-wrap: wrap;
+  }
+  html[data-theme="light"] main.app .msc-meta-row,
+  body[data-theme="light"] main.app .msc-meta-row,
+  [data-theme="light"] main.app .msc-meta-row {
+    border-top-color: #DCDCDC;
+  }
+  main.app #mscStatus {
+    margin: 0 !important;
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+  main.app #mscType {
+    margin: 0 !important;
+    font-size: 0.82rem;
+    line-height: 1.35;
+    color: #A3A3A3;
+  }
+  html[data-theme="light"] main.app #mscType,
+  body[data-theme="light"] main.app #mscType,
+  [data-theme="light"] main.app #mscType {
+    color: #525252;
+  }
+
+  /* Tablet */
+  @media (min-width: 521px) and (max-width: 760px) {
+    main.app .msc-speed-col {
+      flex: 1 1 160px;
+      max-width: 240px;
+    }
+    main.app .msc-actions-col {
+      flex: 0 0 auto;
+    }
+  }
+
+  /* Mobile */
+  @media (max-width: 520px) {
+    main.app > section.card {
+      padding: 14px;
+    }
+    main.app .msc-controls-row {
+      margin-top: 12px;
+      gap: 10px;
+    }
+    main.app .msc-speed-col {
+      flex: 1 1 120px;
+      min-width: 0;
+    }
+    main.app .msc-actions-col {
+      flex: 0 0 auto;
+      gap: 8px;
+    }
+    main.app .msc-actions-col button:not(.hidden) {
+      padding: 0 18px !important;
+    }
+    main.app .msc-meta-row {
+      margin-top: 12px;
+      padding-top: 10px;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+    }
+  }
+
+  /* Very narrow phones */
+  @media (max-width: 380px) {
+    main.app .msc-controls-row {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    main.app .msc-speed-col,
+    main.app .msc-actions-col {
+      width: 100%;
+      flex: 1 1 auto;
+    }
+    main.app .msc-actions-col button:not(.hidden) {
+      width: 100% !important;
+      flex: 1 1 100%;
+    }
+  }
+</style>
 
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I change the playback speed of audio or video online?","acceptedAnswer":{"@type":"Answer","text":"Upload your audio or video file (MP3, WAV, M4A, MP4, WebM, MOV, etc.), pick your desired speed multiplier (for example 0.5x slow motion, 1.25x , 1.5x , or 2x fast), process it in your browser, and download the sped-up or slowed-down output."}},{"@type":"Question","name":"What speeds are best for podcasts, lectures, reels, and slow motion?","acceptedAnswer":{"@type":"Answer","text":"0.5x–0.75x : Slow-motion sports clips, guitar/dance practice, or transcription. 1.25x–1.5x : Faster lectures, tutorials, podcasts, and voice notes. 1.75x–2.0x : Timelapse highlights, sped-up TikToks/Reels, and quick review."}},{"@type":"Question","name":"Does changing speed keep audio in sync with video?","acceptedAnswer":{"@type":"Answer","text":"Yes. Both video frame timing and audio stream speed are scaled together so speech and motion remain synchronized in the exported file."}},{"@type":"Question","name":"Does speeding up audio make voices sound like a chipmunk?","acceptedAnswer":{"@type":"Answer","text":"Modern audio time-stretching preserves natural pitch whenever pitch-preservation filtering is applied, keeping speech clear and intelligible at speeds like 1.25x – 1.75x ."}},{"@type":"Question","name":"Are my videos and recordings uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Processing runs locally inside your browser on your own device, so private lectures, drafts, and videos never leave your computer or phone."}},{"@type":"Question","name":"Why does rendering take longer for HD or long videos?","acceptedAnswer":{"@type":"Answer","text":"Re-encoding video frames happens inside your browser CPU/memory. Close extra tabs, try a shorter clip first, or use a desktop browser for large 1080p/4K files."}},{"@type":"Question","name":"Can I use Media Speed Changer on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. It works on modern Android and iOS browsers for short clips and audio notes; longer videos run faster on desktop."}}]}</script>
 </head>
@@ -27,9 +178,9 @@
 <section class="card">
 <input id="mscFile" class="sr-only-input" type="file" accept="audio/*,video/*">
 <div id="mscDrop" class="drop-zone" role="button" tabindex="0"><p class="drop-title">Drag and drop media here</p><p class="drop-subtitle">or click to choose file</p></div>
-<div class="convert-grid fixed-two-col" style="margin-top:12px;"><div><label for="mscSpeed">Speed</label><select id="mscSpeed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></div><div><label id="mscType" class="note" style="margin-top:24px;display:block;">Output auto-detected from input type.</label></div></div>
-<div class="convert-actions" style="margin-top:12px;"><button id="mscRunBtn" type="button">Change Speed</button><button id="mscDownloadBtn" type="button" class="download-btn hidden">Download Output</button></div>
-<p id="mscStatus" class="status" aria-live="polite">Load media to start.</p>
+<div class="msc-controls-row"><div class="msc-speed-col"><label for="mscSpeed">Speed</label><select id="mscSpeed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></div><div class="convert-actions msc-actions-col"><button id="mscRunBtn" type="button">Change Speed</button><button id="mscDownloadBtn" type="button" class="download-btn hidden">Download Output</button></div></div>
+<div class="msc-meta-row"><p id="mscStatus" class="status" aria-live="polite">Load media to start.</p><span id="mscType" class="note">Output auto-detected from input type.</span></div>
+
 </section>
     <section class="faq-section faq-section--collapsible" data-static-faq="1">
         <details class="faq-accordion">
