@@ -365,6 +365,8 @@
     main.app .msc-audio-vol-wrap { display: none !important; }
   }
   @media (max-width: 640px) {
+    main.app .msc-audio-header { font-size: 0.78rem; gap: 6px; }
+    main.app .msc-audio-heading-left { gap: 7px; }
     main.app .msc-audio-body { flex-direction: column; align-items: center; gap: 14px; }
     main.app #mscVinylWrap { margin-top: 12px !important; }
     main.app #mscVinylWrap, main.app #mscVinylDisc { width: min(230px, 68vw) !important; height: min(230px, 68vw) !important; flex: 0 0 min(230px, 68vw) !important; }
@@ -543,23 +545,44 @@
     }
     main.app .msc-vp-shell.vp-controls-hidden #mscVideo { cursor: none; }
 
-    html main.app .msc-vp-shell .msc-vp-btn,
-    html[data-theme="light"] main.app .msc-vp-shell .msc-vp-btn,
-    body[data-theme="light"] main.app .msc-vp-shell .msc-vp-btn {
+    html main.app #mscVideoPlayBtn,
+    html main.app #mscVideoMuteBtn,
+    html main.app #mscVideoLoopBtn,
+    html main.app #mscVideoAmbientBtn,
+    html main.app #mscVideoFsBtn,
+    html[data-theme="light"] main.app #mscVideoPlayBtn,
+    html[data-theme="light"] main.app #mscVideoMuteBtn,
+    html[data-theme="light"] main.app #mscVideoLoopBtn,
+    html[data-theme="light"] main.app #mscVideoAmbientBtn,
+    html[data-theme="light"] main.app #mscVideoFsBtn,
+    body[data-theme="light"] main.app #mscVideoPlayBtn,
+    body[data-theme="light"] main.app #mscVideoMuteBtn,
+    body[data-theme="light"] main.app #mscVideoLoopBtn,
+    body[data-theme="light"] main.app #mscVideoAmbientBtn,
+    body[data-theme="light"] main.app #mscVideoFsBtn {
       width: 38px !important; height: 38px !important; min-width: 38px !important; min-height: 38px !important;
       padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1 / 1 !important;
       display: inline-flex !important; align-items: center !important; justify-content: center !important;
       background: transparent !important; background-image: none !important;
       border: 0 !important; color: #FFFFFF !important; box-shadow: none !important; position: relative;
     }
-    html main.app .msc-vp-shell .msc-vp-btn:hover,
-    html[data-theme="light"] main.app .msc-vp-shell .msc-vp-btn:hover,
-    body[data-theme="light"] main.app .msc-vp-shell .msc-vp-btn:hover {
+    html main.app #mscVideoPlayBtn:hover,
+    html main.app #mscVideoMuteBtn:hover,
+    html main.app #mscVideoLoopBtn:hover,
+    html main.app #mscVideoAmbientBtn:hover,
+    html main.app #mscVideoFsBtn:hover,
+    html[data-theme="light"] main.app #mscVideoPlayBtn:hover,
+    html[data-theme="light"] main.app #mscVideoMuteBtn:hover,
+    html[data-theme="light"] main.app #mscVideoLoopBtn:hover,
+    html[data-theme="light"] main.app #mscVideoAmbientBtn:hover,
+    html[data-theme="light"] main.app #mscVideoFsBtn:hover {
       background: rgba(255, 255, 255, 0.16) !important;
+      color: #FFFFFF !important;
     }
     html main.app #mscVideoPlayBtn { order: 2; width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; }
     html main.app #mscVideoPlayBtn .lucide-play { transform: translateX(1px); }
-    html main.app .msc-vp-shell .msc-vp-btn.is-on::after {
+    html main.app #mscVideoLoopBtn.is-on::after,
+    html main.app #mscVideoAmbientBtn.is-on::after {
       content: "";
       position: absolute;
       left: 50%;
@@ -638,7 +661,10 @@
     body[data-theme="light"] main.app .msc-vp-time { color: #0F0F0F; }
     main.app .msc-vp-vol-wrap { display: none !important; }
     html main.app #mscVideoCloseBtn,
-    html main.app .msc-vp-shell .msc-vp-btn {
+    html main.app #mscVideoPlayBtn,
+    html main.app #mscVideoLoopBtn,
+    html main.app #mscVideoAmbientBtn,
+    html main.app #mscVideoFsBtn {
       width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important;
       padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1 / 1 !important;
       display: inline-flex !important; align-items: center !important; justify-content: center !important;
@@ -646,16 +672,25 @@
       border: 1px solid #333333 !important; color: #F1F1F1 !important; box-shadow: none !important;
     }
     html[data-theme="light"] main.app #mscVideoCloseBtn,
-    html[data-theme="light"] main.app .msc-vp-shell .msc-vp-btn,
+    html[data-theme="light"] main.app #mscVideoPlayBtn,
+    html[data-theme="light"] main.app #mscVideoLoopBtn,
+    html[data-theme="light"] main.app #mscVideoAmbientBtn,
+    html[data-theme="light"] main.app #mscVideoFsBtn,
     body[data-theme="light"] main.app #mscVideoCloseBtn,
-    body[data-theme="light"] main.app .msc-vp-shell .msc-vp-btn {
+    body[data-theme="light"] main.app #mscVideoPlayBtn,
+    body[data-theme="light"] main.app #mscVideoLoopBtn,
+    body[data-theme="light"] main.app #mscVideoAmbientBtn,
+    body[data-theme="light"] main.app #mscVideoFsBtn {
       background: #FFFFFF !important; border-color: #CFCFCF !important; color: #0F0F0F !important;
     }
-    html main.app .msc-vp-shell .msc-vp-btn.is-on {
+    html main.app #mscVideoLoopBtn.is-on,
+    html main.app #mscVideoAmbientBtn.is-on {
       background: #F1F1F1 !important; border-color: #F1F1F1 !important; color: #0F0F0F !important;
     }
-    html[data-theme="light"] main.app .msc-vp-shell .msc-vp-btn.is-on,
-    body[data-theme="light"] main.app .msc-vp-shell .msc-vp-btn.is-on {
+    html[data-theme="light"] main.app #mscVideoLoopBtn.is-on,
+    html[data-theme="light"] main.app #mscVideoAmbientBtn.is-on,
+    body[data-theme="light"] main.app #mscVideoLoopBtn.is-on,
+    body[data-theme="light"] main.app #mscVideoAmbientBtn.is-on {
       background: #0F0F0F !important; border-color: #0F0F0F !important; color: #FFFFFF !important;
     }
     html main.app #mscVideoPlayBtn { order: 2; }
