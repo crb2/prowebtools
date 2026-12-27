@@ -174,17 +174,61 @@ const VP_LANG_NAMES = {
     mr: "Marathi", mar: "Marathi",
     gu: "Gujarati", guj: "Gujarati",
     pa: "Punjabi", pan: "Punjabi",
+    kn: "Kannada", kan: "Kannada",
+    ml: "Malayalam", mal: "Malayalam",
+    or: "Odia", ori: "Odia",
+    as: "Assamese", asm: "Assamese",
+    ne: "Nepali", nep: "Nepali",
+    si: "Sinhala", sin: "Sinhala",
     ur: "Urdu", urd: "Urdu",
     tr: "Turkish", tur: "Turkish",
     id: "Indonesian", ind: "Indonesian",
+    ms: "Malay", msa: "Malay", may: "Malay", zsm: "Malay",
+    fil: "Filipino", tl: "Tagalog", tgl: "Tagalog",
     vi: "Vietnamese", vie: "Vietnamese",
     th: "Thai", tha: "Thai",
     pl: "Polish", pol: "Polish",
     nl: "Dutch", nld: "Dutch", dut: "Dutch",
     sv: "Swedish", swe: "Swedish",
+    da: "Danish", dan: "Danish",
+    no: "Norwegian", nor: "Norwegian", nb: "Norwegian Bokmal", nn: "Norwegian Nynorsk",
+    fi: "Finnish", fin: "Finnish",
     uk: "Ukrainian", ukr: "Ukrainian",
-    und: "Unknown"
+    cs: "Czech", ces: "Czech", cze: "Czech",
+    sk: "Slovak", slk: "Slovak", slo: "Slovak",
+    ro: "Romanian", ron: "Romanian", rum: "Romanian",
+    hu: "Hungarian", hun: "Hungarian",
+    el: "Greek", ell: "Greek", gre: "Greek",
+    he: "Hebrew", heb: "Hebrew", iw: "Hebrew",
+    fa: "Persian", fas: "Persian", per: "Persian",
+    bg: "Bulgarian", bul: "Bulgarian",
+    hr: "Croatian", hrv: "Croatian",
+    sr: "Serbian", srp: "Serbian",
+    sl: "Slovenian", slv: "Slovenian",
+    ca: "Catalan", cat: "Catalan",
+    et: "Estonian", est: "Estonian",
+    lv: "Latvian", lav: "Latvian",
+    lt: "Lithuanian", lit: "Lithuanian",
+    sw: "Swahili", swa: "Swahili",
+    af: "Afrikaans", afr: "Afrikaans",
+    my: "Burmese", mya: "Burmese", bur: "Burmese",
+    km: "Khmer", khm: "Khmer",
+    lo: "Lao", lao: "Lao",
+    ka: "Georgian", kat: "Georgian", geo: "Georgian",
+    hy: "Armenian", hye: "Armenian", arm: "Armenian",
+    az: "Azerbaijani", aze: "Azerbaijani",
+    kk: "Kazakh", kaz: "Kazakh",
+    uz: "Uzbek", uzb: "Uzbek",
+    mn: "Mongolian", mon: "Mongolian",
+    am: "Amharic", amh: "Amharic",
+    und: ""
 };
+let vpLangDisplayNames = null;
+try {
+    if (typeof Intl !== "undefined" && typeof Intl.DisplayNames === "function") {
+        vpLangDisplayNames = new Intl.DisplayNames(["en"], { type: "language" });
+    }
+} catch (_) {}
 const VP_IMAGE_SUB_CODECS = new Set(["hdmv_pgs_subtitle", "pgssub", "dvd_subtitle", "dvdsub", "dvb_subtitle", "dvbsub", "xsub", "vobsub"]);
 
 let vpCurrentFile = null;
@@ -273,25 +317,219 @@ function attachVttCaptionTrack(vttText, { name = "Subtitles", lang = "", enable 
     return true;
 }
 
+function vpCleanTrackName(value) {
+    const s = String(value || "").replace(/\0/g, "").replace(/\s+/g, " ").trim();
+    if (!s) return "";
+    // Ignore generic muxer/handler placeholder strings
+    if (/^(sound\s*handler|video\s*handler|subtitle\s*handler|core\s*media\s*(audio|video)|iso\s*media\s*file|gpac\b|mainconcept\b|ffmpeg\b|lavf\b|track\s*handler|audio\s*handler|media\s*handler|und|unknown)$/i.test(s)) {
+        return "";
+    }
+    return s;
+}
+
 function vpFormatLang(code) {
-    const k = String(code || "").trim().toLowerCase();
-    if (!k) return "";
-    return VP_LANG_NAMES[k] || k.toUpperCase();
+    const raw = String(code || "").replace(/\0/g, "").trim();
+    if (!raw || /^(und|unk|unknown|none|zxx)$/i.test(raw)) return "";
+    const lower = raw.toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(VP_LANG_NAMES, lower)) {
+        return VP_LANG_NAMES[lower];
+    }
+    const base = lower.split(/[-_]/)[0];
+    if (vpLangDisplayNames) {
+        try {
+            const normalized = raw.replace(/_/g, "-");
+            const out = vpLangDisplayNames.of(normalized);
+            if (out && out.toLowerCase() !== normalized.toLowerCase() && !/^unknown/i.test(out)) {
+                return out;
+            }
+        } catch (_) {}
+        try {
+            if (base && base !== lower) {
+                const out = vpLangDisplayNames.of(base);
+                if (out && out.toLowerCase() !== base && !/^unknown/i.test(out)) {
+                    return out;
+                }
+            }
+        } catch (_) {}
+    }
+    if (base && Object.prototype.hasOwnProperty.call(VP_LANG_NAMES, base)) {
+        return VP_LANG_NAMES[base];
+    }
+    return raw.length <= 8 ? raw.toUpperCase() : raw;
 }
 
 function vpTrackDisplayLabel(track, idx, kindLabel) {
-    const title = String((track && track.title) || "").trim();
+    const title = vpCleanTrackName(track && track.title);
+    const handler = vpCleanTrackName(track && track.handlerName);
+    const bestTitle = title || handler;
     const lang = vpFormatLang(track && track.lang);
     let label = "";
-    if (title && lang && !title.toLowerCase().includes(lang.toLowerCase())) {
-        label = `${lang} — ${title}`;
+    if (bestTitle && lang && !bestTitle.toLowerCase().includes(lang.toLowerCase())) {
+        label = `${lang} — ${bestTitle}`;
     } else {
-        label = title || lang || `${kindLabel} ${idx + 1}`;
+        label = bestTitle || lang || `${kindLabel} ${idx + 1}`;
     }
     if (track && track.codec && kindLabel === "Audio" && track.codec !== "aac") {
         label += ` (${track.codec.toUpperCase()})`;
     }
     return label;
+}
+
+function vpFinalizeTrackLabels(tracks, kindLabel) {
+    tracks.forEach((t, i) => { t.label = vpTrackDisplayLabel(t, i, kindLabel); });
+    const counts = new Map();
+    for (const t of tracks) {
+        counts.set(t.label, (counts.get(t.label) || 0) + 1);
+    }
+    const seen = new Map();
+    for (const t of tracks) {
+        if ((counts.get(t.label) || 0) <= 1) continue;
+        if (kindLabel === "Audio" && t.channels) {
+            const candidate = `${t.label} (${t.channels})`;
+            if (!tracks.some((other) => other !== t && other.label === candidate)) {
+                t.label = candidate;
+                continue;
+            }
+        }
+        const n = (seen.get(t.label) || 0) + 1;
+        seen.set(t.label, n);
+        t.label = `${t.label} (${n})`;
+    }
+}
+
+// Pure-JS MP4 moov/trak metadata reader for mdhd language, elng BCP-47 tag, hdlr name, and udta/name.
+// Works on multi-GB files by reading only box headers and the moov atom via file.slice().
+async function vpReadMp4TrackMeta(file) {
+    const empty = { audio: [], subs: [] };
+    if (!file || !file.size || !/\.(mp4|m4v|mov|m4a)$/i.test(file.name || "")) return empty;
+    const readAscii = (u8, off, len) => {
+        let s = "";
+        for (let i = 0; i < len && off + i < u8.length; i++) s += String.fromCharCode(u8[off + i]);
+        return s;
+    };
+    const td = new TextDecoder("utf-8", { fatal: false });
+    const readU32 = (dv, off) => dv.getUint32(off, false);
+    const readU64 = (dv, off) => Number(dv.getBigUint64(off, false));
+
+    let moovBuf = null;
+    try {
+        let pos = 0;
+        const total = file.size;
+        for (let guard = 0; guard < 128 && pos + 8 <= total; guard++) {
+            const hdr = new DataView(await file.slice(pos, Math.min(total, pos + 16)).arrayBuffer());
+            let size = readU32(hdr, 0);
+            const type = readAscii(new Uint8Array(hdr.buffer, hdr.byteOffset + 4, 4), 0, 4);
+            let hdrSize = 8;
+            if (size === 1) {
+                if (hdr.byteLength < 16) break;
+                size = readU64(hdr, 8);
+                hdrSize = 16;
+            } else if (size === 0) {
+                size = total - pos;
+            }
+            if (size < hdrSize || pos + size > total) break;
+            if (type === "moov") {
+                // Guard against absurdly huge moov (> 64 MB)
+                if (size - hdrSize > 64 * 1024 * 1024) return empty;
+                moovBuf = new Uint8Array(await file.slice(pos + hdrSize, pos + size).arrayBuffer());
+                break;
+            }
+            pos += size;
+        }
+    } catch (_) {
+        return empty;
+    }
+    if (!moovBuf || moovBuf.length < 8) return empty;
+
+    function iterBoxes(u8, start, end, fn) {
+        const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+        let p = start;
+        while (p + 8 <= end) {
+            let sz = dv.getUint32(p, false);
+            const ty = readAscii(u8, p + 4, 4);
+            let hs = 8;
+            if (sz === 1) {
+                if (p + 16 > end) break;
+                sz = Number(dv.getBigUint64(p + 8, false));
+                hs = 16;
+            } else if (sz === 0) {
+                sz = end - p;
+            }
+            if (sz < hs || p + sz > end) break;
+            fn(ty, p + hs, p + sz);
+            p += sz;
+        }
+    }
+
+    const decodeMdhdLang = (code16) => {
+        const c1 = ((code16 >> 10) & 0x1F) + 0x60;
+        const c2 = ((code16 >> 5) & 0x1F) + 0x60;
+        const c3 = (code16 & 0x1F) + 0x60;
+        if (c1 < 97 || c1 > 122 || c2 < 97 || c2 > 122 || c3 < 97 || c3 > 122) return "";
+        const tag = String.fromCharCode(c1, c2, c3);
+        return tag === "und" ? "" : tag;
+    };
+
+    const audio = [];
+    const subs = [];
+    iterBoxes(moovBuf, 0, moovBuf.length, (ty, s, e) => {
+        if (ty !== "trak") return;
+        let handlerType = "";
+        let handlerName = "";
+        let mdhdLang = "";
+        let elngLang = "";
+        let udtaName = "";
+
+        iterBoxes(moovBuf, s, e, (t2, s2, e2) => {
+            if (t2 === "mdia") {
+                iterBoxes(moovBuf, s2, e2, (t3, s3, e3) => {
+                    if (t3 === "mdhd" && e3 - s3 >= 24) {
+                        const ver = moovBuf[s3];
+                        const langOff = ver === 1 ? s3 + 32 : s3 + 20;
+                        if (langOff + 2 <= e3) {
+                            const code = (moovBuf[langOff] << 8) | moovBuf[langOff + 1];
+                            mdhdLang = decodeMdhdLang(code);
+                        }
+                    } else if (t3 === "hdlr" && e3 - s3 >= 24) {
+                        handlerType = readAscii(moovBuf, s3 + 8, 4);
+                        const nameSlice = moovBuf.subarray(s3 + 24, e3);
+                        handlerName = vpCleanTrackName(td.decode(nameSlice));
+                    } else if (t3 === "elng" && e3 - s3 > 4) {
+                        elngLang = td.decode(moovBuf.subarray(s3 + 4, e3)).replace(/\0.*$/, "").trim();
+                    }
+                });
+            } else if (t2 === "udta") {
+                iterBoxes(moovBuf, s2, e2, (t3, s3, e3) => {
+                    if (t3 === "name" && e3 > s3) {
+                        udtaName = vpCleanTrackName(td.decode(moovBuf.subarray(s3, e3)));
+                    } else if (t3 === "meta" && e3 - s3 > 12) {
+                        iterBoxes(moovBuf, s3 + 4, e3, (t4, s4, e4) => {
+                            if (t4 !== "ilst") return;
+                            iterBoxes(moovBuf, s4, e4, (t5, s5, e5) => {
+                                if (t5 !== "\u00a9nam") return;
+                                iterBoxes(moovBuf, s5, e5, (t6, s6, e6) => {
+                                    if (t6 === "data" && e6 - s6 > 8) {
+                                        const val = vpCleanTrackName(td.decode(moovBuf.subarray(s6 + 8, e6)));
+                                        if (val && !udtaName) udtaName = val;
+                                    }
+                                });
+                            });
+                        });
+                    }
+                });
+            }
+        });
+
+        const entry = {
+            lang: elngLang || mdhdLang || "",
+            title: udtaName || "",
+            handlerName: handlerName || "",
+        };
+        if (handlerType === "soun") audio.push(entry);
+        else if (handlerType === "sbtl" || handlerType === "subt" || handlerType === "text" || handlerType === "clcp") subs.push(entry);
+    });
+
+    return { audio, subs };
 }
 
 function vpEnqueueFfmpeg(task) {
@@ -356,8 +594,10 @@ function vpParseProbeStreams(lines) {
             inMeta = false;
             const kind = sm[3].toLowerCase();
             const codec = sm[4].toLowerCase();
-            const lang = sm[2] && sm[2] !== "und" ? sm[2].toLowerCase() : "";
+            const rawLang = sm[2] ? sm[2].split(",")[0].trim() : "";
+            const lang = rawLang && !/^(und|unk|unknown|zxx)$/i.test(rawLang) ? rawLang : "";
             const isDefault = /\(default\)/i.test(line);
+            const chMatch = /\b(mono|stereo|2\.1|5\.1|7\.1|quad)\b/i.exec(line);
             if (kind === "audio") {
                 cur = {
                     streamPos: audio.length,
@@ -365,6 +605,8 @@ function vpParseProbeStreams(lines) {
                     codec,
                     lang,
                     title: "",
+                    handlerName: "",
+                    channels: chMatch ? chMatch[1] : "",
                     isDefault,
                 };
                 audio.push(cur);
@@ -375,6 +617,7 @@ function vpParseProbeStreams(lines) {
                     codec,
                     lang,
                     title: "",
+                    handlerName: "",
                     isDefault,
                     isText: !VP_IMAGE_SUB_CODECS.has(codec),
                     vttText: "",
@@ -394,14 +637,27 @@ function vpParseProbeStreams(lines) {
             continue;
         }
         if (cur && inMeta) {
-            const tm = /^\s*title\s*:\s*(.+)$/i.exec(line);
-            if (tm && !cur.title) cur.title = tm[1].trim();
-            const lm = /^\s*language\s*:\s*([a-z]{2,3})/i.exec(line);
-            if (lm && !cur.lang && lm[1].toLowerCase() !== "und") cur.lang = lm[1].toLowerCase();
+            const tm = /^\s*(?:title(?:-[a-z]{2,3})?|name)\s*:\s*(.+)$/i.exec(line);
+            if (tm && !cur.title) {
+                const cleaned = vpCleanTrackName(tm[1]);
+                if (cleaned) cur.title = cleaned;
+            }
+            const hm = /^\s*handler_name\s*:\s*(.+)$/i.exec(line);
+            if (hm && !cur.handlerName) {
+                const cleaned = vpCleanTrackName(hm[1]);
+                if (cleaned) cur.handlerName = cleaned;
+            }
+            const lm = /^\s*(?:language|lang)\s*:\s*([a-z]{2,3}(?:[-_][a-z0-9]{2,8})*)/i.exec(line);
+            if (lm && !cur.lang && !/^(und|unk|unknown|zxx)$/i.test(lm[1])) cur.lang = lm[1];
+            const cm = /^\s*comment\s*:\s*(.+)$/i.exec(line);
+            if (cm && !cur.title && !cur.handlerName) {
+                const cleaned = vpCleanTrackName(cm[1]);
+                if (cleaned && cleaned.length <= 42) cur.title = cleaned;
+            }
         }
     }
-    audio.forEach((t, i) => { t.label = vpTrackDisplayLabel(t, i, "Audio"); });
-    subs.forEach((t, i) => { t.label = vpTrackDisplayLabel(t, i, "Caption"); });
+    vpFinalizeTrackLabels(audio, "Audio");
+    vpFinalizeTrackLabels(subs, "Caption");
     return { audio, subs };
 }
 
@@ -602,6 +858,28 @@ async function probeAndLoadEmbeddedTracks(file, token, { autoExtractSub = true }
 
         vpEmbeddedAudioTracks = parsed.audio || [];
         vpEmbeddedSubTracks = parsed.subs || [];
+
+        // Supplement any unnamed tracks with direct MP4 moov/trak metadata (mdhd, elng, hdlr, udta/name)
+        try {
+            const mp4Meta = await vpReadMp4TrackMeta(file);
+            vpEmbeddedAudioTracks.forEach((t, i) => {
+                const m = mp4Meta.audio[i];
+                if (!m) return;
+                if (!t.lang && m.lang) t.lang = m.lang;
+                if (!t.title && m.title) t.title = m.title;
+                if (!t.handlerName && m.handlerName) t.handlerName = m.handlerName;
+            });
+            vpEmbeddedSubTracks.forEach((t, i) => {
+                const m = mp4Meta.subs[i];
+                if (!m) return;
+                if (!t.lang && m.lang) t.lang = m.lang;
+                if (!t.title && m.title) t.title = m.title;
+                if (!t.handlerName && m.handlerName) t.handlerName = m.handlerName;
+            });
+            vpFinalizeTrackLabels(vpEmbeddedAudioTracks, "Audio");
+            vpFinalizeTrackLabels(vpEmbeddedSubTracks, "Caption");
+        } catch (_) {}
+
         refreshAudioTrackSelector();
         refreshCaptionSelector();
 
