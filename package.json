@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "build": "node scripts/build-dist.mjs",
+    "build:obfuscated": "node scripts/build-dist.mjs --obfuscate"
   },
   "dependencies": {
     "cors": "^2.8.5",
