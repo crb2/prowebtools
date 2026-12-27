@@ -3209,6 +3209,44 @@
     body[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpVideoTitle {
       color: #0F0F0F !important;
     }
+    /* Show inner ambient glow through mobile header & controls bars when Ambient Mode is ON */
+    html main.app .player-shell.has-ambient-on:not(:fullscreen):not(.vp-fs-mobile) .vp-player-frame {
+      background: #000000 !important;
+    }
+    html[data-theme="light"] main.app .player-shell.has-ambient-on:not(:fullscreen):not(.vp-fs-mobile) .vp-player-frame,
+    body[data-theme="light"] main.app .player-shell.has-ambient-on:not(:fullscreen):not(.vp-fs-mobile) .vp-player-frame {
+      background: #FFFFFF !important;
+    }
+    html[data-theme="light"] main.app .player-shell.has-ambient-on:not(:fullscreen):not(.vp-fs-mobile) .vp-inner-ambient-canvas,
+    body[data-theme="light"] main.app .player-shell.has-ambient-on:not(:fullscreen):not(.vp-fs-mobile) .vp-inner-ambient-canvas {
+      filter: blur(42px) saturate(1.45) brightness(0.95) !important;
+    }
+    html main.app .player-shell.has-ambient-on:not(:fullscreen):not(.vp-fs-mobile) .vp-player-header {
+      background: rgba(16, 16, 16, 0.42) !important;
+      background-image: none !important;
+      border-bottom-color: rgba(255, 255, 255, 0.10) !important;
+      transition: background-color 0.35s ease, border-color 0.35s ease !important;
+    }
+    html main.app .player-shell.has-ambient-on:not(:fullscreen):not(.vp-fs-mobile) .player-controls {
+      background: rgba(16, 16, 16, 0.46) !important;
+      background-image: none !important;
+      border-top-color: rgba(255, 255, 255, 0.10) !important;
+      transition: background-color 0.35s ease, border-color 0.35s ease !important;
+    }
+    html[data-theme="light"] main.app .player-shell.has-ambient-on:not(:fullscreen):not(.vp-fs-mobile) .vp-player-header,
+    body[data-theme="light"] main.app .player-shell.has-ambient-on:not(:fullscreen):not(.vp-fs-mobile) .vp-player-header,
+    [data-theme="light"] main.app .player-shell.has-ambient-on:not(:fullscreen):not(.vp-fs-mobile) .vp-player-header {
+      background: rgba(245, 245, 245, 0.56) !important;
+      background-image: none !important;
+      border-bottom-color: rgba(0, 0, 0, 0.10) !important;
+    }
+    html[data-theme="light"] main.app .player-shell.has-ambient-on:not(:fullscreen):not(.vp-fs-mobile) .player-controls,
+    body[data-theme="light"] main.app .player-shell.has-ambient-on:not(:fullscreen):not(.vp-fs-mobile) .player-controls,
+    [data-theme="light"] main.app .player-shell.has-ambient-on:not(:fullscreen):not(.vp-fs-mobile) .player-controls {
+      background: rgba(245, 245, 245, 0.58) !important;
+      background-image: none !important;
+      border-top-color: rgba(0, 0, 0, 0.10) !important;
+    }
   }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&display=swap">
