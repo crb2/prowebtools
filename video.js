@@ -368,7 +368,7 @@ function applyStoredVpSettings() {
         userMuted = s.muted;
     }
     if (volume) {
-        volume.value = String(userVolume);
+        volume.value = userMuted ? "0" : String(userVolume);
         setRangeProgress(volume);
     }
     if (typeof s.loop === "boolean") {
@@ -394,6 +394,7 @@ function applyStoredVpSettings() {
     }
     syncAmbientButton();
     applyVolumeAndMute();
+    syncVolumeUi();
     syncButtons();
 }
 
@@ -471,9 +472,14 @@ const VP_FS_ENTER_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" heig
 const VP_FS_EXIT_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-minimize"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>';
 
 function getVpVolumeSvg() {
-    const vol = Number(volume ? volume.value : 1);
-    if (userMuted || vol <= 0) return VP_VOL_MUTE_SVG;
-    return vol < 0.5 ? VP_VOL_1_SVG : VP_VOL_2_SVG;
+    if (userMuted || userVolume <= 0) return VP_VOL_MUTE_SVG;
+    return userVolume < 0.5 ? VP_VOL_1_SVG : VP_VOL_2_SVG;
+}
+
+function syncVolumeUi() {
+    if (!volume) return;
+    volume.value = userMuted ? "0" : String(userVolume);
+    setRangeProgress(volume);
 }
 
 function syncButtons() {
@@ -642,12 +648,18 @@ function stepSeek(secondsDelta) {
 }
 
 function changeVolume(delta) {
-    userVolume = Math.max(0, Math.min(1, userVolume + delta));
-    volume.value = String(userVolume);
+    const nextVol = Math.max(0, Math.min(1, userVolume + delta));
+    if (nextVol <= 0) {
+        userVolume = 0;
+        userMuted = true;
+    } else {
+        userVolume = nextVol;
+        userMuted = false;
+    }
     applyVolumeAndMute();
-    setRangeProgress(volume);
+    syncVolumeUi();
     syncButtons();
-    writeVpSettings({ volume: userVolume });
+    writeVpSettings({ volume: userVolume, muted: userMuted });
 }
 
 async function togglePlay() {
@@ -665,10 +677,16 @@ async function togglePlay() {
 }
 
 function toggleMute() {
-    userMuted = !userMuted;
+    if (userMuted) {
+        userMuted = false;
+        if (userVolume <= 0) userVolume = 1;
+    } else {
+        userMuted = true;
+    }
     applyVolumeAndMute();
+    syncVolumeUi();
     syncButtons();
-    writeVpSettings({ muted: userMuted });
+    writeVpSettings({ muted: userMuted, volume: userVolume });
 }
 
 function toggleLoop() {
@@ -1728,7 +1746,7 @@ async function loadVideo(file, options = {}) {
     disableGraphFallback();
     applyVolumeAndMute();
     if (graphReady) applyBassValue();
-    setRangeProgress(volume);
+    syncVolumeUi();
     if (bass) setRangeProgress(bass);
     syncTime();
     syncButtons();
@@ -1925,11 +1943,18 @@ seek.addEventListener("input", () => {
 });
 
 volume.addEventListener("input", () => {
-    userVolume = Math.max(0, Math.min(1, Number(volume.value)));
+    const nextVol = Math.max(0, Math.min(1, Number(volume.value)));
+    if (nextVol <= 0) {
+        userVolume = 0;
+        userMuted = true;
+    } else {
+        userVolume = nextVol;
+        userMuted = false;
+    }
     applyVolumeAndMute();
-    setRangeProgress(volume);
+    syncVolumeUi();
     syncButtons();
-    writeVpSettings({ volume: userVolume });
+    writeVpSettings({ volume: userVolume, muted: userMuted });
 });
 
 if (bass) {
