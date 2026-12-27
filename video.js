@@ -154,7 +154,48 @@ function toggleAmbientMode() {
         stopAmbientLoop();
     }
 }
-const VP_SUB_MAX_BYTES = 250 * 1024 * 1024; // 250 MB safety cap for in-browser FFmpeg extraction
+const VP_SUB_MAX_BYTES = 250 * 1024 * 1024; // Fallback cap only when WORKERFS is unavailable
+const VP_LANG_NAMES = {
+    en: "English", eng: "English",
+    hi: "Hindi", hin: "Hindi",
+    es: "Spanish", spa: "Spanish",
+    fr: "French", fra: "French", fre: "French",
+    de: "German", deu: "German", ger: "German",
+    it: "Italian", ita: "Italian",
+    pt: "Portuguese", por: "Portuguese",
+    ru: "Russian", rus: "Russian",
+    ja: "Japanese", jpn: "Japanese",
+    ko: "Korean", kor: "Korean",
+    zh: "Chinese", zho: "Chinese", chi: "Chinese",
+    ar: "Arabic", ara: "Arabic",
+    bn: "Bengali", ben: "Bengali",
+    ta: "Tamil", tam: "Tamil",
+    te: "Telugu", tel: "Telugu",
+    mr: "Marathi", mar: "Marathi",
+    gu: "Gujarati", guj: "Gujarati",
+    pa: "Punjabi", pan: "Punjabi",
+    ur: "Urdu", urd: "Urdu",
+    tr: "Turkish", tur: "Turkish",
+    id: "Indonesian", ind: "Indonesian",
+    vi: "Vietnamese", vie: "Vietnamese",
+    th: "Thai", tha: "Thai",
+    pl: "Polish", pol: "Polish",
+    nl: "Dutch", nld: "Dutch", dut: "Dutch",
+    sv: "Swedish", swe: "Swedish",
+    uk: "Ukrainian", ukr: "Ukrainian",
+    und: "Unknown"
+};
+const VP_IMAGE_SUB_CODECS = new Set(["hdmv_pgs_subtitle", "pgssub", "dvd_subtitle", "dvdsub", "dvb_subtitle", "dvbsub", "xsub", "vobsub"]);
+
+let vpCurrentFile = null;
+let vpEmbeddedAudioTracks = [];
+let vpEmbeddedSubTracks = [];
+let vpSelectedEmbeddedAudio = 0;
+let vpAltAudioEl = null;
+let vpAltAudioActive = false;
+let vpAltAudioToken = 0;
+let vpAltAudioCache = new Map();
+let vpFfmpegQueue = Promise.resolve();
 
 function bytesContainAscii(bytes, needle) {
     const len = needle.length;
@@ -232,62 +273,360 @@ function attachVttCaptionTrack(vttText, { name = "Subtitles", lang = "", enable 
     return true;
 }
 
-async function extractEmbeddedSubtitlesIfPresent(file, token) {
-    if (!file || !window.MediaFfmpeg || file.size > VP_SUB_MAX_BYTES) return;
-    // Wait briefly so any browser-native textTracks have a chance to register first
-    await new Promise((r) => setTimeout(r, 350));
-    if (token !== vpSubExtractToken) return;
-    if ((video.textTracks && video.textTracks.length > 0) || video.querySelector("track")) {
-        enableDefaultCaptionIfAvailable();
-        return;
-    }
+function vpFormatLang(code) {
+    const k = String(code || "").trim().toLowerCase();
+    if (!k) return "";
+    return VP_LANG_NAMES[k] || k.toUpperCase();
+}
 
-    let hasHint = false;
-    try {
-        hasHint = await detectEmbeddedSubtitleHint(file);
-    } catch (_) {
-        hasHint = false;
+function vpTrackDisplayLabel(track, idx, kindLabel) {
+    const title = String((track && track.title) || "").trim();
+    const lang = vpFormatLang(track && track.lang);
+    let label = "";
+    if (title && lang && !title.toLowerCase().includes(lang.toLowerCase())) {
+        label = `${lang} — ${title}`;
+    } else {
+        label = title || lang || `${kindLabel} ${idx + 1}`;
     }
-    if (!hasHint || token !== vpSubExtractToken) return;
-    if ((video.textTracks && video.textTracks.length > 0) || video.querySelector("track")) {
-        enableDefaultCaptionIfAvailable();
-        return;
+    if (track && track.codec && kindLabel === "Audio" && track.codec !== "aac") {
+        label += ` (${track.codec.toUpperCase()})`;
     }
+    return label;
+}
 
-    try {
-        setStatus("Detecting embedded subtitles...", "loading");
-        const ffmpeg = await window.MediaFfmpeg.ensureLoaded();
-        if (token !== vpSubExtractToken) return;
+function vpEnqueueFfmpeg(task) {
+    const next = vpFfmpegQueue.then(() => task(), () => task());
+    vpFfmpegQueue = next.then(() => {}, () => {});
+    return next;
+}
+
+async function vpWithMountedVideo(file, fn) {
+    const ffmpeg = await window.MediaFfmpeg.ensureLoaded();
+    const stamp = `${Date.now()}_${Math.floor(Math.random() * 1e5)}`;
+    let mountDir = "";
+    let inputPath = "";
+    let wroteMemfs = false;
+    const canMount = typeof ffmpeg.mount === "function" && typeof ffmpeg.createDir === "function" && file instanceof File;
+    if (canMount) {
+        try {
+            mountDir = `/vpwk_${stamp}`;
+            await ffmpeg.createDir(mountDir);
+            await ffmpeg.mount("WORKERFS", { files: [file] }, mountDir);
+            inputPath = `${mountDir}/${file.name}`;
+        } catch (_) {
+            if (mountDir) {
+                try { await ffmpeg.unmount(mountDir); } catch {}
+                try { await ffmpeg.deleteDir(mountDir); } catch {}
+            }
+            mountDir = "";
+            inputPath = "";
+        }
+    }
+    if (!inputPath) {
+        if (file.size > VP_SUB_MAX_BYTES) {
+            throw new Error("File too large for fallback buffer.");
+        }
         const ext = window.MediaFfmpeg.extFromName(file.name, "mp4");
-        const inName = `sub_in_${Date.now()}.${ext}`;
-        const outName = `sub_out_${Date.now()}.vtt`;
-        await window.MediaFfmpeg.writeFile(ffmpeg, inName, file);
-        if (token !== vpSubExtractToken) return;
-        await ffmpeg.exec(["-y", "-i", inName, "-map", "0:s:0", "-c:s", "webvtt", outName]);
-        if (token !== vpSubExtractToken) return;
-        const bytes = await window.MediaFfmpeg.readFile(ffmpeg, outName);
-        try { await ffmpeg.deleteFile?.(inName); } catch {}
-        try { await ffmpeg.deleteFile?.(outName); } catch {}
-        if (!bytes || !bytes.length) {
-            setStatus("");
-            return;
+        inputPath = `vpin_${stamp}.${ext}`;
+        await window.MediaFfmpeg.writeFile(ffmpeg, inputPath, file);
+        wroteMemfs = true;
+    }
+    try {
+        return await fn(ffmpeg, inputPath);
+    } finally {
+        if (mountDir) {
+            try { await ffmpeg.unmount(mountDir); } catch {}
+            try { await ffmpeg.deleteDir(mountDir); } catch {}
         }
-        const vttText = new TextDecoder("utf-8").decode(bytes);
-        if (token !== vpSubExtractToken) return;
-        const attached = attachVttCaptionTrack(vttText, {
-            name: "Embedded Subtitles",
-            lang: "",
-            enable: vpCaptionEnabledPref !== false,
-            persist: true
-        });
-        setStatus(attached ? "Embedded subtitles loaded." : "", attached ? "success" : "loading");
-        if (attached) setTimeout(() => { if (statusEl && statusEl.textContent === "Embedded subtitles loaded.") setStatus(""); }, 2800);
-    } catch (_) {
-        // Silently ignore if container has image-based (PGS/VobSub) or unreadable subtitle tracks
-        if (token === vpSubExtractToken && statusEl && statusEl.textContent === "Detecting embedded subtitles...") {
-            setStatus("");
+        if (wroteMemfs) {
+            try { await ffmpeg.deleteFile?.(inputPath); } catch {}
         }
     }
+}
+
+function vpParseProbeStreams(lines) {
+    const audio = [];
+    const subs = [];
+    let cur = null;
+    let inMeta = false;
+    for (const raw of lines) {
+        const line = String(raw || "");
+        const sm = /^\s*Stream #(\d+:\d+)(?:\[[^\]]*\])?(?:\(([^)]+)\))?:\s*(Audio|Subtitle):\s*([a-z0-9_]+)/i.exec(line);
+        if (sm) {
+            inMeta = false;
+            const kind = sm[3].toLowerCase();
+            const codec = sm[4].toLowerCase();
+            const lang = sm[2] && sm[2] !== "und" ? sm[2].toLowerCase() : "";
+            const isDefault = /\(default\)/i.test(line);
+            if (kind === "audio") {
+                cur = {
+                    streamPos: audio.length,
+                    mapSpec: `0:a:${audio.length}`,
+                    codec,
+                    lang,
+                    title: "",
+                    isDefault,
+                };
+                audio.push(cur);
+            } else {
+                cur = {
+                    streamPos: subs.length,
+                    mapSpec: `0:s:${subs.length}`,
+                    codec,
+                    lang,
+                    title: "",
+                    isDefault,
+                    isText: !VP_IMAGE_SUB_CODECS.has(codec),
+                    vttText: "",
+                    attachedTrackIdx: -1,
+                };
+                subs.push(cur);
+            }
+            continue;
+        }
+        if (/^\s*Stream #/i.test(line) || /^\s*Output #/i.test(line) || /^\s*Chapter #/i.test(line)) {
+            cur = null;
+            inMeta = false;
+            continue;
+        }
+        if (cur && /^\s*Metadata:/i.test(line)) {
+            inMeta = true;
+            continue;
+        }
+        if (cur && inMeta) {
+            const tm = /^\s*title\s*:\s*(.+)$/i.exec(line);
+            if (tm && !cur.title) cur.title = tm[1].trim();
+            const lm = /^\s*language\s*:\s*([a-z]{2,3})/i.exec(line);
+            if (lm && !cur.lang && lm[1].toLowerCase() !== "und") cur.lang = lm[1].toLowerCase();
+        }
+    }
+    audio.forEach((t, i) => { t.label = vpTrackDisplayLabel(t, i, "Audio"); });
+    subs.forEach((t, i) => { t.label = vpTrackDisplayLabel(t, i, "Caption"); });
+    return { audio, subs };
+}
+
+function vpEnsureAltAudioEl() {
+    if (vpAltAudioEl) return vpAltAudioEl;
+    vpAltAudioEl = document.createElement("audio");
+    vpAltAudioEl.preload = "auto";
+    vpAltAudioEl.style.display = "none";
+    document.body.appendChild(vpAltAudioEl);
+    return vpAltAudioEl;
+}
+
+function vpStopAltAudio({ clearSrc = false } = {}) {
+    vpAltAudioActive = false;
+    if (!vpAltAudioEl) return;
+    try { vpAltAudioEl.pause(); } catch {}
+    if (clearSrc) {
+        vpAltAudioEl.removeAttribute("src");
+        try { vpAltAudioEl.load(); } catch {}
+    }
+}
+
+function vpClearAltAudioCache() {
+    vpStopAltAudio({ clearSrc: true });
+    for (const url of vpAltAudioCache.values()) {
+        try { URL.revokeObjectURL(url); } catch {}
+    }
+    vpAltAudioCache.clear();
+}
+
+function vpSyncAltAudioToVideo({ forceSeek = false } = {}) {
+    if (!vpAltAudioActive || !vpAltAudioEl) return;
+    vpAltAudioEl.muted = userMuted;
+    vpAltAudioEl.volume = userVolume;
+    vpAltAudioEl.playbackRate = video.playbackRate || 1;
+    const vt = Number(video.currentTime) || 0;
+    const at = Number(vpAltAudioEl.currentTime) || 0;
+    if (forceSeek || Math.abs(at - vt) > 0.16) {
+        try { vpAltAudioEl.currentTime = vt; } catch {}
+    }
+    if (!video.paused && !video.ended && vpAltAudioEl.paused) {
+        vpAltAudioEl.play().catch(() => {});
+    } else if ((video.paused || video.ended) && !vpAltAudioEl.paused) {
+        vpAltAudioEl.pause();
+    }
+}
+
+function vpAudioFileKey(file) {
+    if (!file) return "";
+    return `${file.name}|${file.size}|${file.lastModified}`;
+}
+
+async function vpExtractEmbeddedSubtitleTrack(file, subTrack, token, { enable = true, persist = true } = {}) {
+    if (!file || !subTrack || !subTrack.isText || !window.MediaFfmpeg) return false;
+    if (subTrack.attachedTrackIdx >= 0) {
+        if (enable) applyCaptionSelection(String(subTrack.attachedTrackIdx));
+        return true;
+    }
+    if (subTrack.vttText) {
+        const idxBefore = Array.from(video.textTracks || []).length;
+        const ok = attachVttCaptionTrack(subTrack.vttText, {
+            name: subTrack.label || "Embedded Subtitles",
+            lang: subTrack.lang || "",
+            enable,
+            persist,
+        });
+        if (ok) subTrack.attachedTrackIdx = idxBefore;
+        return ok;
+    }
+    return vpEnqueueFfmpeg(async () => {
+        if (token !== vpSubExtractToken) return false;
+        const vttText = await vpWithMountedVideo(file, async (ffmpeg, inputPath) => {
+            const outName = `vpsub_${Date.now()}_${subTrack.streamPos}.vtt`;
+            try {
+                const rc = await ffmpeg.exec(["-y", "-i", inputPath, "-map", subTrack.mapSpec, "-c:s", "webvtt", outName]);
+                if (typeof rc === "number" && rc !== 0) return "";
+                const bytes = await window.MediaFfmpeg.readFile(ffmpeg, outName);
+                if (!bytes || !bytes.length) return "";
+                return new TextDecoder("utf-8").decode(bytes);
+            } finally {
+                try { await ffmpeg.deleteFile?.(outName); } catch {}
+            }
+        });
+        if (token !== vpSubExtractToken || !vttText || !vttText.includes("-->")) return false;
+        subTrack.vttText = vttText;
+        const idxBefore = Array.from(video.textTracks || []).length;
+        const ok = attachVttCaptionTrack(vttText, {
+            name: subTrack.label || "Embedded Subtitles",
+            lang: subTrack.lang || "",
+            enable,
+            persist,
+        });
+        if (ok) subTrack.attachedTrackIdx = idxBefore;
+        return ok;
+    });
+}
+
+async function vpExtractAndSwitchAudioTrack(trackIdx) {
+    const file = vpCurrentFile;
+    const track = vpEmbeddedAudioTracks[trackIdx];
+    if (!file || !track) return;
+    if (trackIdx === 0) {
+        vpSelectedEmbeddedAudio = 0;
+        vpStopAltAudio({ clearSrc: false });
+        applyVolumeAndMute();
+        setStatus(`Audio track: ${track.label}`, "success");
+        setTimeout(() => { if (statusEl && statusEl.textContent.startsWith("Audio track:")) setStatus(""); }, 2200);
+        return;
+    }
+    const token = ++vpAltAudioToken;
+    const cacheKey = `${vpAudioFileKey(file)}|${track.mapSpec}`;
+    const el = vpEnsureAltAudioEl();
+
+    if (vpAltAudioCache.has(cacheKey)) {
+        vpSelectedEmbeddedAudio = trackIdx;
+        vpAltAudioActive = true;
+        el.src = vpAltAudioCache.get(cacheKey);
+        el.load();
+        applyVolumeAndMute();
+        vpSyncAltAudioToVideo({ forceSeek: true });
+        setStatus(`Audio track: ${track.label}`, "success");
+        setTimeout(() => { if (statusEl && statusEl.textContent.startsWith("Audio track:")) setStatus(""); }, 2200);
+        return;
+    }
+
+    setStatus(`Loading audio: ${track.label}...`, "loading");
+    try {
+        const blobUrl = await vpEnqueueFfmpeg(async () => {
+            if (token !== vpAltAudioToken) return "";
+            const extByCodec = { aac: "m4a", mp3: "mp3", opus: "ogg", vorbis: "ogg", flac: "flac" };
+            const mimeByExt = { m4a: "audio/mp4", mp3: "audio/mpeg", ogg: "audio/ogg", flac: "audio/flac" };
+            const canCopy = Object.prototype.hasOwnProperty.call(extByCodec, track.codec);
+            const ext = canCopy ? extByCodec[track.codec] : "m4a";
+            const mime = mimeByExt[ext] || "audio/mp4";
+            const args = canCopy
+                ? ["-vn", "-sn", "-dn", "-map", track.mapSpec, "-c:a", "copy"]
+                : ["-vn", "-sn", "-dn", "-map", track.mapSpec, "-c:a", "aac", "-b:a", "192k"];
+            if (ext === "m4a") args.push("-movflags", "+faststart");
+
+            const data = await vpWithMountedVideo(file, async (ffmpeg, inputPath) => {
+                const outName = `vpaud_${Date.now()}_${track.streamPos}.${ext}`;
+                try {
+                    const rc = await ffmpeg.exec(["-y", "-i", inputPath, ...args, outName]);
+                    if (typeof rc === "number" && rc !== 0) throw new Error(`Audio extract failed (${rc})`);
+                    const bytes = await window.MediaFfmpeg.readFile(ffmpeg, outName);
+                    if (!bytes || bytes.byteLength < 64) throw new Error("Empty audio track");
+                    return bytes;
+                } finally {
+                    try { await ffmpeg.deleteFile?.(outName); } catch {}
+                }
+            });
+            return URL.createObjectURL(new Blob([data], { type: mime }));
+        });
+        if (token !== vpAltAudioToken || !blobUrl) return;
+        vpAltAudioCache.set(cacheKey, blobUrl);
+        vpSelectedEmbeddedAudio = trackIdx;
+        vpAltAudioActive = true;
+        el.src = blobUrl;
+        el.load();
+        applyVolumeAndMute();
+        vpSyncAltAudioToVideo({ forceSeek: true });
+        setStatus(`Audio track: ${track.label}`, "success");
+        setTimeout(() => { if (statusEl && statusEl.textContent.startsWith("Audio track:")) setStatus(""); }, 2200);
+    } catch (err) {
+        if (token !== vpAltAudioToken) return;
+        if (audioTrackSelect) {
+            audioTrackSelect.value = String(vpSelectedEmbeddedAudio);
+            syncCustomSelectVisual(audioTrackSelect);
+        }
+        setStatus(`Could not switch audio track: ${(err && err.message) || "Unknown error"}`, "error");
+    }
+}
+
+async function probeAndLoadEmbeddedTracks(file, token, { autoExtractSub = true } = {}) {
+    if (!file || !window.MediaFfmpeg) return;
+    // Wait briefly so native video metadata / textTracks register first
+    await new Promise((r) => setTimeout(r, 250));
+    if (token !== vpSubExtractToken) return;
+
+    try {
+        const parsed = await vpEnqueueFfmpeg(async () => {
+            if (token !== vpSubExtractToken) return null;
+            return vpWithMountedVideo(file, async (ffmpeg, inputPath) => {
+                const lines = [];
+                const onLog = ({ message }) => lines.push(message);
+                ffmpeg.on("log", onLog);
+                try {
+                    await ffmpeg.exec(["-hide_banner", "-i", inputPath]);
+                } catch (_) {
+                    // Expected non-zero exit when no output file is passed
+                } finally {
+                    if (typeof ffmpeg.off === "function") ffmpeg.off("log", onLog);
+                }
+                return vpParseProbeStreams(lines);
+            });
+        });
+        if (!parsed || token !== vpSubExtractToken) return;
+
+        vpEmbeddedAudioTracks = parsed.audio || [];
+        vpEmbeddedSubTracks = parsed.subs || [];
+        refreshAudioTrackSelector();
+        refreshCaptionSelector();
+
+        const hasNativeCaps = (video.textTracks && video.textTracks.length > 0) || Boolean(video.querySelector("track"));
+        if (autoExtractSub && !hasNativeCaps) {
+            const textSubs = vpEmbeddedSubTracks.filter((s) => s.isText);
+            if (textSubs.length > 0) {
+                const chosen = textSubs.find((s) => s.isDefault) || textSubs[0];
+                const ok = await vpExtractEmbeddedSubtitleTrack(file, chosen, token, {
+                    enable: vpCaptionEnabledPref !== false,
+                    persist: true,
+                });
+                if (ok && token === vpSubExtractToken) {
+                    setStatus("Embedded subtitles loaded.", "success");
+                    setTimeout(() => { if (statusEl && statusEl.textContent === "Embedded subtitles loaded.") setStatus(""); }, 2500);
+                }
+            }
+        }
+    } catch (_) {
+        // Leave native controls intact if FFmpeg cannot inspect the container
+    }
+}
+
+async function extractEmbeddedSubtitlesIfPresent(file, token) {
+    return probeAndLoadEmbeddedTracks(file, token, { autoExtractSub: true });
 }
 
 function readVpSettings() {
@@ -686,7 +1025,9 @@ function bassPercentToGainDb(percent) {
 
 function applyVolumeAndMute() {
     const useGraph = graphReady && audioCtx && audioCtx.state === "running";
-    if (!useGraph) {
+    if (vpAltAudioActive) {
+        video.muted = true;
+    } else if (!useGraph) {
         video.muted = userMuted;
         video.volume = userVolume;
     } else {
@@ -695,6 +1036,10 @@ function applyVolumeAndMute() {
             const gainDb = bassFilter ? bassFilter.gain.value : 0;
             outGain.gain.value = userMuted ? 0 : Math.max(0.74, Math.min(1, userVolume * (1 - gainDb / 32)));
         }
+    }
+    if (vpAltAudioEl) {
+        vpAltAudioEl.muted = userMuted;
+        vpAltAudioEl.volume = userVolume;
     }
     if (auxAudio) {
         auxAudio.muted = userMuted;
@@ -1163,11 +1508,14 @@ function syncCaptionSelectValue() {
 
 function refreshCaptionSelector() {
     const tracks = Array.from(video.textTracks || []);
+    const pendingEmb = vpEmbeddedSubTracks
+        .map((s, embIdx) => ({ s, embIdx }))
+        .filter(({ s }) => s.isText && s.attachedTrackIdx < 0);
     if (captionLangSelect) {
         vpSyncingCaptionSelect = true;
         try {
             captionLangSelect.innerHTML = "";
-            if (!tracks.length) {
+            if (!tracks.length && !pendingEmb.length) {
                 const noneOpt = document.createElement("option");
                 noneOpt.value = "none";
                 noneOpt.textContent = "None";
@@ -1183,6 +1531,12 @@ function refreshCaptionSelector() {
                     const opt = document.createElement("option");
                     opt.value = String(i);
                     opt.textContent = getCaptionTrackLabel(t, i);
+                    captionLangSelect.appendChild(opt);
+                });
+                pendingEmb.forEach(({ s, embIdx }) => {
+                    const opt = document.createElement("option");
+                    opt.value = `emb:${embIdx}`;
+                    opt.textContent = s.label || `Caption ${embIdx + 1}`;
                     captionLangSelect.appendChild(opt);
                 });
                 captionLangSelect.disabled = false;
@@ -1655,36 +2009,56 @@ async function convertCaptionFileToVtt(file) {
 function refreshAudioTrackSelector() {
     if (!audioTrackSelect) return;
     audioTrackSelect.innerHTML = "";
+    const list = video.audioTracks;
+    if (list && Number.isFinite(list.length) && list.length > 0) {
+        const defaultOpt = document.createElement("option");
+        defaultOpt.value = "default";
+        defaultOpt.textContent = "Default";
+        audioTrackSelect.appendChild(defaultOpt);
+        audioTrackSelect.disabled = false;
+        let enabledIndex = -1;
+        for (let i = 0; i < list.length; i += 1) {
+            const t = list[i];
+            const o = document.createElement("option");
+            o.value = String(i);
+            o.textContent = t.label || t.language || `Track ${i + 1}`;
+            if (t.enabled) enabledIndex = i;
+            audioTrackSelect.appendChild(o);
+        }
+        if (enabledIndex >= 0) audioTrackSelect.value = String(enabledIndex);
+        syncCustomSelectVisual(audioTrackSelect);
+        return;
+    }
+    if (vpEmbeddedAudioTracks.length > 0) {
+        vpEmbeddedAudioTracks.forEach((t, i) => {
+            const o = document.createElement("option");
+            o.value = `emb:${i}`;
+            o.textContent = t.label || `Audio ${i + 1}`;
+            audioTrackSelect.appendChild(o);
+        });
+        audioTrackSelect.disabled = vpEmbeddedAudioTracks.length <= 1;
+        const safeIdx = vpSelectedEmbeddedAudio < vpEmbeddedAudioTracks.length ? vpSelectedEmbeddedAudio : 0;
+        audioTrackSelect.value = `emb:${safeIdx}`;
+        syncCustomSelectVisual(audioTrackSelect);
+        return;
+    }
     const defaultOpt = document.createElement("option");
     defaultOpt.value = "default";
     defaultOpt.textContent = "Default";
     audioTrackSelect.appendChild(defaultOpt);
-    const list = video.audioTracks;
-    if (!list || !Number.isFinite(list.length)) {
-        const notSupported = document.createElement("option");
-        notSupported.value = "na";
-        notSupported.textContent = "Not supported";
-        audioTrackSelect.appendChild(notSupported);
-        audioTrackSelect.value = "na";
-        audioTrackSelect.disabled = true;
-        return;
-    }
-    audioTrackSelect.disabled = false;
-    let enabledIndex = -1;
-    for (let i = 0; i < list.length; i += 1) {
-        const t = list[i];
-        const o = document.createElement("option");
-        o.value = String(i);
-        o.textContent = t.label || t.language || `Track ${i + 1}`;
-        if (t.enabled) enabledIndex = i;
-        audioTrackSelect.appendChild(o);
-    }
-    if (enabledIndex >= 0) {
-        audioTrackSelect.value = String(enabledIndex);
-    }
+    audioTrackSelect.value = "default";
+    audioTrackSelect.disabled = true;
+    syncCustomSelectVisual(audioTrackSelect);
 }
 
 function applyAudioTrackSelection(value) {
+    if (typeof value === "string" && value.startsWith("emb:")) {
+        const idx = Number(value.slice(4));
+        if (Number.isFinite(idx) && idx >= 0 && idx < vpEmbeddedAudioTracks.length) {
+            void vpExtractAndSwitchAudioTrack(idx);
+        }
+        return;
+    }
     const list = video.audioTracks;
     if (!list || !Number.isFinite(list.length)) return;
     const idx = Number(value);
@@ -1854,9 +2228,15 @@ async function loadVideo(file, options = {}) {
         if (!isRestore) setStatus("Please choose a valid video file.", "error");
         return;
     }
-    // Cancel any previous embedded-subtitle extraction
+    // Cancel any previous embedded-subtitle extraction / audio switch
     vpSubExtractToken += 1;
+    vpAltAudioToken += 1;
     const myExtractToken = vpSubExtractToken;
+    vpCurrentFile = file;
+    vpEmbeddedAudioTracks = [];
+    vpEmbeddedSubTracks = [];
+    vpSelectedEmbeddedAudio = 0;
+    vpClearAltAudioCache();
 
     if (!isRestore) {
         vpRestoreCancelled = true;
@@ -2298,9 +2678,17 @@ async function clearVpPlaylist() {
         }
         t.remove();
     });
+    vpSubExtractToken += 1;
+    vpAltAudioToken += 1;
+    vpCurrentFile = null;
+    vpEmbeddedAudioTracks = [];
+    vpEmbeddedSubTracks = [];
+    vpSelectedEmbeddedAudio = 0;
+    vpClearAltAudioCache();
     captionCounter = 0;
     activeCaptionTrack = -1;
     refreshCaptionSelector();
+    refreshAudioTrackSelector();
     video.removeAttribute("src");
     video.load();
     clearAmbientCanvas();
@@ -2717,6 +3105,28 @@ if (captionLangSelect) {
         if (vpSyncingCaptionSelect) return;
         const val = captionLangSelect.value;
         if (!val || val === "none") return;
+        if (val.startsWith("emb:")) {
+            const embIdx = Number(val.slice(4));
+            const subTrack = vpEmbeddedSubTracks[embIdx];
+            if (subTrack && vpCurrentFile) {
+                setStatus(`Loading caption: ${subTrack.label}...`, "loading");
+                void vpExtractEmbeddedSubtitleTrack(vpCurrentFile, subTrack, vpSubExtractToken, {
+                    enable: true,
+                    persist: true,
+                }).then((ok) => {
+                    if (ok) {
+                        vpCaptionEnabledPref = true;
+                        writeVpSettings({ captionEnabled: true });
+                        setStatus(`Caption loaded: ${subTrack.label}`, "success");
+                        setTimeout(() => { if (statusEl && statusEl.textContent.startsWith("Caption loaded:")) setStatus(""); }, 2200);
+                    } else {
+                        setStatus("Could not load this subtitle track.", "error");
+                        refreshCaptionSelector();
+                    }
+                });
+            }
+            return;
+        }
         if (val === "off") {
             applyCaptionSelection("off");
             vpCaptionEnabledPref = false;
@@ -2821,6 +3231,7 @@ video.addEventListener("timeupdate", syncTime);
 video.addEventListener("timeupdate", () => saveCurrentPlaybackTime(false));
 video.addEventListener("seeked", () => saveCurrentPlaybackTime(true));
 video.addEventListener("timeupdate", () => {
+    if (vpAltAudioActive) vpSyncAltAudioToVideo({ forceSeek: false });
     if (!dualEnabled || !auxAudio || auxAudio.paused) return;
     const drift = Math.abs((auxAudio.currentTime || 0) - (video.currentTime || 0));
     if (drift > 0.4) {
@@ -2837,6 +3248,7 @@ video.addEventListener("play", async () => {
         }
         applyVolumeAndMute();
     }
+    if (vpAltAudioActive) vpSyncAltAudioToVideo({ forceSeek: true });
     if (dualEnabled && auxAudio) {
         auxAudio.playbackRate = video.playbackRate || 1;
         try {
@@ -2850,8 +3262,15 @@ video.addEventListener("play", async () => {
     startAmbientLoop();
 });
 video.addEventListener("ratechange", () => {
+    if (vpAltAudioActive && vpAltAudioEl) vpAltAudioEl.playbackRate = video.playbackRate || 1;
     if (!dualEnabled || !auxAudio) return;
     auxAudio.playbackRate = video.playbackRate || 1;
+});
+video.addEventListener("seeking", () => {
+    if (vpAltAudioActive) vpSyncAltAudioToVideo({ forceSeek: true });
+});
+video.addEventListener("seeked", () => {
+    if (vpAltAudioActive) vpSyncAltAudioToVideo({ forceSeek: true });
 });
 video.addEventListener("play", () => {
     startAmbientLoop();
@@ -2859,6 +3278,7 @@ video.addEventListener("play", () => {
     if (vpFsMobileActive) showVpFsControls({ scheduleHide: true });
 });
 video.addEventListener("pause", () => {
+    if (vpAltAudioEl) vpAltAudioEl.pause();
     if (auxAudio) auxAudio.pause();
     stopAmbientLoop();
     drawAmbientFrame(true);
@@ -3237,6 +3657,7 @@ void (async () => {
             persist: false
         });
     } catch (_) {}
+    void probeAndLoadEmbeddedTracks(activeItem.file, vpSubExtractToken, { autoExtractSub: false });
 })();
 
 function runFirstInteractionScan() {
