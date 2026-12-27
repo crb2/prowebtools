@@ -2843,11 +2843,31 @@
       }
     }
   }
-  /* Mobile non-fullscreen header sits cleanly ABOVE the video (no overlap on faces) */
+  /* Mobile non-fullscreen header sits cleanly ABOVE the video (no overlap on faces, no double border) */
   @media (max-width: 520px) {
+    html main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile),
+    html[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile),
+    body[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile),
+    [data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) {
+      padding: 0 !important;
+      border: 0 !important;
+      background: transparent !important;
+      background-image: none !important;
+      border-radius: 0 !important;
+    }
+    html main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-player-frame {
+      border-radius: 14px !important;
+      border: 1px solid #262626 !important;
+      overflow: hidden !important;
+    }
+    html[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-player-frame,
+    body[data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-player-frame,
+    [data-theme="light"] main.app .player-shell:not(:fullscreen):not(.vp-fs-mobile) .vp-player-frame {
+      border-color: #D4D4D4 !important;
+    }
     html main.app .player-shell:not(.vp-fs-mobile) .vp-player-header {
       position: static !important;
-      padding: 6px 6px 6px 10px !important;
+      padding: 8px 8px 8px 12px !important;
       margin: 0 !important;
       border-bottom: 1px solid #262626 !important;
       background: #141414 !important;
@@ -2855,6 +2875,7 @@
       opacity: 1 !important;
       visibility: visible !important;
       pointer-events: auto !important;
+      transition: none !important;
     }
     html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) .vp-player-header,
     body[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) .vp-player-header {
@@ -2864,6 +2885,7 @@
     html main.app .player-shell:not(.vp-fs-mobile) #vpVideoTitle {
       color: #F1F1F1 !important;
       text-shadow: none !important;
+      opacity: 1 !important;
     }
     html[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpVideoTitle,
     body[data-theme="light"] main.app .player-shell:not(.vp-fs-mobile) #vpVideoTitle {
