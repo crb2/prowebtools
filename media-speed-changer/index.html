@@ -182,6 +182,7 @@
   /* Live Preview Players (Audio Vinyl Player + Video Overlay Player) */
   body main.app { isolation: isolate; }
   body main.app > section.card:has(.msc-vp-shell:not(.hidden)) { overflow: visible !important; }
+  main.app #mscDrop.hidden,
   main.app .msc-audio-preview.hidden,
   main.app .msc-vp-shell.hidden { display: none !important; }
 

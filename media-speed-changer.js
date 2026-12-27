@@ -294,6 +294,7 @@ function resetAll() {
   mscFile.value = "";
   mscDownloadBtn.classList.add("hidden");
   if (mscType) mscType.textContent = "";
+  if (mscDrop) mscDrop.classList.remove("hidden");
   mscStatusSet("");
 }
 
@@ -310,6 +311,7 @@ function setMscFile(file) {
   const displayName = cleanName(file.name) || (isAudio ? "Audio" : "Video");
   mscObjectUrl = URL.createObjectURL(file);
   audioBypass = false;
+  if (mscDrop) mscDrop.classList.add("hidden");
 
   if (isAudio) {
     if (mscType) mscType.textContent = "Detected audio input (export MP3).";
