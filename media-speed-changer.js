@@ -62,6 +62,7 @@ const FS_EXIT_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="17" height="
 
 let mscSelectedFile = null;
 let mscOutBlob = null;
+let mscLastExportKey = "";
 let mscOutExt = "mp4";
 let mscObjectUrl = "";
 let mscPosterUrl = "";
@@ -477,6 +478,7 @@ function resetAll() {
   clearPlayers();
   mscSelectedFile = null;
   mscOutBlob = null;
+  mscLastExportKey = "";
   mscPendingAudioTime = 0;
   mscPendingVideoTime = 0;
   mscFile.value = "";
@@ -496,6 +498,7 @@ function setMscFile(file, { isRestore = false } = {}) {
   clearPlayers();
   mscSelectedFile = file;
   mscOutBlob = null;
+  mscLastExportKey = "";
   mscDownloadBtn.classList.add("hidden");
   const isAudio = file.type.startsWith("audio/");
   const displayName = cleanName(file.name) || (isAudio ? "Audio" : "Video");
@@ -843,8 +846,34 @@ function parseFfmpegTimeSec(line) {
   return (Number(m[1]) * 3600) + (Number(m[2]) * 60) + Number(m[3]);
 }
 
+function getMscExportKey() {
+  if (!mscSelectedFile) return "";
+  const f = mscSelectedFile;
+  return `${f.name}|${f.size}|${f.lastModified}|${formatSpeed(getSpeed())}`;
+}
+
+function triggerMscDownload() {
+  if (!mscOutBlob || !mscSelectedFile) return;
+  const base = window.MediaFfmpeg.baseFromName(mscSelectedFile.name, "media");
+  const url = URL.createObjectURL(mscOutBlob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${base}_${formatSpeed(getSpeed())}x.${mscOutExt}`;
+  a.style.display = "none";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+
 mscRunBtn.addEventListener("click", async () => {
   if (!mscSelectedFile) { mscStatusSet("Load media first.", "error"); return; }
+  const exportKey = getMscExportKey();
+  if (mscOutBlob && mscLastExportKey === exportKey) {
+    triggerMscDownload();
+    mscStatusSet(`Downloaded (${formatSpeed(getSpeed())}x).`, "success");
+    return;
+  }
   mscCancelRequested = false;
   mscDownloadBtn.classList.add("hidden");
   setProcessingUi(true);
@@ -928,8 +957,9 @@ mscRunBtn.addEventListener("click", async () => {
     const bytes = await window.MediaFfmpeg.readFile(ffmpeg, outName);
     if (mscCancelRequested) return;
     mscOutBlob = new Blob([bytes.buffer], { type: isAudio ? "audio/mpeg" : "video/mp4" });
-    mscDownloadBtn.classList.remove("hidden");
-    mscStatusSet("Speed change complete.", "success");
+    mscLastExportKey = exportKey;
+    triggerMscDownload();
+    mscStatusSet(`Downloaded (${formatSpeed(speed)}x).`, "success");
   } catch (err) {
     if (mscCancelRequested || /terminate/i.test(String(err && err.message || err))) {
       return;
@@ -950,13 +980,9 @@ mscRunBtn.addEventListener("click", async () => {
   }
 });
 
-mscDownloadBtn.addEventListener("click", () => {
-  if (!mscOutBlob || !mscSelectedFile) return;
-  const base = window.MediaFfmpeg.baseFromName(mscSelectedFile.name, "media");
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(mscOutBlob); a.download = `${base}_${formatSpeed(getSpeed())}x.${mscOutExt}`;
-  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
-});
+if (mscDownloadBtn) {
+  mscDownloadBtn.addEventListener("click", triggerMscDownload);
+}
 
 // --- Persist & restore playback position, media file, and all settings ---
 window.addEventListener("pagehide", () => saveActivePlaybackTime(true));
