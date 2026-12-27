@@ -8216,7 +8216,7 @@ body[data-theme="light"] main.app button.pwt-cancel-btn:not(.hidden):hover,
 }
 
 .convert-inline-row #audioFormatTrigger {
-    display: block;
+    display: block !important;
     width: 100%;
     max-width: 100%;
     min-width: 0;
