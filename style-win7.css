@@ -8157,4 +8157,39 @@ body[data-theme="light"] main.app button.pwt-cancel-btn:not(.hidden):hover,
     border-color: #A3A3A3 !important;
 }
 
+/* ==========================================================================
+   Mobile-only full-width rounded containers for all unedited tools
+   (Customized tools opt out via data-pwt-custom-layout on <body>)
+   ========================================================================== */
+@media (max-width: 640px) {
+    body:not(.home-page):not([data-pwt-custom-layout]) main.app > :not(.headline-bar):not(.site-footer):not(.tools-footer-legal-global):not(.tools-footer-nav):not(.nav-drawer):not(.nav-drawer-overlay):not(.floating-scroll-btn):not(h1):not(.subtitle):not(.pwt-mobile-footer):not(script):not(style) {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    body:not(.home-page):not([data-pwt-custom-layout]) main.app > section,
+    body:not(.home-page):not([data-pwt-custom-layout]) main.app > .card,
+    body:not(.home-page):not([data-pwt-custom-layout]) main.app > .result,
+    body:not(.home-page):not([data-pwt-custom-layout]) main.app > .faq-section,
+    body:not(.home-page):not([data-pwt-custom-layout]) main.app > .pwt-mobile-about,
+    body:not(.home-page):not([data-pwt-custom-layout]) main.app > .legal-shell,
+    body:not(.home-page):not([data-pwt-custom-layout]) main.app > .drop-zone,
+    body:not(.home-page):not([data-pwt-custom-layout]) main.app > .tool-section,
+    body:not(.home-page):not([data-pwt-custom-layout]) main.app > .tvp-workspace {
+        border-radius: 14px !important;
+    }
+
+    body:not(.home-page):not([data-pwt-custom-layout]) main.app > h1,
+    body:not(.home-page):not([data-pwt-custom-layout]) main.app > .subtitle {
+        width: 100% !important;
+        max-width: 100% !important;
+        padding-left: 14px !important;
+        padding-right: 14px !important;
+        box-sizing: border-box !important;
+    }
+}
+
 
