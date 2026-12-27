@@ -16,18 +16,388 @@
     <meta name="description" content="Remove or mute audio tracks from video files online while preserving video quality.">
     <link rel="icon" type="image/svg+xml" href="../favicon-remove-audio-video.svg?v=2">
     <link rel="stylesheet" href="../style-win7.css?v=32">
-    <style>
-        
-        
-        
-        .tool-video-preview { width:100%; aspect-ratio:16/9; border-radius:10px; border:1px solid #2A2A2A; background:#0F0F0F; object-fit:contain; }
+    <style id="pwt-rav-layout">
+      /* Compact header & subheading matching Media Speed Changer / Media Volume Booster */
+      .headline-bar { margin-bottom: 12px !important; }
+      main.app > h1 { margin-top: 0; margin-bottom: 0; font-size: clamp(1.35rem, 2.4vw, 1.85rem); line-height: 1.2; }
+      main.app > .subtitle { margin-top: 4px; margin-bottom: 0; font-size: 0.84rem; line-height: 1.38; }
+      main.app > section.card { margin-top: 12px; padding: 16px; }
+      @media (max-width: 520px) {
+        main.app > section.card { padding: 14px; }
+      }
+
+      body main.app { isolation: isolate; }
+      body main.app > section.card:has(.rav-vp-shell:not(.hidden)) { overflow: visible !important; }
+      main.app #ravDrop.hidden,
+      main.app .rav-vp-shell.hidden { display: none !important; }
+
+      main.app .rav-actions-row {
+        margin-top: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 10px;
+      }
+      main.app #ravDrop:not(.hidden) ~ .rav-actions-row {
+        display: none;
+      }
+      main.app .rav-actions-row button:not(.hidden) {
+        height: 42px !important;
+        min-height: 42px !important;
+        padding: 0 22px !important;
+        border-radius: 10px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        white-space: nowrap !important;
+        box-sizing: border-box !important;
+      }
+      main.app .rav-actions-row button.hidden { display: none !important; }
+      @media (max-width: 520px) {
+        main.app .rav-actions-row button:not(.hidden) {
+          width: 100% !important;
+          flex: 1 1 100%;
+        }
+      }
+
+      /* --- Video Overlay Preview (matches Media Speed Changer / Media Volume Booster / Local Video Player) --- */
+      main.app .rav-vp-shell {
+        position: relative;
+        margin-bottom: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        overflow: visible !important;
+        z-index: 1;
+      }
+      main.app .rav-vp-ambient {
+        position: absolute;
+        inset: -26px -22px;
+        width: calc(100% + 44px);
+        height: calc(100% + 52px);
+        max-width: none !important;
+        max-height: none !important;
+        border-radius: 28px;
+        filter: blur(48px) saturate(1.55) brightness(0.76);
+        opacity: 0;
+        transition: opacity 0.45s ease;
+        pointer-events: none;
+        z-index: -1;
+      }
+      main.app .rav-vp-ambient.is-active { opacity: 0.68; }
+      html[data-theme="light"] main.app .rav-vp-ambient.is-active,
+      body[data-theme="light"] main.app .rav-vp-ambient.is-active {
+        opacity: 0.36;
+        filter: blur(50px) saturate(1.35) brightness(0.95);
+      }
+      main.app .rav-vp-frame {
+        position: relative;
+        z-index: 1;
+        border-radius: 14px;
+        overflow: hidden;
+        background: #000000;
+      }
+      main.app .rav-vp-inner-ambient {
+        position: absolute;
+        inset: -24px;
+        width: calc(100% + 48px);
+        height: calc(100% + 48px);
+        max-width: none !important;
+        max-height: none !important;
+        filter: blur(40px) saturate(1.45) brightness(0.68);
+        opacity: 0;
+        transition: opacity 0.4s ease;
+        pointer-events: none;
+        z-index: 0;
+      }
+      main.app .rav-vp-inner-ambient.is-active { opacity: 1; }
+      main.app #ravPreview {
+        position: relative;
+        z-index: 1;
+        display: block;
+        width: 100%;
+        max-height: 70vh;
+        aspect-ratio: var(--rav-video-aspect, 16 / 9);
+        object-fit: contain;
+        background: #000000;
+        border: 0;
+        cursor: pointer;
+      }
+      main.app .rav-vp-shell.has-ambient-on #ravPreview { background: transparent; }
+
+      main.app .rav-vp-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 12px;
+        position: relative;
+        z-index: 4;
+      }
+      main.app #ravVideoTitle {
+        min-width: 0;
+        flex: 1 1 auto;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #FFFFFF;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      html main.app #ravVideoCloseBtn {
+        width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important;
+        padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1 / 1 !important;
+        display: inline-flex !important; align-items: center !important; justify-content: center !important;
+        background: transparent !important; background-image: none !important;
+        border: 0 !important; color: #FFFFFF !important; box-shadow: none !important;
+      }
+      html main.app #ravVideoCloseBtn:hover { background: rgba(255, 255, 255, 0.18) !important; }
+
+      main.app .rav-vp-controls {
+        position: relative;
+        z-index: 4;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 6px;
+        padding: 10px 12px;
+      }
+      main.app .rav-vp-controls #ravVideoSeek {
+        order: 1;
+        flex: 1 1 100%;
+        width: 100%;
+        height: 18px !important;
+        margin: 0 !important;
+      }
+      main.app .rav-vp-time {
+        order: 4;
+        color: #FFFFFF;
+        font-size: 0.84rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        margin: 0 0 0 6px;
+      }
+      main.app .rav-vp-right {
+        order: 5;
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+      main.app .rav-vp-vol-wrap {
+        order: 3;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      main.app #ravVideoVolume {
+        width: 78px !important;
+        max-width: 78px !important;
+        min-width: 0 !important;
+      }
+
+      /* Desktop / Tablet YouTube-style overlay inside video frame */
+      @media (min-width: 521px) {
+        main.app .rav-vp-header {
+          position: absolute;
+          top: 0; left: 0; right: 0;
+          padding: 12px 12px 24px 16px;
+          background: linear-gradient(180deg, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0) 100%);
+          transition: opacity 0.22s ease, visibility 0s linear 0s;
+        }
+        main.app #ravVideoTitle { text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7); }
+        main.app .rav-vp-controls {
+          position: absolute;
+          left: 0; right: 0; bottom: 0;
+          padding: 28px 12px 8px 12px;
+          gap: 0 4px;
+          background: linear-gradient(0deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.36) 60%, rgba(0, 0, 0, 0) 100%);
+          transition: opacity 0.22s ease, visibility 0s linear 0s;
+        }
+        main.app .rav-vp-shell.vp-controls-hidden .rav-vp-header,
+        main.app .rav-vp-shell.vp-controls-hidden .rav-vp-controls {
+          opacity: 0 !important;
+          visibility: hidden !important;
+          pointer-events: none !important;
+          transition: opacity 0.22s ease, visibility 0s linear 0.22s !important;
+        }
+        main.app .rav-vp-shell.vp-controls-hidden #ravPreview { cursor: none; }
+        html main.app #ravVideoPlayBtn,
+        html main.app #ravVideoMuteBtn,
+        html main.app #ravVideoLoopBtn,
+        html main.app #ravVideoAmbientBtn,
+        html main.app #ravVideoFsBtn,
+        html[data-theme="light"] main.app #ravVideoPlayBtn,
+        html[data-theme="light"] main.app #ravVideoMuteBtn,
+        html[data-theme="light"] main.app #ravVideoLoopBtn,
+        html[data-theme="light"] main.app #ravVideoAmbientBtn,
+        html[data-theme="light"] main.app #ravVideoFsBtn,
+        body[data-theme="light"] main.app #ravVideoPlayBtn,
+        body[data-theme="light"] main.app #ravVideoMuteBtn,
+        body[data-theme="light"] main.app #ravVideoLoopBtn,
+        body[data-theme="light"] main.app #ravVideoAmbientBtn,
+        body[data-theme="light"] main.app #ravVideoFsBtn {
+          width: 38px !important; height: 38px !important; min-width: 38px !important; min-height: 38px !important;
+          padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1 / 1 !important;
+          display: inline-flex !important; align-items: center !important; justify-content: center !important;
+          background: transparent !important; background-image: none !important;
+          border: 0 !important; color: #FFFFFF !important; box-shadow: none !important; position: relative;
+        }
+        html main.app #ravVideoPlayBtn:hover,
+        html main.app #ravVideoMuteBtn:hover,
+        html main.app #ravVideoLoopBtn:hover,
+        html main.app #ravVideoAmbientBtn:hover,
+        html main.app #ravVideoFsBtn:hover,
+        html[data-theme="light"] main.app #ravVideoPlayBtn:hover,
+        html[data-theme="light"] main.app #ravVideoMuteBtn:hover,
+        html[data-theme="light"] main.app #ravVideoLoopBtn:hover,
+        html[data-theme="light"] main.app #ravVideoAmbientBtn:hover,
+        html[data-theme="light"] main.app #ravVideoFsBtn:hover {
+          background: rgba(255, 255, 255, 0.16) !important;
+          color: #FFFFFF !important;
+        }
+        html main.app #ravVideoPlayBtn { order: 2; width: 40px !important; height: 40px !important; min-width: 40px !important; min-height: 40px !important; }
+        html main.app #ravVideoPlayBtn .lucide-play { transform: translateX(1px); }
+        html main.app #ravVideoLoopBtn.is-on::after,
+        html main.app #ravVideoAmbientBtn.is-on::after {
+          content: "";
+          position: absolute;
+          left: 50%;
+          bottom: 4px;
+          transform: translateX(-50%);
+          width: 14px;
+          height: 2px;
+          border-radius: 999px;
+          background: #FFFFFF;
+        }
+        html main.app #ravVideoSeek,
+        html[data-theme="light"] main.app #ravVideoSeek,
+        body[data-theme="light"] main.app #ravVideoSeek,
+        html main.app #ravVideoVolume,
+        html[data-theme="light"] main.app #ravVideoVolume,
+        body[data-theme="light"] main.app #ravVideoVolume {
+          --pwt-s-fill: #FFFFFF !important;
+          --pwt-s-rest: rgba(255, 255, 255, 0.30) !important;
+          --pwt-s-border: transparent !important;
+          --pwt-s-thumb: #FFFFFF !important;
+          --pwt-s-thumb-border: transparent !important;
+          accent-color: #FFFFFF !important;
+          background: transparent !important;
+          box-shadow: none !important;
+        }
+        html main.app #ravVideoSeek::-webkit-slider-runnable-track,
+        html[data-theme="light"] main.app #ravVideoSeek::-webkit-slider-runnable-track,
+        html main.app #ravVideoVolume::-webkit-slider-runnable-track,
+        html[data-theme="light"] main.app #ravVideoVolume::-webkit-slider-runnable-track {
+          height: 6px !important; border: 0 !important; border-radius: 999px !important; box-shadow: none !important;
+          background: linear-gradient(90deg, #FFFFFF 0%, #FFFFFF var(--progress, 0%), rgba(255, 255, 255, 0.30) var(--progress, 0%), rgba(255, 255, 255, 0.30) 100%) !important;
+        }
+        html main.app #ravVideoSeek::-webkit-slider-thumb,
+        html[data-theme="light"] main.app #ravVideoSeek::-webkit-slider-thumb,
+        html main.app #ravVideoVolume::-webkit-slider-thumb,
+        html[data-theme="light"] main.app #ravVideoVolume::-webkit-slider-thumb {
+          width: 14px !important; height: 14px !important; margin-top: -4px !important;
+          background: #FFFFFF !important; border: 0 !important; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.55) !important;
+        }
+        html main.app #ravVideoSeek::-moz-range-track,
+        html main.app #ravVideoVolume::-moz-range-track { height: 6px !important; border: 0 !important; background: rgba(255, 255, 255, 0.30) !important; }
+        html main.app #ravVideoSeek::-moz-range-progress,
+        html main.app #ravVideoVolume::-moz-range-progress { height: 6px !important; border: 0 !important; background: #FFFFFF !important; }
+        html main.app #ravVideoSeek::-moz-range-thumb,
+        html main.app #ravVideoVolume::-moz-range-thumb { width: 14px !important; height: 14px !important; border: 0 !important; background: #FFFFFF !important; }
+      }
+
+      /* Mobile video preview: full-width flush inside card, title above, controls below, frosted ambient glass */
+      @media (max-width: 520px) {
+        main.app .rav-vp-shell:not(.hidden) {
+          width: calc(100% + 28px) !important;
+          max-width: none !important;
+          margin: -14px -14px 12px -14px !important;
+        }
+        main.app .rav-vp-frame { border: 0; border-bottom: 1px solid #262626; border-radius: 13px 13px 0 0; background: #141414; }
+        html[data-theme="light"] main.app .rav-vp-frame,
+        body[data-theme="light"] main.app .rav-vp-frame { border-bottom-color: #D4D4D4; background: #F5F5F5; }
+        main.app .rav-vp-shell.has-ambient-on .rav-vp-frame { background: #000000; }
+        html[data-theme="light"] main.app .rav-vp-shell.has-ambient-on .rav-vp-frame,
+        body[data-theme="light"] main.app .rav-vp-shell.has-ambient-on .rav-vp-frame { background: #FFFFFF; }
+        html[data-theme="light"] main.app .rav-vp-shell.has-ambient-on .rav-vp-inner-ambient,
+        body[data-theme="light"] main.app .rav-vp-shell.has-ambient-on .rav-vp-inner-ambient {
+          filter: blur(42px) saturate(1.45) brightness(0.95) !important;
+        }
+        main.app .rav-vp-header { background: #141414; border-bottom: 1px solid #262626; padding: 8px 8px 8px 12px; }
+        main.app .rav-vp-controls { background: #141414; border-top: 1px solid #262626; padding: 10px 10px; gap: 8px 6px; }
+        html[data-theme="light"] main.app .rav-vp-header,
+        html[data-theme="light"] main.app .rav-vp-controls,
+        body[data-theme="light"] main.app .rav-vp-header,
+        body[data-theme="light"] main.app .rav-vp-controls { background: #F5F5F5; border-color: #D4D4D4; }
+        main.app .rav-vp-shell.has-ambient-on .rav-vp-header { background: rgba(16, 16, 16, 0.42); border-bottom-color: rgba(255, 255, 255, 0.10); }
+        main.app .rav-vp-shell.has-ambient-on .rav-vp-controls { background: rgba(16, 16, 16, 0.46); border-top-color: rgba(255, 255, 255, 0.10); }
+        html[data-theme="light"] main.app .rav-vp-shell.has-ambient-on .rav-vp-header,
+        body[data-theme="light"] main.app .rav-vp-shell.has-ambient-on .rav-vp-header { background: rgba(245, 245, 245, 0.56); border-bottom-color: rgba(0, 0, 0, 0.10); }
+        html[data-theme="light"] main.app .rav-vp-shell.has-ambient-on .rav-vp-controls,
+        body[data-theme="light"] main.app .rav-vp-shell.has-ambient-on .rav-vp-controls { background: rgba(245, 245, 245, 0.58); border-top-color: rgba(0, 0, 0, 0.10); }
+        html[data-theme="light"] main.app #ravVideoTitle,
+        html[data-theme="light"] main.app .rav-vp-time,
+        body[data-theme="light"] main.app #ravVideoTitle,
+        body[data-theme="light"] main.app .rav-vp-time { color: #0F0F0F; }
+        main.app .rav-vp-vol-wrap { display: none !important; }
+        html main.app #ravVideoCloseBtn,
+        html main.app #ravVideoPlayBtn,
+        html main.app #ravVideoLoopBtn,
+        html main.app #ravVideoAmbientBtn,
+        html main.app #ravVideoFsBtn {
+          width: 34px !important; height: 34px !important; min-width: 34px !important; min-height: 34px !important;
+          padding: 0 !important; border-radius: 50% !important; aspect-ratio: 1 / 1 !important;
+          display: inline-flex !important; align-items: center !important; justify-content: center !important;
+          background: #1F1F1F !important; background-image: none !important;
+          border: 1px solid #333333 !important; color: #F1F1F1 !important; box-shadow: none !important;
+        }
+        html[data-theme="light"] main.app #ravVideoCloseBtn,
+        html[data-theme="light"] main.app #ravVideoPlayBtn,
+        html[data-theme="light"] main.app #ravVideoLoopBtn,
+        html[data-theme="light"] main.app #ravVideoAmbientBtn,
+        html[data-theme="light"] main.app #ravVideoFsBtn,
+        body[data-theme="light"] main.app #ravVideoCloseBtn,
+        body[data-theme="light"] main.app #ravVideoPlayBtn,
+        body[data-theme="light"] main.app #ravVideoLoopBtn,
+        body[data-theme="light"] main.app #ravVideoAmbientBtn,
+        body[data-theme="light"] main.app #ravVideoFsBtn {
+          background: #FFFFFF !important; border-color: #CFCFCF !important; color: #0F0F0F !important;
+        }
+        html main.app #ravVideoLoopBtn.is-on,
+        html main.app #ravVideoAmbientBtn.is-on {
+          background: #F1F1F1 !important; border-color: #F1F1F1 !important; color: #0F0F0F !important;
+        }
+        html[data-theme="light"] main.app #ravVideoLoopBtn.is-on,
+        html[data-theme="light"] main.app #ravVideoAmbientBtn.is-on,
+        body[data-theme="light"] main.app #ravVideoLoopBtn.is-on,
+        body[data-theme="light"] main.app #ravVideoAmbientBtn.is-on {
+          background: #0F0F0F !important; border-color: #0F0F0F !important; color: #FFFFFF !important;
+        }
+        html main.app #ravVideoPlayBtn { order: 2; }
+        main.app .rav-vp-time { order: 3; font-size: 0.78rem; margin: 0 0 0 4px; }
+        main.app .rav-vp-right { order: 4; margin-left: auto; }
+      }
+
+      /* Fullscreen video preview */
+      main.app .rav-vp-shell:fullscreen,
+      main.app .rav-vp-shell:-webkit-full-screen {
+        width: 100vw !important; height: 100vh !important; margin: 0 !important;
+        background: #000000 !important; display: flex !important; align-items: center !important; justify-content: center !important;
+      }
+      main.app .rav-vp-shell:fullscreen .rav-vp-ambient,
+      main.app .rav-vp-shell:-webkit-full-screen .rav-vp-ambient { display: none !important; }
+      main.app .rav-vp-shell:fullscreen .rav-vp-frame,
+      main.app .rav-vp-shell:-webkit-full-screen .rav-vp-frame { width: 100% !important; height: 100% !important; border: 0 !important; border-radius: 0 !important; display: flex !important; align-items: center !important; justify-content: center !important; }
+      main.app .rav-vp-shell:fullscreen #ravPreview,
+      main.app .rav-vp-shell:-webkit-full-screen #ravPreview { width: 100% !important; height: 100% !important; max-height: 100vh !important; }
     </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I remove audio from a video online without losing quality?","acceptedAnswer":{"@type":"Answer","text":"Upload your video (MP4, MOV, WebM, MKV, etc.), start removal, and download the clean muted video file. Removing the audio track copies/strips sound without degrading the video picture quality."}},{"@type":"Question","name":"Why remove audio from a video instead of just muting it in an editor?","acceptedAnswer":{"@type":"Answer","text":"Stripping the audio stream permanently removes background noise, accidental conversations, wind, or copyrighted music—and even trims a few megabytes off the final file size for cleaner uploading to social media or websites."}},{"@type":"Question","name":"Does removing audio preserve original resolution and frame rate?","acceptedAnswer":{"@type":"Answer","text":"Yes. Stream-copy removal keeps your original video resolution (720p, 1080p, 4K) and FPS intact while completing much faster than full re-encoding."}},{"@type":"Question","name":"Are my personal videos uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Audio track removal executes locally inside your browser, so raw footage and sensitive recordings stay completely private on your device."}},{"@type":"Question","name":"Which video formats are supported?","acceptedAnswer":{"@type":"Answer","text":"Common formats including MP4 , MOV , WebM , MKV , and AVI are supported. MP4 outputs offer maximum compatibility across YouTube, Instagram, WhatsApp, and web HTML5 background videos."}},{"@type":"Question","name":"Is this useful for HTML5 website background videos?","acceptedAnswer":{"@type":"Answer","text":"Yes. Browsers require background hero videos to be muted for autoplay—stripping the unused audio track reduces file size and guarantees clean silent playback."}},{"@type":"Question","name":"Does it work on mobile phones?","acceptedAnswer":{"@type":"Answer","text":"Yes. Short and medium phone clips process directly in mobile browsers; very large HD/4K videos finish faster on desktop."}}]}</script>
 </head>
 <body>
     <main class="app">
         <div class="headline-bar">
-            
             <div class="tools-group">
                 <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme">
                     <span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
@@ -40,27 +410,59 @@
                 </details>
             </div>
         </div>
-<h1>Remove Audio from Video</h1>
-
+        <h1>Remove Audio from Video</h1>
         <p class="subtitle">Upload a video, remove its audio stream, and download a clean silent output.</p>
 
         <section class="card">
             <input id="ravFile" class="sr-only-input" type="file" accept="video/*">
+            <div id="ravPreviewWrap" class="rav-vp-shell hidden" aria-live="polite">
+              <canvas id="ravAmbientCanvas" class="rav-vp-ambient" width="64" height="36" aria-hidden="true"></canvas>
+              <div class="rav-vp-frame">
+                <canvas id="ravInnerAmbientCanvas" class="rav-vp-inner-ambient" width="64" height="36" aria-hidden="true"></canvas>
+                <div class="rav-vp-header">
+                  <span id="ravVideoTitle"></span>
+                  <button id="ravVideoCloseBtn" type="button" title="Remove video" aria-label="Remove video">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                  </button>
+                </div>
+                <video id="ravPreview" playsinline preload="metadata"></video>
+                <div class="rav-vp-controls">
+                  <input id="ravVideoSeek" type="range" min="0" max="100" step="0.05" value="0" aria-label="Seek video">
+                  <button id="ravVideoPlayBtn" class="rav-vp-btn" type="button" aria-label="Play" title="Play">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-play"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                  </button>
+                  <div class="rav-vp-vol-wrap">
+                    <button id="ravVideoMuteBtn" class="rav-vp-btn" type="button" aria-label="Mute" title="Mute">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-volume-2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                    </button>
+                    <input id="ravVideoVolume" type="range" min="0" max="1" step="0.05" value="1" aria-label="Video preview volume">
+                  </div>
+                  <span id="ravVideoTime" class="rav-vp-time">0:00 / 0:00</span>
+                  <div class="rav-vp-right">
+                    <button id="ravVideoLoopBtn" class="rav-vp-btn" type="button" aria-label="Loop Off" aria-pressed="false" title="Loop Off">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
+                    </button>
+                    <button id="ravVideoAmbientBtn" class="rav-vp-btn is-on" type="button" aria-label="Toggle Ambient Mode" aria-pressed="true" title="Ambient Mode On">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/><path d="M5 3v4"/><path d="M19 17v4"/><path d="M3 5h4"/><path d="M17 19h4"/></svg>
+                    </button>
+                    <button id="ravVideoFsBtn" class="rav-vp-btn" type="button" aria-label="Fullscreen" title="Fullscreen">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
             <div id="ravDrop" class="drop-zone" role="button" tabindex="0" aria-label="Load video by click or drag and drop">
                 <p class="drop-title">Drag and drop video here</p>
                 <p class="drop-subtitle">or click to choose file</p>
             </div>
-
-            <div id="ravPreviewWrap" class="audio-preview hidden" style="margin-top:12px;">
-                <h3 class="preview-title">Preview</h3>
-                <video id="ravPreview" class="tool-video-preview" controls></video>
-                <div class="convert-actions" style="margin-top:12px;">
-                    <button id="ravConvertBtn" type="button">Remove Audio</button>
-                    <button id="ravDownloadBtn" type="button" class="download-btn hidden">Download Silent Video</button>
-                </div>
+            <div class="convert-actions rav-actions-row">
+                <button id="ravConvertBtn" type="button">Download Media</button>
+                <button id="ravDownloadBtn" type="button" class="download-btn hidden">Download Silent Video</button>
             </div>
             <p id="ravStatus" class="status" aria-live="polite"></p>
         </section>
+
         <section class="faq-section faq-section--collapsible" data-static-faq="1">
         <details class="faq-accordion">
             <summary class="faq-accordion-summary">
@@ -123,7 +525,6 @@
     <script src="../tools-menu.js?v=5"></script>
     <script src="../theme.js"></script>
     <script src="../media-ffmpeg.js?v=3"></script>
-    <script src="../remove-audio-video.js?v=2"></script>
+    <script src="../remove-audio-video.js?v=3"></script>
 </body>
 </html>
-
