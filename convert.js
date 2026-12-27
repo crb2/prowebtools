@@ -95,7 +95,7 @@ const formatConfig = {
         mime: "audio/flac",
         copyCodecs: ["flac"],
         argSets: [
-            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "flac", "-compression_level", "3"]
+            ["-vn", "-sn", "-dn", "-map", "0:a:0", "-c:a", "flac", "-sample_fmt", "s16", "-compression_level", "5"]
         ]
     },
     ogg: {
