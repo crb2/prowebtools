@@ -8192,4 +8192,45 @@ body[data-theme="light"] main.app button.pwt-cancel-btn:not(.hidden):hover,
     }
 }
 
+/* Convert Video to Audio: single-line format select + 1-click Download button */
+.convert-inline-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.convert-inline-row .convert-format-col {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.convert-inline-row #audioFormatTrigger {
+    height: 46px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.convert-inline-row #downloadBtn {
+    flex: 0 0 auto;
+    height: 46px;
+    margin: 0;
+    padding: 0 18px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+@media (max-width: 520px) {
+    .convert-inline-row {
+        gap: 8px;
+    }
+
+    .convert-inline-row #downloadBtn {
+        padding: 0 14px;
+        font-size: 0.92rem;
+    }
+}
+
 

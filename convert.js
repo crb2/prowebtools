@@ -38,6 +38,8 @@ const BACKEND_HEALTH_ENDPOINTS = ["/api/health", "http://127.0.0.1:3000/api/heal
 
 let outputBlob = null;
 let outputFileName = "";
+let outputCacheKey = "";
+let isConverting = false;
 let ffmpeg = null;
 let ffmpegLoaded = false;
 let selectedFile = null;
@@ -475,8 +477,11 @@ function updateReadyOutputLabel() {
 function clearOutput() {
     outputBlob = null;
     outputFileName = "";
+    outputCacheKey = "";
     currentResultMeta = null;
-    downloadBtn.disabled = true;
+    if (downloadBtn && !isConverting) {
+        downloadBtn.disabled = false;
+    }
     if (downloadBassBtn) {
         downloadBassBtn.disabled = true;
     }
@@ -1220,10 +1225,26 @@ if (videoUrlInput) {
     videoUrlInput.addEventListener("keydown", (event) => {
         if (event.key !== "Enter") return;
         event.preventDefault();
-        if (!convertBtn.disabled) {
+        if (!isConverting) {
             convertForm.requestSubmit();
         }
     });
+}
+
+function getOutputCacheKey(file, format) {
+    if (!file) return "";
+    return `${file.name}|${file.size}|${file.lastModified}|${format}`;
+}
+
+function triggerAudioDownload(blob, fileName) {
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = fileName || "audio.bin";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
 }
 
 convertForm.addEventListener("keydown", (event) => {
@@ -1233,7 +1254,7 @@ convertForm.addEventListener("keydown", (event) => {
     if (target instanceof HTMLButtonElement) return;
     if (target instanceof HTMLInputElement || target instanceof HTMLSelectElement) {
         event.preventDefault();
-        if (!convertBtn.disabled) {
+        if (!isConverting) {
             convertForm.requestSubmit();
         }
     }
@@ -1289,7 +1310,9 @@ if (dropZone) {
 
 convertForm.addEventListener("submit", async (event) => {
     event.preventDefault();
-    clearOutput();
+    if (isConverting) {
+        return;
+    }
 
     let file = getActiveFile();
     if (!file && videoUrlInput && (videoUrlInput.value || "").trim()) {
@@ -1338,6 +1361,15 @@ convertForm.addEventListener("submit", async (event) => {
         return;
     }
 
+    const cacheKey = getOutputCacheKey(file, chosenFormat);
+    if (outputBlob && outputCacheKey === cacheKey) {
+        triggerAudioDownload(outputBlob, outputFileName || getComposedOutputName());
+        setStatus("Audio downloaded successfully.", "success");
+        return;
+    }
+
+    clearOutput();
+
     let trimArgs = [];
     let trimDurationSeconds = selectedDurationSeconds || 0;
     try {
@@ -1362,8 +1394,9 @@ convertForm.addEventListener("submit", async (event) => {
         return;
     }
 
-    convertBtn.disabled = true;
-    downloadBtn.disabled = true;
+    isConverting = true;
+    if (convertBtn) convertBtn.disabled = true;
+    if (downloadBtn) downloadBtn.disabled = true;
     setStatus("Preparing conversion...");
     if (convertInfo) {
         convertInfo.textContent = "Processing your file locally in browser.";
@@ -1373,6 +1406,7 @@ convertForm.addEventListener("submit", async (event) => {
         await ensureFfmpegLoaded();
         const result = await convertWithFfmpeg(file, chosenFormat, trimArgs);
         outputBlob = result.blob;
+        outputCacheKey = cacheKey;
         currentOutputExt = `.${getOutputExtByFormat(chosenFormat)}`;
         updateOutputExtUi();
         const durationForBitrate = trimDurationSeconds > 0 ? trimDurationSeconds : selectedDurationSeconds;
@@ -1386,8 +1420,8 @@ convertForm.addEventListener("submit", async (event) => {
         outputFileName = getComposedOutputName();
         updateReadyOutputLabel();
         setPreviewFromBlob(outputBlob);
-        setStatus("Conversion completed. Preview is ready. Click Download Audio.", "success");
-        downloadBtn.disabled = false;
+        triggerAudioDownload(outputBlob, outputFileName);
+        setStatus("Audio downloaded successfully.", "success");
         if (downloadBassBtn) {
             downloadBassBtn.disabled = false;
         }
@@ -1396,6 +1430,7 @@ convertForm.addEventListener("submit", async (event) => {
         try {
             const fallbackBlob = await convertToWavFallback(file);
             outputBlob = fallbackBlob;
+            outputCacheKey = cacheKey;
             currentOutputExt = ".wav";
             updateOutputExtUi();
             const fallbackBitrate = selectedDurationSeconds > 0
@@ -1410,8 +1445,8 @@ convertForm.addEventListener("submit", async (event) => {
             outputFileName = getComposedOutputName();
             updateReadyOutputLabel();
             setPreviewFromBlob(outputBlob);
-            setStatus(`Primary encoder failed (${reason}). WAV preview is ready. You can download it.`, true);
-            downloadBtn.disabled = false;
+            triggerAudioDownload(outputBlob, outputFileName);
+            setStatus(`Primary encoder failed (${reason}). Downloaded WAV fallback instead.`, true);
             if (downloadBassBtn) {
                 downloadBassBtn.disabled = false;
             }
@@ -1424,7 +1459,9 @@ convertForm.addEventListener("submit", async (event) => {
             setStatus(`Encoder failed: ${reason}. Fallback failed: ${fallbackReason}.`, true);
         }
     } finally {
-        convertBtn.disabled = false;
+        isConverting = false;
+        if (convertBtn) convertBtn.disabled = false;
+        if (downloadBtn) downloadBtn.disabled = false;
     }
 });
 
@@ -1660,22 +1697,16 @@ document.addEventListener("keydown", async (event) => {
     }
 });
 
-downloadBtn.addEventListener("click", () => {
-    if (!outputBlob) {
-        setStatus("Convert a file first.", true);
-        return;
-    }
-
-    const url = URL.createObjectURL(outputBlob);
-    const anchor = document.createElement("a");
-    anchor.href = url;
-    anchor.download = outputFileName || "audio.bin";
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    URL.revokeObjectURL(url);
-    setStatus("Audio downloaded successfully.", "success");
-});
+if (downloadBtn && downloadBtn.type !== "submit") {
+    downloadBtn.addEventListener("click", () => {
+        if (!outputBlob) {
+            setStatus("Convert a file first.", true);
+            return;
+        }
+        triggerAudioDownload(outputBlob, outputFileName || "audio.bin");
+        setStatus("Audio downloaded successfully.", "success");
+    });
+}
 
 if (downloadBassBtn) {
     downloadBassBtn.addEventListener("click", async () => {
