@@ -2403,7 +2403,7 @@
       padding: 12px 14px 28px 16px !important;
       background: linear-gradient(180deg, rgba(0, 0, 0, 0.74) 0%, rgba(0, 0, 0, 0.30) 58%, rgba(0, 0, 0, 0) 100%) !important;
       box-sizing: border-box !important;
-      transition: opacity 0.24s ease, transform 0.24s ease !important;
+      transition: opacity 0.2s ease, visibility 0s linear 0s !important;
     }
     html main.app .player-shell:not(.vp-fs-mobile) #vpVideoTitle {
       color: #FFFFFF !important;
@@ -2452,7 +2452,7 @@
       border-top-color: transparent !important;
       border-radius: 0 !important;
       box-shadow: none !important;
-      padding: 30px 12px 6px 12px !important;
+      padding: 30px 12px 8px 12px !important;
       background: linear-gradient(0deg, rgba(0, 0, 0, 0.82) 0%, rgba(0, 0, 0, 0.36) 60%, rgba(0, 0, 0, 0) 100%) !important;
       background-color: transparent !important;
       display: flex !important;
@@ -2461,7 +2461,7 @@
       align-items: center !important;
       gap: 0 4px !important;
       box-sizing: border-box !important;
-      transition: opacity 0.24s ease, transform 0.24s ease !important;
+      transition: opacity 0.2s ease, visibility 0s linear 0s !important;
     }
     html main.app .player-shell:not(.vp-fs-mobile) .player-seek-row,
     html main.app .player-shell:not(.vp-fs-mobile) .player-row-main {
@@ -2708,9 +2708,9 @@
       content: "";
       position: absolute;
       left: 50%;
-      bottom: 4px;
+      bottom: 5px;
       transform: translateX(-50%);
-      width: 18px;
+      width: 16px;
       height: 2px;
       border-radius: 999px;
       background: #FFFFFF;
@@ -2722,16 +2722,24 @@
       background: rgba(255, 255, 255, 0.16) !important;
       background-color: rgba(255, 255, 255, 0.16) !important;
     }
-    /* Auto-hide when idle during playback */
+    /* Auto-hide when idle during playback (pure fade + visibility:hidden so no ghost underline remains) */
     html main.app .player-shell.vp-web-controls-hidden:not(.vp-fs-mobile) .vp-player-header {
       opacity: 0 !important;
-      transform: translateY(-6px) !important;
+      visibility: hidden !important;
       pointer-events: none !important;
+      transition: opacity 0.22s ease, visibility 0s linear 0.22s !important;
     }
     html main.app .player-shell.vp-web-controls-hidden:not(.vp-fs-mobile) .player-controls {
       opacity: 0 !important;
-      transform: translateY(6px) !important;
+      visibility: hidden !important;
       pointer-events: none !important;
+      transition: opacity 0.22s ease, visibility 0s linear 0.22s !important;
+    }
+    html main.app .player-shell.vp-web-controls-hidden:not(.vp-fs-mobile) #vpAmbientBtn.is-on::after,
+    html main.app .player-shell.vp-web-controls-hidden:not(.vp-fs-mobile) #vpCaptionToggleBtn.is-on::after,
+    html main.app .player-shell.vp-web-controls-hidden:not(.vp-fs-mobile) #vpLoopBtn.is-on::after {
+      opacity: 0 !important;
+      visibility: hidden !important;
     }
     html main.app .player-shell.vp-web-controls-hidden:not(.vp-fs-mobile) .vp-player-frame,
     html main.app .player-shell.vp-web-controls-hidden:not(.vp-fs-mobile) #localVideo {
