@@ -1,6 +1,8 @@
 const mscFile = document.getElementById("mscFile");
 const mscDrop = document.getElementById("mscDrop");
 const mscSpeed = document.getElementById("mscSpeed");
+const mscSpeedSlider = document.getElementById("mscSpeedSlider");
+const mscSpeedText = document.getElementById("mscSpeedText");
 const mscType = document.getElementById("mscType");
 const mscRunBtn = document.getElementById("mscRunBtn");
 const mscDownloadBtn = document.getElementById("mscDownloadBtn");
@@ -94,8 +96,35 @@ function volSvg(vol, muted) {
   return vol < 0.5 ? VOL_1_SVG : VOL_2_SVG;
 }
 
+let mscCurrentSpeed = 1;
+
+function formatSpeed(val) {
+  const n = Math.max(0.25, Math.min(4, Number(val) || 1));
+  return Number(n.toFixed(2)).toString();
+}
+
 function getSpeed() {
-  return Math.max(0.5, Math.min(2, Number(mscSpeed.value) || 1));
+  return Math.max(0.25, Math.min(4, Number(mscCurrentSpeed) || 1));
+}
+
+function setSpeed(nextVal, { fromPreset = false } = {}) {
+  const speed = Math.max(0.25, Math.min(4, Math.round((Number(nextVal) || 1) * 100) / 100));
+  mscCurrentSpeed = speed;
+  const label = `${formatSpeed(speed)}x`;
+  if (mscSpeedText) mscSpeedText.textContent = label;
+  if (mscSpeedSlider) {
+    mscSpeedSlider.value = String(speed);
+    setRangeProgress(mscSpeedSlider);
+  }
+  if (!fromPreset && mscSpeed) {
+    const match = Array.from(mscSpeed.options).find((o) => Math.abs(Number(o.value) - speed) < 0.001);
+    if (match) {
+      mscSpeed.value = match.value;
+    }
+    const trigLabel = mscSpeed.parentElement && mscSpeed.parentElement.querySelector(".pwt-select-label");
+    if (trigLabel) trigLabel.textContent = label;
+  }
+  syncSpeedToPlayers();
 }
 
 function applyPlaybackRate(el, rate) {
@@ -348,8 +377,12 @@ function setMscFile(file) {
 }
 
 // --- Speed change live sync ---
-mscSpeed.addEventListener("change", syncSpeedToPlayers);
-mscSpeed.addEventListener("input", syncSpeedToPlayers);
+if (mscSpeedSlider) {
+  mscSpeedSlider.addEventListener("input", () => setSpeed(mscSpeedSlider.value));
+  setRangeProgress(mscSpeedSlider);
+}
+mscSpeed.addEventListener("change", () => setSpeed(mscSpeed.value, { fromPreset: true }));
+mscSpeed.addEventListener("input", () => setSpeed(mscSpeed.value, { fromPreset: true }));
 
 // --- Audio Player events ---
 function toggleAudioPlay() {
@@ -566,6 +599,6 @@ mscDownloadBtn.addEventListener("click", () => {
   if (!mscOutBlob || !mscSelectedFile) return;
   const base = window.MediaFfmpeg.baseFromName(mscSelectedFile.name, "media");
   const a = document.createElement("a");
-  a.href = URL.createObjectURL(mscOutBlob); a.download = `${base}_${mscSpeed.value}x.${mscOutExt}`;
+  a.href = URL.createObjectURL(mscOutBlob); a.download = `${base}_${formatSpeed(getSpeed())}x.${mscOutExt}`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 });

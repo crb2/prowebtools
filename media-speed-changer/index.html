@@ -25,15 +25,38 @@
 
   main.app .msc-controls-row {
     margin-top: 12px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 108px auto;
+    align-items: end;
+    gap: 10px 12px;
+  }
+  main.app .msc-slider-col {
     display: flex;
-    align-items: flex-end;
-    gap: 10px;
-    flex-wrap: wrap;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+  main.app .msc-slider-col > label {
+    margin: 0 0 6px 2px;
+    font-size: 0.80rem;
+    font-weight: 700;
+    line-height: 1.2;
+    white-space: nowrap;
+  }
+  main.app #mscSpeedText {
+    font-variant-numeric: tabular-nums;
+  }
+  main.app #mscSpeedSlider {
+    width: 100%;
+    height: 26px;
+    margin: 8px 0;
+    display: block;
+    box-sizing: border-box;
   }
   main.app .msc-speed-col {
     display: flex;
     flex-direction: column;
-    flex: 0 0 108px;
+    width: 108px;
     min-width: 96px;
     max-width: 118px;
   }
@@ -42,6 +65,14 @@
     font-size: 0.80rem;
     font-weight: 700;
     line-height: 1.2;
+  }
+  main.app .msc-speed-col > label.msc-preset-label-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
   main.app .msc-speed-col .pwt-select-wrap,
   main.app .msc-speed-col .select-wrap {
@@ -121,13 +152,14 @@
 
   /* Tablet */
   @media (min-width: 521px) and (max-width: 760px) {
+    main.app .msc-controls-row {
+      grid-template-columns: minmax(0, 1fr) 104px auto;
+      gap: 10px;
+    }
     main.app .msc-speed-col {
-      flex: 0 0 106px;
+      width: 104px;
       min-width: 96px;
       max-width: 118px;
-    }
-    main.app .msc-actions-col {
-      flex: 0 0 auto;
     }
   }
 
@@ -138,18 +170,27 @@
     }
     main.app .msc-controls-row {
       margin-top: 10px;
-      gap: 8px;
+      grid-template-columns: 104px minmax(0, 1fr);
+      gap: 8px 10px;
+    }
+    main.app .msc-slider-col {
+      grid-column: 1 / -1;
+      width: 100%;
+    }
+    main.app #mscSpeedSlider {
+      margin: 2px 0 4px 0;
     }
     main.app .msc-speed-col {
-      flex: 0 0 104px;
+      width: 104px;
       min-width: 92px;
       max-width: 118px;
     }
     main.app .msc-actions-col {
-      flex: 1 1 auto;
+      width: 100%;
       gap: 8px;
     }
     main.app .msc-actions-col button:not(.hidden) {
+      flex: 1 1 auto;
       padding: 0 16px !important;
     }
     main.app .msc-meta-row {
@@ -164,14 +205,12 @@
   /* Very narrow phones */
   @media (max-width: 380px) {
     main.app .msc-controls-row {
-      flex-direction: column;
-      align-items: stretch;
+      grid-template-columns: 1fr;
     }
     main.app .msc-speed-col,
     main.app .msc-actions-col {
       width: 100%;
       max-width: none;
-      flex: 1 1 auto;
     }
     main.app .msc-actions-col button:not(.hidden) {
       width: 100% !important;
@@ -821,7 +860,34 @@
   </div>
 </div>
 <div id="mscDrop" class="drop-zone" role="button" tabindex="0"><p class="drop-title">Drag and drop media here</p><p class="drop-subtitle">or click to choose file</p></div>
-<div class="msc-controls-row"><div class="msc-speed-col"><label for="mscSpeed">Speed</label><select id="mscSpeed"><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1" selected>1x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></div><div class="convert-actions msc-actions-col"><button id="mscRunBtn" type="button">Download Media</button><button id="mscDownloadBtn" type="button" class="download-btn hidden">Download Output</button></div></div>
+<div class="msc-controls-row">
+  <div class="msc-slider-col">
+    <label for="mscSpeedSlider">Speed: <span id="mscSpeedText">1x</span></label>
+    <input id="mscSpeedSlider" type="range" min="0.25" max="4" step="0.05" value="1" aria-label="Playback speed slider">
+  </div>
+  <div class="msc-speed-col">
+    <label for="mscSpeed" class="msc-preset-label-sr">Speed preset</label>
+    <select id="mscSpeed" aria-label="Speed preset">
+      <option value="0.25">0.25x</option>
+      <option value="0.5">0.5x</option>
+      <option value="0.75">0.75x</option>
+      <option value="0.85">0.85x</option>
+      <option value="1" selected>1x</option>
+      <option value="1.1">1.1x</option>
+      <option value="1.25">1.25x</option>
+      <option value="1.5">1.5x</option>
+      <option value="1.75">1.75x</option>
+      <option value="2">2x</option>
+      <option value="2.5">2.5x</option>
+      <option value="3">3x</option>
+      <option value="4">4x</option>
+    </select>
+  </div>
+  <div class="convert-actions msc-actions-col">
+    <button id="mscRunBtn" type="button">Download Media</button>
+    <button id="mscDownloadBtn" type="button" class="download-btn hidden">Download Output</button>
+  </div>
+</div>
 <div class="msc-meta-row"><p id="mscStatus" class="status" aria-live="polite"></p><span id="mscType" class="note"></span></div>
 
 </section>
@@ -886,7 +952,7 @@
 <script src="../tools-menu.js"></script>
 <script src="../theme.js"></script>
 <script src="../media-ffmpeg.js"></script>
-<script src="../media-speed-changer.js?v=3"></script>
+<script src="../media-speed-changer.js?v=4"></script>
 </body>
 </html>
 
