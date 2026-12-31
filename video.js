@@ -367,7 +367,7 @@ function vpTrackDisplayLabel(track, idx, kindLabel) {
     const lang = vpFormatLang(track && track.lang);
     let label = "";
     if (bestTitle && lang && !bestTitle.toLowerCase().includes(lang.toLowerCase())) {
-        label = `${lang} — ${bestTitle}`;
+        label = `${lang}: ${bestTitle}`;
     } else {
         label = bestTitle || lang || `${kindLabel} ${idx + 1}`;
     }
@@ -3781,7 +3781,7 @@ function positionVpSettingsPopover() {
     if (left + popW > vw - 8) left = Math.max(8, vw - popW - 8);
     settingsPopover.style.left = `${Math.round(left)}px`;
     if (vpFsMobileActive) {
-        // In mobile/tablet fullscreen, Settings gear is upper-right — open cleanly below it
+        // In mobile/tablet fullscreen, Settings gear is upper-right, open cleanly below it
         settingsPopover.style.top = `${Math.round(rect.bottom + 8)}px`;
         settingsPopover.style.bottom = "auto";
         return;

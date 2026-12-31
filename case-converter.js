@@ -664,7 +664,7 @@
             await navigator.clipboard.writeText(ccInput.value || "");
             setStatus("Copied to clipboard.", "success");
         } catch (_) {
-            setStatus("Copy failed — clipboard blocked by browser.", "error");
+            setStatus("Copy failed, clipboard blocked by browser.", "error");
         }
     }
 

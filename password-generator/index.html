@@ -56,7 +56,7 @@
             padding-right:40px;
             border:1px solid #2A2A2A;
             border-radius:12px;
-            background:linear-gradient(180deg,rgba(255,255,255,.95) 0%,rgba(241, 241, 241, .9) 100%);
+            background:linear-gradient(180deg,rgba(255,255,255.95) 0%,rgba(241, 241, 241.9) 100%);
             color:#F1F1F1;
             font-weight:800;
             box-shadow: none !important;
@@ -68,8 +68,7 @@
             -moz-appearance:textfield;
             appearance:textfield;
         }
-        .pg-stepper input[type="number"]::-webkit-outer-spin-button,
-        .pg-stepper input[type="number"]::-webkit-inner-spin-button{
+        .pg-stepper input[type="number"]::-webkit-outer-spin-button.pg-stepper input[type="number"]::-webkit-inner-spin-button{
             -webkit-appearance:none;
             margin:0;
         }
@@ -105,7 +104,7 @@
             align-items:center;
             justify-content:center;
         }
-        .pg-spin button + button{border-top:1px solid rgba(255,255,255,.25)}
+        .pg-spin button + button{border-top:1px solid rgba(255,255,255.25)}
         .pg-spin button:hover{filter:brightness(1.08)}
         .pg-checks{
             margin-top:10px;
@@ -128,7 +127,7 @@
         }
         [data-theme="dark"] .pg-stepper input{
             border-color:#2A2A2A;
-            background:linear-gradient(180deg,rgba(27, 27, 27, .92) 0%,rgba(15, 15, 15, .92) 100%);
+            background:linear-gradient(180deg,rgba(27, 27, 27.92) 0%,rgba(15, 15, 15.92) 100%);
             color:#DCD7D5;
             box-shadow: none !important;
         }
@@ -143,7 +142,7 @@
         .meter>span{display:block;height:100%;width:0;background:#ef4444;transition:width .2s ease}
         @media (max-width:760px){.pg-grid{grid-template-columns:1fr}}
     </style>
-    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I generate a strong random password online?","acceptedAnswer":{"@type":"Answer","text":"Pick your desired length (16+ characters recommended), check which character sets to include (uppercase, lowercase, numbers, symbols), copy the generated password, and check the instant strength indicator."}},{"@type":"Question","name":"What makes a password truly strong and hard to crack?","acceptedAnswer":{"@type":"Answer","text":"Length and randomness matter most. A unique 16–24 character random password combining letters, numbers, and symbols creates astronomically more combinations than a short word with swapped characters like P@ssw0rd1 ."}},{"@type":"Question","name":"Are generated passwords stored, logged, or sent over the internet?","acceptedAnswer":{"@type":"Answer","text":"No. Passwords are generated 100% locally inside your browser using cryptographically strong randomness ( crypto.getRandomValues ). Nothing is transmitted, logged, or saved on any server."}},{"@type":"Question","name":"Why should every account have a unique password?","acceptedAnswer":{"@type":"Answer","text":"If one website suffers a data breach, attackers automatically test those leaked credentials against email, banking, and social accounts (credential stuffing). Unique passwords stop a single leak from spreading."}},{"@type":"Question","name":"Should I avoid ambiguous characters like O, 0, l, and 1?","acceptedAnswer":{"@type":"Answer","text":"If you need to type a password manually (such as a Wi-Fi key or server login), excluding look-alike characters prevents typos. For password managers with auto-fill, keep all character sets enabled for maximum entropy."}},{"@type":"Question","name":"What password length is best for email, banking, and admin logins?","acceptedAnswer":{"@type":"Answer","text":"Use at least 16–20 characters for critical accounts (email, banking, cloud storage, domain registrars) and pair them with two-factor authentication (2FA) or passkeys whenever available."}},{"@type":"Question","name":"Can I use Password Generator on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. Generate and copy strong passwords directly from your phone browser with one tap—no app install needed."}}]}</script>
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I generate a strong random password online?","acceptedAnswer":{"@type":"Answer","text":"Pick your desired length (16+ characters recommended), check which character sets to include (uppercase, lowercase, numbers, symbols), copy the generated password, and check the instant strength indicator."}},{"@type":"Question","name":"What makes a password truly strong and hard to crack?","acceptedAnswer":{"@type":"Answer","text":"Length and randomness matter most. A unique 16–24 character random password combining letters, numbers, and symbols creates astronomically more combinations than a short word with swapped characters like P@ssw0rd1 ."}},{"@type":"Question","name":"Are generated passwords stored, logged, or sent over the internet?","acceptedAnswer":{"@type":"Answer","text":"No. Passwords are generated 100% locally inside your browser using cryptographically strong randomness ( crypto.getRandomValues ). Nothing is transmitted, logged, or saved on any server."}},{"@type":"Question","name":"Why should every account have a unique password?","acceptedAnswer":{"@type":"Answer","text":"If one website suffers a data breach, attackers automatically test those leaked credentials against email, banking, and social accounts (credential stuffing). Unique passwords stop a single leak from spreading."}},{"@type":"Question","name":"Should I avoid ambiguous characters like O, 0, l, and 1?","acceptedAnswer":{"@type":"Answer","text":"If you need to type a password manually (such as a Wi-Fi key or server login), excluding look-alike characters prevents typos. For password managers with auto-fill, keep all character sets enabled for maximum entropy."}},{"@type":"Question","name":"What password length is best for email, banking, and admin logins?","acceptedAnswer":{"@type":"Answer","text":"Use at least 16–20 characters for critical accounts (email, banking, cloud storage, domain registrars) and pair them with two-factor authentication (2FA) or passkeys whenever available."}},{"@type":"Question","name":"Can I use Password Generator on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. Generate and copy strong passwords directly from your phone browser with one tap, no app install needed."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://prowebtools.in/password-generator/">
     <meta property="og:type" content="website">
@@ -239,7 +238,7 @@
             </details>
             <details class="faq-item">
                 <summary><span>Can I use Password Generator on mobile?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <p>Yes. Generate and copy strong passwords directly from your phone browser with one tap—no app install needed.</p>
+                <p>Yes. Generate and copy strong passwords directly from your phone browser with one tap, no app install needed.</p>
             </details>
             </div>
         </details>
@@ -247,7 +246,7 @@
 
     <section class="pwt-mobile-about" aria-label="About Strong Password Generator">
         <h2>About Strong Password Generator</h2>
-        <p>Create strong, unique passwords that are nearly impossible for others to guess—in one click and for free. Reusing simple passwords like birthdays or pet names puts your email, banking, and social accounts at risk. This tool builds fresh, secure passwords tailored to any website’s rules.</p>
+        <p>Create strong, unique passwords that are nearly impossible for others to guess, in one click and for free. Reusing simple passwords like birthdays or pet names puts your email, banking, and social accounts at risk. This tool builds fresh, secure passwords tailored to any website’s rules.</p>
         <h3>Why Strong Passwords Matter</h3>
         <ul>
             <li><strong>Stops Easy Guessing:</strong> Mixes uppercase letters, lowercase letters, numbers, and symbols randomly so no one can figure out your login.</li>
@@ -257,11 +256,11 @@
         </ul>
         <h3>How to Use It</h3>
         <ol>
-            <li>Choose how long you want your password to be (longer is always stronger—14 to 16+ characters is great).</li>
+            <li>Choose how long you want your password to be (longer is always stronger, 14 to 16+ characters is great).</li>
             <li>Pick whether to include uppercase letters, lowercase letters, numbers, and symbols.</li>
             <li>Click Generate and copy your new password directly into your account or password manager.</li>
         </ol>
-        <p><strong>Helpful Tip &amp; Privacy:</strong> Every password is created privately right inside your browser on your own device—nothing is ever sent over the internet, logged, or saved by us.</p>
+        <p><strong>Helpful Tip &amp; Privacy:</strong> Every password is created privately right inside your browser on your own device, nothing is ever sent over the internet, logged, or saved by us.</p>
     </section>
 </main>
 <script src="../tools-menu.js?v=9"></script>

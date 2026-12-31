@@ -246,8 +246,7 @@
             border-color: #0F0F0F !important;
         }
 
-        #abbFreq,
-        .abb-format-wrap select {
+        #abbFreq.abb-format-wrap select {
             appearance: none;
             -webkit-appearance: none;
             -moz-appearance: none;
@@ -271,19 +270,16 @@
             min-height: 42px;
             line-height: 1.4;
         }
-        #abbFreq:hover,
-        .abb-format-wrap select:hover {
+        #abbFreq:hover.abb-format-wrap select:hover {
             border-color: #2A2A2A;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 2L6 6.5L10.5 2' stroke='%231d4ed8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"), linear-gradient(180deg, #ffffff 0%, #DCD7D5 100%);
         }
-        #abbFreq:focus,
-        .abb-format-wrap select:focus {
+        #abbFreq:focus.abb-format-wrap select:focus {
             border-color: #2A2A2A;
             outline: none;
             box-shadow: none !important;
         }
-        #abbFreq option,
-        .abb-format-wrap select option {
+        #abbFreq option.abb-format-wrap select option {
             color: #F1F1F1;
             background-color: #FBFBFB;
             padding: 6px 10px;
@@ -310,8 +306,7 @@
             font-size: 0.92rem;
             font-weight: 700;
         }
-        [data-theme="dark"] .abb-format-wrap label,
-        .dark-mode .abb-format-wrap label {
+        [data-theme="dark"] .abb-format-wrap label.dark-mode .abb-format-wrap label {
             color: #DCD7D5;
         }
 
@@ -402,8 +397,7 @@
             font-weight: 700;
             letter-spacing: 0.08em;
         }
-        .abb-or-divider::before,
-        .abb-or-divider::after {
+        .abb-or-divider::before.abb-or-divider::after {
             content: "";
             flex: 1;
             border-bottom: 1px solid rgba(174, 174, 174, 0.45);
@@ -575,8 +569,7 @@
         .abb-btn-icon .lucide-play {
             transform: translateX(1px);
         }
-        .abb-btn-text,
-        .abb-loop-text {
+        .abb-btn-text.abb-loop-text {
             display: inline-block;
             line-height: 1;
         }
@@ -679,9 +672,7 @@
         }
 
         [data-theme="dark"] #abbPreviewCard,
-        [data-theme="dark"] #abbYtPreviewCard,
-        .dark-mode #abbPreviewCard,
-        .dark-mode #abbYtPreviewCard {
+        [data-theme="dark"] #abbYtPreviewCard.dark-mode #abbPreviewCard.dark-mode #abbYtPreviewCard {
             border-color: rgba(112, 112, 112, 0.86);
             background:
                 radial-gradient(220px 110px at 92% 2%, rgba(169, 169, 169, 0.2), transparent 66%),
@@ -689,65 +680,51 @@
             box-shadow: none !important;
         }
         [data-theme="dark"] #abbPreviewCard h2,
-        [data-theme="dark"] #abbYtPreviewCard h2,
-        .dark-mode #abbPreviewCard h2,
-        .dark-mode #abbYtPreviewCard h2 {
+        [data-theme="dark"] #abbYtPreviewCard h2.dark-mode #abbPreviewCard h2.dark-mode #abbYtPreviewCard h2 {
             color: #DCD7D5;
         }
-        [data-theme="dark"] .abb-or-divider,
-        .dark-mode .abb-or-divider {
+        [data-theme="dark"] .abb-or-divider.dark-mode .abb-or-divider {
             color: #B3B3B3;
         }
         [data-theme="dark"] .abb-or-divider::before,
-        [data-theme="dark"] .abb-or-divider::after,
-        .dark-mode .abb-or-divider::before,
-        .dark-mode .abb-or-divider::after {
+        [data-theme="dark"] .abb-or-divider::after.dark-mode .abb-or-divider::before.dark-mode .abb-or-divider::after {
             border-bottom-color: rgba(132, 132, 132, 0.35);
         }
-        [data-theme="dark"] .abb-yt-box,
-        .dark-mode .abb-yt-box {
+        [data-theme="dark"] .abb-yt-box.dark-mode .abb-yt-box {
             background: #000000 !important;
             border: 1.5px solid #2A2A2A !important;
             box-shadow: none !important;
         }
-        [data-theme="dark"] .abb-yt-box:focus-within,
-        .dark-mode .abb-yt-box:focus-within {
+        [data-theme="dark"] .abb-yt-box:focus-within.dark-mode .abb-yt-box:focus-within {
             border-color: #2A2A2A !important;
             box-shadow: none !important;
         }
-        [data-theme="dark"] .abb-yt-box input,
-        .dark-mode .abb-yt-box input {
+        [data-theme="dark"] .abb-yt-box input.dark-mode .abb-yt-box input {
             color: #fbfbfb !important;
             background: transparent !important;
             background-color: transparent !important;
             border: none !important;
             box-shadow: none !important;
         }
-        [data-theme="dark"] .abb-yt-box input::placeholder,
-        .dark-mode .abb-yt-box input::placeholder {
+        [data-theme="dark"] .abb-yt-box input::placeholder.dark-mode .abb-yt-box input::placeholder {
             color: #B3B3B3 !important;
             opacity: 0.75;
         }
         [data-theme="dark"] .abb-yt-box input:-webkit-autofill,
         [data-theme="dark"] .abb-yt-box input:-webkit-autofill:hover,
-        [data-theme="dark"] .abb-yt-box input:-webkit-autofill:focus,
-        .dark-mode .abb-yt-box input:-webkit-autofill,
-        .dark-mode .abb-yt-box input:-webkit-autofill:hover,
-        .dark-mode .abb-yt-box input:-webkit-autofill:focus {
+        [data-theme="dark"] .abb-yt-box input:-webkit-autofill:focus.dark-mode .abb-yt-box input:-webkit-autofill.dark-mode .abb-yt-box input:-webkit-autofill:hover.dark-mode .abb-yt-box input:-webkit-autofill:focus {
             -webkit-text-fill-color: #fbfbfb !important;
             -webkit-box-shadow: none !important;
             box-shadow: none !important;
             transition: background-color 5000s ease-in-out 0s;
         }
-        [data-theme="dark"] .abb-yt-btn,
-        .dark-mode .abb-yt-btn {
+        [data-theme="dark"] .abb-yt-btn.dark-mode .abb-yt-btn {
             background: #2A2A2A !important;
             border: 1px solid #2A2A2A !important;
             color: #ffffff !important;
             box-shadow: none !important;
         }
-        [data-theme="dark"] .abb-yt-btn:hover,
-        .dark-mode .abb-yt-btn:hover {
+        [data-theme="dark"] .abb-yt-btn:hover.dark-mode .abb-yt-btn:hover {
             background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%) !important;
             border-color: #2A2A2A !important;
             color: #ffffff !important;
@@ -773,9 +750,7 @@
             color: #B3B3B3;
         }
         [data-theme="dark"] #abbFreq,
-        [data-theme="dark"] .abb-format-wrap select,
-        .dark-mode #abbFreq,
-        .dark-mode .abb-format-wrap select {
+        [data-theme="dark"] .abb-format-wrap select.dark-mode #abbFreq.dark-mode .abb-format-wrap select {
             border-color: #2A2A2A !important;
             background-color: #2A2A2A !important;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 2L6 6.5L10.5 2' stroke='%2393c5fd' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"), linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%) !important;
@@ -786,23 +761,17 @@
             box-shadow: none !important;
         }
         [data-theme="dark"] #abbFreq:hover,
-        [data-theme="dark"] .abb-format-wrap select:hover,
-        .dark-mode #abbFreq:hover,
-        .dark-mode .abb-format-wrap select:hover {
+        [data-theme="dark"] .abb-format-wrap select:hover.dark-mode #abbFreq:hover.dark-mode .abb-format-wrap select:hover {
             border-color: #2A2A2A !important;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1.5 2L6 6.5L10.5 2' stroke='%23bfdbfe' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"), linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%) !important;
         }
         [data-theme="dark"] #abbFreq:focus,
-        [data-theme="dark"] .abb-format-wrap select:focus,
-        .dark-mode #abbFreq:focus,
-        .dark-mode .abb-format-wrap select:focus {
+        [data-theme="dark"] .abb-format-wrap select:focus.dark-mode #abbFreq:focus.dark-mode .abb-format-wrap select:focus {
             border-color: #2A2A2A !important;
             box-shadow: none !important;
         }
         [data-theme="dark"] #abbFreq option,
-        [data-theme="dark"] .abb-format-wrap select option,
-        .dark-mode #abbFreq option,
-        .dark-mode .abb-format-wrap select option {
+        [data-theme="dark"] .abb-format-wrap select option.dark-mode #abbFreq option.dark-mode .abb-format-wrap select option {
             color: #DCD7D5 !important;
             background-color: #2A2A2A !important;
         }
@@ -1013,8 +982,7 @@
             transform: scale(0.99);
             cursor: grabbing !important;
         }
-        .abb-queue-item.is-drop-before::before,
-        .abb-queue-item.is-drop-after::after {
+        .abb-queue-item.is-drop-before::before.abb-queue-item.is-drop-after::after {
             content: "";
             position: absolute;
             left: 8px;
@@ -1246,13 +1214,11 @@
             transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
             will-change: transform;
         }
-        .abb-vinyl-wrap.is-playing .abb-tonearm-arm,
-        .abb-vinyl-wrap:has(.abb-vinyl-disc.is-spinning) .abb-tonearm-arm {
+        .abb-vinyl-wrap.is-playing .abb-tonearm-arm.abb-vinyl-wrap:has(.abb-vinyl-disc.is-spinning) .abb-tonearm-arm {
             transform: rotate(14.8deg);
         }
         @media (prefers-reduced-motion: reduce) {
-            .abb-vinyl-wrap.is-playing .abb-tonearm-arm,
-            .abb-vinyl-wrap:has(.abb-vinyl-disc.is-spinning) .abb-tonearm-arm {
+            .abb-vinyl-wrap.is-playing .abb-tonearm-arm.abb-vinyl-wrap:has(.abb-vinyl-disc.is-spinning) .abb-tonearm-arm {
                 transform: rotate(3deg);
             }
         }
@@ -1274,8 +1240,7 @@
             fill: #0F0F0F;
         }
         @media (min-width: 641px) and (max-width: 1080px) {
-            .abb-vinyl-wrap,
-            .abb-vinyl-disc {
+            .abb-vinyl-wrap.abb-vinyl-disc {
                 width: 196px !important;
                 height: 196px !important;
                 flex: 0 0 196px !important;
@@ -1331,8 +1296,7 @@
                 margin: -4px 0 4px 0 !important;
                 min-width: 0 !important;
             }
-            .abb-controls-row #abbPrevBtn,
-            .abb-controls-row #abbNextBtn {
+            .abb-controls-row #abbPrevBtn.abb-controls-row #abbNextBtn {
                 width: 40px !important;
                 height: 40px !important;
                 min-width: 40px !important;
@@ -1395,16 +1359,13 @@
                 white-space: nowrap !important;
                 margin: 0 !important;
             }
-            .abb-format-wrap .pwt-select-wrap,
-            .abb-format-wrap .pwt-select-trigger,
-            .abb-format-wrap select {
+            .abb-format-wrap .pwt-select-wrap.abb-format-wrap .pwt-select-trigger.abb-format-wrap select {
                 width: 140px !important;
                 min-width: 140px !important;
                 height: 44px !important;
                 min-height: 44px !important;
             }
-            .convert-actions > #abbRunBtn:not(.hidden),
-            .convert-actions > #abbDownloadBtn:not(.hidden) {
+            .convert-actions > #abbRunBtn:not(.hidden).convert-actions > #abbDownloadBtn:not(.hidden) {
                 flex: 0 0 auto !important;
                 width: auto !important;
                 min-width: 0 !important;
@@ -1416,8 +1377,7 @@
                 align-items: center !important;
                 justify-content: center !important;
             }
-            .convert-actions > #abbRunBtn.hidden,
-            .convert-actions > #abbDownloadBtn.hidden {
+            .convert-actions > #abbRunBtn.hidden.convert-actions > #abbDownloadBtn.hidden {
                 display: none !important;
             }
             .abb-settings-grid {
@@ -1441,8 +1401,7 @@
                 align-items: center !important;
                 justify-content: center !important;
             }
-            .abb-settings-grid > div:last-child .pwt-select-wrap,
-            .abb-settings-grid > div:last-child select#abbFreq {
+            .abb-settings-grid > div:last-child .pwt-select-wrap.abb-settings-grid > div:last-child select#abbFreq {
                 max-width: 310px !important;
                 width: min(310px, 100%) !important;
             }
@@ -1603,9 +1562,7 @@
             .convert-actions {
                 align-items: center !important;
             }
-            .convert-actions > .abb-format-wrap .pwt-select-wrap,
-            .convert-actions > .abb-format-wrap .pwt-select-trigger,
-            .convert-actions > .abb-format-wrap select:not(.pwt-select-native) {
+            .convert-actions > .abb-format-wrap .pwt-select-wrap.convert-actions > .abb-format-wrap .pwt-select-trigger.convert-actions > .abb-format-wrap select:not(.pwt-select-native) {
                 height: 44px !important;
                 min-height: 44px !important;
                 box-sizing: border-box !important;
@@ -1614,8 +1571,7 @@
                 display: inline-flex !important;
                 align-items: center !important;
             }
-            .convert-actions > #abbRunBtn:not(.hidden),
-            .convert-actions > #abbDownloadBtn:not(.hidden) {
+            .convert-actions > #abbRunBtn:not(.hidden).convert-actions > #abbDownloadBtn:not(.hidden) {
                 height: 44px !important;
                 min-height: 44px !important;
                 box-sizing: border-box !important;
@@ -1625,8 +1581,7 @@
                 align-items: center !important;
                 justify-content: center !important;
             }
-            .convert-actions > #abbRunBtn.hidden,
-            .convert-actions > #abbDownloadBtn.hidden {
+            .convert-actions > #abbRunBtn.hidden.convert-actions > #abbDownloadBtn.hidden {
                 display: none !important;
             }
             #abbBypassBtn {
@@ -1686,8 +1641,7 @@
                 margin: -4px 0 4px 0 !important;
                 min-width: 0 !important;
             }
-            .abb-controls-row #abbPrevBtn,
-            .abb-controls-row #abbNextBtn {
+            .abb-controls-row #abbPrevBtn.abb-controls-row #abbNextBtn {
                 width: 40px !important;
                 height: 40px !important;
                 min-width: 40px !important;
@@ -1960,8 +1914,7 @@
             .abb-vinyl-wrap {
                 margin-top: 18px !important;
             }
-            .abb-vinyl-wrap,
-            .abb-vinyl-disc {
+            .abb-vinyl-wrap.abb-vinyl-disc {
                 width: min(248px, 74vw) !important;
                 height: min(248px, 74vw) !important;
                 flex: 0 0 min(248px, 74vw) !important;
@@ -2193,9 +2146,7 @@
             .abb-format-wrap > label {
                 display: none !important;
             }
-            .abb-format-wrap .pwt-select-wrap,
-            .abb-format-wrap .pwt-select-trigger,
-            .abb-format-wrap select {
+            .abb-format-wrap .pwt-select-wrap.abb-format-wrap .pwt-select-trigger.abb-format-wrap select {
                 width: 90px !important;
                 min-width: 90px !important;
                 height: 42px !important;
@@ -2203,8 +2154,7 @@
                 padding-top: 0 !important;
                 padding-bottom: 0 !important;
             }
-            .convert-actions > #abbRunBtn:not(.hidden),
-            .convert-actions > #abbDownloadBtn:not(.hidden) {
+            .convert-actions > #abbRunBtn:not(.hidden).convert-actions > #abbDownloadBtn:not(.hidden) {
                 flex: 1 1 auto !important;
                 width: auto !important;
                 min-width: 0 !important;
@@ -2219,12 +2169,10 @@
                 align-items: center !important;
                 justify-content: center !important;
             }
-            .convert-actions > #abbRunBtn.hidden,
-            .convert-actions > #abbDownloadBtn.hidden {
+            .convert-actions > #abbRunBtn.hidden.convert-actions > #abbDownloadBtn.hidden {
                 display: none !important;
             }
-            .convert-actions > #abbRunBtn svg,
-            .convert-actions > #abbDownloadBtn svg {
+            .convert-actions > #abbRunBtn svg.convert-actions > #abbDownloadBtn svg {
                 flex-shrink: 0;
                 margin-right: 5px !important;
                 width: 16px !important;
@@ -2280,7 +2228,7 @@
             }
         }
     </style>
-    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I bass boost an MP3 or song online for free?","acceptedAnswer":{"@type":"Answer","text":"Drag and drop one or multiple audio or video files (MP3, WAV, M4A, AAC, FLAC, OGG, or MP4) into the tool. Press Play on the spinning vinyl preview, adjust the Bass Boost slider or click a preset (Flat, Light, Standard, Heavy, Extreme), choose your output format, and click Download Boosted Audio ."}},{"@type":"Question","name":"Does boosting bass reduce or bury the singer's voice?","acceptedAnswer":{"@type":"Answer","text":"No. Audio Bass Booster uses a studio-grade split-band Linkwitz-Riley (LR4, 24 dB/oct) crossover that isolates low frequencies from vocals and midrange instruments. The bass compressor acts only on the bass band while keeping vocals at full original loudness—no global volume drop and no kick-triggered ducking."}},{"@type":"Question","name":"Can I hear the bass boost live before downloading?","acceptedAnswer":{"@type":"Answer","text":"Yes. Playback runs in real time through the split-band Web Audio engine with a transparent safety limiter. Move the Bass Boost slider or switch the Cutoff Frequency while listening, and click Boosted / Original anytime for a true dry/wet A/B comparison against the original audio."}},{"@type":"Question","name":"Which Cutoff Frequency should I choose (60 Hz, 120 Hz, 180 Hz, or 240 Hz)?","acceptedAnswer":{"@type":"Answer","text":"60 Hz : Deep sub-bass rumble, trap beats, and 808 kicks (keeps all vocals untouched). 120 Hz : Tight, punchy kick drums and electronic dance music. 180 Hz (Standard) : Balanced, warm bass recommended for most songs, Bollywood/pop, and car audio. 240 Hz : Thicker low-midrange warmth for older recordings or small phone/laptop speakers."}},{"@type":"Question","name":"How does this tool boost bass without distortion or clipping?","acceptedAnswer":{"@type":"Answer","text":"Every track uses a phase-coherent 24 dB/oct split-band crossover with a bass-only compressor and a transparent -1.5 dB master safety peak limiter. This delivers heavy, punchy low end without clipping or crushing vocals—and the exact same engine runs on MP3, WAV, and M4A exports."}},{"@type":"Question","name":"How do I turn Smooth Song Transition on or off?","acceptedAnswer":{"@type":"Answer","text":"Use the Smooth Song Transition toggle pill located right beside the Extreme (+20.0 dB) preset button. It is on by default for seamless equal-power crossfades when songs end or when switching tracks from the playlist; turn it off anytime for instant track switching. Your choice stays saved across reloads."}},{"@type":"Question","name":"Does the playlist save my songs, volume, and settings when I reload?","acceptedAnswer":{"@type":"Answer","text":"Yes. Your uploaded playlist queue, drag-and-drop track order, last played song, bass boost percentage/dB, cutoff frequency, repeat mode, volume, Smooth Song Transition setting, and playlist dropdown state stay saved locally in your browser via IndexedDB and localStorage."}},{"@type":"Question","name":"Which export format is best: MP3, WAV, or M4A?","acceptedAnswer":{"@type":"Answer","text":"MP3 works universally on phones, car stereos, Bluetooth speakers, and media players. WAV exports fastest with uncompressed lossless studio quality (larger file size). M4A (AAC) balances compact size with crisp modern audio fidelity."}},{"@type":"Question","name":"Are my songs uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. All playback, split-band bass filtering, vinyl tonearm animation, crossfading, and file rendering run 100% locally inside your browser. Your music files are never uploaded anywhere and stay completely private."}},{"@type":"Question","name":"Can I use Audio Bass Booster on mobile and tablet with Bluetooth earbuds?","acceptedAnswer":{"@type":"Answer","text":"Yes. Tap the vinyl record to play/pause with smooth volume fading (zero pause pop on Bluetooth earbuds), single-tap any song in the queue to switch tracks, use the slider lock icon to prevent accidental bass changes while scrolling, and enjoy clean responsive controls across phones and tablets."}},{"@type":"Question","name":"What keyboard shortcuts are available in Audio Bass Booster?","acceptedAnswer":{"@type":"Answer","text":"Use these shortcuts to work faster: Space / K : Play or pause preview with smooth fade. ← / → (or J / L ): Seek backward or forward 5 seconds. P / N : Previous or next song in the playlist. M : Mute or unmute audio. Shift + ↑ / Shift + ↓ : Raise or lower volume. R : Cycle repeat mode (Off, Repeat All, Repeat One). B : Toggle between Boosted and Original sound."}}]}</script>
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I bass boost an MP3 or song online for free?","acceptedAnswer":{"@type":"Answer","text":"Drag and drop one or multiple audio or video files (MP3, WAV, M4A, AAC, FLAC, OGG, or MP4) into the tool. Press Play on the spinning vinyl preview, adjust the Bass Boost slider or click a preset (Flat, Light, Standard, Heavy, Extreme), choose your output format, and click Download Boosted Audio ."}},{"@type":"Question","name":"Does boosting bass reduce or bury the singer's voice?","acceptedAnswer":{"@type":"Answer","text":"No. Audio Bass Booster uses a studio-grade split-band Linkwitz-Riley (LR4, 24 dB/oct) crossover that isolates low frequencies from vocals and midrange instruments. The bass compressor acts only on the bass band while keeping vocals at full original loudness, no global volume drop and no kick-triggered ducking."}},{"@type":"Question","name":"Can I hear the bass boost live before downloading?","acceptedAnswer":{"@type":"Answer","text":"Yes. Playback runs in real time through the split-band Web Audio engine with a transparent safety limiter. Move the Bass Boost slider or switch the Cutoff Frequency while listening, and click Boosted / Original anytime for a true dry/wet A/B comparison against the original audio."}},{"@type":"Question","name":"Which Cutoff Frequency should I choose (60 Hz, 120 Hz, 180 Hz, or 240 Hz)?","acceptedAnswer":{"@type":"Answer","text":"60 Hz : Deep sub-bass rumble, trap beats, and 808 kicks (keeps all vocals untouched). 120 Hz : Tight, punchy kick drums and electronic dance music. 180 Hz (Standard) : Balanced, warm bass recommended for most songs, Bollywood/pop, and car audio. 240 Hz : Thicker low-midrange warmth for older recordings or small phone/laptop speakers."}},{"@type":"Question","name":"How does this tool boost bass without distortion or clipping?","acceptedAnswer":{"@type":"Answer","text":"Every track uses a phase-coherent 24 dB/oct split-band crossover with a bass-only compressor and a transparent -1.5 dB master safety peak limiter. This delivers heavy, punchy low end without clipping or crushing vocals, and the exact same engine runs on MP3, WAV, and M4A exports."}},{"@type":"Question","name":"How do I turn Smooth Song Transition on or off?","acceptedAnswer":{"@type":"Answer","text":"Use the Smooth Song Transition toggle pill located right beside the Extreme (+20.0 dB) preset button. It is on by default for seamless equal-power crossfades when songs end or when switching tracks from the playlist; turn it off anytime for instant track switching. Your choice stays saved across reloads."}},{"@type":"Question","name":"Does the playlist save my songs, volume, and settings when I reload?","acceptedAnswer":{"@type":"Answer","text":"Yes. Your uploaded playlist queue, drag-and-drop track order, last played song, bass boost percentage/dB, cutoff frequency, repeat mode, volume, Smooth Song Transition setting, and playlist dropdown state stay saved locally in your browser via IndexedDB and localStorage."}},{"@type":"Question","name":"Which export format is best: MP3, WAV, or M4A?","acceptedAnswer":{"@type":"Answer","text":"MP3 works universally on phones, car stereos, Bluetooth speakers, and media players. WAV exports fastest with uncompressed lossless studio quality (larger file size). M4A (AAC) balances compact size with crisp modern audio fidelity."}},{"@type":"Question","name":"Are my songs uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. All playback, split-band bass filtering, vinyl tonearm animation, crossfading, and file rendering run 100% locally inside your browser. Your music files are never uploaded anywhere and stay completely private."}},{"@type":"Question","name":"Can I use Audio Bass Booster on mobile and tablet with Bluetooth earbuds?","acceptedAnswer":{"@type":"Answer","text":"Yes. Tap the vinyl record to play/pause with smooth volume fading (zero pause pop on Bluetooth earbuds), single-tap any song in the queue to switch tracks, use the slider lock icon to prevent accidental bass changes while scrolling, and enjoy clean responsive controls across phones and tablets."}},{"@type":"Question","name":"What keyboard shortcuts are available in Audio Bass Booster?","acceptedAnswer":{"@type":"Answer","text":"Use these shortcuts to work faster: Space / K : Play or pause preview with smooth fade. ← / → (or J / L ): Seek backward or forward 5 seconds. P / N : Previous or next song in the playlist. M : Mute or unmute audio. Shift + ↑ / Shift + ↓ : Raise or lower volume. R : Cycle repeat mode (Off, Repeat All, Repeat One). B : Toggle between Boosted and Original sound."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://prowebtools.in/audio-bass-booster/">
     <meta property="og:type" content="website">
@@ -2490,7 +2438,7 @@
             </details>
             <details class="faq-item">
                 <summary><span>Does boosting bass reduce or bury the singer's voice?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <p>No. Audio Bass Booster uses a studio-grade <strong>split-band Linkwitz-Riley (LR4, 24 dB/oct)</strong> crossover that isolates low frequencies from vocals and midrange instruments. The bass compressor acts <strong>only on the bass band</strong> while keeping vocals at full original loudness—no global volume drop and no kick-triggered ducking.</p>
+                <p>No. Audio Bass Booster uses a studio-grade <strong>split-band Linkwitz-Riley (LR4, 24 dB/oct)</strong> crossover that isolates low frequencies from vocals and midrange instruments. The bass compressor acts <strong>only on the bass band</strong> while keeping vocals at full original loudness, no global volume drop and no kick-triggered ducking.</p>
             </details>
             <details class="faq-item">
                 <summary><span>Can I hear the bass boost live before downloading?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -2502,7 +2450,7 @@
             </details>
             <details class="faq-item">
                 <summary><span>How does this tool boost bass without distortion or clipping?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <p>Every track uses a phase-coherent 24 dB/oct split-band crossover with a <strong>bass-only compressor</strong> and a transparent <code>-1.5 dB</code> master safety peak limiter. This delivers heavy, punchy low end without clipping or crushing vocals—and the exact same engine runs on MP3, WAV, and M4A exports.</p>
+                <p>Every track uses a phase-coherent 24 dB/oct split-band crossover with a <strong>bass-only compressor</strong> and a transparent <code>-1.5 dB</code> master safety peak limiter. This delivers heavy, punchy low end without clipping or crushing vocals, and the exact same engine runs on MP3, WAV, and M4A exports.</p>
             </details>
             <details class="faq-item">
                 <summary><span>How do I turn Smooth Song Transition on or off?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -2534,7 +2482,7 @@
 
     <section id="abbMobileAbout" class="abb-mobile-about" aria-label="About Audio Bass Booster">
         <h2>About Audio Bass Booster</h2>
-        <p>Make your songs, beats, and audio clips hit harder with deeper, punchier bass—while keeping the singer’s voice clear and natural. This free online bass booster lets you listen to your changes live before downloading, so you always get the exact sound you want for headphones, car speakers, or home setups.</p>
+        <p>Make your songs, beats, and audio clips hit harder with deeper, punchier bass, while keeping the singer’s voice clear and natural. This free online bass booster lets you listen to your changes live before downloading, so you always get the exact sound you want for headphones, car speakers, or home setups.</p>
         <h3>What Makes It Easy to Enjoy</h3>
         <ul>
             <li><strong>Deep Bass Without Muffled Vocals:</strong> Turn up the low-end thump from gentle warmth to heavy club bass while voices, melodies, and details stay crisp and easy to hear.</li>
@@ -2549,7 +2497,7 @@
             <li>Pick a bass preset or move the bass slider while listening live until the sound feels right to you.</li>
             <li>Select your preferred file format (MP3, WAV, or M4A) and tap Download Boosted Audio to save it.</li>
         </ol>
-        <p><strong>Helpful Tip &amp; Privacy:</strong> Try the Boosted / Original button while listening so you can compare your song side by side. All playback, playlist saving, and audio export happen privately inside your browser—your music is never uploaded to any server.</p>
+        <p><strong>Helpful Tip &amp; Privacy:</strong> Try the Boosted / Original button while listening so you can compare your song side by side. All playback, playlist saving, and audio export happen privately inside your browser, your music is never uploaded to any server.</p>
     </section>
 </main>
 

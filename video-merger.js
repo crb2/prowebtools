@@ -1033,7 +1033,7 @@
       }
 
       if (!fastOk) {
-        // Fallback: normalize & trim every clip — prefers WebCodecs GPU hardware encoder (5x-20x faster than CPU WASM!)
+        // Fallback: normalize & trim every clip, prefers WebCodecs GPU hardware encoder (5x-20x faster than CPU WASM!)
         const baseW = clips[0].width > 0 ? clips[0].width : 1280;
         const baseH = clips[0].height > 0 ? clips[0].height : 720;
         const scaleRatio = baseW > 1280 ? 1280 / baseW : 1;

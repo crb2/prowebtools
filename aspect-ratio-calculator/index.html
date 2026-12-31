@@ -37,7 +37,7 @@
         .ar-divider {
             height: 2px;
             border-radius: 999px;
-            background: rgba(167, 167, 167, .55);
+            background: rgba(167, 167, 167.55);
         }
 
         .ar-equals {
@@ -56,7 +56,7 @@
             padding-right: 40px;
             border: 1px solid #2A2A2A;
             border-radius: 12px;
-            background: linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(241, 241, 241, .9) 100%);
+            background: linear-gradient(180deg, rgba(255,255,255.95) 0%, rgba(241, 241, 241.9) 100%);
             color: #F1F1F1;
             font-weight: 800;
             box-shadow: none !important;
@@ -64,8 +64,7 @@
             appearance: textfield;
         }
 
-        .ar-stepper input::-webkit-outer-spin-button,
-        .ar-stepper input::-webkit-inner-spin-button {
+        .ar-stepper input::-webkit-outer-spin-button.ar-stepper input::-webkit-inner-spin-button {
             -webkit-appearance: none;
             margin: 0;
         }
@@ -75,7 +74,7 @@
         }
 
         .ar-stepper input.is-computed {
-            background: linear-gradient(180deg, rgba(255,255,255,.95) 0%, rgba(241, 241, 241, .9) 100%);
+            background: linear-gradient(180deg, rgba(255,255,255.95) 0%, rgba(241, 241, 241.9) 100%);
             border-color: #2A2A2A;
             color: #F1F1F1;
             box-shadow: none !important;
@@ -116,7 +115,7 @@
         }
 
         .ar-spin button + button {
-            border-top: 1px solid rgba(255,255,255,.25);
+            border-top: 1px solid rgba(255,255,255.25);
         }
 
         .ar-spin button:hover {
@@ -184,9 +183,9 @@
             overflow: auto;
             border: 1px solid #2A2A2A;
             border-radius: 10px;
-            background: rgba(15, 15, 15, .96);
+            background: rgba(15, 15, 15.96);
             scrollbar-width: thin;
-            scrollbar-color: #2A2A2A rgba(15, 15, 15, .95);
+            scrollbar-color: #2A2A2A rgba(15, 15, 15.95);
         }
 
         .ar-preset-list[hidden] {
@@ -198,13 +197,13 @@
         }
 
         .ar-preset-list::-webkit-scrollbar-track {
-            background: rgba(15, 15, 15, .95);
-            border-left: 1px solid rgba(140, 140, 140, .35);
+            background: rgba(15, 15, 15.95);
+            border-left: 1px solid rgba(140, 140, 140.35);
         }
 
         .ar-preset-list::-webkit-scrollbar-thumb {
             border-radius: 999px;
-            border: 2px solid rgba(15, 15, 15, .95);
+            border: 2px solid rgba(15, 15, 15.95);
             background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%);
             box-shadow: none !important;
         }
@@ -221,9 +220,8 @@
             user-select: text;
         }
 
-        .ar-preset-item:hover,
-        .ar-preset-item.is-active {
-            background: rgba(113, 113, 113, .85);
+        .ar-preset-item:hover.ar-preset-item.is-active {
+            background: rgba(113, 113, 113.85);
         }
 
         .ar-checkbox-row {
@@ -261,13 +259,12 @@
             border: 1px solid #2A2A2A;
             border-radius: 10px;
             padding: 10px;
-            background: rgba(255,255,255,.45);
+            background: rgba(255,255,255.45);
             min-width: 0;
             overflow: hidden;
         }
 
-        .status,
-        .ar-summary p {
+        .status.ar-summary p {
             overflow-wrap: anywhere;
             word-break: break-word;
         }
@@ -282,7 +279,7 @@
             text-align: center;
             color: #F1F1F1;
             font-weight: 700;
-            background: linear-gradient(180deg, rgba(241, 241, 241, .95) 0%, rgba(241, 241, 241, .92) 100%);
+            background: linear-gradient(180deg, rgba(241, 241, 241.95) 0%, rgba(241, 241, 241.92) 100%);
             cursor: pointer;
             transition: border-color .18s ease, background .18s ease, transform .15s ease;
             user-select: text;
@@ -296,7 +293,7 @@
 
         .ar-upload-zone.is-dragover {
             border-color: #2A2A2A;
-            background: linear-gradient(180deg, rgba(241, 241, 241, .98) 0%, rgba(224, 224, 224, .95) 100%);
+            background: linear-gradient(180deg, rgba(241, 241, 241.98) 0%, rgba(224, 224, 224.95) 100%);
         }
 
         .ar-upload-zone small {
@@ -312,7 +309,7 @@
             max-width: 100%;
             border: 1px solid #2A2A2A;
             border-radius: 12px;
-            background: rgba(255,255,255,.34);
+            background: rgba(255,255,255.34);
             display: grid;
             place-items: center;
             overflow: hidden;
@@ -325,8 +322,7 @@
             max-width: 100%;
         }
 
-        .ar-example-wrap:fullscreen,
-        .ar-example-wrap:-webkit-full-screen {
+        .ar-example-wrap:fullscreen.ar-example-wrap:-webkit-full-screen {
             width: 100vw;
             height: 100vh;
             max-width: none;
@@ -342,8 +338,7 @@
                 linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
         }
 
-        .ar-example-wrap:fullscreen .ar-example,
-        .ar-example-wrap:-webkit-full-screen .ar-example {
+        .ar-example-wrap:fullscreen .ar-example.ar-example-wrap:-webkit-full-screen .ar-example {
             max-width: calc(100vw - 40px);
             max-height: calc(100vh - 40px);
         }
@@ -387,9 +382,7 @@
             stroke-linejoin: round;
         }
 
-        .ar-eye-toggle:focus,
-        .ar-eye-toggle:focus-visible,
-        .ar-eye-toggle:active {
+        .ar-eye-toggle:focus.ar-eye-toggle:focus-visible.ar-eye-toggle:active {
             outline: none;
             border: 0;
             box-shadow: none !important;
@@ -428,7 +421,7 @@
             height: 100%;
             aspect-ratio: 16 / 9;
             max-height: none;
-            border: 1px solid rgba(157, 157, 157, .75);
+            border: 1px solid rgba(157, 157, 157.75);
             border-radius: 11px;
             position: relative;
             overflow: hidden;
@@ -454,7 +447,7 @@
             gap: 8px;
             padding: 5px 7px;
             border-radius: 7px;
-            background: rgba(15, 15, 15, .58);
+            background: rgba(15, 15, 15.58);
             color: #FBFBFB;
             font-size: clamp(9px, 1.25vw, 12px);
             font-weight: 700;
@@ -517,7 +510,7 @@
             border: 1px solid #2A2A2A;
             border-radius: 10px;
             padding: 10px 12px;
-            background: rgba(255,255,255,.4);
+            background: rgba(255,255,255.4);
         }
 
         .ar-faq details + details {
@@ -537,7 +530,7 @@
         }
 
         [data-theme="dark"] .ar-divider {
-            background: rgba(125, 125, 125, .68);
+            background: rgba(125, 125, 125.68);
         }
 
         [data-theme="dark"] .ar-equals {
@@ -546,38 +539,38 @@
 
         [data-theme="dark"] .ar-stepper input {
             border-color: #2A2A2A;
-            background: linear-gradient(180deg, rgba(27, 27, 27, .92) 0%, rgba(15, 15, 15, .92) 100%);
+            background: linear-gradient(180deg, rgba(27, 27, 27.92) 0%, rgba(15, 15, 15.92) 100%);
             color: #DCD7D5;
             box-shadow: none !important;
         }
 
         [data-theme="dark"] .ar-stepper input.is-computed {
             border-color: #2A2A2A;
-            background: linear-gradient(180deg, rgba(27, 27, 27, .92) 0%, rgba(15, 15, 15, .92) 100%);
+            background: linear-gradient(180deg, rgba(27, 27, 27.92) 0%, rgba(15, 15, 15.92) 100%);
             color: #DCD7D5;
             box-shadow: none !important;
         }
 
         [data-theme="dark"] .ar-preset-trigger {
             border-color: #2A2A2A;
-            background: linear-gradient(180deg, rgba(27, 27, 27, .92) 0%, rgba(15, 15, 15, .92) 100%);
+            background: linear-gradient(180deg, rgba(27, 27, 27.92) 0%, rgba(15, 15, 15.92) 100%);
             color: #DCD7D5;
             box-shadow: none !important;
         }
 
         [data-theme="dark"] .ar-preset-list {
             border-color: #2A2A2A;
-            background: rgba(15, 15, 15, .98);
-            scrollbar-color: #2A2A2A rgba(15, 15, 15, .98);
+            background: rgba(15, 15, 15.98);
+            scrollbar-color: #2A2A2A rgba(15, 15, 15.98);
         }
 
         [data-theme="dark"] .ar-preset-list::-webkit-scrollbar-track {
-            background: rgba(15, 15, 15, .98);
-            border-left-color: rgba(139, 139, 139, .38);
+            background: rgba(15, 15, 15.98);
+            border-left-color: rgba(139, 139, 139.38);
         }
 
         [data-theme="dark"] .ar-preset-list::-webkit-scrollbar-thumb {
-            border-color: rgba(15, 15, 15, .98);
+            border-color: rgba(15, 15, 15.98);
             background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%);
         }
 
@@ -591,19 +584,19 @@
         }
 
         [data-theme="dark"] .ar-summary {
-            background: rgba(15, 15, 15, .5);
+            background: rgba(15, 15, 15.5);
             border-color: #2A2A2A;
         }
 
         [data-theme="dark"] .ar-upload-zone {
             border-color: #2A2A2A;
             color: #DCD7D5;
-            background: linear-gradient(180deg, rgba(15, 15, 15, .95) 0%, rgba(15, 15, 15, .95) 100%);
+            background: linear-gradient(180deg, rgba(15, 15, 15.95) 0%, rgba(15, 15, 15.95) 100%);
         }
 
         [data-theme="dark"] .ar-upload-zone.is-dragover {
             border-color: #2A2A2A;
-            background: linear-gradient(180deg, rgba(27, 27, 27, .98) 0%, rgba(15, 15, 15, .98) 100%);
+            background: linear-gradient(180deg, rgba(27, 27, 27.98) 0%, rgba(15, 15, 15.98) 100%);
         }
 
         [data-theme="dark"] .ar-upload-zone small {
@@ -612,7 +605,7 @@
 
         [data-theme="dark"] .ar-example {
             border-color: #2A2A2A;
-            background: rgba(15, 15, 15, .65);
+            background: rgba(15, 15, 15.65);
         }
 
         [data-theme="dark"] .ar-eye-toggle {
@@ -624,13 +617,13 @@
         }
 
         [data-theme="dark"] .ar-sample {
-            border-color: rgba(165, 165, 165, .75);
+            border-color: rgba(165, 165, 165.75);
             box-shadow: none !important;
             background: #2A2A2A;
         }
 
         [data-theme="dark"] .ar-sample-caption {
-            background: rgba(0, 0, 0, .7);
+            background: rgba(0, 0, 0.7);
             color: #DCD7D5;
         }
 
@@ -649,7 +642,7 @@
 
         [data-theme="dark"] .ar-faq details {
             border-color: #2A2A2A;
-            background: rgba(15, 15, 15, .58);
+            background: rgba(15, 15, 15.58);
         }
 
         @media (max-width: 960px) {
@@ -687,7 +680,7 @@
             margin-top: 6px;
         }
     </style>
-    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I calculate an aspect ratio online?","acceptedAnswer":{"@type":"Answer","text":"Enter your original width and height ( W1 and H1 ), or pick a common preset like 16:9 , 9:16 , 4:3 , 1:1 , or 21:9 . Then enter either your target width ( W2 ) or target height ( H2 ) to instantly calculate the exact proportional dimension without stretching or cropping."}},{"@type":"Question","name":"What are the most common aspect ratios for YouTube, Instagram, and TikTok?","acceptedAnswer":{"@type":"Answer","text":"16:9 (1920×1080, 1280×720, 3840×2160): YouTube videos, thumbnails, TVs, and presentations. 9:16 (1080×1920): YouTube Shorts, Instagram Reels, TikTok, and Stories. 4:5 (1080×1350): Instagram portrait feed posts. 1:1 (1080×1080): Square posts, avatars, and album covers. 4:3 / 3:2 : Classic displays, tablets, and DSLR photography."}},{"@type":"Question","name":"What is the difference between aspect ratio and resolution?","acceptedAnswer":{"@type":"Answer","text":"Aspect ratio is the proportional relationship between width and height (for example 16:9 ). Resolution is the exact pixel count (for example 1920×1080 or 3840×2160 ). Two images can share the same aspect ratio while having very different resolutions."}},{"@type":"Question","name":"How do I resize an image or video without distortion?","acceptedAnswer":{"@type":"Answer","text":"Always keep the aspect ratio locked. Calculate the missing dimension here, then pass the exact width and height into our Image Resizer or video editor so faces, logos, and text stay properly proportioned."}},{"@type":"Question","name":"Why do decimal pixel values appear when scaling?","acceptedAnswer":{"@type":"Answer","text":"Some target widths do not divide evenly by the original ratio. For sharp web graphics and video encoders (especially H.264/MP4), round the final width and height to the nearest even integer to prevent soft edges or encoder errors."}},{"@type":"Question","name":"Can I preview how an aspect ratio actually looks?","acceptedAnswer":{"@type":"Answer","text":"Yes. The live visual preview scales dynamically as you adjust values, and you can press fullscreen preview to inspect framing for thumbnails, banners, monitors, or ultrawide screens."}},{"@type":"Question","name":"Does this aspect ratio calculator work on mobile and offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. All calculations run instantly in JavaScript right in your browser with zero server requests, so it is fast on phones, tablets, and desktops—even on slow connections."}},{"@type":"Question","name":"What keyboard shortcuts are available in Aspect Ratio Calculator?","acceptedAnswer":{"@type":"Answer","text":"Use these shortcuts to work faster: Ctrl + Shift + F : Open or close fullscreen preview. W / S or Arrow Up / Arrow Down : Move through ratio presets. Enter : Apply the highlighted preset. Esc : Close the preset list. Shift + W / Shift + S : Increase or decrease W1 . Shift + E / Shift + D : Increase or decrease H1 . Numpad 8 / Numpad 5 : Increase or decrease W2 . Numpad 9 / Numpad 6 : Increase or decrease H2 ."}}]}</script>
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I calculate an aspect ratio online?","acceptedAnswer":{"@type":"Answer","text":"Enter your original width and height ( W1 and H1 ), or pick a common preset like 16:9, 9:16, 4:3, 1:1, or 21:9 . Then enter either your target width ( W2 ) or target height ( H2 ) to instantly calculate the exact proportional dimension without stretching or cropping."}},{"@type":"Question","name":"What are the most common aspect ratios for YouTube, Instagram, and TikTok?","acceptedAnswer":{"@type":"Answer","text":"16:9 (1920×1080, 1280×720, 3840×2160): YouTube videos, thumbnails, TVs, and presentations. 9:16 (1080×1920): YouTube Shorts, Instagram Reels, TikTok, and Stories. 4:5 (1080×1350): Instagram portrait feed posts. 1:1 (1080×1080): Square posts, avatars, and album covers. 4:3 / 3:2 : Classic displays, tablets, and DSLR photography."}},{"@type":"Question","name":"What is the difference between aspect ratio and resolution?","acceptedAnswer":{"@type":"Answer","text":"Aspect ratio is the proportional relationship between width and height (for example 16:9 ). Resolution is the exact pixel count (for example 1920×1080 or 3840×2160 ). Two images can share the same aspect ratio while having very different resolutions."}},{"@type":"Question","name":"How do I resize an image or video without distortion?","acceptedAnswer":{"@type":"Answer","text":"Always keep the aspect ratio locked. Calculate the missing dimension here, then pass the exact width and height into our Image Resizer or video editor so faces, logos, and text stay properly proportioned."}},{"@type":"Question","name":"Why do decimal pixel values appear when scaling?","acceptedAnswer":{"@type":"Answer","text":"Some target widths do not divide evenly by the original ratio. For sharp web graphics and video encoders (especially H.264/MP4), round the final width and height to the nearest even integer to prevent soft edges or encoder errors."}},{"@type":"Question","name":"Can I preview how an aspect ratio actually looks?","acceptedAnswer":{"@type":"Answer","text":"Yes. The live visual preview scales dynamically as you adjust values, and you can press fullscreen preview to inspect framing for thumbnails, banners, monitors, or ultrawide screens."}},{"@type":"Question","name":"Does this aspect ratio calculator work on mobile and offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. All calculations run instantly in JavaScript right in your browser with zero server requests, so it is fast on phones, tablets, and desktops, even on slow connections."}},{"@type":"Question","name":"What keyboard shortcuts are available in Aspect Ratio Calculator?","acceptedAnswer":{"@type":"Answer","text":"Use these shortcuts to work faster: Ctrl + Shift + F : Open or close fullscreen preview. W / S or Arrow Up / Arrow Down : Move through ratio presets. Enter : Apply the highlighted preset. Esc : Close the preset list. Shift + W / Shift + S : Increase or decrease W1 . Shift + E / Shift + D : Increase or decrease H1 . Numpad 8 / Numpad 5 : Increase or decrease W2 . Numpad 9 / Numpad 6 : Increase or decrease H2 ."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://prowebtools.in/aspect-ratio-calculator/">
     <meta property="og:type" content="website">
@@ -890,7 +883,7 @@
             </details>
             <details class="faq-item">
                 <summary><span>Does this aspect ratio calculator work on mobile and offline?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <p>Yes. All calculations run instantly in JavaScript right in your browser with zero server requests, so it is fast on phones, tablets, and desktops—even on slow connections.</p>
+                <p>Yes. All calculations run instantly in JavaScript right in your browser with zero server requests, so it is fast on phones, tablets, and desktops, even on slow connections.</p>
             </details>
             <details class="faq-item">
                 <summary><span>What keyboard shortcuts are available in Aspect Ratio Calculator?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>

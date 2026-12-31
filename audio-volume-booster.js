@@ -1155,7 +1155,7 @@
     if (existing) existing.classList.remove("is-open");
   }
 
-  function showZeroGainToast({ onConfirm = null, durationMs = 5500, message = "Gain is 0% — the audio will have no volume if you download." } = {}) {
+  function showZeroGainToast({ onConfirm = null, durationMs = 5500, message = "Gain is 0%. The audio will have no volume if you download." } = {}) {
     ensureAvbToastStyles();
     let el = document.getElementById("avbZeroGainToast");
     if (!el) {
@@ -1227,7 +1227,7 @@
       triggerAvbDownload();
       avbStatusSet(
         avbLastExportedGain === 0
-          ? "Downloaded (0% gain — muted)."
+          ? "Downloaded (0% gain, muted)."
           : `Downloaded (${avbLastExportedGain}% effective gain).`,
         "success"
       );
@@ -1275,7 +1275,7 @@
           triggerAvbDownload();
           avbStatusSet(
             avbLastExportedGain === 0
-              ? "Downloaded (0% gain — muted)."
+              ? "Downloaded (0% gain, muted)."
               : `Downloaded (${avbLastExportedGain}% effective gain).`,
             "success"
           );
@@ -1340,7 +1340,7 @@
       triggerAvbDownload();
       avbStatusSet(
         avbLastExportedGain === 0
-          ? "Downloaded (0% gain — muted)."
+          ? "Downloaded (0% gain, muted)."
           : `Downloaded (${avbLastExportedGain}% effective gain).`,
         "success"
       );
@@ -1362,7 +1362,7 @@
         showZeroGainToast({
           onConfirm: () => { void runBoostExport(); },
           durationMs: 7000,
-          message: "Gain is 0% — the audio will have no volume if you download."
+          message: "Gain is 0%. The audio will have no volume if you download."
         });
         return;
       }

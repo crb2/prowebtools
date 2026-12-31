@@ -29,7 +29,7 @@
     <meta name="twitter:description" content="Create custom QR codes for URLs, text, Wi-Fi, email, phone, SMS, and contacts directly in your browser. Download crisp PNG or SVG with optional logo.">
     <meta name="theme-color" content="#181818">
     <script type="application/ld+json" id="pwt-webapp-jsonld">{"@context":"https://schema.org","@type":"WebApplication","name":"QR Code Generator","url":"https://prowebtools.in/qr-code-generator/","description":"Create custom QR codes for URLs, text, Wi-Fi, email, phone, SMS, and contacts directly in your browser. Download crisp PNG or SVG with optional logo.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"ProwebTools","url":"https://prowebtools.in/"}}</script>
-    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are QR codes created here permanent and free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every QR code is a static QR code that encodes your text or link directly with no expiration date, no scan limits, and no account required."}},{"@type":"Question","name":"Is my data uploaded to any server?","acceptedAnswer":{"@type":"Answer","text":"No. QR codes are generated 100% locally inside your browser—Wi-Fi passwords, phone numbers, and contact cards never leave your device."}},{"@type":"Question","name":"Should I download PNG or SVG?","acceptedAnswer":{"@type":"Answer","text":"Use PNG for websites, documents, and social media (up to 2048px). Use SVG for printing on posters, business cards, or banners because it scales infinitely without blurring."}},{"@type":"Question","name":"Will my QR code still scan with a logo in the center?","acceptedAnswer":{"@type":"Answer","text":"Yes. When you add a center logo, error correction automatically locks to High (H / 30% recovery) so phones can still scan the code reliably. Always test-scan before printing."}},{"@type":"Question","name":"What QR code types are supported?","acceptedAnswer":{"@type":"Answer","text":"You can generate QR codes for URLs or plain text, Wi-Fi networks, email drafts, phone numbers, SMS messages, and vCard contact details."}}]}</script>
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are QR codes created here permanent and free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every QR code is a static QR code that encodes your text or link directly with no expiration date, no scan limits, and no account required."}},{"@type":"Question","name":"Is my data uploaded to any server?","acceptedAnswer":{"@type":"Answer","text":"No. QR codes are generated 100% locally inside your browser, Wi-Fi passwords, phone numbers, and contact cards never leave your device."}},{"@type":"Question","name":"Should I download PNG or SVG?","acceptedAnswer":{"@type":"Answer","text":"Use PNG for websites, documents, and social media (up to 2048px). Use SVG for printing on posters, business cards, or banners because it scales infinitely without blurring."}},{"@type":"Question","name":"Will my QR code still scan with a logo in the center?","acceptedAnswer":{"@type":"Answer","text":"Yes. When you add a center logo, error correction automatically locks to High (H / 30% recovery) so phones can still scan the code reliably. Always test-scan before printing."}},{"@type":"Question","name":"What QR code types are supported?","acceptedAnswer":{"@type":"Answer","text":"You can generate QR codes for URLs or plain text, Wi-Fi networks, email drafts, phone numbers, SMS messages, and vCard contact details."}}]}</script>
     <style>
       .qr-layout {
         display: grid;
@@ -925,7 +925,7 @@
         color: #8A8A8A;
       }
       @media (max-width: 520px) {
-        .qr-two-col, .qr-options-grid { grid-template-columns: minmax(0, 1fr); }
+        .qr-two-col.qr-options-grid { grid-template-columns: minmax(0, 1fr); }
       }
 
       /* 1:1 Logo Crop Modal */
@@ -1355,7 +1355,7 @@
                             <label for="qrVcardUrl">Website (Optional)</label>
                             <input id="qrVcardUrl" type="url" placeholder="https://example.com" autocomplete="off">
                         </div>
-                        <p class="qr-wifi-note"><strong>Tip:</strong> Only fill in what you want to share&mdash;fewer fields make the QR code simpler and easier to scan when printed small.</p>
+                        <p class="qr-wifi-note"><strong>Tip:</strong> Only fill in what you want to share, fewer fields make the QR code simpler and easier to scan when printed small.</p>
                     </div>
 
                     <div class="qr-options">
@@ -1431,7 +1431,7 @@
                             <button id="qrLogoClearBtn" type="button" class="hidden">Remove</button>
                             <span id="qrLogoName">None</span>
                         </div>
-                        <p class="qr-wifi-note"><strong>Tip &amp; Privacy:</strong> Dark <strong>Dots</strong> on a light <strong>Background</strong> scan best. Adding a logo locks Error Correction to <strong>High (H)</strong>&mdash;always test-scan before printing. Use <strong>SVG</strong> for printing and <strong>PNG</strong> for screens. Everything is generated locally in your browser. We never upload, track, or store your data on any server.</p>
+                        <p class="qr-wifi-note"><strong>Tip &amp; Privacy:</strong> Dark <strong>Dots</strong> on a light <strong>Background</strong> scan best. Adding a logo locks Error Correction to <strong>High (H)</strong>, always test-scan before printing. Use <strong>SVG</strong> for printing and <strong>PNG</strong> for screens. Everything is generated locally in your browser. We never upload, track, or store your data on any server.</p>
                     </div>
                 </div>
 
@@ -1463,7 +1463,7 @@
                     </details>
                     <details class="faq-item">
                         <summary><span>Is my data uploaded to any server?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                        <p>No. QR codes are generated 100% locally inside your browser—Wi-Fi passwords, phone numbers, and contact cards never leave your device.</p>
+                        <p>No. QR codes are generated 100% locally inside your browser, Wi-Fi passwords, phone numbers, and contact cards never leave your device.</p>
                     </details>
                     <details class="faq-item">
                         <summary><span>Should I download PNG or SVG?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -1483,7 +1483,7 @@
 
         <section class="pwt-mobile-about" aria-label="About QR Code Generator">
             <h2>About QR Code Generator</h2>
-            <p>Generate sharp, permanent QR codes in seconds—free and completely private in your browser. Create scannable codes for website links, guest Wi-Fi, business contact cards, email, phone numbers, and SMS messages with zero expiration limits.</p>
+            <p>Generate sharp, permanent QR codes in seconds, free and completely private in your browser. Create scannable codes for website links, guest Wi-Fi, business contact cards, email, phone numbers, and SMS messages with zero expiration limits.</p>
             <h3>Key Features</h3>
             <ul>
                 <li><strong>6 Built-in Types:</strong> URL/Text, Wi-Fi login, Email, Phone, SMS, and vCard Contact.</li>
