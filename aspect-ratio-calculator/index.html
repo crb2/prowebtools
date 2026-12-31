@@ -463,7 +463,7 @@
             padding: 12px;
             box-sizing: border-box;
             text-align: center;
-            border: 1px solid #262626;
+            border: 1px dashed #383838;
             border-radius: 12px;
             background: #0A0A0A;
             color: #B3B3B3;
@@ -472,8 +472,82 @@
             display: grid;
             place-items: center;
             overflow: hidden;
+            cursor: pointer;
             box-shadow: none !important;
-            transition: width 0.18s ease, height 0.18s ease;
+            transition: width 0.18s ease, height 0.18s ease, border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        #arCard .ar-example:hover,
+        #arCard .ar-example.is-dragover {
+            border-color: #787878;
+            background: #141414;
+        }
+
+        #arCard .ar-example.is-showing-sample {
+            padding: 0;
+            border-style: solid;
+            border-color: #262626;
+        }
+
+        #arCard .ar-example.is-showing-sample.is-dragover {
+            border-style: dashed;
+            border-color: #F1F1F1;
+        }
+
+        #arCard .ar-placeholder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 6px;
+            pointer-events: none;
+        }
+
+        #arCard .ar-placeholder[hidden] {
+            display: none !important;
+        }
+
+        #arCard .ar-placeholder-icon {
+            color: #8E8E8E;
+            margin-bottom: 2px;
+        }
+
+        #arCard .ar-placeholder-title {
+            color: #E5E5E5;
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        #arCard .ar-placeholder-sub {
+            color: #8A8A8A;
+            font-size: 0.78rem;
+            font-weight: 500;
+            line-height: 1.35;
+        }
+
+        [data-theme="light"] #arCard .ar-example {
+            border-color: #C8C8C8;
+        }
+
+        [data-theme="light"] #arCard .ar-example:hover,
+        [data-theme="light"] #arCard .ar-example.is-dragover {
+            border-color: #666666;
+            background: #EFEFEF;
+        }
+
+        [data-theme="light"] #arCard .ar-example.is-showing-sample {
+            border-style: solid;
+            border-color: #D8D8D8;
+        }
+
+        [data-theme="light"] #arCard .ar-placeholder-title {
+            color: #1A1A1A;
+        }
+
+        [data-theme="light"] #arCard .ar-placeholder-icon,
+        [data-theme="light"] #arCard .ar-placeholder-sub {
+            color: #666666;
         }
 
         #arCard .ar-example-wrap {
@@ -892,11 +966,6 @@
         <p class="subtitle">Fill any 3 values (W1, H1, W2, H2) and the 4th one is calculated automatically.</p>
 
         <section class="card" id="arCard">
-            <div id="arUploadZone" class="ar-upload-zone" role="button" tabindex="0" aria-label="Upload preview image">
-                <svg class="ar-upload-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-                <span>Drag and drop image here</span>
-                <small>or click to choose image</small>
-            </div>
             <input id="arImageInput" type="file" accept="image/*" hidden>
 
             <div class="ar-layout">
@@ -991,8 +1060,12 @@
                         </svg>
                         <span class="sr-only">Toggle sample image</span>
                     </button>
-                    <div id="arExampleBox" class="ar-example">
-                        <span id="arExampleText">Example</span>
+                    <div id="arExampleBox" class="ar-example" role="button" tabindex="0" aria-label="Drag and drop image here or click to choose image">
+                        <div id="arPlaceholder" class="ar-placeholder">
+                            <svg class="ar-placeholder-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                            <span id="arExampleText" class="ar-placeholder-title">Example (16:9)</span>
+                            <span class="ar-placeholder-sub">Drag and drop image here, or click to choose</span>
+                        </div>
                         <div id="arSample" class="ar-sample" hidden>
                             <img
                                 class="ar-sample-image"
@@ -1089,7 +1162,7 @@
 
     <script src="../tools-menu.js?v=24"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../aspect-ratio-calculator.js?v=3"></script>
+    <script src="../aspect-ratio-calculator.js?v=4"></script>
 </body>
 </html>
 

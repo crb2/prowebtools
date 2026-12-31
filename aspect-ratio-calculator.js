@@ -101,7 +101,10 @@ function setSampleVisibility(on) {
     arShowSample.setAttribute("aria-pressed", on ? "true" : "false");
     arShowSample.setAttribute("aria-label", on ? "Hide sample image" : "Show sample image");
     arSample.hidden = !on;
-    arExampleText.hidden = on;
+    const placeholder = document.getElementById("arPlaceholder");
+    if (placeholder) placeholder.hidden = on;
+    else if (arExampleText) arExampleText.hidden = on;
+    if (arExampleBox) arExampleBox.classList.toggle("is-showing-sample", on);
     if (on) {
         const pair = getAspectPair() || DEFAULT_PAIR;
         arSample.style.aspectRatio = `${pair.w} / ${pair.h}`;
@@ -174,11 +177,16 @@ function loadImageFile(file) {
 }
 
 function initImageUpload() {
-    if (!(arUploadZone instanceof HTMLElement) || !(arImageInput instanceof HTMLInputElement)) return;
+    const dropTarget = arUploadZone || arExampleBox;
+    if (!(dropTarget instanceof HTMLElement) || !(arImageInput instanceof HTMLInputElement)) return;
 
-    arUploadZone.addEventListener("click", () => arImageInput.click());
-    arUploadZone.addEventListener("keydown", (event) => {
+    dropTarget.addEventListener("click", (event) => {
+        if (event.target instanceof Element && event.target.closest("#arShowSample")) return;
+        arImageInput.click();
+    });
+    dropTarget.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
+        if (event.target instanceof Element && event.target.closest("#arShowSample")) return;
         event.preventDefault();
         arImageInput.click();
     });
@@ -190,20 +198,20 @@ function initImageUpload() {
     });
 
     ["dragenter", "dragover"].forEach((type) => {
-        arUploadZone.addEventListener(type, (event) => {
+        dropTarget.addEventListener(type, (event) => {
             event.preventDefault();
-            arUploadZone.classList.add("is-dragover");
+            dropTarget.classList.add("is-dragover");
         });
     });
 
     ["dragleave", "drop"].forEach((type) => {
-        arUploadZone.addEventListener(type, (event) => {
+        dropTarget.addEventListener(type, (event) => {
             event.preventDefault();
-            arUploadZone.classList.remove("is-dragover");
+            dropTarget.classList.remove("is-dragover");
         });
     });
 
-    arUploadZone.addEventListener("drop", (event) => {
+    dropTarget.addEventListener("drop", (event) => {
         const transfer = event.dataTransfer;
         const file = transfer && transfer.files && transfer.files[0];
         if (!file) return;
