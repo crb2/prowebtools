@@ -59,7 +59,7 @@ function parseISO(value) {
     return date;
 }
 
-function parseTypedDate(value) {
+function parseTypedDate(value, allowYearless = true) {
     if (!value) return null;
     const raw = value.trim();
     if (!raw) return null;
@@ -76,15 +76,17 @@ function parseTypedDate(value) {
         }
     }
 
-    const ddmm = raw.match(/^(\d{1,2})[-/](\d{1,2})$/);
-    if (ddmm) {
-        const d = Number(ddmm[1]);
-        const m = Number(ddmm[2]);
-        const y = new Date().getFullYear();
-        const date = new Date(y, m - 1, d);
-        date.setHours(0, 0, 0, 0);
-        if (date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d) {
-            return date;
+    if (allowYearless) {
+        const ddmm = raw.match(/^(\d{1,2})[-/](\d{1,2})$/);
+        if (ddmm) {
+            const d = Number(ddmm[1]);
+            const m = Number(ddmm[2]);
+            const y = new Date().getFullYear();
+            const date = new Date(y, m - 1, d);
+            date.setHours(0, 0, 0, 0);
+            if (date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d) {
+                return date;
+            }
         }
     }
 
@@ -94,6 +96,13 @@ function parseTypedDate(value) {
     }
 
     return null;
+}
+
+function resetResults() {
+    bdAge.textContent = "--";
+    bdDays.textContent = "--";
+    bdWeekday.textContent = "--";
+    bdNext.textContent = "--";
 }
 
 function getInputIso(input) {
@@ -109,6 +118,8 @@ function setInputDate(input, date) {
 function clearInputDate(input) {
     input.dataset.iso = "";
     input.value = "";
+    resetResults();
+    bdStatus.textContent = "";
 }
 
 function toDateOnly(value) {
@@ -351,17 +362,19 @@ function openPicker(input) {
     renderPicker();
 }
 
-bdCalcBtn.addEventListener("click", () => {
-    [bdBirth, bdAsOf].forEach((input) => {
-        if (!input.value.trim()) return;
-        const parsed = parseTypedDate(input.value);
-        if (parsed) {
-            input.dataset.iso = formatISO(parsed);
-            input.value = formatDate(parsed);
-        }
+if (bdCalcBtn) {
+    bdCalcBtn.addEventListener("click", () => {
+        [bdBirth, bdAsOf].forEach((input) => {
+            if (!input.value.trim()) return;
+            const parsed = parseTypedDate(input.value);
+            if (parsed) {
+                input.dataset.iso = formatISO(parsed);
+                input.value = formatDate(parsed);
+            }
+        });
+        calculateAge();
     });
-    calculateAge();
-});
+}
 bdTodayBtn.addEventListener("click", () => {
     setTodayAsOf();
     if (hasBothDates()) calculateAge();
@@ -436,6 +449,33 @@ bdPickToday.addEventListener("click", () => {
 });
 
 [bdBirth, bdAsOf].forEach((input) => {
+    input.addEventListener("input", () => {
+        const raw = input.value.trim();
+        if (!raw) {
+            input.dataset.iso = "";
+            resetResults();
+            bdStatus.textContent = "";
+            return;
+        }
+        // Only auto-calculate full 4-digit year dates while typing so yearless inputs like "1-12" can still become "1-12-2000"
+        const parsed = parseTypedDate(raw, false);
+        if (!parsed) {
+            input.dataset.iso = "";
+            return;
+        }
+        input.dataset.iso = formatISO(parsed);
+        if (hasBothDates()) {
+            const birth = toDateOnly(getInputIso(bdBirth));
+            const asOf = toDateOnly(getInputIso(bdAsOf));
+            if (birth && asOf && birth > asOf) {
+                resetResults();
+                setStatus("Birth date cannot be after the calculation date.", "error");
+            } else {
+                calculateAge();
+            }
+        }
+    });
+
     input.addEventListener("blur", () => {
         const parsed = parseTypedDate(input.value);
         if (!input.value.trim()) {
