@@ -938,13 +938,17 @@
             cursor: grabbing !important;
         }
 
+        #arCard .ar-round-row {
+            margin-top: 2px;
+        }
+
         #arCard .ar-sample-caption {
             position: static;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 10px;
-            margin-top: 8px;
+            margin-top: 0;
             padding: 9px 13px;
             border: 1px solid #242424;
             border-radius: 10px;
@@ -1396,8 +1400,6 @@
                     </div>
                     <div id="arPresetButtons" class="ar-preset-grid" role="group" aria-label="Common aspect ratio presets"></div>
                 </div>
-
-                <label class="ar-checkbox-row"><input id="arRound" type="checkbox" checked> <span>Round results to the nearest whole number</span></label>
             </div>
 
             <p id="arStatus" class="status" aria-live="polite"></p>
@@ -1436,6 +1438,8 @@
                 <span id="arSampleRatio">16:9</span>
                 <span id="arSampleSize">1920×1080</span>
             </div>
+
+            <label class="ar-checkbox-row ar-round-row"><input id="arRound" type="checkbox" checked> <span>Round results to the nearest whole number</span></label>
             </div>
             </div>
         </section>
