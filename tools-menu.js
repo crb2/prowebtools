@@ -4161,6 +4161,246 @@ window.pwtCleanFileName = function (rawName) {
     return s || fallbackNoExt || String(rawName || "").trim();
 };
 
+function initEmailDomainAutocomplete() {
+    if (window.__pwtEmailAutoInit) return;
+    const emailInputs = Array.from(document.querySelectorAll('input[type="email"]'));
+    if (!emailInputs.length) return;
+    window.__pwtEmailAutoInit = true;
+
+    const DOMAINS = [
+        "gmail.com",
+        "outlook.com",
+        "hotmail.com",
+        "yahoo.com",
+        "icloud.com",
+        "proton.me",
+        "protonmail.com",
+        "live.com",
+        "msn.com",
+        "zoho.com",
+        "aol.com",
+        "yandex.com",
+        "gmx.com",
+        "mail.com",
+        "rediffmail.com",
+        "me.com",
+        "fastmail.com",
+        "tuta.com"
+    ];
+
+    if (!document.getElementById("pwt-email-suggest-styles")) {
+        const st = document.createElement("style");
+        st.id = "pwt-email-suggest-styles";
+        st.textContent = `
+            #pwtEmailSuggest {
+                position: fixed;
+                z-index: 10075;
+                max-height: 240px;
+                overflow-y: auto;
+                display: flex;
+                flex-direction: column;
+                gap: 2px;
+                padding: 6px;
+                border-radius: 11px;
+                border: 1px solid #2E2E2E;
+                background: #121212;
+                box-shadow: 0 16px 40px rgba(0, 0, 0, 0.65);
+                box-sizing: border-box;
+                scrollbar-width: thin;
+                scrollbar-color: #3A3A3A transparent;
+            }
+            #pwtEmailSuggest[hidden] { display: none !important; }
+            [data-theme="light"] #pwtEmailSuggest {
+                background: #FFFFFF;
+                border-color: #D4D4D4;
+                box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+                scrollbar-color: #BDBDBD transparent;
+            }
+            #pwtEmailSuggest .pwt-em-opt {
+                flex: 0 0 auto !important;
+                width: 100% !important;
+                min-height: 34px !important;
+                height: auto !important;
+                padding: 6px 10px !important;
+                margin: 0 !important;
+                border: 0 !important;
+                border-radius: 7px !important;
+                background: transparent !important;
+                background-image: none !important;
+                color: #B3B3B3 !important;
+                text-align: left !important;
+                font-size: 0.85rem !important;
+                font-weight: 500 !important;
+                line-height: 1.25 !important;
+                cursor: pointer !important;
+                box-shadow: none !important;
+                text-shadow: none !important;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            #pwtEmailSuggest .pwt-em-opt strong {
+                color: #F1F1F1 !important;
+                font-weight: 700 !important;
+            }
+            #pwtEmailSuggest .pwt-em-opt:hover,
+            #pwtEmailSuggest .pwt-em-opt.is-active {
+                background: #262626 !important;
+            }
+            [data-theme="light"] #pwtEmailSuggest .pwt-em-opt {
+                color: #666666 !important;
+            }
+            [data-theme="light"] #pwtEmailSuggest .pwt-em-opt strong {
+                color: #0F0F0F !important;
+            }
+            [data-theme="light"] #pwtEmailSuggest .pwt-em-opt:hover,
+            [data-theme="light"] #pwtEmailSuggest .pwt-em-opt.is-active {
+                background: #F0F0F0 !important;
+            }
+        `;
+        document.head.appendChild(st);
+    }
+
+    const menu = document.createElement("div");
+    menu.id = "pwtEmailSuggest";
+    menu.hidden = true;
+    menu.setAttribute("role", "listbox");
+    menu.setAttribute("aria-label", "Email domain suggestions");
+    document.body.appendChild(menu);
+
+    let activeInput = null;
+    let activeIdx = 0;
+    let currentMatches = [];
+    let currentLocal = "";
+
+    function escapeHtml(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+
+    function hideMenu() {
+        menu.hidden = true;
+        activeInput = null;
+        currentMatches = [];
+        activeIdx = 0;
+    }
+
+    function positionMenu(input) {
+        if (!input || menu.hidden) return;
+        const r = input.getBoundingClientRect();
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        const width = Math.max(180, Math.min(r.width, vw - 16));
+        let left = r.left;
+        if (left + width > vw - 8) left = vw - width - 8;
+        if (left < 8) left = 8;
+        menu.style.width = `${Math.round(width)}px`;
+        const ph = Math.min(menu.scrollHeight || 200, 240);
+        const spaceBelow = vh - r.bottom - 8;
+        const top = spaceBelow >= Math.min(ph, 150) || spaceBelow >= r.top - 8
+            ? r.bottom + 5
+            : Math.max(8, r.top - ph - 5);
+        menu.style.left = `${Math.round(left)}px`;
+        menu.style.top = `${Math.round(top)}px`;
+    }
+
+    function applyChoice(domain) {
+        if (!activeInput) return;
+        const target = activeInput;
+        target.value = `${currentLocal}@${domain}`;
+        hideMenu();
+        target.dispatchEvent(new Event("input", { bubbles: true }));
+        target.dispatchEvent(new Event("change", { bubbles: true }));
+        target.focus();
+    }
+
+    function syncActive() {
+        const opts = Array.from(menu.querySelectorAll(".pwt-em-opt"));
+        opts.forEach((btn, i) => {
+            const on = i === activeIdx;
+            btn.classList.toggle("is-active", on);
+            btn.setAttribute("aria-selected", on ? "true" : "false");
+            if (on) btn.scrollIntoView({ block: "nearest" });
+        });
+    }
+
+    function updateMenu(input) {
+        const val = String(input.value || "").replace(/\s+/g, "");
+        const atIdx = val.indexOf("@");
+        if (atIdx <= 0 || val.indexOf("@", atIdx + 1) !== -1) {
+            hideMenu();
+            return;
+        }
+        const local = val.slice(0, atIdx);
+        const typed = val.slice(atIdx + 1).toLowerCase();
+        const matches = DOMAINS.filter((d) => d.startsWith(typed) && d !== typed);
+        if (!matches.length) {
+            hideMenu();
+            return;
+        }
+        activeInput = input;
+        currentLocal = local;
+        currentMatches = matches;
+        activeIdx = 0;
+        menu.innerHTML = matches.map((d, i) => {
+            const rest = d.slice(typed.length);
+            return `<button type="button" class="pwt-em-opt${i === 0 ? " is-active" : ""}" data-domain="${d}" role="option" aria-selected="${i === 0 ? "true" : "false"}">${escapeHtml(local)}@${escapeHtml(typed)}<strong>${escapeHtml(rest)}</strong></button>`;
+        }).join("");
+        menu.querySelectorAll(".pwt-em-opt").forEach((btn, i) => {
+            btn.addEventListener("pointerdown", (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                applyChoice(btn.dataset.domain);
+            });
+            btn.addEventListener("mouseenter", () => {
+                activeIdx = i;
+                syncActive();
+            });
+        });
+        menu.hidden = false;
+        positionMenu(input);
+    }
+
+    emailInputs.forEach((input) => {
+        input.setAttribute("autocomplete", "off");
+        input.addEventListener("input", () => updateMenu(input));
+        input.addEventListener("focus", () => {
+            if (input.value.includes("@")) updateMenu(input);
+        });
+        input.addEventListener("keydown", (e) => {
+            if (menu.hidden || activeInput !== input || !currentMatches.length) return;
+            if (e.key === "ArrowDown") {
+                e.preventDefault();
+                activeIdx = (activeIdx + 1) % currentMatches.length;
+                syncActive();
+            } else if (e.key === "ArrowUp") {
+                e.preventDefault();
+                activeIdx = (activeIdx - 1 + currentMatches.length) % currentMatches.length;
+                syncActive();
+            } else if (e.key === "Enter" || e.key === "Tab") {
+                e.preventDefault();
+                applyChoice(currentMatches[activeIdx]);
+            } else if (e.key === "Escape") {
+                e.preventDefault();
+                hideMenu();
+            }
+        });
+        input.addEventListener("blur", () => {
+            setTimeout(() => {
+                if (activeInput === input) hideMenu();
+            }, 80);
+        });
+    });
+
+    document.addEventListener("pointerdown", (e) => {
+        if (menu.hidden) return;
+        if (menu.contains(e.target)) return;
+        if (activeInput && activeInput.contains(e.target)) return;
+        hideMenu();
+    }, true);
+    window.addEventListener("resize", () => { if (activeInput) positionMenu(activeInput); });
+    window.addEventListener("scroll", () => { if (activeInput) positionMenu(activeInput); }, true);
+}
+
 function initToolsPage() {
     normalizeCleanUrl();
     preventClicksAfterTextSelection();
@@ -4173,6 +4413,7 @@ function initToolsPage() {
     buildGlobalFaq();
     buildToolsFooter();
     initModernSelects();
+    initEmailDomainAutocomplete();
     initGlobalDropOverlay();
     initPersistentResizeHandles();
     initGlobalRangeSliders();
