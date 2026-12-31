@@ -124,7 +124,7 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        flex: 1 1 320px;
+        flex: 1 1 416px;
         min-width: 0;
       }
       .qr-color-tools {
@@ -132,6 +132,7 @@
         align-items: center;
         gap: 6px;
         flex: 0 0 auto;
+        margin-left: auto;
       }
       @media (max-width: 560px) {
         .qr-color-pair { flex: 1 1 100%; }
@@ -141,6 +142,7 @@
       #qrCard .qr-color-box {
         flex: 1 1 0;
         min-width: 0;
+        overflow: hidden;
         height: 40px !important;
         min-height: 40px !important;
         display: flex !important;
@@ -181,6 +183,7 @@
       [data-theme="light"] .qr-color-swatch { border-color: rgba(0, 0, 0, 0.18); }
       .qr-color-meta {
         min-width: 0;
+        overflow: hidden;
         display: flex;
         align-items: baseline;
         justify-content: space-between;
@@ -195,6 +198,7 @@
         color: #9A9A9A;
         text-transform: uppercase;
         white-space: nowrap;
+        flex: 0 0 auto;
       }
       [data-theme="light"] .qr-color-hex-label { color: #666666; }
 
