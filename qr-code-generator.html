@@ -110,7 +110,26 @@
       .qr-color-row {
         display: flex;
         align-items: center;
+        flex-wrap: wrap;
         gap: 8px;
+      }
+      .qr-color-pair {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1 1 320px;
+        min-width: 0;
+      }
+      .qr-color-tools {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        flex: 0 0 auto;
+      }
+      @media (max-width: 560px) {
+        .qr-color-pair { flex: 1 1 100%; }
+        .qr-color-tools { width: 100%; justify-content: flex-end; }
+        .qr-color-hex-label { display: none; }
       }
       #qrCard .qr-color-box {
         flex: 1 1 0;
@@ -332,6 +351,9 @@
       #qrColorPopover .qr-cp-dot:hover { transform: scale(1.08); }
       [data-theme="light"] #qrColorPopover .qr-cp-dot { border-color: rgba(0, 0, 0, 0.16) !important; }
       #qrCard #qrSwapColorsBtn,
+      #qrCard #qrPrevColorBtn,
+      #qrCard #qrNextColorBtn,
+      #qrCard #qrRandomColorsBtn,
       #qrCard #qrResetColorsBtn {
         width: 36px !important;
         height: 36px !important;
@@ -348,23 +370,35 @@
         border: 1px solid #333333 !important;
         color: #F1F1F1 !important;
         box-shadow: none !important;
+        cursor: pointer;
       }
       #qrCard #qrSwapColorsBtn:hover,
+      #qrCard #qrPrevColorBtn:hover:not(:disabled),
+      #qrCard #qrNextColorBtn:hover:not(:disabled),
+      #qrCard #qrRandomColorsBtn:hover,
       #qrCard #qrResetColorsBtn:hover:not(:disabled) {
         background: #2C2C2C !important;
         border-color: #4A4A4A !important;
       }
+      #qrCard #qrPrevColorBtn:disabled,
+      #qrCard #qrNextColorBtn:disabled,
       #qrCard #qrResetColorsBtn:disabled {
-        opacity: 0.4 !important;
+        opacity: 0.35 !important;
         cursor: default !important;
       }
       [data-theme="light"] #qrCard #qrSwapColorsBtn,
+      [data-theme="light"] #qrCard #qrPrevColorBtn,
+      [data-theme="light"] #qrCard #qrNextColorBtn,
+      [data-theme="light"] #qrCard #qrRandomColorsBtn,
       [data-theme="light"] #qrCard #qrResetColorsBtn {
         background: #FFFFFF !important;
         border-color: #CFCFCF !important;
         color: #0F0F0F !important;
       }
       [data-theme="light"] #qrCard #qrSwapColorsBtn:hover,
+      [data-theme="light"] #qrCard #qrPrevColorBtn:hover:not(:disabled),
+      [data-theme="light"] #qrCard #qrNextColorBtn:hover:not(:disabled),
+      [data-theme="light"] #qrCard #qrRandomColorsBtn:hover,
       [data-theme="light"] #qrCard #qrResetColorsBtn:hover:not(:disabled) {
         background: #EAEAEA !important;
         border-color: #B5B5B5 !important;
@@ -1007,22 +1041,35 @@
 
                     <div class="qr-options">
                         <div class="qr-color-row">
-                            <input id="qrFgColor" class="sr-only-input" type="color" value="#000000" aria-label="Foreground color">
-                            <button id="qrFgTrigger" type="button" class="qr-color-box" aria-haspopup="dialog" aria-expanded="false">
-                                <span id="qrFgSwatch" class="qr-color-swatch" style="background:#000000;"></span>
-                                <span class="qr-color-meta"><span>Dots</span><span id="qrFgHexText" class="qr-color-hex-label">#000000</span></span>
-                            </button>
-                            <button id="qrSwapColorsBtn" type="button" title="Swap colors" aria-label="Swap colors">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
-                            </button>
-                            <input id="qrBgColor" class="sr-only-input" type="color" value="#FFFFFF" aria-label="Background color">
-                            <button id="qrBgTrigger" type="button" class="qr-color-box" aria-haspopup="dialog" aria-expanded="false">
-                                <span id="qrBgSwatch" class="qr-color-swatch" style="background:#FFFFFF;"></span>
-                                <span class="qr-color-meta"><span>Background</span><span id="qrBgHexText" class="qr-color-hex-label">#FFFFFF</span></span>
-                            </button>
-                            <button id="qrResetColorsBtn" type="button" title="Reset colors" aria-label="Reset colors" disabled>
-                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-                            </button>
+                            <div class="qr-color-pair">
+                                <input id="qrFgColor" class="sr-only-input" type="color" value="#000000" aria-label="Foreground color">
+                                <button id="qrFgTrigger" type="button" class="qr-color-box" aria-haspopup="dialog" aria-expanded="false">
+                                    <span id="qrFgSwatch" class="qr-color-swatch" style="background:#000000;"></span>
+                                    <span class="qr-color-meta"><span>Dots</span><span id="qrFgHexText" class="qr-color-hex-label">#000000</span></span>
+                                </button>
+                                <button id="qrSwapColorsBtn" type="button" title="Swap colors" aria-label="Swap colors">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+                                </button>
+                                <input id="qrBgColor" class="sr-only-input" type="color" value="#FFFFFF" aria-label="Background color">
+                                <button id="qrBgTrigger" type="button" class="qr-color-box" aria-haspopup="dialog" aria-expanded="false">
+                                    <span id="qrBgSwatch" class="qr-color-swatch" style="background:#FFFFFF;"></span>
+                                    <span class="qr-color-meta"><span>Background</span><span id="qrBgHexText" class="qr-color-hex-label">#FFFFFF</span></span>
+                                </button>
+                            </div>
+                            <div class="qr-color-tools" role="group" aria-label="Color actions">
+                                <button id="qrPrevColorBtn" type="button" title="Previous color" aria-label="Previous color" disabled>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                                </button>
+                                <button id="qrNextColorBtn" type="button" title="Next color" aria-label="Next color" disabled>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                                </button>
+                                <button id="qrRandomColorsBtn" type="button" title="Random color combination" aria-label="Random color combination">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></svg>
+                                </button>
+                                <button id="qrResetColorsBtn" type="button" title="Reset colors" aria-label="Reset colors" disabled>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                                </button>
+                            </div>
                         </div>
 
                         <div class="qr-options-grid">
@@ -1161,6 +1208,6 @@
     <script src="tools-menu.js?v=7"></script>
     <script src="theme.js"></script>
     <script src="vendor/qrcode/qrcode.min.js?v=1"></script>
-    <script src="qr-code-generator.js?v=11"></script>
+    <script src="qr-code-generator.js?v=12"></script>
 </body>
 </html>
