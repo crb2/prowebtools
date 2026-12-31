@@ -108,6 +108,11 @@
             50% { opacity: 0.35; transform: scale(0.8); }
         }
 
+        @keyframes speedPulseArrow {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.25; }
+        }
+
         #speedCard .speed-readout {
             display: inline-flex;
             align-items: baseline;
@@ -741,11 +746,7 @@
         }
 
         #speedCard .speed-split-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 999px;
-            background: #666666;
-            flex: 0 0 6px;
+            display: none !important;
         }
 
         #speedCard .speed-split-panel.is-active .speed-split-head {
@@ -753,13 +754,12 @@
             color: #FFFFFF;
         }
 
-        #speedCard .speed-split-panel.is-active .speed-split-dot {
-            background: #22C55E;
-            animation: speedPulseDot 1.1s ease-in-out infinite;
+        #speedCard .speed-split-panel.is-active .speed-split-arrow {
+            animation: speedPulseArrow 1.05s ease-in-out infinite;
         }
 
-        #speedCard .speed-split-panel.is-done .speed-split-dot {
-            background: #22C55E;
+        #speedCard .speed-split-panel.is-done .speed-split-arrow {
+            animation: none;
         }
 
         #speedCard .speed-split-live {
@@ -1431,7 +1431,6 @@
                 <div class="speed-split" aria-live="polite">
                     <div id="dlPanel" class="speed-split-panel">
                         <div class="speed-split-head">
-                            <span class="speed-split-dot" aria-hidden="true"></span>
                             <svg class="speed-split-arrow" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
                             <svg class="speed-split-check" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
                             <span id="dlBadgeText">Download</span>
@@ -1463,7 +1462,6 @@
 
                     <div id="ulPanel" class="speed-split-panel">
                         <div class="speed-split-head">
-                            <span class="speed-split-dot" aria-hidden="true"></span>
                             <svg class="speed-split-arrow" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
                             <svg class="speed-split-check" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
                             <span id="ulBadgeText">Upload</span>
