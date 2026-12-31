@@ -64,6 +64,9 @@ function setCombinedLocation(el, city, region, countryName, countryCode) {
         el.textContent = "Unavailable";
         return;
     }
+    const span = document.createElement("span");
+    span.textContent = parts.join(", ");
+    el.appendChild(span);
     if (/^[a-z]{2}$/.test(code)) {
         const img = document.createElement("img");
         img.className = "ip-country-flag";
@@ -75,9 +78,6 @@ function setCombinedLocation(el, city, region, countryName, countryCode) {
         img.onerror = () => { img.remove(); };
         el.appendChild(img);
     }
-    const span = document.createElement("span");
-    span.textContent = parts.join(", ");
-    el.appendChild(span);
 }
 
 function setCountry(el, countryName, countryCode) {
@@ -89,6 +89,9 @@ function setCountry(el, countryName, countryCode) {
         el.textContent = "Unavailable";
         return;
     }
+    const span = document.createElement("span");
+    span.textContent = name;
+    el.appendChild(span);
     if (/^[a-z]{2}$/.test(code)) {
         const img = document.createElement("img");
         img.className = "ip-country-flag";
@@ -100,9 +103,6 @@ function setCountry(el, countryName, countryCode) {
         img.onerror = () => { img.remove(); };
         el.appendChild(img);
     }
-    const span = document.createElement("span");
-    span.textContent = name;
-    el.appendChild(span);
 }
 
 function isIpv4(value) {
