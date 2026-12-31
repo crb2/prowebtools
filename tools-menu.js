@@ -784,7 +784,35 @@ async function applyTranslatedLanguage(targetLanguage, { incremental = false } =
         showTranslationProgress(overlay, done, total, targetLanguage);
     }
 
-    const concurrency = 8;
+    const applyCachedToDom = () => {
+        const wasApplying = isApplyingTranslation;
+        isApplyingTranslation = true;
+        try {
+            TEXT_NODE_SOURCES.forEach((source, node) => {
+                if (!node.isConnected) return;
+                const translated = getCachedTranslation(targetLanguage, source);
+                if (!translated) return;
+                const nextVal = applyWithOuterSpace(source, translated);
+                if (node.nodeValue !== nextVal) node.nodeValue = nextVal;
+            });
+            ATTR_SOURCES.forEach((attrs, el) => {
+                if (!el.isConnected) return;
+                Object.entries(attrs).forEach(([attr, source]) => {
+                    const translated = getCachedTranslation(targetLanguage, source);
+                    if (!translated) return;
+                    if (el.getAttribute(attr) !== translated) el.setAttribute(attr, translated);
+                });
+            });
+            if (ORIGINAL_DOC_TITLE) {
+                const titleTrans = getCachedTranslation(targetLanguage, ORIGINAL_DOC_TITLE);
+                if (titleTrans && document.title !== titleTrans) document.title = titleTrans;
+            }
+        } finally {
+            isApplyingTranslation = wasApplying;
+        }
+    };
+
+    const concurrency = 14;
     let cursor = 0;
     async function worker() {
         while (cursor < sourceList.length) {
@@ -796,6 +824,10 @@ async function applyTranslatedLanguage(targetLanguage, { incremental = false } =
             if (overlay && activeTranslationTask === taskId) {
                 showTranslationProgress(overlay, done, total, targetLanguage);
             }
+            if (done % 24 === 0 && getSavedLanguage() === targetLanguage) {
+                applyCachedToDom();
+                saveTranslationCache();
+            }
         }
     }
 
@@ -806,32 +838,7 @@ async function applyTranslatedLanguage(targetLanguage, { incremental = false } =
     if (!incremental && activeTranslationTask !== taskId) return;
     if (getSavedLanguage() !== targetLanguage) return;
 
-    const wasApplying = isApplyingTranslation;
-    isApplyingTranslation = true;
-    try {
-        TEXT_NODE_SOURCES.forEach((source, node) => {
-            if (!node.isConnected) return;
-            const translated = getCachedTranslation(targetLanguage, source);
-            if (!translated) return;
-            const nextVal = applyWithOuterSpace(source, translated);
-            if (node.nodeValue !== nextVal) node.nodeValue = nextVal;
-        });
-        ATTR_SOURCES.forEach((attrs, el) => {
-            if (!el.isConnected) return;
-            Object.entries(attrs).forEach(([attr, source]) => {
-                const translated = getCachedTranslation(targetLanguage, source);
-                if (!translated) return;
-                if (el.getAttribute(attr) !== translated) el.setAttribute(attr, translated);
-            });
-        });
-        if (ORIGINAL_DOC_TITLE) {
-            const titleTrans = getCachedTranslation(targetLanguage, ORIGINAL_DOC_TITLE);
-            if (titleTrans && document.title !== titleTrans) document.title = titleTrans;
-        }
-    } finally {
-        isApplyingTranslation = wasApplying;
-    }
-
+    applyCachedToDom();
     saveTranslationCache();
     if (overlay && activeTranslationTask === taskId) {
         hideTranslationProgress(overlay);
