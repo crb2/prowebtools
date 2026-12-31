@@ -255,7 +255,7 @@
         transform: translate(-50%, -50%);
         pointer-events: none;
       }
-      .qr-cp-eye {
+      #qrColorPopover .qr-cp-eye {
         width: 28px !important;
         height: 28px !important;
         min-width: 28px !important;
@@ -273,9 +273,9 @@
         cursor: pointer;
         flex: 0 0 28px;
       }
-      .qr-cp-eye:hover { background: #262626 !important; }
-      .qr-cp-eye.hidden { display: none !important; }
-      [data-theme="light"] .qr-cp-eye {
+      #qrColorPopover .qr-cp-eye:hover { background: #262626 !important; }
+      #qrColorPopover .qr-cp-eye.hidden { display: none !important; }
+      [data-theme="light"] #qrColorPopover .qr-cp-eye {
         background: #F3F3F3 !important;
         border-color: #D4D4D4 !important;
         color: #171717 !important;
@@ -317,7 +317,7 @@
         grid-template-columns: repeat(5, 1fr);
         gap: 6px;
       }
-      .qr-cp-dot {
+      #qrColorPopover .qr-cp-dot {
         width: 100% !important;
         height: 24px !important;
         min-height: 24px !important;
@@ -329,8 +329,8 @@
         cursor: pointer;
         transition: transform 0.1s ease;
       }
-      .qr-cp-dot:hover { transform: scale(1.08); }
-      [data-theme="light"] .qr-cp-dot { border-color: rgba(0, 0, 0, 0.16) !important; }
+      #qrColorPopover .qr-cp-dot:hover { transform: scale(1.08); }
+      [data-theme="light"] #qrColorPopover .qr-cp-dot { border-color: rgba(0, 0, 0, 0.16) !important; }
       html main.app #qrSwapColorsBtn {
         width: 36px !important;
         height: 36px !important;

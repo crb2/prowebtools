@@ -115,26 +115,222 @@
       .qr-color-box {
         flex: 1 1 0;
         min-width: 0;
+        height: 40px !important;
+        min-height: 40px !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: flex-start !important;
+        gap: 9px !important;
+        padding: 0 10px !important;
+        border-radius: 10px !important;
+        border: 1px solid #2E2E2E !important;
+        background: #141414 !important;
+        background-image: none !important;
+        color: #F1F1F1 !important;
+        box-shadow: none !important;
+        cursor: pointer;
+        text-align: left !important;
+      }
+      #qrCard .qr-color-box:hover {
+        background: #1E1E1E !important;
+        border-color: #444444 !important;
+      }
+      [data-theme="light"] #qrCard .qr-color-box {
+        background: #F8F8F8 !important;
+        border-color: #D4D4D4 !important;
+        color: #0F0F0F !important;
+      }
+      [data-theme="light"] #qrCard .qr-color-box:hover {
+        background: #EFEFEF !important;
+        border-color: #B5B5B5 !important;
+      }
+      .qr-color-swatch {
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        flex: 0 0 22px;
+        box-sizing: border-box;
+      }
+      [data-theme="light"] .qr-color-swatch { border-color: rgba(0, 0, 0, 0.18); }
+      .qr-color-meta {
+        min-width: 0;
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 6px;
+        flex: 1 1 auto;
+      }
+      .qr-color-meta > span:first-child { font-size: 0.85rem; font-weight: 600; white-space: nowrap; }
+      .qr-color-hex-label {
+        font-size: 0.76rem;
+        font-weight: 600;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        color: #9A9A9A;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+      [data-theme="light"] .qr-color-hex-label { color: #666666; }
+
+      /* Modern Floating Color Picker Popover */
+      .qr-cp-popover {
+        position: fixed;
+        z-index: 10060;
+        width: 248px;
+        max-width: calc(100vw - 16px);
+        padding: 12px;
+        border-radius: 14px;
+        background: #0F0F0F;
+        border: 1px solid #2A2A2A;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        box-sizing: border-box;
+        user-select: none;
+      }
+      .qr-cp-popover[hidden] { display: none !important; }
+      [data-theme="light"] .qr-cp-popover {
+        background: #FFFFFF;
+        border-color: #D4D4D4;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
+      }
+      .qr-cp-sv {
+        position: relative;
+        width: 100%;
+        height: 152px;
+        border-radius: 10px;
+        overflow: hidden;
+        cursor: crosshair;
+        touch-action: none;
+        background-color: #ff0000;
+        background-image:
+          linear-gradient(0deg, #000000 0%, rgba(0, 0, 0, 0) 100%),
+          linear-gradient(90deg, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.10);
+      }
+      [data-theme="light"] .qr-cp-sv { border-color: rgba(0, 0, 0, 0.12); }
+      .qr-cp-sv-thumb {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        border: 2px solid #FFFFFF;
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.65), 0 2px 6px rgba(0, 0, 0, 0.45);
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+      .qr-cp-hue-row {
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 4px 8px;
-        border-radius: 10px;
-        border: 1px solid #2E2E2E;
-        background: #141414;
       }
-      [data-theme="light"] .qr-color-box { background: #F8F8F8; border-color: #D4D4D4; }
-      .qr-color-box input[type="color"] {
+      .qr-cp-preview {
         width: 28px;
         height: 28px;
-        padding: 0;
-        border: 0;
-        border-radius: 6px;
-        background: transparent;
-        cursor: pointer;
-        flex: 0 0 auto;
+        flex: 0 0 28px;
+        border-radius: 50%;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        box-sizing: border-box;
       }
-      .qr-color-box span { font-size: 0.84rem; font-weight: 600; white-space: nowrap; }
+      [data-theme="light"] .qr-cp-preview { border-color: rgba(0, 0, 0, 0.2); }
+      .qr-cp-hue {
+        position: relative;
+        flex: 1 1 auto;
+        height: 14px;
+        border-radius: 999px;
+        cursor: pointer;
+        touch-action: none;
+        background: linear-gradient(90deg, #ff0000 0%, #ffff00 17%, #00ff00 33%, #00ffff 50%, #0000ff 67%, #ff00ff 83%, #ff0000 100%);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .qr-cp-hue-thumb {
+        position: absolute;
+        top: 50%;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        border: 2px solid #FFFFFF;
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.55), 0 2px 5px rgba(0, 0, 0, 0.45);
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+      }
+      #qrColorPopover .qr-cp-eye {
+        width: 28px !important;
+        height: 28px !important;
+        min-width: 28px !important;
+        min-height: 28px !important;
+        padding: 0 !important;
+        border-radius: 8px !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: #1A1A1A !important;
+        background-image: none !important;
+        border: 1px solid #2E2E2E !important;
+        color: #E5E5E5 !important;
+        box-shadow: none !important;
+        cursor: pointer;
+        flex: 0 0 28px;
+      }
+      #qrColorPopover .qr-cp-eye:hover { background: #262626 !important; }
+      #qrColorPopover .qr-cp-eye.hidden { display: none !important; }
+      [data-theme="light"] #qrColorPopover .qr-cp-eye {
+        background: #F3F3F3 !important;
+        border-color: #D4D4D4 !important;
+        color: #171717 !important;
+      }
+      .qr-cp-hex-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .qr-cp-hex-row span {
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: #8A8A8A;
+        letter-spacing: 0.06em;
+      }
+      .qr-cp-hex {
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 32px !important;
+        min-height: 32px !important;
+        padding: 0 10px !important;
+        border-radius: 8px !important;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
+        font-size: 0.84rem !important;
+        font-weight: 600 !important;
+        text-transform: uppercase !important;
+        background: #181818 !important;
+        color: #F1F1F1 !important;
+        border: 1px solid #2E2E2E !important;
+        box-sizing: border-box !important;
+      }
+      [data-theme="light"] .qr-cp-hex {
+        background: #F5F5F5 !important;
+        color: #0F0F0F !important;
+        border-color: #D4D4D4 !important;
+      }
+      .qr-cp-presets {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+      }
+      #qrColorPopover .qr-cp-dot {
+        width: 100% !important;
+        height: 24px !important;
+        min-height: 24px !important;
+        padding: 0 !important;
+        border-radius: 7px !important;
+        border: 1px solid rgba(255, 255, 255, 0.16) !important;
+        box-shadow: none !important;
+        background-image: none !important;
+        cursor: pointer;
+        transition: transform 0.1s ease;
+      }
+      #qrColorPopover .qr-cp-dot:hover { transform: scale(1.08); }
+      [data-theme="light"] #qrColorPopover .qr-cp-dot { border-color: rgba(0, 0, 0, 0.16) !important; }
       html main.app #qrSwapColorsBtn {
         width: 36px !important;
         height: 36px !important;
@@ -439,17 +635,19 @@
 
                     <div class="qr-options">
                         <div class="qr-color-row">
-                            <label class="qr-color-box" for="qrFgColor">
-                                <input id="qrFgColor" type="color" value="#000000" aria-label="Foreground color">
-                                <span>Dots</span>
-                            </label>
+                            <input id="qrFgColor" class="sr-only-input" type="color" value="#000000" aria-label="Foreground color">
+                            <button id="qrFgTrigger" type="button" class="qr-color-box" aria-haspopup="dialog" aria-expanded="false">
+                                <span id="qrFgSwatch" class="qr-color-swatch" style="background:#000000;"></span>
+                                <span class="qr-color-meta"><span>Dots</span><span id="qrFgHexText" class="qr-color-hex-label">#000000</span></span>
+                            </button>
                             <button id="qrSwapColorsBtn" type="button" title="Swap colors" aria-label="Swap colors">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
                             </button>
-                            <label class="qr-color-box" for="qrBgColor">
-                                <input id="qrBgColor" type="color" value="#FFFFFF" aria-label="Background color">
-                                <span>Background</span>
-                            </label>
+                            <input id="qrBgColor" class="sr-only-input" type="color" value="#FFFFFF" aria-label="Background color">
+                            <button id="qrBgTrigger" type="button" class="qr-color-box" aria-haspopup="dialog" aria-expanded="false">
+                                <span id="qrBgSwatch" class="qr-color-swatch" style="background:#FFFFFF;"></span>
+                                <span class="qr-color-meta"><span>Background</span><span id="qrBgHexText" class="qr-color-hex-label">#FFFFFF</span></span>
+                            </button>
                         </div>
 
                         <div class="qr-options-grid">
@@ -556,6 +754,6 @@
     <script src="../tools-menu.js?v=6"></script>
     <script src="../theme.js"></script>
     <script src="../vendor/qrcode/qrcode.min.js?v=1"></script>
-    <script src="../qr-code-generator.js?v=2"></script>
+    <script src="../qr-code-generator.js?v=3"></script>
 </body>
 </html>
