@@ -6,6 +6,9 @@ const ipServicesValue = document.getElementById("ipServicesValue");
 const ipCityValue = document.getElementById("ipCityValue");
 const ipRegionValue = document.getElementById("ipRegionValue");
 const ipCountryValue = document.getElementById("ipCountryValue");
+const ipPostalValue = document.getElementById("ipPostalValue");
+const ipTimezoneValue = document.getElementById("ipTimezoneValue");
+const ipAsnValue = document.getElementById("ipAsnValue");
 const ipStatus = document.getElementById("ipStatus");
 const refreshIpBtn = document.getElementById("refreshIpBtn");
 const copyIpv4Btn = document.getElementById("copyIpv4Btn");
@@ -135,6 +138,25 @@ function detectServicesLabel({ security, connType }) {
     return flags.length ? flags.join(", ") : "None detected";
 }
 
+function formatTimezone(tz, utcOffset) {
+    if (!tz) return "";
+    if (typeof tz === "string") {
+        return utcOffset ? `${tz} (UTC${utcOffset})` : tz;
+    }
+    const id = tz.id || "";
+    const parts = [];
+    if (tz.abbr) parts.push(tz.abbr);
+    if (tz.utc) parts.push(`UTC${tz.utc}`);
+    if (!id) return parts.join(", ");
+    return parts.length ? `${id} (${parts.join(", ")})` : id;
+}
+
+function formatAsn(raw) {
+    const s = String(raw ?? "").trim();
+    if (!s) return "";
+    return /^AS\d+/i.test(s) ? s.toUpperCase() : `AS${s}`;
+}
+
 async function fetchIpDetails(targetIp) {
     const safeIp = targetIp ? encodeURIComponent(targetIp) : "";
     try {
@@ -146,7 +168,10 @@ async function fetchIpDetails(targetIp) {
                 city: d.city || "",
                 region: d.region || "",
                 country: d.country || "",
-                countryCode: d.country_code || ""
+                countryCode: d.country_code || "",
+                postal: d.postal || "",
+                timezone: formatTimezone(d.timezone),
+                asn: formatAsn(d.connection && d.connection.asn)
             };
         }
     } catch (_) {}
@@ -160,7 +185,10 @@ async function fetchIpDetails(targetIp) {
                 city: d.city || "",
                 region: d.region || "",
                 country: d.country_name || "",
-                countryCode: d.country_code || ""
+                countryCode: d.country_code || "",
+                postal: d.postal || "",
+                timezone: formatTimezone(d.timezone, d.utc_offset ? d.utc_offset.replace(/([+-]\d{2})(\d{2})/, "$1:$2") : ""),
+                asn: formatAsn(d.asn)
             };
         }
     } catch (_) {}
@@ -190,6 +218,9 @@ function setDetailsLoading() {
     setText(ipCityValue, "Checking...");
     setText(ipRegionValue, "Checking...");
     setText(ipCountryValue, "Checking...");
+    setText(ipPostalValue, "Checking...");
+    setText(ipTimezoneValue, "Checking...");
+    setText(ipAsnValue, "Checking...");
 }
 
 function setDetailsUnavailable() {
@@ -198,6 +229,9 @@ function setDetailsUnavailable() {
     setText(ipCityValue, "Unavailable");
     setText(ipRegionValue, "Unavailable");
     setText(ipCountryValue, "Unavailable");
+    setText(ipPostalValue, "Unavailable");
+    setText(ipTimezoneValue, "Unavailable");
+    setText(ipAsnValue, "Unavailable");
 }
 
 async function loadPublicIps() {
@@ -245,6 +279,9 @@ async function loadPublicIps() {
             setText(ipCityValue, details.city || "Unavailable");
             setText(ipRegionValue, details.region || "Unavailable");
             setCountry(details.country, details.countryCode);
+            setText(ipPostalValue, details.postal || "Unavailable");
+            setText(ipTimezoneValue, details.timezone || "Unavailable");
+            setText(ipAsnValue, details.asn || "Unavailable");
         } else {
             setDetailsUnavailable();
         }
