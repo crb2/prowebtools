@@ -16,7 +16,7 @@
     <title>What Is My IP Address (IPv4 &amp; IPv6) | Pro Web Tools</title>
     <meta name="description" content="See your public IP address online. Check IPv4 and IPv6 instantly with a clean tool.">
     <link rel="icon" type="image/svg+xml" href="favicon-ip.svg?v=2">
-    <link rel="stylesheet" href="style-win7.css?v=51">
+    <link rel="stylesheet" href="style-win7.css?v=52">
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is my public IP address and how do I check it?","acceptedAnswer":{"@type":"Answer","text":"Simply open this page and your public IPv4 and/or IPv6 address displays automatically, along with clean copy controls, so you can quickly share or verify your active network connection."}},{"@type":"Question","name":"What is the difference between IPv4 and IPv6?","acceptedAnswer":{"@type":"Answer","text":"IPv4 uses four dot-separated numbers (like 203.0.113.42) and has ~4.3 billion addresses globally. IPv6 uses longer colon-separated hexadecimal blocks (like 2001:db8::1) to support practically unlimited internet-connected devices."}},{"@type":"Question","name":"What is the difference between a public IP and a private/local IP?","acceptedAnswer":{"@type":"Answer","text":"Your public IP is assigned by your ISP and visible to websites you visit. Your private IP (like 192.168.1.x or 10.0.0.x) is only used inside your home Wi-Fi or office router network."}},{"@type":"Question","name":"Can someone find my exact street address from my IP address?","acceptedAnswer":{"@type":"Answer","text":"No. A public IP generally reveals only your ISP and approximate city or region, not your exact home address, name, or phone number."}},{"@type":"Question","name":"Why does my IP address change when I restart my router or switch to mobile data?","acceptedAnswer":{"@type":"Answer","text":"Most home broadband and mobile carriers assign dynamic IPs that rotate periodically or whenever you reconnect. Switching from Wi-Fi to 4G/5G immediately gives you a different carrier IP address."}},{"@type":"Question","name":"How do I verify my VPN or proxy is working?","acceptedAnswer":{"@type":"Answer","text":"Check your IP address before turning on your VPN, connect to your VPN server, and refresh this page. If the displayed IP changes to your VPN's region/address, your traffic is routing properly."}},{"@type":"Question","name":"Why is only IPv4 or only IPv6 showing?","acceptedAnswer":{"@type":"Answer","text":"Some ISPs, Wi-Fi routers, or VPNs support only IPv4 or prefer IPv6. Seeing just one address simply means your current network connection is only exposing that protocol publicly."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://prowebtools.in/what-is-my-ip-address/">
@@ -100,6 +100,11 @@
                     </dl>
                 </div>
             </div>
+            <div class="ip-device-bar" aria-label="Device and proxy details">
+                <div class="ip-device-item"><span>Operating System</span><strong id="ipOsValue">Detecting...</strong></div>
+                <div class="ip-device-item"><span>Your Browser</span><strong id="ipBrowserValue">Detecting...</strong></div>
+                <div class="ip-device-item"><span>Proxy</span><strong id="ipProxyValue">Checking...</strong></div>
+            </div>
         </section>
 
         <section class="faq-section faq-section--collapsible" data-static-faq="1">
@@ -149,7 +154,7 @@
                 <li><strong>Confirm Your VPN or Proxy Works:</strong> Open this page before and after connecting a VPN to quickly confirm your visible public IP has changed.</li>
                 <li><strong>Troubleshoot Wi-Fi or Network Issues:</strong> Easily grab your current public IPv4 or IPv6 address when setting up home networks, remote access, or talking to customer support.</li>
                 <li><strong>One-Click Copy:</strong> Copy your IPv4 or IPv6 address accurately with the inline copy button next to each field.</li>
-                <li><strong>Dual Stack &amp; Network Details:</strong> See whether your connection is IPv4 Only, IPv6 Only, or Dual Stack, plus your ISP, City, Region, Country, Postal Code, Time Zone, and ASN.</li>
+                <li><strong>Dual Stack &amp; Network Details:</strong> See whether your connection is IPv4 Only, IPv6 Only, or Dual Stack, plus your ISP, City, Region, Country, Postal Code, Time Zone, ASN, Operating System, Browser, and Proxy status.</li>
                 <li><strong>Clear &amp; Simple Layout:</strong> No cluttered ads or confusing technical tables, just the public address you need on any phone, tablet, or computer.</li>
             </ul>
             <h3>How to Use It</h3>
@@ -164,6 +169,6 @@
 
     <script src="tools-menu.js?v=19"></script>
     <script src="theme.js"></script>
-    <script src="ip.js?v=9"></script>
+    <script src="ip.js?v=10"></script>
 </body>
 </html>
