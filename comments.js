@@ -2534,9 +2534,17 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
                             text: nextText,
                             updatedAt: fb.serverTimestamp()
                         });
+                        item.text = nextText;
+                        eb.remove();
+                        body.hidden = false;
                         setStatus("Comment updated.", "success");
-                        if (item.parentId) await loadReplies(item.parentId, true);
-                        else await loadComments();
+                        if (item.parentId) {
+                            if (!replyUnsubs.has(item.parentId)) await loadReplies(item.parentId, true);
+                            else patchOrRenderList();
+                        } else {
+                            if (!commentsUnsub) await loadComments();
+                            else patchOrRenderList();
+                        }
                     } catch (err) {
                         const msg = err && err.code === "permission-denied"
                             ? "Edit blocked by spam protection (links are not allowed)."
