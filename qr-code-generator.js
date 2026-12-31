@@ -47,11 +47,81 @@
     const downloadSvgBtn = document.getElementById("qrDownloadSvgBtn");
     const copyPngBtn = document.getElementById("qrCopyPngBtn");
 
+    const DB_NAME = "pwt_qr_db";
+    const DB_STORE = "logo";
+
     let activeTab = "text";
     let logoDataUrl = "";
     let logoImg = null;
     let logoLabel = "";
     let renderTimer = 0;
+    let isRestoring = false;
+
+    function openQrDb() {
+        return new Promise((resolve, reject) => {
+            if (typeof indexedDB === "undefined") { reject(new Error("no idb")); return; }
+            const req = indexedDB.open(DB_NAME, 1);
+            req.onupgradeneeded = () => {
+                if (!req.result.objectStoreNames.contains(DB_STORE)) req.result.createObjectStore(DB_STORE);
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => reject(req.error || new Error("idb error"));
+        });
+    }
+
+    async function saveLogoDb(dataUrl, label) {
+        try {
+            const db = await openQrDb();
+            await new Promise((res, rej) => {
+                const tx = db.transaction(DB_STORE, "readwrite");
+                tx.objectStore(DB_STORE).put({ dataUrl, label }, "current");
+                tx.oncomplete = res;
+                tx.onerror = () => rej(tx.error);
+            });
+            db.close();
+        } catch (_) {}
+    }
+
+    async function loadLogoDb() {
+        try {
+            const db = await openQrDb();
+            const rec = await new Promise((res, rej) => {
+                const tx = db.transaction(DB_STORE, "readonly");
+                const r = tx.objectStore(DB_STORE).get("current");
+                r.onsuccess = () => res(r.result || null);
+                r.onerror = () => rej(r.error);
+            });
+            db.close();
+            return rec && rec.dataUrl ? rec : null;
+        } catch (_) { return null; }
+    }
+
+    async function deleteLogoDb() {
+        try {
+            const db = await openQrDb();
+            await new Promise((res, rej) => {
+                const tx = db.transaction(DB_STORE, "readwrite");
+                tx.objectStore(DB_STORE).delete("current");
+                tx.oncomplete = res;
+                tx.onerror = () => rej(tx.error);
+            });
+            db.close();
+        } catch (_) {}
+    }
+
+    function syncCustomSelect(el) {
+        if (!el) return;
+        const wrap = el.closest(".pwt-select-wrap");
+        if (!wrap) return;
+        const label = wrap.querySelector(".pwt-select-label");
+        const opt = el.options && el.selectedIndex >= 0 ? el.options[el.selectedIndex] : null;
+        if (label && opt) label.textContent = opt.textContent || "";
+        wrap.querySelectorAll(".pwt-select-option").forEach((btn) => {
+            const active = btn.dataset.value === el.value;
+            btn.classList.toggle("is-selected", active);
+            btn.setAttribute("aria-selected", active ? "true" : "false");
+        });
+    }
 
     function setStatus(msg, mode = "") {
         if (!statusEl) return;
@@ -217,10 +287,10 @@
     }
 
     function scheduleRender() {
+        if (!isRestoring) saveSettings();
         if (renderTimer) clearTimeout(renderTimer);
         renderTimer = setTimeout(() => {
             renderQr();
-            saveSettings();
         }, 60);
     }
 
@@ -245,6 +315,7 @@
     }
 
     function saveSettings() {
+        if (isRestoring) return;
         try {
             const data = {
                 activeTab,
@@ -270,20 +341,27 @@
                 ec: ecSelect?.value || "M",
                 margin: marginInput?.value ?? "2",
                 logoLabel,
-                logoDataUrl: logoDataUrl && logoDataUrl.length < 300000 ? logoDataUrl : ""
+                logoDataUrl: logoDataUrl && logoDataUrl.length < 250000 ? logoDataUrl : ""
             };
             localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
         } catch (_) {}
     }
 
-    function applyLogoFromDataUrl(dataUrl, label) {
+    function applyLogoFromDataUrl(dataUrl, label, { persist = true } = {}) {
         if (!dataUrl) {
             logoDataUrl = "";
             logoImg = null;
             logoLabel = "";
             if (logoNameEl) logoNameEl.textContent = "None";
             if (logoClearBtn) logoClearBtn.classList.add("hidden");
-            if (ecSelect) ecSelect.disabled = false;
+            if (ecSelect) {
+                ecSelect.disabled = false;
+                syncCustomSelect(ecSelect);
+            }
+            if (persist) {
+                void deleteLogoDb();
+                saveSettings();
+            }
             scheduleRender();
             return;
         }
@@ -297,8 +375,13 @@
             if (ecSelect) {
                 ecSelect.value = "H";
                 ecSelect.disabled = true;
+                syncCustomSelect(ecSelect);
             }
-            scheduleRender();
+            if (persist) {
+                void saveLogoDb(dataUrl, logoLabel);
+                saveSettings();
+            }
+            renderQr();
         };
         img.onerror = () => {
             setStatus("Could not read logo image.", "error");
@@ -309,13 +392,13 @@
     function loadSettings() {
         try {
             const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return;
+            if (!raw) return null;
             const s = JSON.parse(raw);
-            if (!s || typeof s !== "object") return;
+            if (!s || typeof s !== "object") return null;
             if (textInput && typeof s.text === "string") textInput.value = s.text;
             if (wifiSsid && typeof s.wifiSsid === "string") wifiSsid.value = s.wifiSsid;
             if (wifiPass && typeof s.wifiPass === "string") wifiPass.value = s.wifiPass;
-            if (wifiEnc && typeof s.wifiEnc === "string") wifiEnc.value = s.wifiEnc;
+            if (wifiEnc && typeof s.wifiEnc === "string") { wifiEnc.value = s.wifiEnc; syncCustomSelect(wifiEnc); }
             if (wifiHidden && typeof s.wifiHidden === "boolean") wifiHidden.checked = s.wifiHidden;
             if (emailTo && typeof s.emailTo === "string") emailTo.value = s.emailTo;
             if (emailSubj && typeof s.emailSubj === "string") emailSubj.value = s.emailSubj;
@@ -330,12 +413,14 @@
             if (vcardUrl && typeof s.vcardUrl === "string") vcardUrl.value = s.vcardUrl;
             if (fgColor && typeof s.fg === "string") fgColor.value = s.fg;
             if (bgColor && typeof s.bg === "string") bgColor.value = s.bg;
-            if (sizeSelect && typeof s.size === "string") sizeSelect.value = s.size;
-            if (ecSelect && typeof s.ec === "string") ecSelect.value = s.ec;
+            if (sizeSelect && typeof s.size === "string") { sizeSelect.value = s.size; syncCustomSelect(sizeSelect); }
+            if (ecSelect && typeof s.ec === "string") { ecSelect.value = s.ec; syncCustomSelect(ecSelect); }
             if (marginInput && s.margin !== undefined) marginInput.value = String(s.margin);
             if (typeof s.activeTab === "string") activeTab = s.activeTab;
-            if (s.logoDataUrl) applyLogoFromDataUrl(s.logoDataUrl, s.logoLabel || "Logo");
-        } catch (_) {}
+            return s;
+        } catch (_) {
+            return null;
+        }
     }
 
     function getDownloadBase() {
@@ -716,9 +801,31 @@
         });
     }
 
-    loadSettings();
+    window.addEventListener("pagehide", saveSettings);
+    window.addEventListener("beforeunload", saveSettings);
+
+    isRestoring = true;
+    const saved = loadSettings();
     syncColorTriggers();
     syncWifiPassVisibility();
     setActiveTab(activeTab);
     renderQr();
+    isRestoring = false;
+
+    // Re-sync custom dropdown labels once tools-menu.js has enhanced <select> elements
+    setTimeout(() => {
+        syncCustomSelect(wifiEnc);
+        syncCustomSelect(sizeSelect);
+        syncCustomSelect(ecSelect);
+    }, 120);
+
+    // Restore large logos from IndexedDB (fallback to legacy small localStorage logo)
+    void (async () => {
+        const dbLogo = await loadLogoDb();
+        if (dbLogo && dbLogo.dataUrl) {
+            applyLogoFromDataUrl(dbLogo.dataUrl, dbLogo.label || "Logo", { persist: false });
+        } else if (saved && saved.logoDataUrl) {
+            applyLogoFromDataUrl(saved.logoDataUrl, saved.logoLabel || "Logo", { persist: false });
+        }
+    })();
 })();
