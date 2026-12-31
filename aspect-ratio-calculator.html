@@ -246,6 +246,14 @@
             gap: 12px;
         }
 
+        #arCard .ar-preset-toggle {
+            display: none;
+        }
+
+        #arCard .ar-preset-body {
+            display: block;
+        }
+
         #arCard .ar-preset-head {
             display: flex;
             align-items: baseline;
@@ -268,6 +276,10 @@
 
         [data-theme="light"] #arCard .ar-preset-tip {
             color: #666666;
+        }
+
+        #arCard .ar-preset-body-tip {
+            display: none;
         }
 
         #arCard .ar-preset-grid {
@@ -1235,10 +1247,11 @@
         @media (max-width: 960px) {
             #arCard .ar-layout {
                 grid-template-columns: 1fr;
+                grid-template-rows: auto;
                 grid-template-areas:
                     "inputs"
-                    "under"
-                    "side";
+                    "side"
+                    "under";
                 gap: 16px;
             }
 
@@ -1246,6 +1259,117 @@
                 width: 100%;
                 display: flex;
                 justify-content: center;
+            }
+
+            /* Mobile/tablet separate collapsible Common Ratios dropdown */
+            #arCard .ar-preset-section {
+                border: 1px solid #242424;
+                border-radius: 12px;
+                background: #141414;
+                overflow: hidden;
+            }
+
+            [data-theme="light"] #arCard .ar-preset-section {
+                border-color: #E0E0E0;
+                background: #F7F7F7;
+            }
+
+            #arCard .ar-preset-head.ar-desktop-head {
+                display: none !important;
+            }
+
+            #arCard .ar-preset-toggle {
+                width: 100% !important;
+                min-height: 46px !important;
+                height: auto !important;
+                margin: 0 !important;
+                padding: 11px 14px !important;
+                border: 0 !important;
+                border-radius: 0 !important;
+                background: transparent !important;
+                background-image: none !important;
+                color: #F1F1F1 !important;
+                font-size: 0.92rem !important;
+                font-weight: 700 !important;
+                display: flex !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                gap: 10px !important;
+                box-shadow: none !important;
+                text-shadow: none !important;
+                cursor: pointer !important;
+                text-align: left !important;
+            }
+
+            [data-theme="light"] #arCard .ar-preset-toggle {
+                color: #0F0F0F !important;
+            }
+
+            #arCard .ar-preset-toggle-right {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                color: #9A9A9A;
+                font-size: 0.78rem;
+                font-weight: 600;
+                font-variant-numeric: tabular-nums;
+            }
+
+            [data-theme="light"] #arCard .ar-preset-toggle-right {
+                color: #666666;
+            }
+
+            #arCard .ar-preset-toggle-badge:empty {
+                display: none;
+            }
+
+            #arCard .ar-preset-toggle-badge {
+                padding: 2px 8px;
+                border-radius: 6px;
+                background: #242424;
+                color: #F1F1F1;
+                font-size: 0.74rem;
+                font-weight: 600;
+            }
+
+            [data-theme="light"] #arCard .ar-preset-toggle-badge {
+                background: #E5E5E5;
+                color: #0F0F0F;
+            }
+
+            #arCard .ar-preset-toggle-chevron {
+                flex: 0 0 18px;
+                transition: transform 0.2s ease;
+            }
+
+            #arCard .ar-preset-section.is-open .ar-preset-toggle-chevron {
+                transform: rotate(180deg);
+            }
+
+            #arCard .ar-preset-body {
+                display: none;
+                padding: 2px 12px 12px;
+                border-top: 1px solid #242424;
+            }
+
+            [data-theme="light"] #arCard .ar-preset-body {
+                border-top-color: #E0E0E0;
+            }
+
+            #arCard .ar-preset-section.is-open .ar-preset-body {
+                display: block;
+            }
+
+            #arCard .ar-preset-body-tip {
+                display: block;
+                margin: 8px 0 10px;
+                font-size: 0.74rem;
+                font-weight: 500;
+                color: #8A8A8A;
+            }
+
+            [data-theme="light"] #arCard .ar-preset-body-tip {
+                color: #666666;
             }
         }
 
@@ -1281,6 +1405,10 @@
             #arCard .ar-preset-group-grid {
                 grid-template-columns: repeat(2, minmax(0, 1fr));
                 gap: 6px;
+            }
+
+            #arCard .ar-preset-group-grid .ar-preset-btn:last-child:nth-child(odd) {
+                grid-column: 1 / -1;
             }
 
             #arCard .ar-preset-btn {
@@ -1398,12 +1526,22 @@
 
             <div class="ar-under">
             <div class="ar-panel">
-                <div>
-                    <div class="ar-preset-head">
+                <div id="arPresetSection" class="ar-preset-section">
+                    <div class="ar-preset-head ar-desktop-head">
                         <label class="ar-field-label">Common ratios</label>
                         <span id="arPresetTip" class="ar-preset-tip">Hover to preview · Click to lock</span>
                     </div>
-                    <div id="arPresetButtons" class="ar-preset-grid" role="group" aria-label="Common aspect ratio presets"></div>
+                    <button id="arPresetAccordionBtn" type="button" class="ar-preset-toggle" aria-expanded="false" aria-controls="arPresetBody">
+                        <span>Common ratios</span>
+                        <span class="ar-preset-toggle-right">
+                            <span id="arPresetBadge" class="ar-preset-toggle-badge"></span>
+                            <svg class="ar-preset-toggle-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </span>
+                    </button>
+                    <div id="arPresetBody" class="ar-preset-body">
+                        <span id="arPresetMobileTip" class="ar-preset-body-tip">Tap a size to lock preview</span>
+                        <div id="arPresetButtons" class="ar-preset-grid" role="group" aria-label="Common aspect ratio presets"></div>
+                    </div>
                 </div>
             </div>
 
@@ -1514,7 +1652,7 @@
 
     <script src="tools-menu.js?v=24"></script>
     <script src="theme.js?v=2"></script>
-    <script src="aspect-ratio-calculator.js?v=23"></script>
+    <script src="aspect-ratio-calculator.js?v=24"></script>
 </body>
 </html>
 

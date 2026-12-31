@@ -84,18 +84,56 @@ function saveUserState() {
     }
 }
 
+const PRESET_ACCORDION_KEY = "ar_common_ratios_open_v1";
+
+function initPresetAccordion() {
+    const section = document.getElementById("arPresetSection");
+    const btn = document.getElementById("arPresetAccordionBtn");
+    if (!section || !btn) return;
+
+    const applyOpen = (open) => {
+        section.classList.toggle("is-open", open);
+        btn.setAttribute("aria-expanded", String(open));
+    };
+
+    let savedOpen = false;
+    try {
+        savedOpen = localStorage.getItem(PRESET_ACCORDION_KEY) === "1";
+    } catch (_) {}
+    applyOpen(savedOpen);
+
+    btn.addEventListener("click", () => {
+        const nextOpen = !section.classList.contains("is-open");
+        applyOpen(nextOpen);
+        try {
+            localStorage.setItem(PRESET_ACCORDION_KEY, nextOpen ? "1" : "0");
+        } catch (_) {}
+    });
+}
+
 function syncPresetTip() {
     const tip = document.getElementById("arPresetTip");
-    if (!tip) return;
-    const isTouch = window.matchMedia && window.matchMedia("(hover: none)").matches;
-    if (selectedPresetValue) {
-        tip.textContent = isTouch
+    const mobileTip = document.getElementById("arPresetMobileTip");
+    const badge = document.getElementById("arPresetBadge");
+    const isTouch = (window.matchMedia && window.matchMedia("(hover: none)").matches) || window.innerWidth <= 960;
+    if (tip) {
+        if (selectedPresetValue) {
+            tip.textContent = isTouch
+                ? "Locked · Tap selected size to unlock"
+                : "Locked · Click selected size to unlock";
+        } else {
+            tip.textContent = isTouch
+                ? "Tap a size to lock preview"
+                : "Hover to preview · Click to lock";
+        }
+    }
+    if (mobileTip) {
+        mobileTip.textContent = selectedPresetValue
             ? "Locked · Tap selected size to unlock"
-            : "Locked · Click selected size to unlock";
-    } else {
-        tip.textContent = isTouch
-            ? "Tap a size to lock preview"
-            : "Hover to preview · Click to lock";
+            : "Tap a size to lock preview";
+    }
+    if (badge) {
+        badge.textContent = selectedPresetValue ? selectedPresetValue.replace("x", "×") : "";
     }
 }
 
@@ -1255,6 +1293,7 @@ window.addEventListener("resize", updateAspectText);
 document.addEventListener("fullscreenchange", updateAspectText);
 document.addEventListener("webkitfullscreenchange", updateAspectText);
 initPresetList();
+initPresetAccordion();
 initImageUpload();
 initImagePan();
 initPreviewControlsAutoHide();
