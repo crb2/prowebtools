@@ -10,10 +10,40 @@ const tagsList = document.getElementById("tagsList");
 let currentTags = [];
 let autoFetchTimer;
 let lastFetchedVideoId = "";
+let statusTimer = null;
+const YT_API_KEY_STORE = "pwt_yt_api_key_v1";
+const clearTagsBtn = document.getElementById("clearTagsBtn");
+const downloadTagsBtn = document.getElementById("downloadTagsBtn");
+const tagsCharCount = document.getElementById("tagsCharCount");
+const tagsRawBox = document.getElementById("tagsRawBox");
 
-function setTagsStatus(message, isError = false) {
-    tagsStatus.textContent = message;
-    tagsStatus.style.color = isError ? "#E05B5B" : "#fbfbfb";
+try {
+    const savedKey = localStorage.getItem(YT_API_KEY_STORE);
+    if (savedKey && youtubeApiKeyInput && !youtubeApiKeyInput.value) {
+        youtubeApiKeyInput.value = savedKey;
+    }
+} catch (_) {}
+if (youtubeApiKeyInput) {
+    youtubeApiKeyInput.addEventListener("input", () => {
+        try {
+            const v = youtubeApiKeyInput.value.trim();
+            if (v) localStorage.setItem(YT_API_KEY_STORE, v);
+            else localStorage.removeItem(YT_API_KEY_STORE);
+        } catch (_) {}
+    });
+}
+
+function setTagsStatus(message, isError = false, isSuccess = false) {
+    if (statusTimer) {
+        clearTimeout(statusTimer);
+        statusTimer = null;
+    }
+    tagsStatus.textContent = message || "";
+    tagsStatus.style.color = "";
+    tagsStatus.className = "yt-tags-status" + (isError ? " is-error" : (isSuccess ? " is-success" : ""));
+    if (message && isSuccess) {
+        statusTimer = setTimeout(() => setTagsStatus(""), 2800);
+    }
 }
 
 function extractVideoId(input) {
@@ -222,17 +252,45 @@ async function fetchTagsFromOfficialApi(videoId, apiKey) {
 function renderTags(tags) {
     tagsList.innerHTML = "";
     tags.forEach((tag) => {
-        const chip = document.createElement("span");
+        const chip = document.createElement("button");
+        chip.type = "button";
         chip.className = "tag-chip";
         chip.textContent = tag;
+        chip.title = "Click to copy tag";
+        chip.addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(tag);
+                chip.classList.add("is-copied");
+                setTagsStatus(`Copied "${tag}".`, false, true);
+                setTimeout(() => chip.classList.remove("is-copied"), 1100);
+            } catch (_) {
+                setTagsStatus("Clipboard copy blocked.", true);
+            }
+        });
         tagsList.appendChild(chip);
     });
+    const joined = tags.join(", ");
+    if (tagsRawBox) tagsRawBox.value = joined;
+    if (tagsCharCount) {
+        const len = joined.length;
+        tagsCharCount.textContent = `${len} / 500 chars`;
+        tagsCharCount.className = "yt-tags-chars" + (len > 500 ? " is-over" : (len >= 400 ? " is-near" : ""));
+    }
+    if (copyTagsBtn) copyTagsBtn.disabled = !tags.length;
+    if (downloadTagsBtn) downloadTagsBtn.disabled = !tags.length;
 }
 
 function clearTags() {
     currentTags = [];
     tagsCount.textContent = "";
     tagsList.innerHTML = "";
+    if (tagsRawBox) tagsRawBox.value = "";
+    if (tagsCharCount) {
+        tagsCharCount.textContent = "";
+        tagsCharCount.className = "yt-tags-chars";
+    }
+    if (copyTagsBtn) copyTagsBtn.disabled = true;
+    if (downloadTagsBtn) downloadTagsBtn.disabled = true;
     tagsResult.classList.add("hidden");
 }
 
@@ -289,9 +347,9 @@ async function fetchTagsForCurrentInput(showInvalidError = false) {
 
         currentTags = tags;
         renderTags(tags);
-        tagsCount.textContent = `${tags.length} tag(s) found`;
+        tagsCount.textContent = tags.length === 1 ? "1 tag" : `${tags.length} tags`;
         tagsResult.classList.remove("hidden");
-        setTagsStatus("Tags fetched successfully.");
+        setTagsStatus(`Extracted ${tags.length} ${tags.length === 1 ? "tag" : "tags"}.`, false, true);
     } catch {
         clearTags();
         setTagsStatus("Failed to fetch tags. Try another video URL.", true);
@@ -313,11 +371,42 @@ copyTagsBtn.addEventListener("click", async () => {
     const text = currentTags.join(", ");
     try {
         await navigator.clipboard.writeText(text);
-        setTagsStatus("Tags copied to clipboard.");
+        setTagsStatus(`Copied ${currentTags.length} tags to clipboard.`, false, true);
     } catch {
         setTagsStatus("Clipboard copy blocked. Copy manually from tags list.", true);
     }
 });
+
+if (downloadTagsBtn) {
+    downloadTagsBtn.addEventListener("click", () => {
+        if (!currentTags.length) {
+            setTagsStatus("No tags to download yet.", true);
+            return;
+        }
+        const blob = new Blob([currentTags.join(", ")], { type: "text/plain" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "youtube-tags.txt";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        setTagsStatus("Tags downloaded as TXT.", false, true);
+    });
+}
+
+if (clearTagsBtn) {
+    clearTagsBtn.addEventListener("click", () => {
+        videoUrlInput.value = "";
+        lastFetchedVideoId = "";
+        clearTags();
+        setTagsStatus("");
+        videoUrlInput.focus();
+    });
+}
+
+if (copyTagsBtn) copyTagsBtn.disabled = true;
+if (downloadTagsBtn) downloadTagsBtn.disabled = true;
 
 videoUrlInput.addEventListener("input", () => {
     clearTimeout(autoFetchTimer);
