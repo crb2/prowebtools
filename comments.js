@@ -287,23 +287,7 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-btn:hover {
     border-radius: 12px;
     background: #141414;
 }
-html[data-theme="light"] body #pwtCommentsSection .pwt-c-gsi-mount {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 0 2px;
-    overflow: visible;
-    flex: 0 0 auto;
-}
-.pwt-c-gsi-mount iframe {
-    margin: 0 !important;
-    max-width: none !important;
-    overflow: visible !important;
-    background: transparent !important;
-    color-scheme: light !important;
-}
-.pwt-c-signin-bar {
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-signin-bar {
     background: #F7F7F7;
     border-color: #E2E2E2;
 }
@@ -590,23 +574,7 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-replies-toggle {
         height: 32px;
         flex: 0 0 32px;
     }
-    .pwt-c-gsi-mount {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 44px;
-    padding: 0 2px;
-    overflow: visible;
-    flex: 0 0 auto;
-}
-.pwt-c-gsi-mount iframe {
-    margin: 0 !important;
-    max-width: none !important;
-    overflow: visible !important;
-    background: transparent !important;
-    color-scheme: light !important;
-}
-.pwt-c-signin-bar {
+    .pwt-c-signin-bar {
         padding: 12px;
     }
 }
