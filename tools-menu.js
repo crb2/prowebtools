@@ -4487,7 +4487,8 @@ function initCookieConsentBanner() {
             }
             #pwtCookieBanner {
                 position: fixed;
-                left: 16px;
+                right: 16px;
+                left: auto;
                 bottom: 16px;
                 z-index: 10090;
                 width: min(410px, calc(100vw - 32px));
