@@ -1697,8 +1697,10 @@ function ensureMobileOrderAndFaqCss() {
             }
             html body:not(.home-page):not([data-pwt-custom-layout]) main.app > :not(.headline-bar):not(.site-footer):not(.tools-footer-legal-global):not(.tools-footer-nav):not(.nav-drawer):not(.nav-drawer-overlay):not(.floating-scroll-btn):not(h1):not(.subtitle):not(.pwt-mobile-footer):not(script):not(style),
             html body:not(.home-page)[data-pwt-custom-layout] main.app > section.card,
+            html body:not(.home-page) main.app > section#abbToolCard.card,
             html body:not(.home-page)[data-pwt-custom-layout] main.app > .faq-section,
             html body:not(.home-page) main.app > section#abbMobileAbout.abb-mobile-about,
+            html body.legal-page main.app > section.legal-shell,
             html body:not(.home-page) main.app > .legal-shell {
                 width: calc(100% - 20px) !important;
                 max-width: calc(100% - 20px) !important;
@@ -1706,12 +1708,15 @@ function ensureMobileOrderAndFaqCss() {
                 margin-right: 10px !important;
                 box-sizing: border-box !important;
             }
+            html body:not(.home-page) main.app > section#abbToolCard.card,
             html body:not(.home-page)[data-pwt-custom-layout] main.app > section.card:first-of-type,
             html body:not(.home-page) main.app > section.card:first-of-type,
             html body:not(.home-page) main.app > .card:first-of-type,
+            html body.legal-page main.app > section.legal-shell:first-of-type,
             html body:not(.home-page) main.app > .legal-shell:first-of-type {
                 margin-top: 10px !important;
             }
+            html body.legal-page main.app > section.legal-shell,
             html body:not(.home-page) main.app > .legal-shell {
                 margin-bottom: 0 !important;
                 border-radius: 14px !important;
