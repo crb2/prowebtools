@@ -5180,6 +5180,23 @@ function initCookieConsentBanner() {
     }
 }
 
+function initToolComments() {
+    if (document.body.classList.contains('home-page')) return;
+    if (document.getElementById('pwt-comments-script') || document.getElementById('pwtCommentsSection')) return;
+    const rawPath = (location.pathname || '/').toLowerCase().replace(/index\.html$/, '').replace(/\/+$/, '') || '/';
+    const excluded = new Set(['/', '/about-us', '/about-us.html', '/privacy-policy', '/privacy-policy.html', '/terms-and-conditions', '/terms-and-conditions.html']);
+    if (excluded.has(rawPath)) return;
+    const menuScript = Array.from(document.scripts).find((s) => s.src && /tools-menu\.js(\?|$)/.test(s.src));
+    const scriptUrl = menuScript
+        ? new URL('comments.js?v=1', menuScript.src).href
+        : 'comments.js?v=1';
+    const script = document.createElement('script');
+    script.id = 'pwt-comments-script';
+    script.src = scriptUrl;
+    script.defer = true;
+    document.body.appendChild(script);
+}
+
 function initToolsPage() {
     normalizeCleanUrl();
     preventClicksAfterTextSelection();
@@ -5191,6 +5208,7 @@ function initToolsPage() {
     buildToolsMenu();
     buildGlobalFaq();
     buildToolsFooter();
+    initToolComments();
     initModernSelects();
     initEmailDomainAutocomplete();
     initGlobalDropOverlay();

@@ -26,7 +26,14 @@
     }
 
     const PAGE_KEY = getPageKey();
-    const FIREBASE_CONFIG = window.PWT_FIREBASE_CONFIG || null;
+    const FIREBASE_CONFIG = window.PWT_FIREBASE_CONFIG || {
+        apiKey: "AIzaSyCMwbfiSDe9_w1X05mkfofoPVvzohLvXM4",
+        authDomain: "prowebtools-comments.firebaseapp.com",
+        projectId: "prowebtools-comments",
+        storageBucket: "prowebtools-comments.firebasestorage.app",
+        messagingSenderId: "881046476803",
+        appId: "1:881046476803:web:d91bdef0f3297d429c9636"
+    };
 
     const STYLE_ID = "pwt-comments-style";
     if (!document.getElementById(STYLE_ID)) {
