@@ -581,6 +581,199 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-replies-toggle {
 .pwt-c-reply-box {
     margin-top: 10px;
 }
+/* Header account menu (shown only when signed in) */
+#pwtHeaderAccount {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    margin: 0;
+    padding: 0;
+    z-index: 60;
+}
+html[data-theme="dark"] body #pwtHeaderAccount .pwt-ha-trigger,
+body #pwtHeaderAccount .pwt-ha-trigger {
+    height: 36px !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 3px 10px 3px 4px !important;
+    border: 1px solid #2E2E2E !important;
+    border-radius: 999px !important;
+    background: #141414 !important;
+    background-color: #141414 !important;
+    background-image: none !important;
+    color: #F1F1F1 !important;
+    font-family: inherit !important;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 7px !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    white-space: nowrap !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease !important;
+}
+html[data-theme="dark"] body #pwtHeaderAccount .pwt-ha-trigger:hover,
+body #pwtHeaderAccount .pwt-ha-trigger:hover,
+html[data-theme="dark"] body #pwtHeaderAccount.is-open .pwt-ha-trigger,
+body #pwtHeaderAccount.is-open .pwt-ha-trigger {
+    background: #1F1F1F !important;
+    background-color: #1F1F1F !important;
+    border-color: #4A4A4A !important;
+}
+html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-trigger {
+    background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
+    border-color: #D4D4D4 !important;
+    color: #0F0F0F !important;
+}
+html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-trigger:hover,
+html[data-theme="light"] body #pwtHeaderAccount.is-open .pwt-ha-trigger {
+    background: #F4F4F4 !important;
+    background-color: #F4F4F4 !important;
+    border-color: #999999 !important;
+}
+#pwtHeaderAccount .pwt-ha-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    object-fit: cover;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #2A2A2A;
+    color: #F1F1F1;
+    font-size: 0.76rem;
+    font-weight: 700;
+    flex: 0 0 28px;
+}
+html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-avatar {
+    background: #E5E5E5;
+    color: #1F1F1F;
+}
+#pwtHeaderAccount .pwt-ha-name {
+    max-width: 130px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#pwtHeaderAccount .pwt-ha-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 220px;
+    padding: 8px;
+    border: 1px solid #2E2E2E;
+    border-radius: 12px;
+    background: #141414;
+    color: #F1F1F1;
+    box-shadow: none !important;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    box-sizing: border-box;
+    z-index: 999;
+}
+#pwtHeaderAccount.is-open .pwt-ha-menu {
+    display: flex;
+}
+html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-menu {
+    background: #FFFFFF;
+    border-color: #D4D4D4;
+    color: #0F0F0F;
+}
+#pwtHeaderAccount .pwt-ha-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 6px 8px;
+    border-bottom: 1px solid #262626;
+}
+html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-profile {
+    border-bottom-color: #E5E5E5;
+}
+#pwtHeaderAccount .pwt-ha-profile .pwt-ha-avatar {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+}
+#pwtHeaderAccount .pwt-ha-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+#pwtHeaderAccount .pwt-ha-full-name {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: inherit;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#pwtHeaderAccount .pwt-ha-email {
+    font-size: 0.74rem;
+    color: #8E8E8E;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+html[data-theme="dark"] body #pwtHeaderAccount .pwt-ha-signout,
+body #pwtHeaderAccount .pwt-ha-signout {
+    width: 100% !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 10px !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    color: #E5E5E5 !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    transition: background-color 0.12s ease, color 0.12s ease !important;
+}
+html[data-theme="dark"] body #pwtHeaderAccount .pwt-ha-signout:hover,
+body #pwtHeaderAccount .pwt-ha-signout:hover {
+    background: rgba(239, 68, 68, 0.14) !important;
+    background-color: rgba(239, 68, 68, 0.14) !important;
+    color: #FCA5A5 !important;
+}
+html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: #1F1F1F !important;
+}
+html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
+    background: #FEF2F2 !important;
+    background-color: #FEF2F2 !important;
+    color: #DC2626 !important;
+}
+@media (max-width: 640px) {
+    html[data-theme="dark"] body #pwtHeaderAccount .pwt-ha-trigger,
+    html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-trigger,
+    body #pwtHeaderAccount .pwt-ha-trigger {
+        width: 34px !important;
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 2px !important;
+        justify-content: center !important;
+        gap: 0 !important;
+    }
+    #pwtHeaderAccount .pwt-ha-name {
+        display: none !important;
+    }
+}
 @media (max-width: 640px) {
     html body:not(.home-page) main.app > #pwtCommentsSection,
     html[data-theme="dark"] body #pwtCommentsSection,
@@ -727,6 +920,126 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-replies-toggle {
         return div;
     }
 
+    function makeHeaderAvatar(photoURL, name) {
+        const initial = String(name || "U").trim().charAt(0).toUpperCase() || "U";
+        if (photoURL && /^https:\/\//i.test(photoURL)) {
+            const img = document.createElement("img");
+            img.className = "pwt-ha-avatar";
+            img.src = photoURL;
+            img.alt = name || "Account";
+            img.referrerPolicy = "no-referrer";
+            img.onerror = () => {
+                const div = document.createElement("div");
+                div.className = "pwt-ha-avatar";
+                div.textContent = initial;
+                img.replaceWith(div);
+            };
+            return img;
+        }
+        const div = document.createElement("div");
+        div.className = "pwt-ha-avatar";
+        div.textContent = initial;
+        return div;
+    }
+
+    function removeHeaderAccount() {
+        const existing = document.getElementById("pwtHeaderAccount");
+        if (existing) existing.remove();
+    }
+
+    function renderHeaderAccount() {
+        removeHeaderAccount();
+        if (!currentUser) return;
+        const toolsGroup = document.querySelector(".headline-bar .tools-group");
+        if (!toolsGroup) return;
+
+        const wrap = document.createElement("div");
+        wrap.id = "pwtHeaderAccount";
+
+        const trigger = document.createElement("button");
+        trigger.type = "button";
+        trigger.className = "pwt-ha-trigger";
+        trigger.setAttribute("aria-haspopup", "menu");
+        trigger.setAttribute("aria-expanded", "false");
+        trigger.setAttribute("aria-label", `${currentUser.displayName || "Account"} menu`);
+        trigger.appendChild(makeHeaderAvatar(currentUser.photoURL, currentUser.displayName));
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "pwt-ha-name";
+        nameSpan.textContent = currentUser.displayName || "Account";
+        trigger.appendChild(nameSpan);
+
+        const menu = document.createElement("div");
+        menu.className = "pwt-ha-menu";
+        menu.setAttribute("role", "menu");
+
+        const profile = document.createElement("div");
+        profile.className = "pwt-ha-profile";
+        profile.appendChild(makeHeaderAvatar(currentUser.photoURL, currentUser.displayName));
+        const info = document.createElement("div");
+        info.className = "pwt-ha-info";
+        const fullName = document.createElement("div");
+        fullName.className = "pwt-ha-full-name";
+        fullName.textContent = currentUser.displayName || "Account";
+        info.appendChild(fullName);
+        if (currentUser.email) {
+            const email = document.createElement("div");
+            email.className = "pwt-ha-email";
+            email.textContent = currentUser.email;
+            info.appendChild(email);
+        }
+        profile.appendChild(info);
+        menu.appendChild(profile);
+
+        const outBtn = document.createElement("button");
+        outBtn.type = "button";
+        outBtn.className = "pwt-ha-signout";
+        outBtn.setAttribute("role", "menuitem");
+        outBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg><span>Sign out</span>`;
+        outBtn.addEventListener("click", async () => {
+            if (!fb) return;
+            wrap.classList.remove("is-open");
+            trigger.setAttribute("aria-expanded", "false");
+            try {
+                await fb.signOut(fb.auth);
+                if (window.google && window.google.accounts && window.google.accounts.id) {
+                    window.google.accounts.id.disableAutoSelect();
+                }
+            } catch (e) {
+                setStatus(e.message || "Sign out failed.", "error");
+            }
+        });
+        menu.appendChild(outBtn);
+
+        trigger.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const open = !wrap.classList.contains("is-open");
+            wrap.classList.toggle("is-open", open);
+            trigger.setAttribute("aria-expanded", String(open));
+        });
+
+        wrap.appendChild(trigger);
+        wrap.appendChild(menu);
+        toolsGroup.insertBefore(wrap, toolsGroup.firstChild);
+    }
+
+    document.addEventListener("click", (e) => {
+        const wrap = document.getElementById("pwtHeaderAccount");
+        if (wrap && !wrap.contains(e.target)) {
+            wrap.classList.remove("is-open");
+            const trig = wrap.querySelector(".pwt-ha-trigger");
+            if (trig) trig.setAttribute("aria-expanded", "false");
+        }
+    });
+    document.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        const wrap = document.getElementById("pwtHeaderAccount");
+        if (wrap) {
+            wrap.classList.remove("is-open");
+            const trig = wrap.querySelector(".pwt-ha-trigger");
+            if (trig) trig.setAttribute("aria-expanded", "false");
+        }
+    });
+
     function renderAuthUI() {
         els.authHeader.innerHTML = "";
         if (currentUser) {
@@ -734,32 +1047,11 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-replies-toggle {
             els.composer.hidden = false;
             els.myAvatar.replaceWith(makeAvatar(currentUser.photoURL, currentUser.displayName));
             els.myAvatar = els.composer.querySelector(".pwt-c-avatar");
-
-            const userSpan = document.createElement("span");
-            userSpan.className = "pwt-c-auth-user";
-            userSpan.appendChild(makeAvatar(currentUser.photoURL, currentUser.displayName, true));
-            const nm = document.createElement("span");
-            nm.textContent = currentUser.displayName || "Account";
-            userSpan.appendChild(nm);
-
-            const outBtn = document.createElement("button");
-            outBtn.type = "button";
-            outBtn.className = "pwt-c-btn";
-            outBtn.textContent = "Sign out";
-            outBtn.addEventListener("click", async () => {
-                if (!fb) return;
-                try {
-                    await fb.signOut(fb.auth);
-                    if (window.google && window.google.accounts && window.google.accounts.id) {
-                        window.google.accounts.id.disableAutoSelect();
-                    }
-                } catch (e) { setStatus(e.message || "Sign out failed.", "error"); }
-            });
-            els.authHeader.appendChild(userSpan);
-            els.authHeader.appendChild(outBtn);
+            renderHeaderAccount();
         } else {
             els.signInBar.hidden = false;
             els.composer.hidden = true;
+            removeHeaderAccount();
             if (gsiReady) renderGsiButton();
         }
     }
