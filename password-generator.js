@@ -45,14 +45,27 @@ function setStatus(message, mode = "neutral") {
     else statusEl.style.color = "";
 }
 
-function getCharset() {
-    let chars = "";
-    if (lowerEl.checked) chars += SETS.lower;
-    if (upperEl.checked) chars += SETS.upper;
-    if (numEl.checked) chars += SETS.num;
-    if (symEl.checked) chars += SETS.sym;
-    if (noAmbEl.checked) chars = chars.replace(/[0O1lI]/g, "");
-    return chars;
+function getCharsetInfo() {
+    const activeSets = [];
+    const seen = new Set();
+    const sources = [
+        [lowerEl, SETS.lower],
+        [upperEl, SETS.upper],
+        [numEl, SETS.num],
+        [symEl, SETS.sym]
+    ];
+    for (const [el, rawSet] of sources) {
+        if (!el || !el.checked) continue;
+        const filtered = noAmbEl && noAmbEl.checked ? rawSet.replace(/[0O1lI]/g, "") : rawSet;
+        const uniqueChars = [...new Set(filtered)].join("");
+        if (!uniqueChars.length) continue;
+        activeSets.push(uniqueChars);
+        for (const ch of uniqueChars) seen.add(ch);
+    }
+    return {
+        chars: [...seen].join(""),
+        activeSets
+    };
 }
 
 function syncCheckChips() {
@@ -71,23 +84,128 @@ function syncRangeProgress() {
     lengthEl.style.setProperty("--progress", `${Math.max(0, Math.min(100, pct))}%`);
 }
 
+function getSecureCrypto() {
+    const c = globalThis.crypto;
+    if (!c || typeof c.getRandomValues !== "function") {
+        throw new Error("Secure random generator is unavailable in this browser.");
+    }
+    return c;
+}
+
 function randInt(max) {
+    if (!Number.isInteger(max) || max < 1 || max > 0x100000000) {
+        throw new RangeError("max must be an integer between 1 and 4294967296.");
+    }
+    if (max === 1) return 0;
+    const c = getSecureCrypto();
     const arr = new Uint32Array(1);
     const limit = Math.floor(0x100000000 / max) * max;
     let r;
     do {
-        crypto.getRandomValues(arr);
+        c.getRandomValues(arr);
         r = arr[0];
     } while (r >= limit);
     return r % max;
 }
 
-function generateOne(len, chars) {
-    let out = "";
-    for (let i = 0; i < len; i += 1) {
-        out += chars[randInt(chars.length)];
+function hasAllSets(candidate, activeSets) {
+    for (let i = 0; i < activeSets.length; i += 1) {
+        const set = activeSets[i];
+        let found = false;
+        for (let j = 0; j < candidate.length; j += 1) {
+            if (set.includes(candidate[j])) {
+                found = true;
+                break;
+            }
+        }
+        if (!found) return false;
     }
-    return out;
+    return true;
+}
+
+function shuffleArray(items) {
+    for (let i = items.length - 1; i > 0; i -= 1) {
+        const j = randInt(i + 1);
+        const tmp = items[i];
+        items[i] = items[j];
+        items[j] = tmp;
+    }
+    return items;
+}
+
+function generateOne(len, chars, activeSets = []) {
+    const requireAll = activeSets.length > 1 && len >= activeSets.length;
+    if (!requireAll) {
+        let out = "";
+        for (let i = 0; i < len; i += 1) {
+            out += chars[randInt(chars.length)];
+        }
+        return out;
+    }
+
+    // Uniform rejection sampling over the exact space of passwords containing every enabled set.
+    const maxAttempts = 512;
+    for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+        const out = new Array(len);
+        for (let i = 0; i < len; i += 1) {
+            out[i] = chars[randInt(chars.length)];
+        }
+        if (hasAllSets(out, activeSets)) {
+            return out.join("");
+        }
+    }
+
+    // Unreachable in practice (< 1e-14), guarantees termination with CSPRNG Fisher-Yates shuffle.
+    const fallback = new Array(len);
+    for (let i = 0; i < activeSets.length; i += 1) {
+        const set = activeSets[i];
+        fallback[i] = set[randInt(set.length)];
+    }
+    for (let i = activeSets.length; i < len; i += 1) {
+        fallback[i] = chars[randInt(chars.length)];
+    }
+    return shuffleArray(fallback).join("");
+}
+
+function log2BigInt(value) {
+    if (value <= 0n) return 0;
+    const hex = value.toString(16);
+    const topHexBits = (hex.length - 1) * 4;
+    const leadDigit = parseInt(hex[0], 16);
+    const leadBits = 32 - Math.clz32(leadDigit);
+    const bitLen = topHexBits + leadBits;
+    if (bitLen <= 53) {
+        return Math.log2(Number(value));
+    }
+    const shift = BigInt(bitLen - 53);
+    const mantissa = Number(value >> shift);
+    return Math.log2(mantissa) + (bitLen - 53);
+}
+
+function calculateEntropyBits(len, charsLen, activeSets = []) {
+    if (charsLen <= 1 || len <= 0) return 0;
+    const k = activeSets.length;
+    if (k <= 1 || len < k) {
+        return len * Math.log2(charsLen);
+    }
+    // Exact inclusion-exclusion count of strings containing at least one char from each set.
+    const lenBig = BigInt(len);
+    const totalSubsets = 1 << k;
+    let validCount = 0n;
+    for (let mask = 0; mask < totalSubsets; mask += 1) {
+        let excluded = 0;
+        let bits = 0;
+        for (let i = 0; i < k; i += 1) {
+            if (mask & (1 << i)) {
+                excluded += activeSets[i].length;
+                bits += 1;
+            }
+        }
+        const remaining = BigInt(charsLen - excluded);
+        const term = remaining ** lenBig;
+        validCount += (bits % 2 === 0) ? term : -term;
+    }
+    return validCount > 0n ? log2BigInt(validCount) : len * Math.log2(charsLen);
 }
 
 function strengthFromEntropy(bits) {
@@ -136,26 +254,45 @@ function clampInputValue(input) {
 }
 
 function runGenerate({ silent = false } = {}) {
-    const chars = getCharset();
-    const len = Math.max(4, Math.min(128, Number(lengthEl.value) || 20));
-    const count = Math.max(1, Math.min(50, Number(countEl.value) || 1));
+    const { chars, activeSets } = getCharsetInfo();
+    const rawLen = Number(lengthEl.value);
+    const rawCount = Number(countEl.value);
+    const len = Math.max(4, Math.min(128, Number.isFinite(rawLen) ? Math.round(rawLen) : 20));
+    const count = Math.max(1, Math.min(50, Number.isFinite(rawCount) ? Math.round(rawCount) : 1));
 
     if (!chars.length) {
         outEl.value = "";
         meterEl.style.width = "0%";
-        if (metaEl) metaEl.textContent = "Strength: --";
+        if (metaEl) {
+            metaEl.textContent = "Strength: --";
+            metaEl.style.color = "";
+        }
         if (entropyEl) entropyEl.textContent = "";
         if (!silent) setStatus("Select at least one character set.", "error");
         return false;
     }
 
-    const lines = [];
-    for (let i = 0; i < count; i += 1) {
-        lines.push(generateOne(len, chars));
+    let lines;
+    try {
+        getSecureCrypto();
+        lines = [];
+        for (let i = 0; i < count; i += 1) {
+            lines.push(generateOne(len, chars, activeSets));
+        }
+    } catch (err) {
+        outEl.value = "";
+        meterEl.style.width = "0%";
+        if (metaEl) {
+            metaEl.textContent = "Strength: --";
+            metaEl.style.color = "";
+        }
+        if (entropyEl) entropyEl.textContent = "";
+        setStatus(err instanceof Error ? err.message : "Secure random generation failed.", "error");
+        return false;
     }
 
     outEl.value = lines.join("\n");
-    const entropy = len * Math.log2(chars.length);
+    const entropy = calculateEntropyBits(len, chars.length, activeSets);
     const s = strengthFromEntropy(entropy);
     meterEl.style.width = `${s.pct}%`;
     meterEl.style.background = s.color;
