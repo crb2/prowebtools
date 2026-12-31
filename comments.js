@@ -411,6 +411,186 @@ html[data-theme="light"] body #pwtCommentsSection textarea.pwt-c-input:focus {
     color: #7D7D7D;
     font-variant-numeric: tabular-nums;
 }
+.pwt-c-emoji-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+}
+.pwt-c-composer-actions .pwt-c-actions-spacer {
+    flex: 1 1 auto;
+}
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-emoji-btn,
+body #pwtCommentsSection .pwt-c-emoji-btn {
+    width: 34px !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    min-width: 34px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    color: #B8B8B8 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    cursor: pointer !important;
+    transition: background-color 0.14s ease, color 0.14s ease !important;
+}
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-emoji-btn:hover,
+body #pwtCommentsSection .pwt-c-emoji-btn:hover,
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-emoji-wrap.is-open .pwt-c-emoji-btn,
+body #pwtCommentsSection .pwt-c-emoji-wrap.is-open .pwt-c-emoji-btn {
+    background: #222222 !important;
+    background-color: #222222 !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-btn {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: #555555 !important;
+}
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-btn:hover,
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-wrap.is-open .pwt-c-emoji-btn {
+    background: #EFEFEF !important;
+    background-color: #EFEFEF !important;
+    color: #0F0F0F !important;
+}
+.pwt-c-emoji-popover {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    width: min(304px, calc(100vw - 44px));
+    padding: 8px;
+    border: 1px solid #2E2E2E;
+    border-radius: 12px;
+    background: #141414;
+    color: #F1F1F1;
+    box-shadow: none !important;
+    box-sizing: border-box;
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 80;
+}
+.pwt-c-emoji-wrap.is-open .pwt-c-emoji-popover {
+    display: flex;
+}
+.pwt-c-emoji-popover.is-up {
+    top: auto;
+    bottom: calc(100% + 6px);
+}
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-popover {
+    background: #FFFFFF;
+    border-color: #D4D4D4;
+    color: #0F0F0F;
+}
+.pwt-c-emoji-tabs {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #262626;
+}
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-tabs {
+    border-bottom-color: #E5E5E5;
+}
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-emoji-tab,
+body #pwtCommentsSection .pwt-c-emoji-tab {
+    flex: 1 1 0 !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    margin: 0 !important;
+    padding: 0 6px !important;
+    border: 0 !important;
+    border-radius: 7px !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    color: #9A9A9A !important;
+    font-size: 0.72rem !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    transition: background-color 0.12s ease, color 0.12s ease !important;
+}
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-emoji-tab:hover,
+body #pwtCommentsSection .pwt-c-emoji-tab:hover {
+    background: #1E1E1E !important;
+    background-color: #1E1E1E !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-emoji-tab.is-active,
+body #pwtCommentsSection .pwt-c-emoji-tab.is-active {
+    background: #2A2A2A !important;
+    background-color: #2A2A2A !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-tab {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: #666666 !important;
+}
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-tab:hover {
+    background: #F0F0F0 !important;
+    background-color: #F0F0F0 !important;
+    color: #0F0F0F !important;
+}
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-tab.is-active {
+    background: #E6E6E6 !important;
+    background-color: #E6E6E6 !important;
+    color: #0F0F0F !important;
+}
+.pwt-c-emoji-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 2px;
+    max-height: 176px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-emoji-item,
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-item,
+body #pwtCommentsSection .pwt-c-emoji-item {
+    width: 100% !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 7px !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    font-size: 1.15rem !important;
+    line-height: 1 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    transition: background-color 0.1s ease, transform 0.1s ease !important;
+}
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-emoji-item:hover,
+body #pwtCommentsSection .pwt-c-emoji-item:hover {
+    background: #242424 !important;
+    background-color: #242424 !important;
+    transform: scale(1.1);
+}
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-item:hover {
+    background: #EFEFEF !important;
+    background-color: #EFEFEF !important;
+    transform: scale(1.1);
+}
 .pwt-c-status {
     margin: 0 0 12px;
     font-size: 0.82rem;
@@ -886,6 +1066,179 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
         ta.style.height = Math.min(180, ta.scrollHeight) + "px";
     }
 
+    const RECENT_EMOJI_KEY = "pwt_recent_emojis_v1";
+    const DEFAULT_RECENT_EMOJIS = ["👍", "❤️", "😂", "🔥", "👏", "😍", "🙏", "🎉", "😊", "💯", "✨", "🚀", "😮", "😢", "👌", "⭐"];
+    const EMOJI_CATEGORIES = [
+        {
+            id: "recent",
+            label: "Recent",
+            emojis: null
+        },
+        {
+            id: "smileys",
+            label: "Faces",
+            emojis: [
+                "😀", "😃", "😄", "😁", "😆", "😂", "🤣", "😊",
+                "🙂", "😉", "😍", "🥰", "😘", "😎", "🤩", "🤔",
+                "🤨", "😐", "🙄", "😮", "😲", "😴", "😢", "😭",
+                "😡", "🤯", "🥳", "🤗", "😇", "🤓", "😅", "😬"
+            ]
+        },
+        {
+            id: "hands",
+            label: "Hands",
+            emojis: [
+                "👍", "👎", "👏", "🙌", "🤝", "🙏", "✌️", "🤞",
+                "👌", "🤙", "👋", "💪", "👀", "❤️", "🧡", "💛",
+                "💚", "💙", "💜", "🖤", "🤍", "💔", "💯", "🔥"
+            ]
+        },
+        {
+            id: "symbols",
+            label: "More",
+            emojis: [
+                "✨", "⭐", "🌟", "💡", "⚡", "🎯", "✅", "❌",
+                "⚠️", "❓", "🎉", "🏆", "📌", "🚀", "💻", "📱",
+                "🖥️", "🔧", "⚙️", "🔗", "💬", "🎵", "📸", "☕"
+            ]
+        }
+    ];
+
+    function getRecentEmojis() {
+        try {
+            const raw = localStorage.getItem(RECENT_EMOJI_KEY);
+            if (!raw) return DEFAULT_RECENT_EMOJIS.slice();
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length) {
+                const merged = parsed.filter((e) => typeof e === "string" && e.trim());
+                for (const d of DEFAULT_RECENT_EMOJIS) {
+                    if (merged.length >= 16) break;
+                    if (!merged.includes(d)) merged.push(d);
+                }
+                return merged.slice(0, 16);
+            }
+        } catch (_) {}
+        return DEFAULT_RECENT_EMOJIS.slice();
+    }
+
+    function saveRecentEmoji(emoji) {
+        try {
+            const current = getRecentEmojis().filter((e) => e !== emoji);
+            current.unshift(emoji);
+            localStorage.setItem(RECENT_EMOJI_KEY, JSON.stringify(current.slice(0, 16)));
+        } catch (_) {}
+    }
+
+    function closeAllEmojiPickers(except = null) {
+        section.querySelectorAll(".pwt-c-emoji-wrap.is-open").forEach((w) => {
+            if (w === except) return;
+            w.classList.remove("is-open");
+            const b = w.querySelector(".pwt-c-emoji-btn");
+            if (b) b.setAttribute("aria-expanded", "false");
+        });
+    }
+
+    function insertEmojiIntoTextarea(ta, emoji) {
+        if (!ta) return;
+        const max = Number(ta.getAttribute("maxlength")) || 1000;
+        const val = ta.value || "";
+        const start = typeof ta.selectionStart === "number" ? ta.selectionStart : val.length;
+        const end = typeof ta.selectionEnd === "number" ? ta.selectionEnd : val.length;
+        const replacedLen = val.length - (end - start);
+        if (replacedLen + emoji.length > max) return;
+        ta.value = val.slice(0, start) + emoji + val.slice(end);
+        const caret = start + emoji.length;
+        try {
+            ta.setSelectionRange(caret, caret);
+        } catch (_) {}
+        ta.focus();
+        ta.dispatchEvent(new Event("input", { bubbles: true }));
+        saveRecentEmoji(emoji);
+    }
+
+    function createEmojiPicker(textarea) {
+        const wrap = document.createElement("div");
+        wrap.className = "pwt-c-emoji-wrap";
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pwt-c-emoji-btn";
+        btn.setAttribute("aria-label", "Add emoji");
+        btn.setAttribute("title", "Add emoji");
+        btn.setAttribute("aria-expanded", "false");
+        btn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" x2="9.01" y1="9" y2="9"/><line x1="15" x2="15.01" y1="9" y2="9"/></svg>`;
+
+        const popover = document.createElement("div");
+        popover.className = "pwt-c-emoji-popover";
+        popover.setAttribute("role", "dialog");
+        popover.setAttribute("aria-label", "Emoji picker");
+
+        const tabs = document.createElement("div");
+        tabs.className = "pwt-c-emoji-tabs";
+        const grid = document.createElement("div");
+        grid.className = "pwt-c-emoji-grid";
+
+        let activeCat = "recent";
+
+        function renderGrid() {
+            grid.innerHTML = "";
+            const cat = EMOJI_CATEGORIES.find((c) => c.id === activeCat) || EMOJI_CATEGORIES[0];
+            const items = cat.id === "recent" ? getRecentEmojis() : cat.emojis;
+            items.forEach((emoji) => {
+                const eBtn = document.createElement("button");
+                eBtn.type = "button";
+                eBtn.className = "pwt-c-emoji-item";
+                eBtn.textContent = emoji;
+                eBtn.setAttribute("aria-label", `Insert ${emoji}`);
+                eBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    insertEmojiIntoTextarea(textarea, emoji);
+                    if (activeCat === "recent") renderGrid();
+                });
+                grid.appendChild(eBtn);
+            });
+            Array.from(tabs.children).forEach((tBtn) => {
+                tBtn.classList.toggle("is-active", tBtn.getAttribute("data-cat") === activeCat);
+            });
+        }
+
+        EMOJI_CATEGORIES.forEach((cat) => {
+            const tBtn = document.createElement("button");
+            tBtn.type = "button";
+            tBtn.className = "pwt-c-emoji-tab" + (cat.id === activeCat ? " is-active" : "");
+            tBtn.setAttribute("data-cat", cat.id);
+            tBtn.textContent = cat.label;
+            tBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                activeCat = cat.id;
+                renderGrid();
+            });
+            tabs.appendChild(tBtn);
+        });
+
+        popover.appendChild(tabs);
+        popover.appendChild(grid);
+        popover.addEventListener("click", (e) => e.stopPropagation());
+
+        btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const willOpen = !wrap.classList.contains("is-open");
+            closeAllEmojiPickers(willOpen ? wrap : null);
+            wrap.classList.toggle("is-open", willOpen);
+            btn.setAttribute("aria-expanded", String(willOpen));
+            if (willOpen) {
+                renderGrid();
+                const rect = btn.getBoundingClientRect();
+                const spaceBelow = window.innerHeight - rect.bottom;
+                popover.classList.toggle("is-up", spaceBelow < 245 && rect.top > 245);
+            }
+        });
+
+        wrap.appendChild(btn);
+        wrap.appendChild(popover);
+        return wrap;
+    }
+
     function timeAgo(ts) {
         if (!ts) return "just now";
         const ms = typeof ts.toMillis === "function" ? ts.toMillis() : (ts instanceof Date ? ts.getTime() : Number(ts) || Date.now());
@@ -1030,6 +1383,9 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
             const trig = wrap.querySelector(".pwt-ha-trigger");
             if (trig) trig.setAttribute("aria-expanded", "false");
         }
+        if (!e.target.closest || !e.target.closest(".pwt-c-emoji-wrap")) {
+            closeAllEmojiPickers();
+        }
     });
     document.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
@@ -1039,6 +1395,7 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
             const trig = wrap.querySelector(".pwt-ha-trigger");
             if (trig) trig.setAttribute("aria-expanded", "false");
         }
+        closeAllEmojiPickers();
     });
 
     function renderAuthUI() {
@@ -1249,6 +1606,9 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
                 ta.placeholder = `Reply to ${item.name || "user"}...`;
                 const ca = document.createElement("div");
                 ca.className = "pwt-c-composer-actions is-open";
+                const replyEmoji = createEmojiPicker(ta);
+                const spacer = document.createElement("span");
+                spacer.className = "pwt-c-actions-spacer";
                 const cancel = document.createElement("button");
                 cancel.type = "button";
                 cancel.className = "pwt-c-btn-ghost";
@@ -1262,10 +1622,14 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
                     autoResize(ta);
                     post.disabled = !ta.value.trim();
                 });
-                cancel.addEventListener("click", () => box.remove());
+                cancel.addEventListener("click", () => {
+                    closeAllEmojiPickers();
+                    box.remove();
+                });
                 post.addEventListener("click", async () => {
                     const text = ta.value.trim();
                     if (!text || !fb || !currentUser) return;
+                    closeAllEmojiPickers();
                     post.disabled = true;
                     try {
                         await fb.addDoc(fb.collection(fb.db, "comments"), {
@@ -1288,6 +1652,8 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
                         post.disabled = false;
                     }
                 });
+                ca.appendChild(replyEmoji);
+                ca.appendChild(spacer);
                 ca.appendChild(cancel);
                 ca.appendChild(post);
                 cb.appendChild(ta);
@@ -1316,6 +1682,9 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
                 ta.value = item.text || "";
                 const ca = document.createElement("div");
                 ca.className = "pwt-c-composer-actions is-open";
+                const editEmoji = createEmojiPicker(ta);
+                const spacer = document.createElement("span");
+                spacer.className = "pwt-c-actions-spacer";
                 const cancel = document.createElement("button");
                 cancel.type = "button";
                 cancel.className = "pwt-c-btn-ghost";
@@ -1328,10 +1697,15 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
                     autoResize(ta);
                     save.disabled = !ta.value.trim();
                 });
-                cancel.addEventListener("click", () => { eb.remove(); body.hidden = false; });
+                cancel.addEventListener("click", () => {
+                    closeAllEmojiPickers();
+                    eb.remove();
+                    body.hidden = false;
+                });
                 save.addEventListener("click", async () => {
                     const nextText = ta.value.trim();
                     if (!nextText || !fb) return;
+                    closeAllEmojiPickers();
                     save.disabled = true;
                     try {
                         await fb.updateDoc(fb.doc(fb.db, "comments", item.id), {
@@ -1345,6 +1719,8 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
                         save.disabled = false;
                     }
                 });
+                ca.appendChild(editEmoji);
+                ca.appendChild(spacer);
                 ca.appendChild(cancel);
                 ca.appendChild(save);
                 eb.appendChild(ta);
@@ -1523,6 +1899,7 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
     }
 
     // Wire UI events
+    els.composerActions.insertBefore(createEmojiPicker(els.input), els.charCount);
     els.signInBtn.addEventListener("click", signIn);
     els.sortBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1542,6 +1919,7 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
         els.submitBtn.disabled = !els.input.value.trim();
     });
     els.cancelBtn.addEventListener("click", () => {
+        closeAllEmojiPickers();
         els.input.value = "";
         autoResize(els.input);
         els.charCount.textContent = "0 / 1000";
@@ -1551,6 +1929,7 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
     els.submitBtn.addEventListener("click", async () => {
         const text = els.input.value.trim();
         if (!text || !fb || !currentUser) return;
+        closeAllEmojiPickers();
         els.submitBtn.disabled = true;
         try {
             await fb.addDoc(fb.collection(fb.db, "comments"), {
