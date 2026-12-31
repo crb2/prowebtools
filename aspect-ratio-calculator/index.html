@@ -285,14 +285,39 @@
             color: #FFFFFF !important;
         }
 
-        #arCard .ar-preset-btn.is-active {
+        #arCard #arPresetButtons .ar-preset-btn.is-active,
+        [data-theme="dark"] #arCard #arPresetButtons .ar-preset-btn.is-active,
+        html[data-theme="dark"] body #arCard #arPresetButtons .ar-preset-btn.is-active {
             background: #F1F1F1 !important;
+            background-color: #F1F1F1 !important;
             border-color: #F1F1F1 !important;
             color: #0F0F0F !important;
         }
 
-        #arCard .ar-preset-btn.is-active small {
-            color: #4A4A4A;
+        #arCard #arPresetButtons .ar-preset-btn.is-active span,
+        [data-theme="dark"] #arCard #arPresetButtons .ar-preset-btn.is-active span {
+            color: #0F0F0F !important;
+        }
+
+        #arCard #arPresetButtons .ar-preset-btn.is-active small,
+        [data-theme="dark"] #arCard #arPresetButtons .ar-preset-btn.is-active small {
+            color: #4A4A4A !important;
+        }
+
+        [data-theme="light"] #arCard #arPresetButtons .ar-preset-btn.is-active,
+        html[data-theme="light"] body #arCard #arPresetButtons .ar-preset-btn.is-active {
+            background: #0F0F0F !important;
+            background-color: #0F0F0F !important;
+            border-color: #0F0F0F !important;
+            color: #FFFFFF !important;
+        }
+
+        [data-theme="light"] #arCard #arPresetButtons .ar-preset-btn.is-active span {
+            color: #FFFFFF !important;
+        }
+
+        [data-theme="light"] #arCard #arPresetButtons .ar-preset-btn.is-active small {
+            color: #C4C4C4 !important;
         }
 
         [data-theme="light"] #arCard .ar-preset-btn {
