@@ -374,11 +374,18 @@ function getSelectedProfile() {
 }
 
 function setAutoNetworkInfo(typeValue, providerValue) {
-    detectedConnectionType = typeValue || "Unknown";
-    detectedProvider = providerValue || "Unknown";
-    if (speedContext) {
-        speedContext.textContent = `Connection: ${detectedConnectionType} | Provider: ${detectedProvider}`;
+    detectedConnectionType = typeValue || "";
+    detectedProvider = providerValue || "";
+    if (!speedContext) return;
+    const parts = [];
+    if (detectedConnectionType && detectedConnectionType !== "Unknown") {
+        parts.push(`Connection: ${detectedConnectionType}`);
     }
+    if (detectedProvider && detectedProvider !== "Unknown") {
+        parts.push(`Provider: ${detectedProvider}`);
+    }
+    speedContext.textContent = parts.join(" | ");
+    speedContext.hidden = parts.length === 0;
 }
 
 function guessConnectionTypeFromBrowser() {
@@ -970,17 +977,21 @@ async function runSpeedTest() {
 }
 
 async function copyResults() {
-    const providerText = detectedProvider || "Unknown";
-    const connectionText = detectedConnectionType || "Unknown";
-    const text = [
-        `Connection: ${connectionText}`,
-        `Provider: ${providerText}`,
+    const lines = [];
+    if (detectedConnectionType && detectedConnectionType !== "Unknown") {
+        lines.push(`Connection: ${detectedConnectionType}`);
+    }
+    if (detectedProvider && detectedProvider !== "Unknown") {
+        lines.push(`Provider: ${detectedProvider}`);
+    }
+    lines.push(
         `Ping: ${pingResult.value}`,
         `Jitter: ${jitterResult.value}`,
         `Download: ${downloadResult.value}`,
         `Upload: ${uploadResult.value}`,
         `${speedDataUsed ? speedDataUsed.textContent : "Data used this test: --"}`
-    ].join("\n");
+    );
+    const text = lines.join("\n");
     try {
         await navigator.clipboard.writeText(text);
         setSpeedStatus("Speed results copied.", "success");
