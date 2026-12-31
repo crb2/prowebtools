@@ -921,9 +921,6 @@
 
             if (closeBtn) closeBtn.addEventListener("click", close);
             if (cancelBtn) cancelBtn.addEventListener("click", close);
-            modal.addEventListener("pointerdown", (ev) => {
-                if (ev.target === modal) close();
-            });
             document.addEventListener("keydown", (ev) => {
                 if (ev.key === "Escape" && !modal.hidden) close();
             });
