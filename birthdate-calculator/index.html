@@ -239,6 +239,54 @@
             font-size: clamp(1.12rem, 2vw, 1.38rem);
         }
 
+        #bdCard .bd-breakdown {
+            padding: 16px 18px;
+            border: 1px solid #242424;
+            border-radius: 12px;
+            background: #141414;
+            box-shadow: none !important;
+        }
+
+        #bdCard .bd-breakdown-list {
+            margin-top: 10px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #bdCard .bd-breakdown-line {
+            margin: 0;
+            padding: 8px 0;
+            border-top: 1px solid #1F1F1F;
+            font-size: 0.98rem;
+            font-weight: 500;
+            line-height: 1.4;
+            color: #D4D4D4;
+            font-variant-numeric: tabular-nums;
+            overflow-wrap: anywhere;
+        }
+
+        #bdCard .bd-breakdown-line:first-child {
+            border-top: 0;
+            padding-top: 2px;
+        }
+
+        #bdCard .bd-breakdown-line:last-child {
+            padding-bottom: 2px;
+        }
+
+        #bdCard .bd-breakdown-line.is-primary {
+            font-size: 1.04rem;
+            font-weight: 700;
+            color: #F5F5F5;
+        }
+
+        #bdCard .bd-breakdown-empty {
+            margin: 0;
+            padding: 2px 0;
+            font-size: 0.9rem;
+            color: #7A7A7A;
+        }
+
         /* Light mode */
         [data-theme="light"] #bdCard .bd-label {
             color: #1F1F1F;
@@ -308,6 +356,24 @@
 
         [data-theme="light"] #bdCard .bd-value {
             color: #0F0F0F;
+        }
+
+        [data-theme="light"] #bdCard .bd-breakdown {
+            background: #F7F7F7;
+            border-color: #E4E4E4;
+        }
+
+        [data-theme="light"] #bdCard .bd-breakdown-line {
+            border-top-color: #E6E6E6;
+            color: #2A2A2A;
+        }
+
+        [data-theme="light"] #bdCard .bd-breakdown-line.is-primary {
+            color: #0F0F0F;
+        }
+
+        [data-theme="light"] #bdCard .bd-breakdown-empty {
+            color: #6B6B6B;
         }
 
         /* Calendar Picker Popup */
@@ -693,6 +759,13 @@
                 <div class="bd-stat"><p class="bd-key">Born On</p><p id="bdWeekday" class="bd-value">--</p></div>
                 <div class="bd-stat"><p class="bd-key">Next Birthday</p><p id="bdNext" class="bd-value">--</p></div>
             </div>
+
+            <div class="bd-breakdown" aria-live="polite">
+                <p class="bd-key">Age Breakdown</p>
+                <div id="bdBreakdownList" class="bd-breakdown-list">
+                    <p class="bd-breakdown-empty">Enter a valid birth date to see the full breakdown.</p>
+                </div>
+            </div>
         </section>
 
         <section class="faq-section faq-section--collapsible" data-static-faq="1">
@@ -756,7 +829,7 @@
 
     <script src="../tools-menu.js?v=24"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../birthdate-calculator.js?v=4"></script>
+    <script src="../birthdate-calculator.js?v=5"></script>
 </body>
 </html>
 

@@ -7,6 +7,7 @@ const bdAge = document.getElementById("bdAge");
 const bdDays = document.getElementById("bdDays");
 const bdWeekday = document.getElementById("bdWeekday");
 const bdNext = document.getElementById("bdNext");
+const bdBreakdownList = document.getElementById("bdBreakdownList");
 
 const bdPicker = document.getElementById("bdPicker");
 const bdPickerDays = document.getElementById("bdPickerDays");
@@ -98,11 +99,44 @@ function parseTypedDate(value, allowYearless = true) {
     return null;
 }
 
+function plural(n, word) {
+    return `${word}${n === 1 ? "" : "s"}`;
+}
+
+function renderBreakdown(age, totalDays) {
+    if (!bdBreakdownList) return;
+    if (!age || !Number.isFinite(totalDays) || totalDays < 0) {
+        bdBreakdownList.innerHTML = '<p class="bd-breakdown-empty">Enter a valid birth date to see the full breakdown.</p>';
+        return;
+    }
+    const totalMonths = age.years * 12 + age.months;
+    const weeks = Math.floor(totalDays / 7);
+    const remDays = totalDays % 7;
+    const hours = totalDays * 24;
+    const minutes = totalDays * 1440;
+    const seconds = totalDays * 86400;
+
+    const lines = [
+        `${age.years.toLocaleString()} ${plural(age.years, "year")} ${age.months} ${plural(age.months, "month")} ${age.days} ${plural(age.days, "day")}`,
+        `or ${totalMonths.toLocaleString()} ${plural(totalMonths, "month")} ${age.days} ${plural(age.days, "day")}`,
+        `or ${weeks.toLocaleString()} ${plural(weeks, "week")} ${remDays} ${plural(remDays, "day")}`,
+        `or ${totalDays.toLocaleString()} ${plural(totalDays, "day")}`,
+        `or ${hours.toLocaleString()} ${plural(hours, "hour")}`,
+        `or ${minutes.toLocaleString()} ${plural(minutes, "minute")}`,
+        `or ${seconds.toLocaleString()} ${plural(seconds, "second")}`
+    ];
+
+    bdBreakdownList.innerHTML = lines
+        .map((line, i) => `<p class="bd-breakdown-line${i === 0 ? " is-primary" : ""}">${line}</p>`)
+        .join("");
+}
+
 function resetResults() {
     bdAge.textContent = "--";
     bdDays.textContent = "--";
     bdWeekday.textContent = "--";
     bdNext.textContent = "--";
+    renderBreakdown(null, -1);
 }
 
 function getInputIso(input) {
@@ -186,16 +220,20 @@ function calculateAge() {
     }
 
     const age = diffYMD(birth, asOf);
-    const totalDays = Math.floor((asOf.getTime() - birth.getTime()) / 86400000);
+    const utcBirth = Date.UTC(birth.getFullYear(), birth.getMonth(), birth.getDate());
+    const utcAsOf = Date.UTC(asOf.getFullYear(), asOf.getMonth(), asOf.getDate());
+    const totalDays = Math.round((utcAsOf - utcBirth) / 86400000);
     const nextBirthday = getNextBirthday(birth, asOf);
-    const daysUntilBirthday = Math.ceil((nextBirthday.getTime() - asOf.getTime()) / 86400000);
+    const utcNext = Date.UTC(nextBirthday.getFullYear(), nextBirthday.getMonth(), nextBirthday.getDate());
+    const daysUntilBirthday = Math.round((utcNext - utcAsOf) / 86400000);
 
-    bdAge.textContent = `${age.years} years, ${age.months} months, ${age.days} days`;
+    bdAge.textContent = `${age.years} ${plural(age.years, "year")}, ${age.months} ${plural(age.months, "month")}, ${age.days} ${plural(age.days, "day")}`;
     bdDays.textContent = totalDays.toLocaleString();
     bdWeekday.textContent = birth.toLocaleDateString(undefined, { weekday: "long" });
 
     const birthdaySuffix = daysUntilBirthday === 0 ? "Today" : `in ${daysUntilBirthday} day${daysUntilBirthday === 1 ? "" : "s"}`;
     bdNext.textContent = `${formatDate(nextBirthday)} (${birthdaySuffix})`;
+    renderBreakdown(age, totalDays);
     setStatus("Age calculated successfully.", "success");
 }
 
