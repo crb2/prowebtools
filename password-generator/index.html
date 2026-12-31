@@ -87,39 +87,46 @@
             --pwt-s-thumb-border: #FFFFFF !important;
         }
         #pgCard #pgLength::-webkit-slider-runnable-track {
-            height: 6px;
-            border-radius: 999px;
-            background-color: var(--pwt-s-rest);
-            background-image: linear-gradient(var(--pwt-s-fill), var(--pwt-s-fill));
-            background-repeat: no-repeat;
-            background-size: var(--progress, 12.9%) 100%;
-            border: 0;
+            height: 6px !important;
+            border-radius: 999px !important;
+            background: none !important;
+            background-color: var(--pwt-s-rest) !important;
+            background-image: linear-gradient(var(--pwt-s-fill), var(--pwt-s-fill)) !important;
+            background-repeat: no-repeat !important;
+            background-size: var(--progress, 12.9%) 100% !important;
+            border: 0 !important;
+            box-shadow: none !important;
         }
         #pgCard #pgLength::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 18px;
-            height: 18px;
-            margin-top: -6px;
-            border-radius: 50%;
-            background: var(--pwt-s-thumb);
-            border: 2px solid var(--pwt-s-thumb-border);
-            box-shadow: none;
+            -webkit-appearance: none !important;
+            width: 18px !important;
+            height: 18px !important;
+            margin-top: -6px !important;
+            border-radius: 50% !important;
+            background: var(--pwt-s-thumb) !important;
+            border: 2px solid var(--pwt-s-thumb-border) !important;
+            box-shadow: none !important;
         }
         #pgCard #pgLength::-moz-range-track {
-            height: 6px;
-            border-radius: 999px;
-            background-color: var(--pwt-s-rest);
-            background-image: linear-gradient(var(--pwt-s-fill), var(--pwt-s-fill));
-            background-repeat: no-repeat;
-            background-size: var(--progress, 12.9%) 100%;
-            border: 0;
+            height: 6px !important;
+            border-radius: 999px !important;
+            background: var(--pwt-s-rest) !important;
+            border: 0 !important;
+            box-shadow: none !important;
+        }
+        #pgCard #pgLength::-moz-range-progress {
+            height: 6px !important;
+            border-radius: 999px !important;
+            background: var(--pwt-s-fill) !important;
+            border: 0 !important;
         }
         #pgCard #pgLength::-moz-range-thumb {
-            width: 14px;
-            height: 14px;
-            border-radius: 50%;
-            background: var(--pwt-s-thumb);
-            border: 2px solid var(--pwt-s-thumb-border);
+            width: 14px !important;
+            height: 14px !important;
+            border-radius: 50% !important;
+            background: var(--pwt-s-thumb) !important;
+            border: 2px solid var(--pwt-s-thumb-border) !important;
+            box-shadow: none !important;
         }
         #pgCard .pg-checks {
             display: flex;

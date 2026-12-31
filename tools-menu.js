@@ -4163,13 +4163,10 @@ function initGlobalRangeSliders() {
             input[type="range"]:not(.rci-color-hue)::-webkit-slider-runnable-track {
                 height: 9px !important;
                 border-radius: 999px !important;
-                background: linear-gradient(
-                    90deg,
-                    var(--pwt-s-fill) 0%,
-                    var(--pwt-s-fill) var(--progress, 0%),
-                    var(--pwt-s-rest) var(--progress, 0%),
-                    var(--pwt-s-rest) 100%
-                ) !important;
+                background-color: var(--pwt-s-rest) !important;
+                background-image: linear-gradient(var(--pwt-s-fill), var(--pwt-s-fill)) !important;
+                background-repeat: no-repeat !important;
+                background-size: var(--progress, 0%) 100% !important;
                 border: 1px solid var(--pwt-s-border) !important;
                 box-shadow: none !important;
             }
