@@ -215,8 +215,8 @@ function renderBreakdown(age, totalDays, birth, asOf) {
     const seconds = totalDays * 86400;
 
     const map = {
-        months: `${totalMonths.toLocaleString()} mo ${age.days} d`,
-        weeks: `${weeks.toLocaleString()} wk ${remDays} d`,
+        months: `${totalMonths.toLocaleString()} ${plural(totalMonths, "month")}, ${age.days} ${plural(age.days, "day")}`,
+        weeks: `${weeks.toLocaleString()} ${plural(weeks, "week")}, ${remDays} ${plural(remDays, "day")}`,
         days: totalDays.toLocaleString(),
         hours: hours.toLocaleString(),
         minutes: minutes.toLocaleString(),
