@@ -64,7 +64,7 @@ function parseTypedDate(value) {
     const raw = value.trim();
     if (!raw) return null;
 
-    const ddmmyyyy = raw.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/);
+    const ddmmyyyy = raw.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
     if (ddmmyyyy) {
         const d = Number(ddmmyyyy[1]);
         const m = Number(ddmmyyyy[2]);
@@ -76,7 +76,7 @@ function parseTypedDate(value) {
         }
     }
 
-    const iso = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    const iso = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
     if (iso) {
         return parseISO(`${iso[1]}-${String(iso[2]).padStart(2, "0")}-${String(iso[3]).padStart(2, "0")}`);
     }
@@ -339,10 +339,20 @@ function openPicker(input) {
     renderPicker();
 }
 
-bdCalcBtn.addEventListener("click", calculateAge);
+bdCalcBtn.addEventListener("click", () => {
+    [bdBirth, bdAsOf].forEach((input) => {
+        if (!input.value.trim()) return;
+        const parsed = parseTypedDate(input.value);
+        if (parsed) {
+            input.dataset.iso = formatISO(parsed);
+            input.value = formatDate(parsed);
+        }
+    });
+    calculateAge();
+});
 bdTodayBtn.addEventListener("click", () => {
     setTodayAsOf();
-    calculateAge();
+    if (hasBothDates()) calculateAge();
 });
 
 bdPrevMonth.addEventListener("click", () => {
@@ -425,7 +435,7 @@ bdPickToday.addEventListener("click", () => {
         } else {
             input.value = "";
             input.dataset.iso = "";
-            setStatus("Use DD-MM-YYYY format, for example 12-02-2000.", "error");
+            setStatus("Use DD-MM-YYYY or DD/MM/YYYY format, for example 12-02-2000 or 12/02/2000.", "error");
         }
     });
 
@@ -436,7 +446,7 @@ bdPickToday.addEventListener("click", () => {
             if (parsed) {
                 setInputDate(input, parsed);
             } else if (input.value.trim()) {
-                setStatus("Use DD-MM-YYYY format, for example 12-02-2000.", "error");
+                setStatus("Use DD-MM-YYYY or DD/MM/YYYY format, for example 12-02-2000 or 12/02/2000.", "error");
                 return;
             }
             if (hasBothDates()) calculateAge();

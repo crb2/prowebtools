@@ -89,6 +89,45 @@
             font-weight: 500 !important;
         }
 
+        #bdCard .bd-date-tools {
+            position: absolute;
+            top: 50%;
+            right: 6px;
+            transform: translateY(-50%);
+            display: inline-flex;
+            align-items: center;
+            gap: 2px;
+        }
+
+        #bdCard .bd-date-wrap--asof input {
+            padding-right: 124px !important;
+        }
+
+        #bdCard .bd-date-wrap--asof #bdTodayBtn {
+            height: 30px !important;
+            min-height: 30px !important;
+            margin: 0 !important;
+            padding: 0 9px !important;
+            border: 0 !important;
+            border-radius: 7px !important;
+            background: transparent !important;
+            background-color: transparent !important;
+            background-image: none !important;
+            color: #A3A3A3 !important;
+            font-size: 0.78rem !important;
+            font-weight: 600 !important;
+            white-space: nowrap !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+            cursor: pointer !important;
+            transition: background-color 0.14s ease, color 0.14s ease !important;
+        }
+
+        #bdCard .bd-date-wrap--asof #bdTodayBtn:hover {
+            background: rgba(255, 255, 255, 0.08) !important;
+            color: #FFFFFF !important;
+        }
+
         #bdCard .bd-date-btn {
             position: absolute !important;
             top: 50% !important;
@@ -111,6 +150,13 @@
             box-shadow: none !important;
             cursor: pointer !important;
             transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+        }
+
+        #bdCard .bd-date-tools .bd-date-btn {
+            position: static !important;
+            top: auto !important;
+            right: auto !important;
+            transform: none !important;
         }
 
         #bdCard .bd-date-btn:hover {
@@ -295,6 +341,18 @@
 
         [data-theme="light"] #bdCard .bd-actions-row {
             border-bottom-color: #E6E6E6;
+        }
+
+        [data-theme="light"] #bdCard .bd-date-wrap--asof #bdTodayBtn {
+            background: transparent !important;
+            background-color: transparent !important;
+            border: 0 !important;
+            color: #525252 !important;
+        }
+
+        [data-theme="light"] #bdCard .bd-date-wrap--asof #bdTodayBtn:hover {
+            background: rgba(0, 0, 0, 0.06) !important;
+            color: #0F0F0F !important;
         }
 
         [data-theme="light"] #bdCard #bdCalcBtn {
@@ -625,14 +683,11 @@
             }
 
             #bdCard .bd-actions-row .convert-actions {
-                display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
-                gap: 8px;
+                display: block;
                 width: 100%;
             }
 
-            #bdCard #bdCalcBtn,
-            #bdCard #bdTodayBtn {
+            #bdCard #bdCalcBtn {
                 width: 100% !important;
                 height: 42px !important;
                 min-height: 42px !important;
@@ -701,18 +756,21 @@
                 <div class="bd-field">
                     <label for="bdBirth" class="bd-label">Birth Date</label>
                     <div class="bd-date-wrap" data-date-wrap>
-                        <input id="bdBirth" type="text" inputmode="numeric" placeholder="DD-MM-YYYY">
+                        <input id="bdBirth" type="text" inputmode="text" placeholder="DD-MM-YYYY">
                         <button type="button" class="bd-date-btn" data-date-open aria-label="Open birth date calendar"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></button>
                     </div>
-                    <p class="bd-hint">Type date like 01-12-2000 or use calendar</p>
+                    <p class="bd-hint">Type 01-12-2000 or 01/12/2000, or use calendar</p>
                 </div>
                 <div class="bd-field">
                     <label for="bdAsOf" class="bd-label">Calculate As Of</label>
-                    <div class="bd-date-wrap" data-date-wrap>
-                        <input id="bdAsOf" type="text" inputmode="numeric" placeholder="DD-MM-YYYY">
-                        <button type="button" class="bd-date-btn" data-date-open aria-label="Open calculation date calendar"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></button>
+                    <div class="bd-date-wrap bd-date-wrap--asof" data-date-wrap>
+                        <input id="bdAsOf" type="text" inputmode="text" placeholder="DD-MM-YYYY">
+                        <div class="bd-date-tools">
+                            <button id="bdTodayBtn" type="button" class="bd-today-inline">Use Today</button>
+                            <button type="button" class="bd-date-btn" data-date-open aria-label="Open calculation date calendar"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></button>
+                        </div>
                     </div>
-                    <p class="bd-hint">Type date or pick with calendar</p>
+                    <p class="bd-hint">Type with - or /, or pick with calendar</p>
                 </div>
             </div>
             <div id="bdPicker" class="bd-picker" hidden>
@@ -739,7 +797,6 @@
             <div class="bd-actions-row">
                 <div class="convert-actions">
                     <button id="bdCalcBtn" type="button">Calculate Age</button>
-                    <button id="bdTodayBtn" type="button" class="download-btn">Use Today</button>
                 </div>
                 <p id="bdStatus" class="status" aria-live="polite"></p>
             </div>
@@ -813,7 +870,7 @@
 
     <script src="../tools-menu.js?v=24"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../birthdate-calculator.js"></script>
+    <script src="../birthdate-calculator.js?v=2"></script>
 </body>
 </html>
 
