@@ -67,9 +67,19 @@ const SPEED_PROFILES = {
     }
 };
 
+const TEST_MAX_MS = 35_000;
+const PING_MAX_MS = 4_000;
+const DOWNLOAD_MAX_MS = 17_000;
+const UPLOAD_MAX_MS = 13_000;
+
+const TEST_PROFILE = {
+    pingSamples: 6,
+    downloadSizes: [2_000_000, 5_000_000, 10_000_000, 16_000_000, 24_000_000],
+    uploadSizes: [1_500_000, 4_000_000, 8_000_000, 12_000_000]
+};
+
 function getSelectedProfile() {
-    const mode = selectedMode || "medium";
-    return SPEED_PROFILES[mode] || SPEED_PROFILES.medium;
+    return TEST_PROFILE;
 }
 
 function setAutoNetworkInfo(typeValue, providerValue) {
@@ -269,42 +279,85 @@ function animateOrb(active) {
     speedCard.classList.toggle("is-testing", Boolean(active));
 }
 
-async function timedFetchBytes(url, signal) {
+async function timedFetchBytes(url, signal, phaseDeadline) {
     throwIfAborted(signal);
+    const localController = new AbortController();
+    const onParentAbort = () => localController.abort();
+    if (signal) signal.addEventListener("abort", onParentAbort, { once: true });
+    const remaining = Math.max(250, phaseDeadline - performance.now());
+    const timer = setTimeout(() => localController.abort(), remaining);
     const start = performance.now();
-    const response = await fetch(url, { cache: "no-store", signal });
-    if (!response.ok) {
-        throw new Error(`Speed endpoint failed (${response.status})`);
+    let bytes = 0;
+
+    try {
+        const response = await fetch(url, { cache: "no-store", signal: localController.signal });
+        if (!response.ok) {
+            throw new Error(`Speed endpoint failed (${response.status})`);
+        }
+        if (response.body && response.body.getReader) {
+            const reader = response.body.getReader();
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                if (value) bytes += value.byteLength;
+            }
+        } else {
+            const blob = await response.blob();
+            bytes = blob.size;
+        }
+        const end = performance.now();
+        return { bytes, seconds: Math.max((end - start) / 1000, 0.001), partial: false };
+    } catch (err) {
+        if (signal && signal.aborted) throw err;
+        // Phase timeout reached: keep partial bytes if we already transferred meaningful data.
+        const elapsed = Math.max((performance.now() - start) / 1000, 0.001);
+        if (bytes > 0 && elapsed > 0.25) {
+            return { bytes, seconds: elapsed, partial: true };
+        }
+        return { bytes: 0, seconds: elapsed, partial: true };
+    } finally {
+        clearTimeout(timer);
+        if (signal) signal.removeEventListener("abort", onParentAbort);
     }
-    const blob = await response.blob();
-    const end = performance.now();
-    return {
-        bytes: blob.size,
-        seconds: Math.max((end - start) / 1000, 0.001)
-    };
 }
 
-async function timedPingSample(url, signal) {
+async function timedPingSample(url, signal, timeoutMs = 2000) {
     throwIfAborted(signal);
-    const start = performance.now();
-    const response = await fetch(url, { cache: "no-store", signal });
-    if (!response.ok) {
-        throw new Error(`Ping endpoint failed (${response.status})`);
+    const localController = new AbortController();
+    const onParentAbort = () => localController.abort();
+    if (signal) signal.addEventListener("abort", onParentAbort, { once: true });
+    const timer = setTimeout(() => localController.abort(), Math.max(300, timeoutMs));
+    try {
+        const start = performance.now();
+        const response = await fetch(url, { cache: "no-store", signal: localController.signal });
+        if (!response.ok) {
+            throw new Error(`Ping endpoint failed (${response.status})`);
+        }
+        const blob = await response.blob();
+        const end = performance.now();
+        return {
+            ms: end - start,
+            bytes: blob.size
+        };
+    } finally {
+        clearTimeout(timer);
+        if (signal) signal.removeEventListener("abort", onParentAbort);
     }
-    const blob = await response.blob();
-    const end = performance.now();
-    return {
-        ms: end - start,
-        bytes: blob.size
-    };
 }
 
-async function runPingAndJitter(profile, usage, signal) {
+async function runPingAndJitter(profile, usage, signal, phaseDeadline) {
     const samples = [];
     for (let i = 0; i < profile.pingSamples; i += 1) {
-        const sample = await timedPingSample(`${DOWN_URL}?bytes=15000&n=${Date.now()}_${i}`, signal);
-        usage.downloadBytes += sample.bytes;
-        samples.push(sample.ms);
+        const rem = phaseDeadline - performance.now();
+        if (i >= 2 && rem < 250) break;
+        try {
+            const sample = await timedPingSample(`${DOWN_URL}?bytes=15000&n=${Date.now()}_${i}`, signal, Math.min(2000, Math.max(400, rem)));
+            usage.downloadBytes += sample.bytes;
+            samples.push(sample.ms);
+        } catch (err) {
+            if (signal && signal.aborted) throw err;
+            break;
+        }
     }
     const valid = samples.filter((v) => Number.isFinite(v) && v > 0);
     const sorted = [...valid].sort((a, b) => a - b);
@@ -348,51 +401,67 @@ function summarizeUploadReadings(readings) {
     return toMbps(totalBytes, totalSeconds);
 }
 
-async function runDownloadTest(profile, usage, signal) {
-    const passes = profile.downloadPasses;
+async function runDownloadTest(profile, usage, signal, phaseDeadline) {
+    const sizes = profile.downloadSizes;
     const readings = [];
-    const total = passes.reduce((sum, p) => sum + p.repeat, 0);
-    let count = 0;
 
-    for (const pass of passes) {
-        for (let i = 0; i < pass.repeat; i += 1) {
-            count += 1;
-            const { bytes, seconds } = await timedFetchBytes(`${DOWN_URL}?bytes=${pass.size}&n=${Date.now()}_${count}`, signal);
+    for (let i = 0; i < sizes.length; i += 1) {
+        if (i > 0 && performance.now() >= phaseDeadline - 250) break;
+        const { bytes, seconds, partial } = await timedFetchBytes(`${DOWN_URL}?bytes=${sizes[i]}&n=${Date.now()}_${i + 1}`, signal, phaseDeadline);
+        if (bytes > 0) {
             const mbps = toMbps(bytes, seconds);
             usage.downloadBytes += bytes;
             readings.push(mbps);
-            setPhase(`Download ${count}/${total}`, mbps);
+            setPhase(`Download ${i + 1}/${sizes.length}`, mbps);
         }
+        if (partial) break;
     }
 
-    return summarizeSpeedReadings(readings, profile.strategy);
+    return summarizeSpeedReadings(readings);
 }
 
-async function runUploadTest(profile, usage, signal) {
+async function runUploadTest(profile, usage, signal, phaseDeadline) {
     const payloadSizes = profile.uploadSizes;
     const readings = [];
 
     for (let i = 0; i < payloadSizes.length; i += 1) {
+        if (i > 0 && performance.now() >= phaseDeadline - 350) break;
+        const remaining = phaseDeadline - performance.now();
+        if (remaining < 350) break;
+
         const payload = new Uint8Array(payloadSizes[i]);
         crypto.getRandomValues(payload.subarray(0, Math.min(65536, payload.length)));
+
+        const localController = new AbortController();
+        const onParentAbort = () => localController.abort();
+        if (signal) signal.addEventListener("abort", onParentAbort, { once: true });
+        const timer = setTimeout(() => localController.abort(), remaining);
         const start = performance.now();
-        const response = await fetch(`${UP_URL}?n=${Date.now()}_${i}`, {
-            method: "POST",
-            body: payload,
-            cache: "no-store",
-            signal
-        });
-        if (!response.ok) {
-            throw new Error(`Upload endpoint failed (${response.status})`);
+        try {
+            const response = await fetch(`${UP_URL}?n=${Date.now()}_${i}`, {
+                method: "POST",
+                body: payload,
+                cache: "no-store",
+                signal: localController.signal
+            });
+            if (!response.ok) {
+                throw new Error(`Upload endpoint failed (${response.status})`);
+            }
+            const responseText = await response.text();
+            const end = performance.now();
+            const seconds = Math.max((end - start) / 1000, 0.001);
+            const mbps = toMbps(payload.byteLength, seconds);
+            usage.uploadBytes += payload.byteLength;
+            usage.downloadBytes += responseText.length;
+            readings.push({ mbps, bytes: payload.byteLength, seconds });
+            setPhase(`Upload ${i + 1}/${payloadSizes.length}`, mbps);
+        } catch (err) {
+            if (signal && signal.aborted) throw err;
+            break;
+        } finally {
+            clearTimeout(timer);
+            if (signal) signal.removeEventListener("abort", onParentAbort);
         }
-        const responseText = await response.text();
-        const end = performance.now();
-        const seconds = Math.max((end - start) / 1000, 0.001);
-        const mbps = toMbps(payload.byteLength, seconds);
-        usage.uploadBytes += payload.byteLength;
-        usage.downloadBytes += responseText.length;
-        readings.push({ mbps, bytes: payload.byteLength, seconds });
-        setPhase(`Upload ${i + 1}/${payloadSizes.length}`, mbps);
     }
 
     return summarizeUploadReadings(readings);
@@ -411,6 +480,8 @@ async function runSpeedTest() {
     const usage = { downloadBytes: 0, uploadBytes: 0 };
     const controller = new AbortController();
     const signal = controller.signal;
+    const testStart = performance.now();
+    const hardDeadline = testStart + TEST_MAX_MS;
     activeTestController = controller;
     startSpeedBtn.disabled = true;
     copySpeedBtn.disabled = true;
@@ -420,16 +491,21 @@ async function runSpeedTest() {
     downloadResult.value = "-- Mbps";
     uploadResult.value = "-- Mbps";
     updateDataUsedLine(0, 0);
-    setSpeedStatus(`Running ${profile.label} test (${profile.etaText})...`);
+    setSpeedStatus("Testing your connection (max 35s)...");
 
     try {
         setPhase("Ping", 0);
-        const { ping, jitter } = await runPingAndJitter(profile, usage, signal);
+        const pingDeadline = Math.min(hardDeadline, performance.now() + PING_MAX_MS);
+        const { ping, jitter } = await runPingAndJitter(profile, usage, signal, pingDeadline);
         pingResult.value = `${ping.toFixed(0)} ms`;
         jitterResult.value = `${jitter.toFixed(1)} ms`;
 
-        const down = await runDownloadTest(profile, usage, signal);
-        const up = await runUploadTest(profile, usage, signal);
+        const downDeadline = Math.min(hardDeadline - 4000, performance.now() + DOWNLOAD_MAX_MS);
+        const down = await runDownloadTest(profile, usage, signal, downDeadline);
+        downloadResult.value = `${down.toFixed(2)} Mbps`;
+
+        const upDeadline = Math.min(hardDeadline, performance.now() + UPLOAD_MAX_MS);
+        const up = await runUploadTest(profile, usage, signal, upDeadline);
 
         renderFinal(ping, jitter, down, up);
         updateDataUsedLine(usage.downloadBytes, usage.uploadBytes);
@@ -439,7 +515,7 @@ async function runSpeedTest() {
         if (error && error.name === "AbortError") {
             setPhase("Stopped", 0);
             updateDataUsedLine(usage.downloadBytes, usage.uploadBytes);
-            setSpeedStatus("Speed test stopped due to mode change.", "error");
+            setSpeedStatus("Speed test stopped.", "error");
             return;
         }
         setPhase("Error", 0);
@@ -455,11 +531,9 @@ async function runSpeedTest() {
 }
 
 async function copyResults() {
-    const profile = getSelectedProfile();
     const providerText = detectedProvider || "Unknown";
     const connectionText = detectedConnectionType || "Unknown";
     const text = [
-        `Mode: ${profile.label}`,
         `Connection: ${connectionText}`,
         `Provider: ${providerText}`,
         `Ping: ${pingResult.value}`,
