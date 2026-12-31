@@ -1326,7 +1326,6 @@ function init() {
     renderThumbList();
     renderCanvas();
     bindEvents();
-    setStatus("Desktop YouTube-style preview ready.");
 }
 
 init();
