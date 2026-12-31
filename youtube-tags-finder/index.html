@@ -35,6 +35,7 @@
 
 
 
+
 <style id="yt-tags-modern-style">
     #tagsForm.card {
         display: flex !important;
@@ -65,36 +66,56 @@
     #tagsForm .yt-input-row {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: 2px;
+        height: 42px;
+        padding: 0 5px 0 13px;
+        border: 1px solid #2E2E2E;
+        border-radius: 11px;
+        background: #0A0A0A;
+        box-sizing: border-box;
+        transition: border-color 0.14s ease;
+    }
+    #tagsForm .yt-input-row:focus-within {
+        border-color: #525252;
+    }
+    [data-theme="light"] #tagsForm .yt-input-row {
+        background: #F7F7F7;
+        border-color: #D4D4D4;
+    }
+    [data-theme="light"] #tagsForm .yt-input-row:focus-within {
+        border-color: #888888;
     }
     #tagsForm #videoUrl {
         flex: 1 1 auto;
         min-width: 0;
         width: 100% !important;
-        height: 40px !important;
-        min-height: 40px !important;
+        height: 100% !important;
+        min-height: 0 !important;
         margin: 0 !important;
-        padding: 0 13px !important;
-        border: 1px solid #2E2E2E !important;
-        border-radius: 10px !important;
-        background: #0A0A0A !important;
+        padding: 0 6px 0 0 !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        background-color: transparent !important;
         color: #F5F5F5 !important;
         font-size: 0.9rem !important;
         box-shadow: none !important;
         outline: none !important;
         box-sizing: border-box !important;
-        transition: border-color 0.14s ease !important;
     }
     #tagsForm #videoUrl:focus {
-        border-color: #525252 !important;
+        border: 0 !important;
+        outline: none !important;
+        box-shadow: none !important;
     }
     [data-theme="light"] #tagsForm #videoUrl {
-        background: #F7F7F7 !important;
-        border-color: #D4D4D4 !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        border: 0 !important;
         color: #0F0F0F !important;
     }
     [data-theme="light"] #tagsForm #videoUrl:focus {
-        border-color: #888888 !important;
+        border: 0 !important;
     }
 
     html[data-theme="dark"] body main.app #tagsForm button.yt-btn,
@@ -155,16 +176,34 @@
         color: #0F0F0F !important;
     }
     html body main.app #tagsForm button.yt-btn-icon {
-        width: 40px !important;
-        min-width: 40px !important;
-        height: 40px !important;
-        min-height: 40px !important;
+        width: 32px !important;
+        min-width: 32px !important;
+        height: 32px !important;
+        min-height: 32px !important;
         padding: 0 !important;
+        border: 0 !important;
+        border-radius: 8px !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        color: #9A9A9A !important;
+    }
+    html body main.app #tagsForm button.yt-btn-icon:hover:not(:disabled) {
+        background: #1F1F1F !important;
+        background-color: #1F1F1F !important;
+        color: #FFFFFF !important;
+    }
+    html[data-theme="light"] body main.app #tagsForm button.yt-btn-icon {
+        color: #666666 !important;
+    }
+    html[data-theme="light"] body main.app #tagsForm button.yt-btn-icon:hover:not(:disabled) {
+        background: #E8E8E8 !important;
+        background-color: #E8E8E8 !important;
+        color: #0F0F0F !important;
     }
     html body main.app #tagsForm button.yt-btn-icon svg {
-        width: 18px !important;
-        height: 18px !important;
-        flex: 0 0 18px !important;
+        width: 17px !important;
+        height: 17px !important;
+        flex: 0 0 17px !important;
         display: block !important;
     }
     html body main.app #tagsResult button.yt-btn-sm {
@@ -424,11 +463,11 @@
                         autocomplete="off"
                         required
                     >
-                    <button type="submit" class="yt-btn yt-btn-icon yt-btn-submit" aria-label="Find tags" title="Find tags">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                    </button>
                     <button id="clearTagsBtn" type="button" class="yt-btn yt-btn-icon yt-btn-ghost" aria-label="Clear URL and tags" title="Clear">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                    <button type="submit" class="yt-btn yt-btn-icon yt-btn-submit" aria-label="Find tags" title="Find tags">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                     </button>
                 </div>
             </div>
