@@ -1976,10 +1976,10 @@ function buildToolsFooter() {
     footer.setAttribute("aria-label", "Footer");
     footer.innerHTML = `
         <nav class="pwt-mobile-footer-links" aria-label="Legal links">
-            <a href="${new URL("./about-us/", baseUrl).href}">About Us</a>
             <a href="${new URL("./privacy-policy/", baseUrl).href}">Privacy Policy</a>
             <a href="${new URL("./terms-and-conditions/", baseUrl).href}">Terms and Conditions</a>
             <a href="#cookie-settings" role="button" class="pwt-cookie-settings-link" onclick="event.preventDefault(); if(window.pwtOpenCookieSettings) window.pwtOpenCookieSettings();">Cookie Settings</a>
+            <a href="${new URL("./about-us/", baseUrl).href}">About Us</a>
         </nav>
         <p class="pwt-mobile-footer-copy">&copy; ${year} ProwebTools. All rights reserved.</p>
     `;
@@ -2623,10 +2623,10 @@ function initNavDrawer() {
     const drawerYear = new Date().getFullYear();
     legalSection.innerHTML = `
         <div class="nav-drawer-legal-links">
-            <a href="${new URL("./about-us/", baseUrl).href}">About Us</a>
             <a href="${new URL("./privacy-policy/", baseUrl).href}">Privacy Policy</a>
             <a href="${new URL("./terms-and-conditions/", baseUrl).href}">Terms and Conditions</a>
             <a href="#cookie-settings" role="button" class="pwt-cookie-settings-link" onclick="event.preventDefault(); if(window.pwtOpenCookieSettings) window.pwtOpenCookieSettings();">Cookie Settings</a>
+            <a href="${new URL("./about-us/", baseUrl).href}">About Us</a>
         </div>
         <p class="footer-note" style="margin-top:10px;font-size:0.78rem;">&copy; ${drawerYear} ProwebTools. All rights reserved.</p>
     `;
