@@ -1154,6 +1154,116 @@
             background: rgba(37, 99, 235, 0.1);
             color: #1D4ED8;
         }
+
+        /* Interactive chart crosshair & tooltip */
+        #speedCard .speed-chart {
+            overflow: visible !important;
+            cursor: crosshair;
+            touch-action: pan-y;
+        }
+
+        #speedCard .speed-chart-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            border-radius: 9px;
+            overflow: hidden;
+        }
+
+        #speedCard .speed-chart-crosshair {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: rgba(255, 255, 255, 0.24);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.12s ease;
+        }
+
+        #speedCard .speed-chart.is-hovering .speed-chart-crosshair {
+            opacity: 1;
+        }
+
+        #speedCard .speed-chart-hover-dot {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            border: 2px solid #0B0B0B;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.12s ease;
+        }
+
+        #speedCard #dlChart .speed-chart-hover-dot {
+            background: #22C55E;
+        }
+
+        #speedCard #ulChart .speed-chart-hover-dot {
+            background: #3B82F6;
+        }
+
+        #speedCard .speed-chart.is-hovering .speed-chart-hover-dot {
+            opacity: 1;
+        }
+
+        #speedCard .speed-chart-tooltip {
+            position: absolute;
+            bottom: calc(100% + 8px);
+            transform: translateX(-50%);
+            padding: 5px 9px;
+            border: 1px solid #303030;
+            border-radius: 8px;
+            background: #141414;
+            color: #F5F5F5;
+            font-size: 0.72rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 10;
+            transition: opacity 0.12s ease;
+            box-shadow: none;
+        }
+
+        #speedCard .speed-chart-tooltip span {
+            color: #9A9A9A;
+            font-weight: 600;
+            margin-left: 5px;
+        }
+
+        #speedCard .speed-chart.is-hovering .speed-chart-tooltip {
+            opacity: 1;
+        }
+
+        [data-theme="light"] #speedCard .speed-chart-crosshair {
+            background: rgba(0, 0, 0, 0.22);
+        }
+
+        [data-theme="light"] #speedCard .speed-chart-hover-dot {
+            border-color: #FFFFFF;
+        }
+
+        [data-theme="light"] #speedCard #dlChart .speed-chart-hover-dot {
+            background: #16A34A;
+        }
+
+        [data-theme="light"] #speedCard #ulChart .speed-chart-hover-dot {
+            background: #2563EB;
+        }
+
+        [data-theme="light"] #speedCard .speed-chart-tooltip {
+            background: #FFFFFF;
+            border-color: #D4D4D4;
+            color: #0F0F0F;
+        }
+
+        [data-theme="light"] #speedCard .speed-chart-tooltip span {
+            color: #666666;
+        }
     </style>
 </head>
 <body>
@@ -1241,16 +1351,21 @@
                         <div class="speed-track" aria-hidden="true">
                             <span id="dlNeedle" class="speed-needle"></span>
                         </div>
-                        <div class="speed-chart" aria-hidden="true">
-                            <svg viewBox="0 0 300 76" preserveAspectRatio="none">
-                                <line class="speed-chart-grid" x1="0" y1="19" x2="300" y2="19"/>
-                                <line class="speed-chart-grid" x1="0" y1="38" x2="300" y2="38"/>
-                                <line class="speed-chart-grid" x1="0" y1="57" x2="300" y2="57"/>
-                                <path id="dlChartArea" class="speed-chart-area" d=""/>
-                                <path id="dlChartLine" class="speed-chart-line" d=""/>
-                                <circle id="dlChartDot" class="speed-chart-dot" cx="0" cy="70" r="3.2"/>
-                            </svg>
-                            <span id="dlChartScale" class="speed-chart-scale">0 Mbps</span>
+                        <div id="dlChart" class="speed-chart" aria-label="Download speed graph">
+                            <div class="speed-chart-inner">
+                                <svg viewBox="0 0 300 76" preserveAspectRatio="none" aria-hidden="true">
+                                    <line class="speed-chart-grid" x1="0" y1="19" x2="300" y2="19"/>
+                                    <line class="speed-chart-grid" x1="0" y1="38" x2="300" y2="38"/>
+                                    <line class="speed-chart-grid" x1="0" y1="57" x2="300" y2="57"/>
+                                    <path id="dlChartArea" class="speed-chart-area" d=""/>
+                                    <path id="dlChartLine" class="speed-chart-line" d=""/>
+                                    <circle id="dlChartDot" class="speed-chart-dot" cx="0" cy="70" r="3.2"/>
+                                </svg>
+                                <span id="dlChartCross" class="speed-chart-crosshair"></span>
+                                <span id="dlChartHoverDot" class="speed-chart-hover-dot"></span>
+                                <span id="dlChartScale" class="speed-chart-scale">0 Mbps</span>
+                            </div>
+                            <div id="dlChartTooltip" class="speed-chart-tooltip" role="tooltip"></div>
                         </div>
                     </div>
 
@@ -1268,16 +1383,21 @@
                         <div class="speed-track" aria-hidden="true">
                             <span id="ulNeedle" class="speed-needle"></span>
                         </div>
-                        <div class="speed-chart" aria-hidden="true">
-                            <svg viewBox="0 0 300 76" preserveAspectRatio="none">
-                                <line class="speed-chart-grid" x1="0" y1="19" x2="300" y2="19"/>
-                                <line class="speed-chart-grid" x1="0" y1="38" x2="300" y2="38"/>
-                                <line class="speed-chart-grid" x1="0" y1="57" x2="300" y2="57"/>
-                                <path id="ulChartArea" class="speed-chart-area" d=""/>
-                                <path id="ulChartLine" class="speed-chart-line" d=""/>
-                                <circle id="ulChartDot" class="speed-chart-dot" cx="0" cy="70" r="3.2"/>
-                            </svg>
-                            <span id="ulChartScale" class="speed-chart-scale">0 Mbps</span>
+                        <div id="ulChart" class="speed-chart" aria-label="Upload speed graph">
+                            <div class="speed-chart-inner">
+                                <svg viewBox="0 0 300 76" preserveAspectRatio="none" aria-hidden="true">
+                                    <line class="speed-chart-grid" x1="0" y1="19" x2="300" y2="19"/>
+                                    <line class="speed-chart-grid" x1="0" y1="38" x2="300" y2="38"/>
+                                    <line class="speed-chart-grid" x1="0" y1="57" x2="300" y2="57"/>
+                                    <path id="ulChartArea" class="speed-chart-area" d=""/>
+                                    <path id="ulChartLine" class="speed-chart-line" d=""/>
+                                    <circle id="ulChartDot" class="speed-chart-dot" cx="0" cy="70" r="3.2"/>
+                                </svg>
+                                <span id="ulChartCross" class="speed-chart-crosshair"></span>
+                                <span id="ulChartHoverDot" class="speed-chart-hover-dot"></span>
+                                <span id="ulChartScale" class="speed-chart-scale">0 Mbps</span>
+                            </div>
+                            <div id="ulChartTooltip" class="speed-chart-tooltip" role="tooltip"></div>
                         </div>
                     </div>
                 </div>
@@ -1377,6 +1497,6 @@
 
     <script src="../tools-menu.js?v=24"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../speed.js?v=8"></script>
+    <script src="../speed.js?v=9"></script>
 </body>
 </html>
