@@ -934,18 +934,15 @@
             }
 
             #arCard .convert-actions {
-                display: grid;
-                grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-                gap: 8px;
+                display: block;
                 width: 100%;
             }
 
-            #arCard #arSwap,
-            #arCard #arReset {
+            #arCard #arSwap {
                 width: 100% !important;
                 height: 42px !important;
                 min-height: 42px !important;
-                padding: 0 10px !important;
+                padding: 0 12px !important;
             }
         }
     </style>
@@ -1097,7 +1094,6 @@
 
             <div class="convert-actions">
                 <button id="arSwap" type="button" class="download-btn">Swap Ratio Sides</button>
-                <button id="arReset" type="button" class="download-btn">Reset</button>
             </div>
             </div>
             </div>
@@ -1168,7 +1164,7 @@
 
     <script src="tools-menu.js?v=24"></script>
     <script src="theme.js?v=2"></script>
-    <script src="aspect-ratio-calculator.js?v=5"></script>
+    <script src="aspect-ratio-calculator.js?v=6"></script>
 </body>
 </html>
 

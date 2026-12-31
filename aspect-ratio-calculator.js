@@ -773,7 +773,8 @@ if (arReset) {
     updateAspectText();
     setStatus("Reset complete.");
     saveUserState();
-});
+    });
+}
 
 arRound.addEventListener("change", () => {
     const computed = FIELDS.find((input) => input.classList.contains("is-computed"));
