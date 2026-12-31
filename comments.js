@@ -334,7 +334,9 @@ html body #pwtCommentsSection [hidden] {
     background: #E5E5E5;
     color: #262626;
 }
-.pwt-c-composer-body {
+.pwt-c-composer-body,
+.pwt-c-edit-box {
+    position: relative;
     flex: 1 1 auto;
     min-width: 0;
 }
@@ -420,7 +422,7 @@ html[data-theme="light"] body #pwtCommentsSection textarea.pwt-c-input:focus {
     font-variant-numeric: tabular-nums;
 }
 .pwt-c-emoji-wrap {
-    position: relative;
+    position: static;
     display: inline-flex;
     align-items: center;
     flex: 0 0 auto;
@@ -471,7 +473,8 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-wrap.is-open .pwt
 }
 .pwt-c-emoji-popover {
     position: absolute;
-    top: calc(100% + 6px);
+    top: auto;
+    bottom: calc(100% + 10px);
     left: 0;
     width: min(352px, calc(100vw - 44px));
     padding: 10px;
