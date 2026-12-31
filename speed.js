@@ -30,6 +30,8 @@ const ulFullTimes = [];
 const MAX_CHART_POINTS = 64;
 const MAX_FINAL_POINTS = 120;
 let parallelPhaseStartAt = 0;
+let dlStartAt = 0;
+let ulStartAt = 0;
 
 const meterState = {
     dl: { target: 0, display: 0, hasTarget: false, chartMax: 25, lastMax: 25, running: false, lastSampleAt: 0 },
@@ -106,9 +108,10 @@ function pushChartPoint(kind, mbps, elapsedSec = null) {
     const times = kind === "dl" ? dlTimes : ulTimes;
     const fullArr = kind === "dl" ? dlFullSeries : ulFullSeries;
     const fullTimes = kind === "dl" ? dlFullTimes : ulFullTimes;
+    const startRef = kind === "dl" ? (dlStartAt || parallelPhaseStartAt) : (ulStartAt || parallelPhaseStartAt);
     const tVal = Number.isFinite(elapsedSec)
         ? elapsedSec
-        : (parallelPhaseStartAt ? Math.max(0, (performance.now() - parallelPhaseStartAt) / 1000) : fullArr.length * 0.11);
+        : (startRef ? Math.max(0, (performance.now() - startRef) / 1000) : fullArr.length * 0.11);
     arr.push(safe);
     times.push(tVal);
     fullArr.push(safe);
@@ -316,10 +319,28 @@ const dlStartBtn = document.getElementById("dlStartBtn");
 const ulStartBtn = document.getElementById("ulStartBtn");
 const copySpeedBtn = document.getElementById("copySpeedBtn");
 
+let activeTestController = null;
+let activeDlController = null;
+let activeUlController = null;
+
+function syncTestButtons() {
+    const fullRunning = Boolean(activeTestController);
+    const dlRunning = Boolean(activeDlController);
+    const ulRunning = Boolean(activeUlController);
+    if (dlStartBtn) dlStartBtn.disabled = fullRunning || dlRunning;
+    if (ulStartBtn) ulStartBtn.disabled = fullRunning || ulRunning;
+    if (startSpeedBtn) startSpeedBtn.disabled = fullRunning || dlRunning || ulRunning;
+    animateOrb(fullRunning || dlRunning || ulRunning);
+}
+
 function setTestButtonsDisabled(disabled) {
-    if (startSpeedBtn) startSpeedBtn.disabled = disabled;
-    if (dlStartBtn) dlStartBtn.disabled = disabled;
-    if (ulStartBtn) ulStartBtn.disabled = disabled;
+    if (disabled) {
+        if (startSpeedBtn) startSpeedBtn.disabled = true;
+        if (dlStartBtn) dlStartBtn.disabled = true;
+        if (ulStartBtn) ulStartBtn.disabled = true;
+    } else {
+        syncTestButtons();
+    }
 }
 const speedModeButtons = Array.from(document.querySelectorAll(".mode-btn"));
 const speedModeEta = document.getElementById("speedModeEta");
@@ -328,7 +349,6 @@ const speedModeUsage = document.getElementById("speedModeUsage");
 let detectedConnectionType = "Detecting...";
 let detectedProvider = "Detecting...";
 let selectedMode = "medium";
-let activeTestController = null;
 
 const DOWN_URL = "https://speed.cloudflare.com/__down";
 const UP_URL = "https://speed.cloudflare.com/__up";
@@ -978,7 +998,7 @@ async function runSpeedTest() {
     const testStart = performance.now();
     const hardDeadline = testStart + TEST_MAX_MS;
     activeTestController = controller;
-    setTestButtonsDisabled(true);
+    syncTestButtons();
     if (copySpeedBtn) copySpeedBtn.disabled = true;
     if (speedCard) speedCard.classList.add("has-split");
     setPanelState(dlPanel, "idle");
@@ -986,7 +1006,6 @@ async function runSpeedTest() {
     resetCharts();
     updateSplitMeter("dl", 0, false);
     updateSplitMeter("ul", 0, false);
-    animateOrb(true);
     pingResult.value = "-- ms";
     jitterResult.value = "-- ms";
     downloadResult.value = "-- Mbps";
@@ -1003,6 +1022,8 @@ async function runSpeedTest() {
 
         setSpeedStatus("Testing download & upload side by side...");
         parallelPhaseStartAt = performance.now();
+        dlStartAt = parallelPhaseStartAt;
+        ulStartAt = parallelPhaseStartAt;
         const parallelDeadline = Math.min(hardDeadline, parallelPhaseStartAt + PARALLEL_MAX_MS);
         const [down, up] = await Promise.all([
             runDownloadTest(profile, usage, signal, parallelDeadline),
@@ -1029,13 +1050,13 @@ async function runSpeedTest() {
         if (activeTestController === controller) {
             activeTestController = null;
         }
-        animateOrb(false);
-        setTestButtonsDisabled(false);
+        syncTestButtons();
     }
 }
 
 async function runSingleSpeedTest(kind) {
     const isDl = kind === "dl";
+    if (activeTestController || (isDl ? activeDlController : activeUlController)) return;
     const profile = getSelectedProfile();
     const usage = { downloadBytes: 0, uploadBytes: 0 };
     const controller = new AbortController();
@@ -1043,16 +1064,24 @@ async function runSingleSpeedTest(kind) {
     const panel = isDl ? dlPanel : ulPanel;
     const deadline = performance.now() + PARALLEL_MAX_MS;
 
-    activeTestController = controller;
-    setTestButtonsDisabled(true);
+    if (isDl) {
+        activeDlController = controller;
+        dlStartAt = performance.now();
+    } else {
+        activeUlController = controller;
+        ulStartAt = performance.now();
+    }
+    syncTestButtons();
     if (speedCard) speedCard.classList.add("has-split");
     resetSingleChart(kind);
     updateSplitMeter(kind, 0, false);
     if (isDl) downloadResult.value = "-- Mbps";
     else uploadResult.value = "-- Mbps";
-    animateOrb(true);
-    parallelPhaseStartAt = performance.now();
-    setSpeedStatus(isDl ? "Testing download speed..." : "Testing upload speed...");
+    setSpeedStatus(
+        activeDlController && activeUlController
+            ? "Testing download & upload side by side..."
+            : (isDl ? "Testing download speed..." : "Testing upload speed...")
+    );
 
     try {
         const resultMbps = isDl
@@ -1061,7 +1090,10 @@ async function runSingleSpeedTest(kind) {
         updateSplitMeter(kind, resultMbps);
         renderFullCompletedGraph(kind);
         setPanelState(panel, "done");
-        setSpeedStatus(isDl ? "Download test completed." : "Upload test completed.", "success");
+        const otherRunning = isDl ? Boolean(activeUlController) : Boolean(activeDlController);
+        if (!otherRunning) {
+            setSpeedStatus(isDl ? "Download test completed." : "Upload test completed.", "success");
+        }
     } catch (error) {
         setPanelState(panel, "idle");
         if (error && error.name === "AbortError") {
@@ -1070,11 +1102,9 @@ async function runSingleSpeedTest(kind) {
         }
         setSpeedStatus(`${isDl ? "Download" : "Upload"} test failed: ${error.message || "Unknown error"}`, "error");
     } finally {
-        if (activeTestController === controller) {
-            activeTestController = null;
-        }
-        animateOrb(false);
-        setTestButtonsDisabled(false);
+        if (isDl && activeDlController === controller) activeDlController = null;
+        if (!isDl && activeUlController === controller) activeUlController = null;
+        syncTestButtons();
     }
 }
 
