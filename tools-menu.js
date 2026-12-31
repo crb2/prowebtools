@@ -4766,13 +4766,13 @@ function initCookieConsentBanner() {
                 border-color: #C8C8C8 !important;
             }
             [data-theme="light"] #pwtCookieBanner #pwtCookieAccept {
-                border-color: #BDBDBD !important;
-                background: #D9D9D9 !important;
+                border-color: #C4C4C4 !important;
+                background: #EAEAEA !important;
                 color: #0F0F0F !important;
             }
             [data-theme="light"] #pwtCookieBanner #pwtCookieAccept:hover {
-                background: #CCCCCC !important;
-                border-color: #A8A8A8 !important;
+                background: #DFDFDF !important;
+                border-color: #A3A3A3 !important;
             }
             .floating-scroll-btn {
                 transition: bottom 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, transform 0.2s ease, background-color 0.15s ease, border-color 0.15s ease;
