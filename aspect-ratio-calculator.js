@@ -443,11 +443,24 @@ function initImageUpload() {
     });
 }
 
+let statusHideTimer = null;
+
 function setStatus(message, mode = "loading") {
+    if (statusHideTimer) {
+        clearTimeout(statusHideTimer);
+        statusHideTimer = null;
+    }
     arStatus.textContent = message;
     if (mode === "error") arStatus.style.color = "#ef4444";
     else if (mode === "success") arStatus.style.color = "#22c55e";
     else arStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
+
+    if (message && mode !== "error") {
+        statusHideTimer = setTimeout(() => {
+            arStatus.textContent = "";
+            statusHideTimer = null;
+        }, 2800);
+    }
 }
 
 function parseRatioValue(value) {
