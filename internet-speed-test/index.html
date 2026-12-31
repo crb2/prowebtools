@@ -1497,6 +1497,13 @@
             <input id="downloadResult" type="hidden" value="-- Mbps">
             <input id="uploadResult" type="hidden" value="-- Mbps">
             <div class="speed-bottom-bar">
+                <div class="convert-actions">
+                    <button id="startSpeedBtn" type="button">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                        <span>Start Speed Test</span>
+                    </button>
+                </div>
+
                 <div class="convert-grid speed-results">
                     <div class="speed-metric">
                         <div class="speed-metric-head">
@@ -1512,13 +1519,6 @@
                         </div>
                         <input id="jitterResult" type="text" readonly placeholder="-- ms">
                     </div>
-                </div>
-
-                <div class="convert-actions">
-                    <button id="startSpeedBtn" type="button">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
-                        <span>Start Speed Test</span>
-                    </button>
                 </div>
             </div>
             <p id="speedStatus" class="status" aria-live="polite"></p>
