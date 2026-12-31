@@ -456,8 +456,8 @@ function updateExampleBoxSize(pair) {
         maxW = Math.max(120, window.innerWidth - pad);
         maxH = Math.max(120, window.innerHeight - pad);
     } else {
-        const maxPreviewW = 540;
-        const maxPreviewH = 300;
+        const maxPreviewW = 460;
+        const maxPreviewH = 260;
         const card = arExampleBox.closest(".card");
         const cardWidth = card ? card.clientWidth - 32 : maxPreviewW;
         const viewportWidth = window.innerWidth - 36;
