@@ -198,18 +198,19 @@
         <p class="legal-subtitle">Clear, plain-English details about how your files, preferences, and visits are handled.</p>
 
         <section class="legal-shell">
-            <p class="legal-updated"><strong>Effective date:</strong> December 27, 2026</p>
+            <p class="legal-updated"><strong>Effective date:</strong> December 31, 2026</p>
             <p>This Privacy Policy explains how <strong>ProwebTools</strong> (<a href="https://prowebtools.in/">prowebtools.in</a>) handles information when you visit our website or use our free online audio, video, image, PDF, text, creator, and network tools. We designed our platform to collect as little personal information as possible.</p>
 
             <h2>1. Local File Processing (No Uploads for Client-Side Tools)</h2>
-            <p>Our file and text utilities—including Audio Bass Booster, Audio Volume Booster, JPG/PNG/2MB/PDF compressors, Image Resizer, AVIF to PNG, Image to ICO, Favicon Generator, Round Corners, AI Background Remover, Video Trimmer, Video Merger, Remove Audio, Video to Audio Converter, Media Speed Changer, Local Video Player, JSON Formatter, Regex Tester, Base64, Case Converter, Find &amp; Replace, Password Generator, UUID Generator, and Age Calculator—process your files and text directly inside your web browser on your own device.</p>
+            <p>Our file and text utilities—including Audio Bass Booster, Audio Volume Booster, JPG/PNG/2MB/PDF compressors, Image Resizer, AVIF to PNG, Image to ICO, Favicon Generator, Round Corners, AI Background Remover, Video Trimmer, Video Merger, Remove Audio, Video to Audio Converter, Media Speed Changer, Local Video Player, QR Code Generator, JSON Formatter, Regex Tester, Base64, Case Converter, Find &amp; Replace, Password Generator, UUID Generator, and Age Calculator—process your files and text directly inside your web browser on your own device.</p>
             <p>Your personal photos, documents, passwords, videos, and music files are not uploaded to or stored on ProwebTools servers during client-side processing, and we never sell or rent user files.</p>
 
             <h2>2. Browser Storage &amp; Saved Preferences</h2>
             <p>To make returning visits smoother, ProwebTools stores certain preferences locally in your browser (using <code>localStorage</code> and/or <code>IndexedDB</code>). This data stays strictly on your device and is not sent to our servers:</p>
             <ul>
                 <li><strong>Display &amp; Language Settings:</strong> Your chosen dark or light mode theme and interface language.</li>
-                <li><strong>Tool Preferences:</strong> Settings such as your Audio Volume Booster gain level, Audio Bass Booster playlist queue/position, playlist dropdown open/closed state, Smooth Song Transition toggle, and FAQ accordion state.</li>
+                <li><strong>Tool Preferences:</strong> Settings such as your QR Code Generator details, center logo, colors, and selected country code; Case Converter text, formatting, and language; Audio Volume Booster gain level; Audio Bass Booster playlist queue/position; Smooth Song Transition toggle; panel/dropdown resize heights; and FAQ accordion state.</li>
+                <li><strong>Cookie Consent Choice:</strong> Your Accept or Decline preference (stored as <code>pwt-cookie-consent-v1</code>) so we remember your choice across visits.</li>
             </ul>
             <p>You can clear all saved preferences and locally cached playlists at any time through your browser’s site data or clear-history settings.</p>
 
@@ -222,7 +223,8 @@
             </ul>
 
             <h2>4. Analytics, Cookies &amp; Third-Party Services</h2>
-            <p>We use <strong>Google Analytics</strong> (via <code>gtag.js</code>) to understand overall site traffic, device types, general regions (derived from anonymized IP information), and which tools are most helpful. Google Analytics may set cookies or similar identifiers in your browser under Google’s own privacy policy. You can manage or block cookies in your browser settings, or opt out using Google’s Analytics Opt-Out browser add-on.</p>
+            <p>We use <strong>Google Analytics</strong> (via <code>gtag.js</code> with <strong>Google Consent Mode v2</strong>) to understand overall site traffic, device types, general regions (derived from anonymized IP information), and which tools are most helpful. Analytics storage stays <strong>denied by default</strong> and only activates after you click <strong>Accept</strong> on our cookie banner. If you click <strong>Decline</strong>, analytics cookies remain blocked and existing analytics cookies (such as <code>_ga</code>, <code>_gid</code>, and <code>_gat</code>) are cleared. You can update your choice anytime using <a href="#cookie-settings" onclick="event.preventDefault(); if (window.pwtOpenCookieSettings) window.pwtOpenCookieSettings();">Cookie Settings</a>.</p>
+            <p>Our <strong>Phone</strong>, <strong>SMS</strong>, <strong>Contact</strong>, and <strong>Case Converter</strong> country/language selectors load small country flag images from <code>flagcdn.com</code>; no form input or personal text is sent with those image requests.</p>
             <p>If third-party advertising services or additional embedded providers are enabled in the future, they may use cookies to display relevant ads in accordance with their own policies, and we will update this Privacy Policy accordingly.</p>
 
             <h2>5. How We Use Limited Technical Data</h2>
