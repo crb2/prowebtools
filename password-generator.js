@@ -32,6 +32,7 @@ const SETS = {
 };
 
 let copyResetTimer = null;
+let rollResetTimer = null;
 let hasGenerated = false;
 
 function setStatus(message, mode = "neutral") {
@@ -296,7 +297,16 @@ function runGenerate({ silent = false } = {}) {
 }
 
 if (generateBtn) {
-    generateBtn.addEventListener("click", () => runGenerate({ silent: false }));
+    generateBtn.addEventListener("click", () => {
+        if (rollResetTimer) clearTimeout(rollResetTimer);
+        generateBtn.classList.remove("is-rolling");
+        void generateBtn.offsetWidth;
+        generateBtn.classList.add("is-rolling");
+        rollResetTimer = setTimeout(() => {
+            generateBtn.classList.remove("is-rolling");
+        }, 500);
+        runGenerate({ silent: false });
+    });
 }
 
 if (copyBtn) {
