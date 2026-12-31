@@ -581,6 +581,24 @@ function calculateMissing(changedInput = null) {
 }
 
 function applyCommonRatio(value) {
+    // Clicking the already-selected preset toggles it off and resumes hover preview.
+    if (selectedPresetValue === value) {
+        selectedPresetValue = "";
+        isInternalUpdate = true;
+        arW1.value = "";
+        arH1.value = "";
+        arW1.classList.remove("is-computed");
+        arH1.classList.remove("is-computed");
+        isInternalUpdate = false;
+        if (arPresetTrigger) arPresetTrigger.textContent = "Select a ratio preset";
+        syncPresetButtonStates();
+        updateResultText();
+        updateAspectText();
+        setStatus("");
+        saveUserState();
+        return;
+    }
+
     const ratio = parseRatioValue(value);
     if (!ratio) return;
     const { w, h } = ratio;
@@ -618,6 +636,8 @@ function initPresetList() {
             btn.setAttribute("aria-pressed", String(opt.value === selectedPresetValue));
             btn.innerHTML = formatPresetChip(opt);
             btn.addEventListener("mouseenter", () => {
+                // Stop hover preview while a ratio preset is selected.
+                if (selectedPresetValue) return;
                 const pair = parseRatioValue(opt.value);
                 if (pair) previewPair(pair);
             });
@@ -626,7 +646,10 @@ function initPresetList() {
         });
         arPresetButtons.innerHTML = "";
         arPresetButtons.appendChild(frag);
-        arPresetButtons.addEventListener("mouseleave", restorePreviewFromInputs);
+        arPresetButtons.addEventListener("mouseleave", () => {
+            if (selectedPresetValue) return;
+            restorePreviewFromInputs();
+        });
         syncPresetButtonStates();
         return;
     }
@@ -885,6 +908,14 @@ arFitImage.addEventListener("change", saveUserState);
 FIELDS.forEach((input) => {
     input.addEventListener("input", () => {
         if (isInternalUpdate) return;
+        if ((input === arW1 || input === arH1) && selectedPresetValue) {
+            const currentKey = `${arW1.value}x${arH1.value}`;
+            if (currentKey !== selectedPresetValue) {
+                selectedPresetValue = "";
+                if (arPresetTrigger) arPresetTrigger.textContent = "Select a ratio preset";
+                syncPresetButtonStates();
+            }
+        }
         calculateMissing(input);
         if (input === arW1 || input === arH1) saveUserState();
     });
