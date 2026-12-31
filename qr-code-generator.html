@@ -410,6 +410,7 @@
         flex-wrap: wrap;
       }
       html main.app #qrLogoPickBtn,
+      html main.app #qrLogoAdjustBtn,
       html main.app #qrLogoClearBtn {
         height: 34px !important;
         min-height: 34px !important;
@@ -424,13 +425,16 @@
         box-shadow: none !important;
       }
       html[data-theme="light"] main.app #qrLogoPickBtn,
+      html[data-theme="light"] main.app #qrLogoAdjustBtn,
       html[data-theme="light"] main.app #qrLogoClearBtn,
       body[data-theme="light"] main.app #qrLogoPickBtn,
+      body[data-theme="light"] main.app #qrLogoAdjustBtn,
       body[data-theme="light"] main.app #qrLogoClearBtn {
         background: #FFFFFF !important;
         border-color: #CFCFCF !important;
         color: #0F0F0F !important;
       }
+      html main.app #qrLogoAdjustBtn.hidden,
       html main.app #qrLogoClearBtn.hidden { display: none !important; }
       #qrLogoName {
         font-size: 0.84rem;
@@ -1108,6 +1112,7 @@
                         <div class="qr-logo-row">
                             <input id="qrLogoInput" class="sr-only-input" type="file" accept="image/*">
                             <button id="qrLogoPickBtn" type="button">Add Center Logo</button>
+                            <button id="qrLogoAdjustBtn" type="button" class="hidden">Readjust</button>
                             <button id="qrLogoClearBtn" type="button" class="hidden">Remove</button>
                             <span id="qrLogoName">None</span>
                         </div>
@@ -1208,6 +1213,6 @@
     <script src="tools-menu.js?v=7"></script>
     <script src="theme.js"></script>
     <script src="vendor/qrcode/qrcode.min.js?v=1"></script>
-    <script src="qr-code-generator.js?v=12"></script>
+    <script src="qr-code-generator.js?v=13"></script>
 </body>
 </html>

@@ -45,6 +45,7 @@
 
     const logoInput = document.getElementById("qrLogoInput");
     const logoPickBtn = document.getElementById("qrLogoPickBtn");
+    const logoAdjustBtn = document.getElementById("qrLogoAdjustBtn");
     const logoClearBtn = document.getElementById("qrLogoClearBtn");
     const logoNameEl = document.getElementById("qrLogoName");
 
@@ -91,6 +92,8 @@
 
     let activeTab = "text";
     let logoDataUrl = "";
+    let origLogoDataUrl = "";
+    let logoCropState = null;
     let logoImg = null;
     let logoLabel = "";
     let renderTimer = 0;
@@ -108,12 +111,12 @@
         });
     }
 
-    async function saveLogoDb(dataUrl, label) {
+    async function saveLogoDb(dataUrl, label, origDataUrl = "", cropState = null) {
         try {
             const db = await openQrDb();
             await new Promise((res, rej) => {
                 const tx = db.transaction(DB_STORE, "readwrite");
-                tx.objectStore(DB_STORE).put({ dataUrl, label }, "current");
+                tx.objectStore(DB_STORE).put({ dataUrl, label, origDataUrl: origDataUrl || dataUrl, cropState }, "current");
                 tx.oncomplete = res;
                 tx.onerror = () => rej(tx.error);
             });
@@ -419,12 +422,15 @@
         } catch (_) {}
     }
 
-    function applyLogoFromDataUrl(dataUrl, label, { persist = true } = {}) {
+    function applyLogoFromDataUrl(dataUrl, label, { persist = true, origDataUrl = null, cropState = null } = {}) {
         if (!dataUrl) {
             logoDataUrl = "";
+            origLogoDataUrl = "";
+            logoCropState = null;
             logoImg = null;
             logoLabel = "";
             if (logoNameEl) logoNameEl.textContent = "None";
+            if (logoAdjustBtn) logoAdjustBtn.classList.add("hidden");
             if (logoClearBtn) logoClearBtn.classList.add("hidden");
             if (ecSelect) {
                 ecSelect.disabled = false;
@@ -440,9 +446,12 @@
         const img = new Image();
         img.onload = () => {
             logoDataUrl = dataUrl;
+            origLogoDataUrl = origDataUrl || dataUrl;
+            logoCropState = cropState || null;
             logoImg = img;
             logoLabel = label || "Logo";
             if (logoNameEl) logoNameEl.textContent = logoLabel;
+            if (logoAdjustBtn) logoAdjustBtn.classList.remove("hidden");
             if (logoClearBtn) logoClearBtn.classList.remove("hidden");
             if (ecSelect) {
                 ecSelect.value = "H";
@@ -450,7 +459,7 @@
                 syncCustomSelect(ecSelect);
             }
             if (persist) {
-                void saveLogoDb(dataUrl, logoLabel);
+                void saveLogoDb(dataUrl, logoLabel, origLogoDataUrl, logoCropState);
                 saveSettings();
             }
             renderQr();
@@ -894,6 +903,7 @@
         const modeBtns = modal ? Array.from(modal.querySelectorAll("[data-crop-mode]")) : [];
 
         let activeImg = null;
+        let activeOrigUrl = "";
         let activeLabel = "";
         let mode = "fill"; // "fill" | "fit"
         let zoom = 1;
@@ -959,27 +969,33 @@
             if (!modal) return;
             modal.hidden = true;
             activeImg = null;
+            activeOrigUrl = "";
             activeLabel = "";
             document.body.style.overflow = prevOverflow;
         }
 
-        function open(img, label) {
+        function open(img, label, initialState = null, { isReadjust = false } = {}) {
             if (!modal || !cropCanvas || !zoomInput) {
                 applyLogoFromDataUrl(img.src, label);
                 return;
             }
             activeImg = img;
+            activeOrigUrl = img.src;
             activeLabel = label;
-            mode = "fill";
-            zoom = 1;
-            offsetX = 0;
-            offsetY = 0;
-            zoomInput.value = "1";
+            mode = initialState && initialState.mode === "fit" ? "fit" : "fill";
+            zoom = initialState && Number.isFinite(Number(initialState.zoom))
+                ? Math.max(1, Math.min(3, Number(initialState.zoom)))
+                : 1;
+            offsetX = initialState && Number.isFinite(Number(initialState.offsetX)) ? Number(initialState.offsetX) : 0;
+            offsetY = initialState && Number.isFinite(Number(initialState.offsetY)) ? Number(initialState.offsetY) : 0;
+            zoomInput.value = zoom.toFixed(2);
             modeBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.cropMode === mode));
             const nw = img.naturalWidth || 0;
             const nh = img.naturalHeight || 0;
             if (subEl) {
-                subEl.textContent = `This image isn\u2019t square (${nw} \u00d7 ${nh}). Drag or zoom to frame a 1:1 logo.`;
+                subEl.textContent = isReadjust
+                    ? `Drag or zoom to readjust your 1:1 logo (${nw} \u00d7 ${nh}).`
+                    : `This image isn\u2019t square (${nw} \u00d7 ${nh}). Drag or zoom to frame a 1:1 logo.`;
             }
             prevOverflow = document.body.style.overflow;
             document.body.style.overflow = "hidden";
@@ -1065,8 +1081,10 @@
                     drawToCanvas(outCanvas, outSize);
                     const croppedUrl = outCanvas.toDataURL("image/png");
                     const label = activeLabel;
+                    const origUrl = activeOrigUrl;
+                    const savedState = { mode, zoom, offsetX, offsetY };
                     close();
-                    applyLogoFromDataUrl(croppedUrl, label);
+                    applyLogoFromDataUrl(croppedUrl, label, { origDataUrl: origUrl, cropState: savedState });
                 });
             }
         }
@@ -1105,6 +1123,21 @@
                 probe.src = dataUrl;
             };
             reader.readAsDataURL(file);
+        });
+    }
+
+    if (logoAdjustBtn) {
+        logoAdjustBtn.addEventListener("click", () => {
+            const src = origLogoDataUrl || logoDataUrl;
+            if (!src) return;
+            const probe = new Image();
+            probe.onload = () => {
+                logoCropper.open(probe, logoLabel || "Logo", logoCropState, { isReadjust: true });
+            };
+            probe.onerror = () => {
+                setStatus("Could not reopen logo image for adjustment.", "error");
+            };
+            probe.src = src;
         });
     }
 
@@ -1205,7 +1238,11 @@
     void (async () => {
         const dbLogo = await loadLogoDb();
         if (dbLogo && dbLogo.dataUrl) {
-            applyLogoFromDataUrl(dbLogo.dataUrl, dbLogo.label || "Logo", { persist: false });
+            applyLogoFromDataUrl(dbLogo.dataUrl, dbLogo.label || "Logo", {
+                persist: false,
+                origDataUrl: dbLogo.origDataUrl || dbLogo.dataUrl,
+                cropState: dbLogo.cropState || null
+            });
         } else if (saved && saved.logoDataUrl) {
             applyLogoFromDataUrl(saved.logoDataUrl, saved.logoLabel || "Logo", { persist: false });
         }
