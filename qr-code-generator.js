@@ -82,20 +82,25 @@
     let phoneCountryIso = detectDefaultCountryIso();
 
     function syncCountryTriggers() {
-        const [iso, name, dial] = getCountryByIso(phoneCountryIso);
+        const isCustom = phoneCountryIso === "CUSTOM";
+        const [iso, name, dial] = isCustom ? ["#", "Custom number", "Custom"] : getCountryByIso(phoneCountryIso);
         ccTriggers.forEach((btn) => {
             const isoEl = btn.querySelector(".qr-cc-iso");
             const dialEl = btn.querySelector(".qr-cc-dial");
             if (isoEl) isoEl.textContent = iso;
             if (dialEl) dialEl.textContent = dial;
-            btn.title = `${name} (${dial})`;
+            btn.title = isCustom ? "Custom phone number (no auto country code)" : `${name} (${dial})`;
+        });
+        [phoneNum, smsNum, vcardPhone].forEach((el) => {
+            if (!el) return;
+            el.placeholder = isCustom ? "+1 555 123 4567" : "555 123 4567";
         });
     }
 
     function buildFullPhone(rawVal) {
         const cleaned = String(rawVal || "").trim().replace(/\s+/g, "");
         if (!cleaned) return "";
-        if (cleaned.startsWith("+")) return cleaned;
+        if (phoneCountryIso === "CUSTOM" || cleaned.startsWith("+")) return cleaned;
         const [, , dial] = getCountryByIso(phoneCountryIso);
         return `${dial}${cleaned}`;
     }
@@ -567,8 +572,11 @@
             if (phoneNum && typeof s.phoneNum === "string") phoneNum.value = s.phoneNum.trim();
             if (smsNum && typeof s.smsNum === "string") smsNum.value = s.smsNum.trim();
             if (smsMsg && typeof s.smsMsg === "string") smsMsg.value = s.smsMsg.trim();
-            if (typeof s.phoneCountryIso === "string" && COUNTRIES.some(([iso]) => iso === s.phoneCountryIso.toUpperCase())) {
-                phoneCountryIso = s.phoneCountryIso.toUpperCase();
+            if (typeof s.phoneCountryIso === "string") {
+                const up = s.phoneCountryIso.toUpperCase();
+                if (up === "CUSTOM" || COUNTRIES.some(([iso]) => iso === up)) {
+                    phoneCountryIso = up;
+                }
             }
             if (vcardName && typeof s.vcardName === "string") vcardName.value = s.vcardName.trim();
             if (vcardPhone && typeof s.vcardPhone === "string") vcardPhone.value = s.vcardPhone.trim();
@@ -1356,8 +1364,11 @@
 
     function isValidPhone(val) {
         const s = String(val || "").trim();
-        if (!s || !/^[+\d\s()\-]+$/.test(s)) return false;
+        if (!s || !/^[+\d\s()\-*#]+$/.test(s)) return false;
         const digits = s.replace(/\D/g, "");
+        if (phoneCountryIso === "CUSTOM") {
+            return digits.length >= 3 && digits.length <= 20;
+        }
         return digits.length >= 7 && digits.length <= 15;
     }
 
@@ -1419,7 +1430,12 @@
             if (!trimmed) return null;
             return isValidPhone(trimmed)
                 ? null
-                : { message: "Enter a valid phone number (7\u201315 digits, e.g., +1 555 123 4567).", level: "error" };
+                : {
+                    message: phoneCountryIso === "CUSTOM"
+                        ? "Enter a valid custom phone number (3\u201320 digits)."
+                        : "Enter a valid phone number (7\u201315 digits, e.g., +1 555 123 4567).",
+                    level: "error"
+                };
         }
         if (el === vcardUrl) {
             if (!trimmed) return null;
@@ -1601,15 +1617,18 @@
         pop.setAttribute("aria-label", "Select country code");
         pop.innerHTML = `
             <input id="qrCountrySearch" type="text" placeholder="Search country or code..." autocomplete="off" spellcheck="false">
+            <button id="qrCountryCustomBtn" type="button">Custom Phone Number</button>
             <div class="qr-cc-list" role="listbox"></div>
         `;
         document.body.appendChild(pop);
 
         const searchEl = pop.querySelector("#qrCountrySearch");
+        const customBtn = pop.querySelector("#qrCountryCustomBtn");
         const listEl = pop.querySelector(".qr-cc-list");
         let activeBtn = null;
 
         function renderList(filter = "") {
+            if (customBtn) customBtn.classList.toggle("is-active", phoneCountryIso === "CUSTOM");
             const q = filter.trim().toLowerCase();
             const matches = q
                 ? COUNTRIES.filter(([iso, name, dial]) =>
@@ -1633,9 +1652,21 @@
                     phoneCountryIso = opt.dataset.iso || "US";
                     syncCountryTriggers();
                     closePop();
+                    validateAllFields();
                     saveSettings();
                     scheduleRender();
                 });
+            });
+        }
+
+        if (customBtn) {
+            customBtn.addEventListener("click", () => {
+                phoneCountryIso = "CUSTOM";
+                syncCountryTriggers();
+                closePop();
+                validateAllFields();
+                saveSettings();
+                scheduleRender();
             });
         }
 
