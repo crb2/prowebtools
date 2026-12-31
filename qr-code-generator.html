@@ -565,6 +565,23 @@
         background: rgba(0, 0, 0, 0.06) !important;
         color: #0F0F0F !important;
       }
+      .qr-wifi-note {
+        margin: 2px 0 0;
+        padding: 9px 11px;
+        border-radius: 10px;
+        border: 1px solid #2A2A2A;
+        background: #141414;
+        font-size: 0.82rem;
+        line-height: 1.45;
+        color: #A3A3A3;
+      }
+      .qr-wifi-note strong { color: #E5E5E5; font-weight: 600; }
+      [data-theme="light"] .qr-wifi-note {
+        background: #F5F5F5;
+        border-color: #DADADA;
+        color: #525252;
+      }
+      [data-theme="light"] .qr-wifi-note strong { color: #171717; }
       @media (max-width: 520px) {
         .qr-two-col, .qr-options-grid { grid-template-columns: minmax(0, 1fr); }
       }
@@ -634,6 +651,7 @@
                             </div>
                         </div>
                         <label class="qr-checkbox-row"><input id="qrWifiHidden" type="checkbox"><span>Hidden network</span></label>
+                        <p class="qr-wifi-note"><strong>Tip:</strong> If the QR code doesn&rsquo;t connect, check that the <strong>Network Name (SSID)</strong> matches exactly (uppercase/lowercase, spaces, <code>-</code>, <code>_</code>) and double-check your <strong>password</strong>.</p>
                     </div>
 
                     <div class="qr-pane hidden" data-pane="email">
