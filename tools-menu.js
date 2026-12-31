@@ -1399,6 +1399,10 @@ function ensureMobileOrderAndFaqCss() {
             width: 100% !important;
         }
         @media (min-width: 641px) {
+            footer.site-footer,
+            .site-footer {
+                padding-right: 78px !important;
+            }
             body:not(.home-page) .pwt-mobile-footer {
                 display: flex !important;
                 flex-wrap: wrap !important;
