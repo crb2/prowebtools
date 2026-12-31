@@ -16,6 +16,7 @@
   "devDependencies": {
     "esbuild": "^0.28.2",
     "javascript-obfuscator": "^5.12.3",
-    "mediabunny": "^1.66.8"
+    "mediabunny": "^1.66.8",
+    "qrcode": "^1.5.4"
   }
 }
