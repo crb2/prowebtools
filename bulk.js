@@ -357,6 +357,8 @@ if (downloadTagsBtn) {
 
 if (clearTagsBtn) {
     clearTagsBtn.addEventListener("click", () => {
+        const clearedId = extractVideoId(videoUrlInput.value);
+        if (clearedId) lastAutoPastedId = clearedId;
         videoUrlInput.value = "";
         lastFetchedVideoId = "";
         clearTags();
@@ -364,6 +366,57 @@ if (clearTagsBtn) {
         videoUrlInput.focus();
     });
 }
+
+let lastAutoPastedId = "";
+let clipboardCheckInFlight = false;
+
+async function tryAutoPasteFromClipboard(allowPrompt = false) {
+    if (clipboardCheckInFlight) return;
+    if (!navigator.clipboard || typeof navigator.clipboard.readText !== "function") return;
+    if (videoUrlInput.value.trim()) return;
+
+    if (!allowPrompt && navigator.permissions && typeof navigator.permissions.query === "function") {
+        try {
+            const perm = await navigator.permissions.query({ name: "clipboard-read" });
+            if (perm.state !== "granted") return;
+        } catch (_) {
+            return;
+        }
+    } else if (!allowPrompt) {
+        return;
+    }
+
+    clipboardCheckInFlight = true;
+    try {
+        const raw = (await navigator.clipboard.readText() || "").trim();
+        if (!raw) return;
+        const videoId = extractVideoId(raw);
+        if (!videoId || videoId.length !== 11) return;
+        if (videoId === lastAutoPastedId || videoId === lastFetchedVideoId) return;
+        if (videoUrlInput.value.trim()) return;
+
+        lastAutoPastedId = videoId;
+        videoUrlInput.value = raw;
+        await fetchTagsForCurrentInput(false);
+    } catch (_) {
+        // Silently ignore if browser blocks clipboard access
+    } finally {
+        clipboardCheckInFlight = false;
+    }
+}
+
+window.addEventListener("focus", () => {
+    tryAutoPasteFromClipboard(false);
+});
+document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+        tryAutoPasteFromClipboard(false);
+    }
+});
+videoUrlInput.addEventListener("click", () => {
+    tryAutoPasteFromClipboard(true);
+});
+tryAutoPasteFromClipboard(false);
 
 if (copyTagsBtn) copyTagsBtn.disabled = true;
 if (downloadTagsBtn) downloadTagsBtn.disabled = true;
