@@ -365,6 +365,14 @@ body #pwtCommentsSection textarea.pwt-c-input {
     box-sizing: border-box !important;
     -webkit-appearance: none !important;
     appearance: none !important;
+    overflow-y: auto !important;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+html body #pwtCommentsSection textarea.pwt-c-input::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
 }
 html[data-theme="dark"] body #pwtCommentsSection textarea.pwt-c-input::placeholder,
 body #pwtCommentsSection textarea.pwt-c-input::placeholder {
@@ -1061,7 +1069,7 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
 
     function autoResize(ta) {
         ta.style.height = "auto";
-        ta.style.height = Math.min(180, ta.scrollHeight) + "px";
+        ta.style.height = Math.min(180, ta.scrollHeight + 2) + "px";
     }
 
     const RECENT_EMOJI_KEY = "pwt_recent_emojis_v1";
