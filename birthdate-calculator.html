@@ -830,11 +830,11 @@
         }
 
         #bdCard .bd-custom-age-row input {
-            width: 72px !important;
+            width: 78px !important;
             height: 30px !important;
             min-height: 30px !important;
             margin: 0 !important;
-            padding: 0 8px !important;
+            padding: 0 10px !important;
             border: 1px solid #2E2E2E !important;
             border-radius: 7px !important;
             background: #0A0A0A !important;
@@ -842,8 +842,18 @@
             font-size: 0.88rem !important;
             font-weight: 600 !important;
             font-variant-numeric: tabular-nums;
+            text-align: center;
             box-shadow: none !important;
             outline: none !important;
+            -moz-appearance: textfield !important;
+            appearance: textfield !important;
+        }
+
+        #bdCard .bd-custom-age-row input::-webkit-outer-spin-button,
+        #bdCard .bd-custom-age-row input::-webkit-inner-spin-button {
+            -webkit-appearance: none !important;
+            margin: 0 !important;
+            display: none !important;
         }
 
         #bdCard .bd-custom-age-row input:focus {
