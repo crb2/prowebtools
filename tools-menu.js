@@ -4788,13 +4788,13 @@ function initCookieConsentBanner() {
                 color: #0F0F0F !important;
             }
             #pwtCookieBanner #pwtCookieAccept {
-                border: 1px solid #B8B8B8 !important;
-                background: #CFCFCF !important;
-                color: #111111 !important;
+                border: 1px solid #E8E8E8 !important;
+                background: #E8E8E8 !important;
+                color: #0F0F0F !important;
             }
             #pwtCookieBanner #pwtCookieAccept:hover {
-                background: #DEDEDE !important;
-                border-color: #C8C8C8 !important;
+                background: #F5F5F5 !important;
+                border-color: #F5F5F5 !important;
             }
             [data-theme="light"] #pwtCookieBanner #pwtCookieAccept {
                 border-color: #1F1F1F !important;
