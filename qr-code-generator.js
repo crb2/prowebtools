@@ -208,16 +208,32 @@
         };
     }
 
-    function drawLogoOnCanvas(targetCanvas, bgHex) {
+    function getQrGridMetrics(payload, ec, margin, size) {
+        let modCount = 29;
+        try {
+            const qr = window.PwtQRCode.create(payload, { errorCorrectionLevel: ec });
+            if (qr && qr.modules && qr.modules.size) modCount = qr.modules.size;
+        } catch (_) {}
+        const totalMods = modCount + margin * 2;
+        const qrPx = totalMods > 0 ? size * (modCount / totalMods) : size;
+        return { modCount, totalMods, qrPx };
+    }
+
+    function drawLogoOnCanvas(targetCanvas, bgHex, payload, opts) {
         if (!logoImg || !targetCanvas) return;
         const ctx = targetCanvas.getContext("2d");
         if (!ctx) return;
         const size = targetCanvas.width;
-        const boxSize = Math.round(size * 0.22);
-        const pad = Math.max(4, Math.round(boxSize * 0.14));
+        const { qrPx } = payload && opts
+            ? getQrGridMetrics(payload, opts.errorCorrectionLevel, opts.margin, size)
+            : { qrPx: size * 0.85 };
+        // Size logo relative to the actual QR code grid (not the padded canvas)
+        // so it stays fast to scan even with large Border Space values.
+        const boxSize = Math.round(qrPx * 0.20);
+        const pad = Math.max(3, Math.round(boxSize * 0.12));
         const x = Math.round((size - boxSize) / 2);
         const y = Math.round((size - boxSize) / 2);
-        const r = Math.max(4, Math.round(boxSize * 0.18));
+        const r = Math.max(3, Math.round(boxSize * 0.16));
 
         ctx.save();
         ctx.fillStyle = bgHex || "#FFFFFF";
@@ -280,7 +296,7 @@
                 setStatus(err.message || "Content is too long for a QR code.", "error");
                 return;
             }
-            drawLogoOnCanvas(canvas, opts.color.light);
+            drawLogoOnCanvas(canvas, opts.color.light, payload, opts);
             canvas.classList.remove("hidden");
             if (placeholderEl) placeholderEl.classList.add("hidden");
             setActionsDisabled(false);
@@ -457,7 +473,7 @@
         const opts = getQrOptions(size);
         const outCanvas = document.createElement("canvas");
         await window.PwtQRCode.toCanvas(outCanvas, payload, opts);
-        drawLogoOnCanvas(outCanvas, opts.color.light);
+        drawLogoOnCanvas(outCanvas, opts.color.light, payload, opts);
         return outCanvas;
     }
 
@@ -789,11 +805,13 @@
                 if (logoDataUrl && logoImg) {
                     const vbMatch = /viewBox="0 0 (\d+(?:\.\d+)?) (\d+(?:\.\d+)?)"/.exec(svg);
                     const total = vbMatch ? Number(vbMatch[1]) : 33;
-                    const box = total * 0.22;
-                    const pad = box * 0.14;
+                    const { modCount, totalMods } = getQrGridMetrics(payload, opts.errorCorrectionLevel, opts.margin, total);
+                    const qrSize = total * (modCount / totalMods);
+                    const box = qrSize * 0.20;
+                    const pad = box * 0.12;
                     const x = (total - box) / 2;
                     const y = (total - box) / 2;
-                    const r = box * 0.18;
+                    const r = box * 0.16;
                     const escUrl = logoDataUrl.replace(/"/g, "&quot;");
                     const overlay = `<rect x="${(x - pad).toFixed(2)}" y="${(y - pad).toFixed(2)}" width="${(box + pad * 2).toFixed(2)}" height="${(box + pad * 2).toFixed(2)}" rx="${r.toFixed(2)}" fill="${opts.color.light}"/><image href="${escUrl}" x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${box.toFixed(2)}" height="${box.toFixed(2)}" preserveAspectRatio="xMidYMid meet"/>`;
                     svg = svg.replace(/<\/svg>\s*$/i, `${overlay}</svg>`);
