@@ -130,6 +130,10 @@ const TOOL_LINKS = [
     {
         "label":  "UUID Generator",
         "file":  "uuid-generator.html"
+    },
+    {
+        "label":  "QR Code Generator",
+        "file":  "qr-code-generator.html"
     }
 ];
 
@@ -168,7 +172,7 @@ const TOOL_DRAWER_GROUPS = [
         key: "utility",
         title: "Utility and Calculators",
         icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-wrench"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>',
-        test: (label) => /(calculator|ip|internet speed test|uuid|password)/i.test(label)
+        test: (label) => /(calculator|ip|internet speed test|uuid|password|qr)/i.test(label)
     }
 ];
 
@@ -3711,6 +3715,14 @@ function initGlobalKeyboardShortcuts() {
             actions: [
                 { key: "s", altKey: "r", label: "Start speed test", kbd: "S / R", sel: "#startSpeedBtn" },
                 { key: "c", label: "Copy results", kbd: "C", sel: "#copySpeedBtn" }
+            ]
+        },
+        "qr-code-generator": {
+            title: "QR Code Generator",
+            actions: [
+                { key: "d", label: "Download PNG", kbd: "D", sel: "#qrDownloadPngBtn" },
+                { key: "s", label: "Download SVG", kbd: "S", sel: "#qrDownloadSvgBtn" },
+                { key: "c", label: "Copy PNG", kbd: "C", sel: "#qrCopyPngBtn" }
             ]
         },
         "uuid-generator": {
