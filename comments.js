@@ -1058,6 +1058,129 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
         padding: 12px;
     }
 }
+/* Flat monochrome confirm modal */
+#pwtConfirmOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 10000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background: rgba(0, 0, 0, 0.62);
+    box-sizing: border-box;
+}
+html[data-theme="light"] #pwtConfirmOverlay {
+    background: rgba(0, 0, 0, 0.34);
+}
+#pwtConfirmOverlay[hidden] {
+    display: none !important;
+}
+#pwtConfirmOverlay .pwt-cm-dialog {
+    width: 100%;
+    max-width: 360px;
+    padding: 20px;
+    border: 1px solid #2E2E2E;
+    border-radius: 14px;
+    background: #141414;
+    color: #F1F1F1;
+    box-shadow: none !important;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+html[data-theme="light"] #pwtConfirmOverlay .pwt-cm-dialog {
+    background: #FFFFFF;
+    border-color: #D4D4D4;
+    color: #0F0F0F;
+}
+#pwtConfirmOverlay .pwt-cm-title {
+    margin: 0 0 6px;
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: inherit;
+}
+#pwtConfirmOverlay .pwt-cm-text {
+    margin: 0 0 18px;
+    font-size: 0.86rem;
+    line-height: 1.45;
+    color: #9A9A9A;
+}
+html[data-theme="light"] #pwtConfirmOverlay .pwt-cm-text {
+    color: #555555;
+}
+#pwtConfirmOverlay .pwt-cm-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+}
+html[data-theme="dark"] body #pwtConfirmOverlay .pwt-cm-btn,
+body #pwtConfirmOverlay .pwt-cm-btn {
+    height: 36px !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 15px !important;
+    border-radius: 999px !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    cursor: pointer !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+}
+html[data-theme="dark"] body #pwtConfirmOverlay .pwt-cm-cancel,
+body #pwtConfirmOverlay .pwt-cm-cancel {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: 1px solid #303030 !important;
+    color: #D4D4D4 !important;
+}
+html[data-theme="dark"] body #pwtConfirmOverlay .pwt-cm-cancel:hover,
+body #pwtConfirmOverlay .pwt-cm-cancel:hover {
+    background: #222222 !important;
+    background-color: #222222 !important;
+    border-color: #4A4A4A !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-cancel {
+    background: transparent !important;
+    background-color: transparent !important;
+    border: 1px solid #D4D4D4 !important;
+    color: #262626 !important;
+}
+html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-cancel:hover {
+    background: #F2F2F2 !important;
+    background-color: #F2F2F2 !important;
+    border-color: #A3A3A3 !important;
+}
+html[data-theme="dark"] body #pwtConfirmOverlay .pwt-cm-confirm,
+body #pwtConfirmOverlay .pwt-cm-confirm {
+    background: rgba(239, 68, 68, 0.16) !important;
+    background-color: rgba(239, 68, 68, 0.16) !important;
+    border: 1px solid rgba(239, 68, 68, 0.45) !important;
+    color: #FCA5A5 !important;
+}
+html[data-theme="dark"] body #pwtConfirmOverlay .pwt-cm-confirm:hover,
+body #pwtConfirmOverlay .pwt-cm-confirm:hover {
+    background: rgba(239, 68, 68, 0.26) !important;
+    background-color: rgba(239, 68, 68, 0.26) !important;
+    border-color: rgba(239, 68, 68, 0.65) !important;
+    color: #FEE2E2 !important;
+}
+html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm {
+    background: #FEF2F2 !important;
+    background-color: #FEF2F2 !important;
+    border: 1px solid #FCA5A5 !important;
+    color: #DC2626 !important;
+}
+html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
+    background: #FEE2E2 !important;
+    background-color: #FEE2E2 !important;
+    border-color: #EF4444 !important;
+    color: #B91C1C !important;
+}
 `;
         document.head.appendChild(style);
     }
@@ -1194,6 +1317,81 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
         if (msg && mode === "success") {
             statusTimer = setTimeout(() => setStatus(""), 2800);
         }
+    }
+
+    function openConfirmModal({ title, message, confirmLabel = "Delete" }) {
+        return new Promise((resolve) => {
+            const old = document.getElementById("pwtConfirmOverlay");
+            if (old) old.remove();
+
+            const overlay = document.createElement("div");
+            overlay.id = "pwtConfirmOverlay";
+            overlay.setAttribute("role", "alertdialog");
+            overlay.setAttribute("aria-modal", "true");
+            overlay.setAttribute("aria-labelledby", "pwtCmTitle");
+            overlay.setAttribute("aria-describedby", "pwtCmText");
+
+            const dialog = document.createElement("div");
+            dialog.className = "pwt-cm-dialog";
+
+            const h = document.createElement("h3");
+            h.id = "pwtCmTitle";
+            h.className = "pwt-cm-title";
+            h.textContent = title || "Confirm";
+
+            const p = document.createElement("p");
+            p.id = "pwtCmText";
+            p.className = "pwt-cm-text";
+            p.textContent = message || "Are you sure?";
+
+            const actions = document.createElement("div");
+            actions.className = "pwt-cm-actions";
+
+            const cancelBtn = document.createElement("button");
+            cancelBtn.type = "button";
+            cancelBtn.className = "pwt-cm-btn pwt-cm-cancel";
+            cancelBtn.textContent = "Cancel";
+
+            const confirmBtn = document.createElement("button");
+            confirmBtn.type = "button";
+            confirmBtn.className = "pwt-cm-btn pwt-cm-confirm";
+            confirmBtn.textContent = confirmLabel;
+
+            const prevFocus = document.activeElement;
+            let settled = false;
+            const finish = (result) => {
+                if (settled) return;
+                settled = true;
+                document.removeEventListener("keydown", onKey);
+                overlay.remove();
+                if (prevFocus && typeof prevFocus.focus === "function") {
+                    try { prevFocus.focus(); } catch (_) {}
+                }
+                resolve(result);
+            };
+            const onKey = (e) => {
+                if (e.key === "Escape") {
+                    e.preventDefault();
+                    finish(false);
+                }
+            };
+
+            cancelBtn.addEventListener("click", () => finish(false));
+            confirmBtn.addEventListener("click", () => finish(true));
+            overlay.addEventListener("click", (e) => {
+                if (e.target === overlay) finish(false);
+            });
+            document.addEventListener("keydown", onKey);
+
+            actions.appendChild(cancelBtn);
+            actions.appendChild(confirmBtn);
+            dialog.appendChild(h);
+            dialog.appendChild(p);
+            dialog.appendChild(actions);
+            overlay.appendChild(dialog);
+            document.body.appendChild(overlay);
+            cancelBtn.focus();
+        });
     }
 
     function autoResize(ta) {
@@ -1974,7 +2172,13 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
             delBtn.className = "pwt-c-act is-danger";
             delBtn.textContent = "Delete";
             delBtn.addEventListener("click", async () => {
-                if (!fb || !window.confirm(isReply ? "Delete this reply?" : "Delete this comment?")) return;
+                if (!fb) return;
+                const confirmed = await openConfirmModal({
+                    title: isReply ? "Delete reply?" : "Delete comment?",
+                    message: isReply ? "This reply will be permanently deleted." : "This comment will be permanently deleted.",
+                    confirmLabel: "Delete"
+                });
+                if (!confirmed) return;
                 try {
                     await fb.deleteDoc(getCommentDocRef(item));
                     if (isReply && item.parentId) {
