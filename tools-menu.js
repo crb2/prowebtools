@@ -1389,8 +1389,100 @@ function ensureMobileOrderAndFaqCss() {
             font-size: 0.84rem;
             line-height: 1.38;
         }
-        .pwt-mobile-footer {
-            display: none !important;
+        body:has(> .pwt-mobile-footer) {
+            display: flex !important;
+            flex-direction: column !important;
+            min-height: 100vh !important;
+        }
+        body:has(> .pwt-mobile-footer) > main.app {
+            flex: 1 0 auto !important;
+            width: 100% !important;
+        }
+        @media (min-width: 641px) {
+            body:not(.home-page) .pwt-mobile-footer {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                gap: 10px 16px !important;
+                width: 100% !important;
+                margin: 28px 0 0 0 !important;
+                padding: 18px clamp(16px, 3.5vw, 48px) !important;
+                box-sizing: border-box !important;
+                background: #181818 !important;
+                border-top: 1px solid #2A2A2A !important;
+                color: #B3B3B3 !important;
+                font-size: 0.84rem !important;
+                line-height: 1.4 !important;
+            }
+            [data-theme="light"] body:not(.home-page) .pwt-mobile-footer,
+            html[data-theme="light"] body:not(.home-page) .pwt-mobile-footer,
+            body[data-theme="light"]:not(.home-page) .pwt-mobile-footer {
+                background: #E6E6E6 !important;
+                border-top-color: #CCCCCC !important;
+                color: #3A3A3A !important;
+            }
+            body:not(.home-page) .pwt-mobile-footer-links {
+                display: flex !important;
+                flex-wrap: wrap !important;
+                align-items: center !important;
+                gap: 7px !important;
+            }
+            body:not(.home-page) .pwt-mobile-footer-links a,
+            body:not(.home-page) .pwt-mobile-footer-links a.pwt-cookie-settings-link {
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                text-decoration: none !important;
+                color: #F1F1F1 !important;
+                background: #0F0F0F !important;
+                border: 1px solid #262626 !important;
+                border-radius: 999px !important;
+                padding: 7px 12px !important;
+                font-size: 0.82rem !important;
+                font-weight: 700 !important;
+                line-height: 1.2 !important;
+                white-space: nowrap !important;
+                transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease !important;
+            }
+            body:not(.home-page) .pwt-mobile-footer-links a:hover,
+            body:not(.home-page) .pwt-mobile-footer-links a.pwt-cookie-settings-link:hover {
+                background: #1B1B1B !important;
+                border-color: #3A3A3A !important;
+                color: #F1F1F1 !important;
+                text-decoration: none !important;
+            }
+            [data-theme="light"] body:not(.home-page) .pwt-mobile-footer-links a,
+            [data-theme="light"] body:not(.home-page) .pwt-mobile-footer-links a.pwt-cookie-settings-link,
+            html[data-theme="light"] body:not(.home-page) .pwt-mobile-footer-links a,
+            html[data-theme="light"] body:not(.home-page) .pwt-mobile-footer-links a.pwt-cookie-settings-link,
+            body[data-theme="light"]:not(.home-page) .pwt-mobile-footer-links a,
+            body[data-theme="light"]:not(.home-page) .pwt-mobile-footer-links a.pwt-cookie-settings-link {
+                color: #0F0F0F !important;
+                background: #FFFFFF !important;
+                border-color: #CCCCCC !important;
+            }
+            [data-theme="light"] body:not(.home-page) .pwt-mobile-footer-links a:hover,
+            [data-theme="light"] body:not(.home-page) .pwt-mobile-footer-links a.pwt-cookie-settings-link:hover,
+            html[data-theme="light"] body:not(.home-page) .pwt-mobile-footer-links a:hover,
+            html[data-theme="light"] body:not(.home-page) .pwt-mobile-footer-links a.pwt-cookie-settings-link:hover,
+            body[data-theme="light"]:not(.home-page) .pwt-mobile-footer-links a:hover,
+            body[data-theme="light"]:not(.home-page) .pwt-mobile-footer-links a.pwt-cookie-settings-link:hover {
+                background: #F2F2F2 !important;
+                border-color: #B5B5B5 !important;
+                color: #0F0F0F !important;
+            }
+            body:not(.home-page) .pwt-mobile-footer-copy {
+                margin: 0 !important;
+                font-size: 0.84rem !important;
+                font-weight: 500 !important;
+                color: #B3B3B3 !important;
+            }
+            [data-theme="light"] body:not(.home-page) .pwt-mobile-footer-copy,
+            html[data-theme="light"] body:not(.home-page) .pwt-mobile-footer-copy,
+            body[data-theme="light"]:not(.home-page) .pwt-mobile-footer-copy {
+                color: #3A3A3A !important;
+            }
         }
         /* Prevent legacy CSS triangles from floating beside custom .pwt-select dropdowns */
         .select-wrap:has(.pwt-select-wrap)::after {
@@ -1867,6 +1959,7 @@ function buildToolsFooter() {
     document.querySelectorAll(".tools-footer-nav, .tools-footer-legal-global").forEach((el) => el.remove());
 
     if (!document.body || document.body.classList.contains("home-page")) return;
+    if (document.querySelector(".site-footer")) return;
     if (document.querySelector(".pwt-mobile-footer")) return;
 
     const baseUrl = getToolBaseUrl();
@@ -1878,7 +1971,7 @@ function buildToolsFooter() {
         <nav class="pwt-mobile-footer-links" aria-label="Legal links">
             <a href="${new URL("./about-us/", baseUrl).href}">About Us</a>
             <a href="${new URL("./privacy-policy/", baseUrl).href}">Privacy Policy</a>
-            <a href="${new URL("./terms-and-conditions/", baseUrl).href}" aria-label="Terms and Conditions">Terms</a>
+            <a href="${new URL("./terms-and-conditions/", baseUrl).href}">Terms and Conditions</a>
             <a href="#cookie-settings" role="button" class="pwt-cookie-settings-link" onclick="event.preventDefault(); if(window.pwtOpenCookieSettings) window.pwtOpenCookieSettings();">Cookie Settings</a>
         </nav>
         <p class="pwt-mobile-footer-copy">&copy; ${year} ProwebTools. All rights reserved.</p>
