@@ -217,7 +217,6 @@ function detectBrowser() {
 }
 
 function applyDeviceInfo() {
-    const isMobileView = Boolean((navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ""));
     setText(ipOsValue, detectOs());
     const initialBrowser = detectBrowser();
     setText(ipBrowserValue, initialBrowser);
@@ -238,7 +237,7 @@ function applyDeviceInfo() {
                     setText(ipOsValue, minor > 0 ? `macOS ${major}.${minor}` : `macOS ${major}`);
                 }
             }
-            if (!isMobileView && Array.isArray(vals.fullVersionList)) {
+            if (Array.isArray(vals.fullVersionList)) {
                 const preferred = ["Brave", "Microsoft Edge", "Opera", "Samsung Internet", "Google Chrome", "Chromium"];
                 let pick = null;
                 for (const name of preferred) {
