@@ -244,23 +244,6 @@
             flex: 0 0 auto;
         }
 
-        .tool-section-count {
-            min-width: 24px;
-            height: 22px;
-            padding: 0 8px;
-            border-radius: 999px;
-            border: 1px solid #2A2A2A;
-            background: #161616;
-            color: #D4D4D4;
-            font-size: 0.76rem;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            line-height: 1;
-        }
-
         .tool-section-chevron {
             flex: 0 0 auto;
             color: #B3B3B3;
@@ -270,12 +253,6 @@
 
         .tool-section.is-collapsed .tool-section-chevron {
             transform: rotate(0deg);
-        }
-
-        [data-theme="light"] .tool-section-count {
-            background: #F4F4F4;
-            border-color: #D4D4D4;
-            color: #1F1F1F;
         }
 
         [data-theme="light"] .tool-section-chevron {
@@ -990,11 +967,6 @@
 
                     const headRight = document.createElement("div");
                     headRight.className = "tool-section-head-right";
-
-                    const countBadge = document.createElement("span");
-                    countBadge.className = "tool-section-count";
-                    countBadge.textContent = String(items.length);
-                    headRight.appendChild(countBadge);
 
                     headRight.insertAdjacentHTML(
                         "beforeend",
