@@ -100,6 +100,25 @@ function syncPresetButtonStates() {
     syncPresetTip();
 }
 
+const PRESET_GROUPS = [
+    {
+        label: "Video & Displays",
+        values: ["1920x1080", "3840x2160", "5120x2880", "7680x4320", "1920x1200"]
+    },
+    {
+        label: "Phones & Tablets",
+        values: ["2048x1536", "1024x768", "1334x750", "1136x640", "960x640"]
+    },
+    {
+        label: "Web & Social",
+        values: ["1200x630", "1024x512", "728x90"]
+    },
+    {
+        label: "Classic & Broadcast",
+        values: ["800x600", "720x576", "640x480", "576x486", "320x480"]
+    }
+];
+
 function formatPresetChip(opt) {
     const [w, h] = opt.value.split("x");
     const dim = `${w}×${h}`;
@@ -116,6 +135,7 @@ function formatPresetChip(opt) {
         "1024x768": "4:3",
         "1024x512": "2:1",
         "960x640": "iPhone 4",
+        "800x600": "SVGA",
         "728x90": "Banner",
         "720x576": "PAL",
         "640x480": "VGA",
@@ -769,8 +789,9 @@ function applyCommonRatio(value) {
 
 function initPresetList() {
     if (arPresetButtons) {
+        const optionByVal = new Map(PRESET_OPTIONS.map((o) => [o.value, o]));
         const frag = document.createDocumentFragment();
-        PRESET_OPTIONS.forEach((opt) => {
+        const makeBtn = (opt) => {
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "ar-preset-btn";
@@ -785,8 +806,26 @@ function initPresetList() {
                 if (pair) previewPair(pair);
             });
             btn.addEventListener("click", () => applyCommonRatio(opt.value));
-            frag.appendChild(btn);
+            return btn;
+        };
+
+        PRESET_GROUPS.forEach((group) => {
+            const section = document.createElement("div");
+            section.className = "ar-preset-group";
+            const heading = document.createElement("div");
+            heading.className = "ar-preset-group-label";
+            heading.textContent = group.label;
+            const row = document.createElement("div");
+            row.className = "ar-preset-group-grid";
+            group.values.forEach((val) => {
+                const opt = optionByVal.get(val);
+                if (opt) row.appendChild(makeBtn(opt));
+            });
+            section.appendChild(heading);
+            section.appendChild(row);
+            frag.appendChild(section);
         });
+
         arPresetButtons.innerHTML = "";
         arPresetButtons.appendChild(frag);
         arPresetButtons.addEventListener("mouseleave", () => {

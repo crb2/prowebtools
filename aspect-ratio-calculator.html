@@ -272,17 +272,43 @@
 
         #arCard .ar-preset-grid {
             display: flex;
-            flex-wrap: wrap;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        #arCard .ar-preset-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        #arCard .ar-preset-group-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #7D7D7D;
+            line-height: 1.2;
+        }
+
+        [data-theme="light"] #arCard .ar-preset-group-label {
+            color: #666666;
+        }
+
+        #arCard .ar-preset-group-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 7px;
         }
 
         #arCard .ar-preset-btn {
-            height: 32px !important;
-            min-height: 32px !important;
+            width: 100% !important;
+            height: 36px !important;
+            min-height: 36px !important;
             margin: 0 !important;
             padding: 0 10px !important;
             border: 1px solid #2A2A2A !important;
-            border-radius: 8px !important;
+            border-radius: 9px !important;
             background: #0A0A0A !important;
             background-image: none !important;
             color: #D4D4D4 !important;
@@ -291,11 +317,13 @@
             font-variant-numeric: tabular-nums;
             display: inline-flex !important;
             align-items: center !important;
-            gap: 5px !important;
+            justify-content: space-between !important;
+            gap: 6px !important;
             box-shadow: none !important;
             text-shadow: none !important;
             cursor: pointer !important;
             white-space: nowrap !important;
+            overflow: hidden;
             transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease !important;
         }
 
@@ -1241,6 +1269,17 @@
                 font-size: 0.9rem !important;
             }
 
+            #arCard .ar-preset-group-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 6px;
+            }
+
+            #arCard .ar-preset-btn {
+                height: 38px !important;
+                min-height: 38px !important;
+                padding: 0 9px !important;
+            }
+
             #arCard .ar-preview-stage {
                 aspect-ratio: 1 / 1;
                 height: auto;
@@ -1466,7 +1505,7 @@
 
     <script src="tools-menu.js?v=24"></script>
     <script src="theme.js?v=2"></script>
-    <script src="aspect-ratio-calculator.js?v=17"></script>
+    <script src="aspect-ratio-calculator.js?v=18"></script>
 </body>
 </html>
 
