@@ -870,8 +870,11 @@
                 lang: "en-US",
                 dir: "ltr"
             });
-        } else if (savedSize && !localStorage.getItem(STORAGE_KEY)?.includes('"size"')) {
-            setFontSize(savedSize);
+        } else if (savedSize) {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY) || "";
+                if (!raw.includes('"size"')) setFontSize(savedSize);
+            } catch (_) {}
         }
         pushHistoryState();
         updateHistoryButtons();
