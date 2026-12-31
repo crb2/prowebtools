@@ -865,7 +865,20 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
+            object-position: 50% 50%;
             display: block;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        #arCard .ar-sample-image.is-pannable {
+            cursor: grab;
+            touch-action: none;
+        }
+
+        #arCard .ar-sample-image.is-panning {
+            cursor: grabbing !important;
         }
 
         #arCard .ar-sample-caption {
@@ -1343,6 +1356,7 @@
                                 class="ar-sample-image"
                                 src="../assets/aspect-ratio-sample.jpg?v=1"
                                 alt="Alpine mountain lake with wooden rowboat and pine forest"
+                                draggable="false"
                                 loading="eager"
                             >
                         </div>
@@ -1423,7 +1437,7 @@
 
     <script src="../tools-menu.js?v=24"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../aspect-ratio-calculator.js?v=14"></script>
+    <script src="../aspect-ratio-calculator.js?v=15"></script>
 </body>
 </html>
 

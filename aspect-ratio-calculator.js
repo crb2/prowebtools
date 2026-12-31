@@ -53,6 +53,9 @@ let isInternalUpdate = false;
 let selectedPresetValue = "";
 let presetHoverIndex = -1;
 let uploadedImageUrl = "";
+let panX = 50;
+let panY = 50;
+let suppressNextUploadClick = false;
 const defaultSampleSrc = arSampleImage ? arSampleImage.getAttribute("src") || "" : "";
 const defaultSampleSrcset = arSampleImage ? arSampleImage.getAttribute("srcset") || "" : "";
 
@@ -62,7 +65,9 @@ function saveUserState() {
             preset: selectedPresetValue || "",
             w1: arW1.value || "",
             h1: arH1.value || "",
-            stretch: !!arFitImage.checked
+            stretch: !!arFitImage.checked,
+            panX: Math.round(panX * 10) / 10,
+            panY: Math.round(panY * 10) / 10
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
     } catch (_) {
@@ -132,6 +137,8 @@ function loadUserState() {
         arW1.value = typeof parsed.w1 === "string" ? parsed.w1 : "";
         arH1.value = typeof parsed.h1 === "string" ? parsed.h1 : "";
         arFitImage.checked = !!parsed.stretch;
+        if (Number.isFinite(parsed.panX)) panX = Math.max(0, Math.min(100, parsed.panX));
+        if (Number.isFinite(parsed.panY)) panY = Math.max(0, Math.min(100, parsed.panY));
         isInternalUpdate = false;
 
         if (typeof parsed.preset === "string" && parsed.preset) {
@@ -171,17 +178,119 @@ function syncFitToggleBtn() {
     arFitToggle.setAttribute("aria-label", label);
 }
 
+function getImageOverflow(pairOverride = null) {
+    if (!(arSampleImage instanceof HTMLImageElement)) return { ox: 0, oy: 0 };
+    if (arFitImage && arFitImage.checked) return { ox: 0, oy: 0 };
+    const nw = arSampleImage.naturalWidth;
+    const nh = arSampleImage.naturalHeight;
+    if (!nw || !nh) return { ox: 0, oy: 0 };
+    const rect = arSampleImage.getBoundingClientRect();
+    const bw = rect.width;
+    const bh = rect.height;
+    if (!bw || !bh) return { ox: 0, oy: 0 };
+    const natRatio = nw / nh;
+    const boxRatio = pairOverride ? (pairOverride.w / pairOverride.h) : (bw / bh);
+    if (natRatio > boxRatio + 0.005) {
+        return { ox: Math.max(0, bh * natRatio - bw), oy: 0 };
+    }
+    if (boxRatio > natRatio + 0.005) {
+        return { ox: 0, oy: Math.max(0, bw / natRatio - bh) };
+    }
+    return { ox: 0, oy: 0 };
+}
+
+function applyImagePan() {
+    if (!(arSampleImage instanceof HTMLImageElement)) return;
+    panX = Math.max(0, Math.min(100, panX));
+    panY = Math.max(0, Math.min(100, panY));
+    arSampleImage.style.objectPosition = `${panX}% ${panY}%`;
+    const { ox, oy } = getImageOverflow();
+    arSampleImage.classList.toggle("is-pannable", ox > 1 || oy > 1);
+}
+
 function updateSampleFitMode() {
     if (!(arSampleImage instanceof HTMLImageElement)) return;
     arSampleImage.style.objectFit = arFitImage.checked ? "fill" : "cover";
     syncFitToggleBtn();
+    applyImagePan();
 }
 
 function setPreviewImageSource(src, srcset = "") {
     if (!(arSampleImage instanceof HTMLImageElement)) return;
+    panX = 50;
+    panY = 50;
     arSampleImage.src = src;
     if (srcset) arSampleImage.setAttribute("srcset", srcset);
     else arSampleImage.removeAttribute("srcset");
+    applyImagePan();
+}
+
+function initImagePan() {
+    if (!(arSampleImage instanceof HTMLImageElement)) return;
+    arSampleImage.setAttribute("draggable", "false");
+    arSampleImage.addEventListener("load", applyImagePan);
+
+    let dragging = false;
+    let moved = false;
+    let pointerId = null;
+    let startX = 0;
+    let startY = 0;
+    let startPanX = 50;
+    let startPanY = 50;
+    let overflowX = 0;
+    let overflowY = 0;
+
+    arSampleImage.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0 && event.pointerType === "mouse") return;
+        if (arFitImage && arFitImage.checked) return;
+        const { ox, oy } = getImageOverflow();
+        if (ox <= 1 && oy <= 1) return;
+
+        dragging = true;
+        moved = false;
+        pointerId = event.pointerId;
+        startX = event.clientX;
+        startY = event.clientY;
+        startPanX = panX;
+        startPanY = panY;
+        overflowX = ox;
+        overflowY = oy;
+        arSampleImage.classList.add("is-panning");
+        try { arSampleImage.setPointerCapture(pointerId); } catch (_) {}
+        event.preventDefault();
+    });
+
+    arSampleImage.addEventListener("pointermove", (event) => {
+        if (!dragging || event.pointerId !== pointerId) return;
+        const dx = event.clientX - startX;
+        const dy = event.clientY - startY;
+        if (!moved && Math.hypot(dx, dy) > 4) moved = true;
+        if (!moved) return;
+
+        if (overflowX > 1) {
+            panX = Math.max(0, Math.min(100, startPanX - (dx / overflowX) * 100));
+        }
+        if (overflowY > 1) {
+            panY = Math.max(0, Math.min(100, startPanY - (dy / overflowY) * 100));
+        }
+        arSampleImage.style.objectPosition = `${panX}% ${panY}%`;
+    });
+
+    const endDrag = (event) => {
+        if (!dragging || (event && event.pointerId !== pointerId)) return;
+        dragging = false;
+        arSampleImage.classList.remove("is-panning");
+        try { if (pointerId !== null) arSampleImage.releasePointerCapture(pointerId); } catch (_) {}
+        pointerId = null;
+        if (moved) {
+            suppressNextUploadClick = true;
+            setTimeout(() => { suppressNextUploadClick = false; }, 120);
+            saveUserState();
+        }
+    };
+
+    arSampleImage.addEventListener("pointerup", endDrag);
+    arSampleImage.addEventListener("pointercancel", endDrag);
 }
 
 function loadImageFile(file) {
@@ -243,6 +352,10 @@ function initImageUpload() {
     if (!(dropTarget instanceof HTMLElement) || !(arImageInput instanceof HTMLInputElement)) return;
 
     dropTarget.addEventListener("click", (event) => {
+        if (suppressNextUploadClick) {
+            suppressNextUploadClick = false;
+            return;
+        }
         if (event.target instanceof Element && (event.target.closest("#arShowSample") || event.target.closest("#arFitToggle"))) return;
         arImageInput.click();
     });
@@ -322,6 +435,7 @@ function previewPair(pair) {
     if (arSampleSize) arSampleSize.textContent = `${formatDim(pair.w)}x${formatDim(pair.h)}`;
     if (arSimple) arSimple.textContent = `Your aspect ratio is: ${sw} : ${sh}`;
     if (isSampleVisible()) arSample.style.aspectRatio = `${pair.w} / ${pair.h}`;
+    applyImagePan();
 }
 
 function restorePreviewFromInputs() {
@@ -509,6 +623,7 @@ function updateAspectText() {
 
     if (!isSampleVisible()) return;
     arSample.style.aspectRatio = `${pair.w} / ${pair.h}`;
+    applyImagePan();
 }
 
 function updateSampleVisibility() {
@@ -1038,4 +1153,5 @@ document.addEventListener("fullscreenchange", updateAspectText);
 document.addEventListener("webkitfullscreenchange", updateAspectText);
 initPresetList();
 initImageUpload();
+initImagePan();
 initPreviewControlsAutoHide();
