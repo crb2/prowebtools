@@ -26,7 +26,7 @@ function ensureYtToast() {
     left: 50%;
     bottom: max(20px, calc(env(safe-area-inset-bottom, 0px) + 16px));
     transform: translate(-50%, 10px);
-    z-index: 9999;
+    z-index: 20000;
     display: inline-flex;
     align-items: center;
     gap: 8px;
