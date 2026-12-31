@@ -18,311 +18,428 @@
     <link rel="icon" type="image/svg+xml" href="favicon-aspect-ratio-calculator.svg?v=2">
     <link rel="stylesheet" href="style-win7.css?v=32">
     <style>
-        
-        
-        
-
-        .ar-eq-grid {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
-            gap: 10px;
-            align-items: center;
-        }
-
-        .ar-col {
-            display: grid;
-            gap: 10px;
-        }
-
-        .ar-divider {
-            height: 2px;
-            border-radius: 999px;
-            background: rgba(167, 167, 167.55);
-        }
-
-        .ar-equals {
-            text-align: center;
-            font-size: 1.2rem;
-            font-weight: 700;
-            color: #B3B3B3;
-            margin-top: 34px;
-        }
-
-        .ar-stepper {
-            position: relative;
-        }
-
-        .ar-stepper input {
-            padding-right: 40px;
-            border: 1px solid #2A2A2A;
-            border-radius: 12px;
-            background: linear-gradient(180deg, rgba(255,255,255.95) 0%, rgba(241, 241, 241.9) 100%);
-            color: #F1F1F1;
-            font-weight: 800;
-            box-shadow: none !important;
-            -moz-appearance: textfield;
-            appearance: textfield;
-        }
-
-        .ar-stepper input::-webkit-outer-spin-button.ar-stepper input::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-
-        .ar-stepper input:focus {
-            box-shadow: none !important;
-        }
-
-        .ar-stepper input.is-computed {
-            background: linear-gradient(180deg, rgba(255,255,255.95) 0%, rgba(241, 241, 241.9) 100%);
-            border-color: #2A2A2A;
-            color: #F1F1F1;
-            box-shadow: none !important;
-        }
-
-        .ar-spin {
-            position: absolute;
-            top: 50%;
-            right: 8px;
-            transform: translateY(-50%);
-            width: 28px;
-            height: 28px;
-            border: 1px solid #2A2A2A;
-            border-radius: 9px;
-            background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%);
-            box-shadow: none !important;
+        #arCard {
             display: flex;
             flex-direction: column;
-            overflow: hidden;
+            gap: 18px;
         }
 
-        .ar-spin button {
+        /* Upload dropzone */
+        #arCard .ar-upload-zone {
             width: 100%;
-            flex: 1;
-            border: 0;
+            box-sizing: border-box;
             margin: 0;
-            padding: 0;
-            color: #DCD7D5;
-            background: transparent;
-            text-shadow: none !important;
-            font-size: 11px;
-            line-height: 1;
-            border-radius: 0;
-            box-shadow: none !important;
+            padding: 16px 14px;
+            min-height: 76px;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
+            gap: 4px;
+            border: 1px dashed #363636;
+            border-radius: 12px;
+            background: #0A0A0A;
+            color: #E5E5E5;
+            font-size: 0.92rem;
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            box-shadow: none !important;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
         }
 
-        .ar-spin button + button {
-            border-top: 1px solid rgba(255,255,255.25);
+        #arCard .ar-upload-zone:hover,
+        #arCard .ar-upload-zone.is-dragover {
+            border-color: #707070;
+            background: #141414;
         }
 
-        .ar-spin button:hover {
-            filter: brightness(1.08);
+        #arCard .ar-upload-icon {
+            color: #8E8E8E;
+            margin-bottom: 2px;
         }
 
-        .ar-panel {
-            margin-top: 0;
+        #arCard .ar-upload-zone small {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 500;
+            color: #8A8A8A;
+        }
+
+        /* Main responsive layout */
+        #arCard .ar-layout {
             display: grid;
-            gap: 12px;
-        }
-
-        .ar-layout {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(360px, 480px);
+            grid-template-columns: minmax(0, 1fr) minmax(320px, 460px);
             grid-template-areas:
                 "inputs side"
                 "under side";
-            gap: 16px;
+            gap: 18px;
             align-items: start;
         }
 
-        .ar-left {
+        #arCard .ar-left {
             grid-area: inputs;
             min-width: 0;
         }
 
-        .ar-under {
+        #arCard .ar-under {
             grid-area: under;
-            display: grid;
-            gap: 12px;
-            align-content: start;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
             min-width: 0;
         }
 
-        .ar-side {
+        #arCard .ar-side {
             grid-area: side;
-            display: grid;
-            gap: 7px;
-            align-content: start;
-            align-self: stretch;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 0;
         }
 
-        .ar-preset-select {
+        /* Equation W1/H1 = W2/H2 */
+        #arCard .ar-eq-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
+            gap: 10px;
+            align-items: center;
+        }
+
+        #arCard .ar-col {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        #arCard .ar-field-label {
+            display: block;
+            margin: 0 0 6px;
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: #D4D4D4;
+        }
+
+        #arCard .ar-divider {
+            height: 1px;
+            background: #2C2C2C;
+            border-radius: 999px;
+            margin: 2px 0;
+        }
+
+        #arCard .ar-equals {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #8E8E8E;
+            padding-top: 18px;
+            margin: 0;
+        }
+
+        /* Inputs + monochrome stepper */
+        #arCard .ar-stepper {
             position: relative;
         }
 
-        .ar-preset-trigger {
-            width: 100%;
+        #arCard .ar-stepper input {
+            width: 100% !important;
+            height: 46px !important;
+            min-height: 46px !important;
+            margin: 0 !important;
+            padding: 0 44px 0 14px !important;
+            border: 1px solid #2A2A2A !important;
+            border-radius: 12px !important;
+            background: #0A0A0A !important;
+            color: #F5F5F5 !important;
+            font-size: 0.96rem !important;
+            font-weight: 600 !important;
+            font-variant-numeric: tabular-nums;
+            box-shadow: none !important;
+            outline: none !important;
+            box-sizing: border-box !important;
+            -moz-appearance: textfield !important;
+            appearance: textfield !important;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        #arCard .ar-stepper input::placeholder {
+            color: #6B6B6B !important;
+            font-weight: 500 !important;
+        }
+
+        #arCard .ar-stepper input:focus {
+            border-color: #666666 !important;
+        }
+
+        #arCard .ar-stepper input.is-computed {
+            border-color: #4A4A4A !important;
+            background: #141414 !important;
+            color: #FFFFFF !important;
+        }
+
+        #arCard .ar-stepper input::-webkit-outer-spin-button,
+        #arCard .ar-stepper input::-webkit-inner-spin-button {
+            -webkit-appearance: none !important;
+            appearance: none !important;
+            margin: 0 !important;
+            display: none !important;
+        }
+
+        #arCard .ar-spin {
+            position: absolute;
+            top: 50%;
+            right: 6px;
+            transform: translateY(-50%);
+            width: 28px;
+            height: 34px;
             border: 1px solid #2A2A2A;
-            border-radius: 11px;
-            background: linear-gradient(180deg, #ffffff 0%, #FBFBFB 100%);
-            color: #F1F1F1;
-            font-size: 1rem;
-            padding: 12px 14px;
-            text-align: left;
-            font-weight: 700;
-            cursor: pointer;
+            border-radius: 8px;
+            background: #171717;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
             box-shadow: none !important;
         }
 
-        .ar-preset-list {
-            margin-top: 8px;
-            max-height: 270px;
-            overflow: auto;
-            border: 1px solid #2A2A2A;
-            border-radius: 10px;
-            background: rgba(15, 15, 15.96);
+        #arCard .ar-spin button {
+            width: 100% !important;
+            flex: 1 1 50% !important;
+            min-height: 0 !important;
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            background-image: none !important;
+            color: #A3A3A3 !important;
+            font-size: 9px !important;
+            line-height: 1 !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+            cursor: pointer !important;
+            transition: background-color 0.12s ease, color 0.12s ease !important;
+        }
+
+        #arCard .ar-spin button + button {
+            border-top: 1px solid #262626 !important;
+        }
+
+        #arCard .ar-spin button:hover {
+            background: #262626 !important;
+            color: #FFFFFF !important;
+        }
+
+        /* Preset dropdown */
+        #arCard .ar-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        #arCard .ar-preset-select {
+            position: relative;
+        }
+
+        #arCard #arPresetTrigger {
+            width: 100% !important;
+            height: 44px !important;
+            min-height: 44px !important;
+            margin: 0 !important;
+            padding: 0 38px 0 14px !important;
+            border: 1px solid #2A2A2A !important;
+            border-radius: 12px !important;
+            background: #0A0A0A !important;
+            background-image: none !important;
+            color: #E5E5E5 !important;
+            font-size: 0.92rem !important;
+            font-weight: 600 !important;
+            text-align: left !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+            cursor: pointer !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            transition: border-color 0.15s ease, background-color 0.15s ease !important;
+        }
+
+        #arCard #arPresetTrigger:hover,
+        #arCard #arPresetTrigger[aria-expanded="true"] {
+            border-color: #5C5C5C !important;
+            background: #141414 !important;
+        }
+
+        #arCard .ar-preset-chevron {
+            position: absolute;
+            top: 50%;
+            right: 13px;
+            transform: translateY(-50%);
+            color: #8E8E8E;
+            pointer-events: none;
+            transition: transform 0.16s ease;
+        }
+
+        #arCard #arPresetTrigger[aria-expanded="true"] + .ar-preset-chevron {
+            transform: translateY(-50%) rotate(180deg);
+        }
+
+        #arCard .ar-preset-list {
+            margin-top: 6px;
+            max-height: 240px;
+            overflow-y: auto;
+            border: 1px solid #2E2E2E;
+            border-radius: 12px;
+            background: #141414;
+            padding: 4px;
+            box-shadow: none !important;
             scrollbar-width: thin;
-            scrollbar-color: #2A2A2A rgba(15, 15, 15.95);
+            scrollbar-color: #3A3A3A transparent;
         }
 
-        .ar-preset-list[hidden] {
-            display: none;
+        #arCard .ar-preset-list[hidden] {
+            display: none !important;
         }
 
-        .ar-preset-list::-webkit-scrollbar {
-            width: 10px;
-        }
-
-        .ar-preset-list::-webkit-scrollbar-track {
-            background: rgba(15, 15, 15.95);
-            border-left: 1px solid rgba(140, 140, 140.35);
-        }
-
-        .ar-preset-list::-webkit-scrollbar-thumb {
-            border-radius: 999px;
-            border: 2px solid rgba(15, 15, 15.95);
-            background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%);
-            box-shadow: none !important;
-        }
-
-        .ar-preset-list::-webkit-scrollbar-thumb:hover {
-            background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%);
-        }
-
-        .ar-preset-item {
-            padding: 8px 12px;
-            color: #FBFBFB;
-            font-weight: 600;
+        #arCard .ar-preset-item {
+            padding: 9px 12px;
+            border-radius: 8px;
+            color: #D4D4D4;
+            font-size: 0.88rem;
+            font-weight: 500;
             cursor: pointer;
-            user-select: text;
+            transition: background-color 0.12s ease, color 0.12s ease;
         }
 
-        .ar-preset-item:hover.ar-preset-item.is-active {
-            background: rgba(113, 113, 113.85);
+        #arCard .ar-preset-item:hover,
+        #arCard .ar-preset-item.is-active {
+            background: #262626;
+            color: #FFFFFF;
         }
 
-        .ar-checkbox-row {
+        /* Custom monochrome checkboxes */
+        #arCard .ar-checkbox-row {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            line-height: 1.2;
+            gap: 9px;
             margin: 0;
-            width: auto;
+            width: fit-content;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: #D4D4D4;
+            cursor: pointer;
+            line-height: 1.3;
         }
 
-        .ar-checkbox-row input[type="checkbox"] {
-            width: auto;
-            height: auto;
-            padding: 0;
-            border: 0;
+        #arCard .ar-checkbox-row input[type="checkbox"] {
+            -webkit-appearance: none !important;
+            appearance: none !important;
+            width: 18px !important;
+            height: 18px !important;
+            min-width: 18px !important;
+            min-height: 18px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 1.5px solid #4A4A4A !important;
+            border-radius: 5px !important;
+            background: #0A0A0A !important;
+            background-image: none !important;
             box-shadow: none !important;
-            appearance: auto;
-            margin: 0;
-            position: relative;
-            top: 0;
-            flex: 0 0 auto;
+            cursor: pointer;
+            display: inline-grid !important;
+            place-content: center;
+            flex: 0 0 18px;
+            transition: background-color 0.12s ease, border-color 0.12s ease;
         }
 
-        .ar-inline-label {
-            display: inline;
+        #arCard .ar-checkbox-row input[type="checkbox"]::before {
+            content: "";
+            width: 10px;
+            height: 10px;
+            transform: scale(0);
+            transition: transform 0.12s ease;
+            background-color: #0F0F0F;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+
+        #arCard .ar-checkbox-row input[type="checkbox"]:checked {
+            background: #F1F1F1 !important;
+            border-color: #F1F1F1 !important;
+        }
+
+        #arCard .ar-checkbox-row input[type="checkbox"]:checked::before {
+            transform: scale(1);
+        }
+
+        #arCard .ar-inline-label {
             margin: 0;
-            font-weight: 700;
+            font-weight: 600;
+            font-size: 0.88rem;
             color: inherit;
             cursor: pointer;
         }
 
-        .ar-summary {
-            margin-top: 0;
-            border: 1px solid #2A2A2A;
-            border-radius: 10px;
-            padding: 10px;
-            background: rgba(255,255,255.45);
-            min-width: 0;
-            overflow: hidden;
+        /* Status */
+        #arCard #arStatus {
+            margin: 0 !important;
+            padding: 0 !important;
+            min-height: 0 !important;
+            font-size: 0.84rem !important;
+            font-weight: 600 !important;
+            line-height: 1.4;
         }
 
-        .status.ar-summary p {
-            overflow-wrap: anywhere;
-            word-break: break-word;
+        #arCard #arStatus:empty {
+            display: none !important;
         }
 
-        .ar-upload-zone {
-            width: 100%;
-            box-sizing: border-box;
-            border: 1px dashed #2A2A2A;
-            border-radius: 10px;
-            padding: 16px 12px;
-            min-height: 88px;
-            text-align: center;
-            color: #F1F1F1;
-            font-weight: 700;
-            background: linear-gradient(180deg, rgba(241, 241, 241.95) 0%, rgba(241, 241, 241.92) 100%);
-            cursor: pointer;
-            transition: border-color .18s ease, background .18s ease, transform .15s ease;
-            user-select: text;
-            margin-bottom: 12px;
-        }
-
-        .ar-upload-zone:hover {
-            border-color: #2A2A2A;
-            transform: translateY(-1px);
-        }
-
-        .ar-upload-zone.is-dragover {
-            border-color: #2A2A2A;
-            background: linear-gradient(180deg, rgba(241, 241, 241.98) 0%, rgba(224, 224, 224.95) 100%);
-        }
-
-        .ar-upload-zone small {
-            display: block;
-            margin-top: 4px;
-            font-weight: 600;
-            color: #B3B3B3;
-        }
-
-        .ar-example {
-            width: min(480px, 100%);
-            height: 270px;
-            max-width: 100%;
-            border: 1px solid #2A2A2A;
+        /* Result summary card */
+        #arCard .ar-summary {
+            margin: 0;
+            padding: 15px 17px;
+            border: 1px solid #242424;
             border-radius: 12px;
-            background: rgba(255,255,255.34);
-            display: grid;
-            place-items: center;
-            overflow: hidden;
-            transition: width .18s ease, height .18s ease;
+            background: #141414;
+            box-shadow: none !important;
+            min-width: 0;
         }
 
-        .ar-example-wrap {
+        #arCard #arResult {
+            margin: 0 !important;
+            font-size: 0.8rem !important;
+            font-weight: 600 !important;
+            letter-spacing: 0.02em;
+            color: #8E8E8E !important;
+            font-variant-numeric: tabular-nums;
+            overflow-wrap: anywhere;
+        }
+
+        #arCard #arSimple {
+            margin: 6px 0 0 !important;
+            font-size: 1.15rem !important;
+            font-weight: 700 !important;
+            color: #F5F5F5 !important;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Preview area */
+        #arCard .ar-example-wrap {
             position: relative;
             width: fit-content;
             max-width: 100%;
         }
 
-        .ar-example-wrap:fullscreen.ar-example-wrap:-webkit-full-screen {
+        #arCard .ar-example-wrap:fullscreen,
+        #arCard .ar-example-wrap:-webkit-full-screen {
             width: 100vw;
             height: 100vh;
             max-width: none;
@@ -331,77 +448,162 @@
             box-sizing: border-box;
             display: grid;
             place-items: center;
-            background:
-                radial-gradient(1200px 500px at 50% -10%, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0) 60%),
-                radial-gradient(900px 600px at 12% 120%, rgba(117, 117, 117, 0.18), rgba(117, 117, 117, 0) 70%),
-                radial-gradient(1100px 640px at 90% 95%, rgba(150, 150, 150, 0.2), rgba(150, 150, 150, 0) 72%),
-                linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bottom) 100%);
+            background: #0F0F0F;
         }
 
-        .ar-example-wrap:fullscreen .ar-example.ar-example-wrap:-webkit-full-screen .ar-example {
-            max-width: calc(100vw - 40px);
-            max-height: calc(100vh - 40px);
-        }
-
-        .ar-eye-toggle {
-            all: unset;
-            box-sizing: border-box;
-            position: absolute;
-            top: 6px;
-            right: 6px;
-            z-index: 3;
-            width: 48px;
-            height: 48px;
-            border: 0;
-            border-radius: 0;
-            background: transparent;
-            backdrop-filter: none;
-            color: #FBFBFB;
-            text-shadow: none !important;
+        #arCard .ar-example {
+            width: min(460px, 100%);
+            max-width: 100%;
+            min-height: 120px;
+            border: 1px solid #262626;
+            border-radius: 12px;
+            background: #0A0A0A;
+            color: #B3B3B3;
+            font-size: 0.92rem;
+            font-weight: 600;
+            display: grid;
+            place-items: center;
+            overflow: hidden;
             box-shadow: none !important;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: transform .15s ease, opacity .2s ease;
-            opacity: .92;
+            transition: width 0.18s ease, height 0.18s ease;
         }
 
-        .ar-eye-toggle:hover {
-            transform: translateY(-1px);
-            opacity: 1;
+        #arCard #arShowSample {
+            position: absolute !important;
+            top: 8px !important;
+            right: 8px !important;
+            z-index: 3 !important;
+            width: 34px !important;
+            height: 34px !important;
+            min-width: 34px !important;
+            min-height: 34px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 1px solid rgba(255, 255, 255, 0.14) !important;
+            border-radius: 9px !important;
+            background: rgba(15, 15, 15, 0.72) !important;
+            background-image: none !important;
+            color: #F1F1F1 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-shadow: none !important;
+            cursor: pointer !important;
+            transition: background-color 0.14s ease, border-color 0.14s ease !important;
         }
 
-        .ar-eye-toggle svg {
-            width: 34px;
-            height: 34px;
+        #arCard #arShowSample:hover {
+            background: rgba(38, 38, 38, 0.9) !important;
+            border-color: rgba(255, 255, 255, 0.28) !important;
+        }
+
+        #arCard #arShowSample svg {
+            width: 18px;
+            height: 18px;
             fill: none;
             stroke: currentColor;
-            stroke-width: 2.4;
+            stroke-width: 2;
             stroke-linecap: round;
             stroke-linejoin: round;
         }
 
-        .ar-eye-toggle:focus.ar-eye-toggle:focus-visible.ar-eye-toggle:active {
-            outline: none;
-            border: 0;
+        #arCard #arShowSample .icon-eye { display: none; }
+        #arCard #arShowSample .icon-eye-off { display: block; }
+        #arCard #arShowSample[aria-pressed="true"] .icon-eye { display: block; }
+        #arCard #arShowSample[aria-pressed="true"] .icon-eye-off { display: none; }
+
+        #arCard .ar-sample {
+            width: 100%;
+            height: 100%;
+            aspect-ratio: 16 / 9;
+            position: relative;
+            overflow: hidden;
+            background: #1A1A1A;
+        }
+
+        #arCard .ar-sample[hidden] {
+            display: none !important;
+        }
+
+        #arCard .ar-sample-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        #arCard .ar-sample-caption {
+            position: absolute;
+            left: 8px;
+            right: 8px;
+            bottom: 8px;
+            z-index: 2;
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 5px 9px;
+            border-radius: 7px;
+            background: rgba(0, 0, 0, 0.7);
+            color: #F5F5F5;
+            font-size: 0.76rem;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        /* Action buttons */
+        #arCard .convert-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 2px 0 0 !important;
+            padding: 0 !important;
+        }
+
+        #arCard #arSwap,
+        #arCard #arReset {
+            height: 40px !important;
+            min-height: 40px !important;
+            margin: 0 !important;
+            padding: 0 16px !important;
+            border-radius: 10px !important;
+            font-size: 0.88rem !important;
+            font-weight: 600 !important;
+            background-image: none !important;
             box-shadow: none !important;
+            text-shadow: none !important;
+            cursor: pointer !important;
+            white-space: nowrap !important;
+            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s ease !important;
         }
 
-        .ar-eye-toggle .icon-eye {
-            display: none;
+        #arCard #arSwap {
+            background: #F1F1F1 !important;
+            border: 1px solid #F1F1F1 !important;
+            color: #0F0F0F !important;
         }
 
-        .ar-eye-toggle .icon-eye-off {
-            display: block;
+        #arCard #arSwap:hover {
+            background: #FFFFFF !important;
+            border-color: #FFFFFF !important;
         }
 
-        .ar-eye-toggle[aria-pressed="true"] .icon-eye {
-            display: block;
+        #arCard #arReset {
+            background: transparent !important;
+            border: 1px solid #3A3A3A !important;
+            color: #F1F1F1 !important;
         }
 
-        .ar-eye-toggle[aria-pressed="true"] .icon-eye-off {
-            display: none;
+        #arCard #arReset:hover {
+            background: rgba(239, 68, 68, 0.12) !important;
+            border-color: #EF4444 !important;
+            color: #FCA5A5 !important;
+        }
+
+        #arCard #arSwap:active,
+        #arCard #arReset:active {
+            transform: scale(0.98);
         }
 
         .sr-only {
@@ -416,261 +618,6 @@
             border: 0;
         }
 
-        .ar-sample {
-            width: 100%;
-            height: 100%;
-            aspect-ratio: 16 / 9;
-            max-height: none;
-            border: 1px solid rgba(157, 157, 157.75);
-            border-radius: 11px;
-            position: relative;
-            overflow: hidden;
-            box-shadow: none !important;
-            background: #2A2A2A;
-        }
-
-        .ar-sample-image {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            display: block;
-        }
-
-        .ar-sample-caption {
-            position: absolute;
-            left: 8px;
-            right: 8px;
-            bottom: 8px;
-            z-index: 2;
-            display: flex;
-            justify-content: space-between;
-            gap: 8px;
-            padding: 5px 7px;
-            border-radius: 7px;
-            background: rgba(15, 15, 15.58);
-            color: #FBFBFB;
-            font-size: clamp(9px, 1.25vw, 12px);
-            font-weight: 700;
-            white-space: nowrap;
-            overflow: hidden;
-        }
-
-        .ar-sample-caption span {
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .ar-sample[hidden] {
-            display: none;
-        }
-
-        .ar-note {
-            margin: 0;
-            font-weight: 700;
-        }
-
-        .ar-fit-toggle {
-            margin-top: 8px;
-        }
-
-        .ar-help {
-            margin-top: 14px;
-        }
-
-        .ar-help h2 {
-            margin: 0 0 10px;
-            color: #F1F1F1;
-            font-size: 1.1rem;
-        }
-
-        #arReset {
-            border-color: #E05B5B;
-            background: linear-gradient(180deg, #E05B5B 0%, #E05B5B 100%);
-            color: #ffffff;
-            box-shadow: none !important;
-        }
-
-        #arReset:hover {
-            filter: brightness(1.06);
-        }
-
-        .ar-help-list {
-            margin: 0 0 12px;
-            padding-left: 18px;
-            color: #F1F1F1;
-            font-weight: 600;
-        }
-
-        .ar-help-list li + li {
-            margin-top: 6px;
-        }
-
-        .ar-faq details {
-            border: 1px solid #2A2A2A;
-            border-radius: 10px;
-            padding: 10px 12px;
-            background: rgba(255,255,255.4);
-        }
-
-        .ar-faq details + details {
-            margin-top: 8px;
-        }
-
-        .ar-faq summary {
-            cursor: pointer;
-            font-weight: 700;
-            color: #B3B3B3;
-        }
-
-        .ar-faq p {
-            margin: 8px 0 0;
-            color: #F1F1F1;
-            font-weight: 600;
-        }
-
-        [data-theme="dark"] .ar-divider {
-            background: rgba(125, 125, 125.68);
-        }
-
-        [data-theme="dark"] .ar-equals {
-            color: #B3B3B3;
-        }
-
-        [data-theme="dark"] .ar-stepper input {
-            border-color: #2A2A2A;
-            background: linear-gradient(180deg, rgba(27, 27, 27.92) 0%, rgba(15, 15, 15.92) 100%);
-            color: #DCD7D5;
-            box-shadow: none !important;
-        }
-
-        [data-theme="dark"] .ar-stepper input.is-computed {
-            border-color: #2A2A2A;
-            background: linear-gradient(180deg, rgba(27, 27, 27.92) 0%, rgba(15, 15, 15.92) 100%);
-            color: #DCD7D5;
-            box-shadow: none !important;
-        }
-
-        [data-theme="dark"] .ar-preset-trigger {
-            border-color: #2A2A2A;
-            background: linear-gradient(180deg, rgba(27, 27, 27.92) 0%, rgba(15, 15, 15.92) 100%);
-            color: #DCD7D5;
-            box-shadow: none !important;
-        }
-
-        [data-theme="dark"] .ar-preset-list {
-            border-color: #2A2A2A;
-            background: rgba(15, 15, 15.98);
-            scrollbar-color: #2A2A2A rgba(15, 15, 15.98);
-        }
-
-        [data-theme="dark"] .ar-preset-list::-webkit-scrollbar-track {
-            background: rgba(15, 15, 15.98);
-            border-left-color: rgba(139, 139, 139.38);
-        }
-
-        [data-theme="dark"] .ar-preset-list::-webkit-scrollbar-thumb {
-            border-color: rgba(15, 15, 15.98);
-            background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%);
-        }
-
-        [data-theme="dark"] .ar-stepper input:focus {
-            box-shadow: none !important;
-        }
-
-        [data-theme="dark"] .ar-spin {
-            border-color: #2A2A2A;
-            background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%);
-        }
-
-        [data-theme="dark"] .ar-summary {
-            background: rgba(15, 15, 15.5);
-            border-color: #2A2A2A;
-        }
-
-        [data-theme="dark"] .ar-upload-zone {
-            border-color: #2A2A2A;
-            color: #DCD7D5;
-            background: linear-gradient(180deg, rgba(15, 15, 15.95) 0%, rgba(15, 15, 15.95) 100%);
-        }
-
-        [data-theme="dark"] .ar-upload-zone.is-dragover {
-            border-color: #2A2A2A;
-            background: linear-gradient(180deg, rgba(27, 27, 27.98) 0%, rgba(15, 15, 15.98) 100%);
-        }
-
-        [data-theme="dark"] .ar-upload-zone small {
-            color: #B3B3B3;
-        }
-
-        [data-theme="dark"] .ar-example {
-            border-color: #2A2A2A;
-            background: rgba(15, 15, 15.65);
-        }
-
-        [data-theme="dark"] .ar-eye-toggle {
-            color: #FBFBFB;
-        }
-
-        [data-theme="dark"] .ar-eye-toggle:hover {
-            opacity: 1;
-        }
-
-        [data-theme="dark"] .ar-sample {
-            border-color: rgba(165, 165, 165.75);
-            box-shadow: none !important;
-            background: #2A2A2A;
-        }
-
-        [data-theme="dark"] .ar-sample-caption {
-            background: rgba(0, 0, 0.7);
-            color: #DCD7D5;
-        }
-
-        [data-theme="dark"] .ar-help h2,
-        [data-theme="dark"] .ar-help-list,
-        [data-theme="dark"] .ar-faq summary,
-        [data-theme="dark"] .ar-faq p {
-            color: #DCD7D5;
-        }
-
-        [data-theme="dark"] #arReset {
-            border-color: #E05B5B;
-            background: linear-gradient(180deg, #E05B5B 0%, #E05B5B 100%);
-            box-shadow: none !important;
-        }
-
-        [data-theme="dark"] .ar-faq details {
-            border-color: #2A2A2A;
-            background: rgba(15, 15, 15.58);
-        }
-
-        @media (max-width: 960px) {
-            .ar-layout {
-                grid-template-columns: 1fr;
-                grid-template-areas:
-                    "inputs"
-                    "under"
-                    "side";
-            }
-        }
-
-        @media (max-width: 740px) {
-            .ar-layout {
-                grid-template-columns: 1fr;
-                grid-template-areas:
-                    "inputs"
-                    "under"
-                    "side";
-            }
-            .ar-eq-grid {
-                grid-template-columns: 1fr;
-            }
-            .ar-equals {
-                margin-top: 0;
-            }
-        }
-
         .faq-item ul {
             margin: 0;
             padding: 0 12px 12px 32px;
@@ -678,6 +625,220 @@
 
         .faq-item li + li {
             margin-top: 6px;
+        }
+
+        /* Light mode */
+        [data-theme="light"] #arCard .ar-upload-zone {
+            background: #FAFAFA;
+            border-color: #C8C8C8;
+            color: #1A1A1A;
+        }
+
+        [data-theme="light"] #arCard .ar-upload-zone:hover,
+        [data-theme="light"] #arCard .ar-upload-zone.is-dragover {
+            background: #F2F2F2;
+            border-color: #707070;
+        }
+
+        [data-theme="light"] #arCard .ar-upload-icon,
+        [data-theme="light"] #arCard .ar-upload-zone small {
+            color: #666666;
+        }
+
+        [data-theme="light"] #arCard .ar-field-label,
+        [data-theme="light"] #arCard .ar-checkbox-row {
+            color: #1F1F1F;
+        }
+
+        [data-theme="light"] #arCard .ar-divider {
+            background: #D4D4D4;
+        }
+
+        [data-theme="light"] #arCard .ar-equals {
+            color: #595959;
+        }
+
+        [data-theme="light"] #arCard .ar-stepper input {
+            background: #FFFFFF !important;
+            border-color: #D0D0D0 !important;
+            color: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #arCard .ar-stepper input::placeholder {
+            color: #8C8C8C !important;
+        }
+
+        [data-theme="light"] #arCard .ar-stepper input:focus {
+            border-color: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #arCard .ar-stepper input.is-computed {
+            background: #F2F2F2 !important;
+            border-color: #A0A0A0 !important;
+            color: #000000 !important;
+        }
+
+        [data-theme="light"] #arCard .ar-spin {
+            background: #F4F4F4;
+            border-color: #D4D4D4;
+        }
+
+        [data-theme="light"] #arCard .ar-spin button {
+            color: #525252 !important;
+        }
+
+        [data-theme="light"] #arCard .ar-spin button + button {
+            border-top-color: #DCDCDC !important;
+        }
+
+        [data-theme="light"] #arCard .ar-spin button:hover {
+            background: #E5E5E5 !important;
+            color: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #arCard #arPresetTrigger {
+            background: #FFFFFF !important;
+            border-color: #D0D0D0 !important;
+            color: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #arCard #arPresetTrigger:hover,
+        [data-theme="light"] #arCard #arPresetTrigger[aria-expanded="true"] {
+            background: #F7F7F7 !important;
+            border-color: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #arCard .ar-preset-list {
+            background: #FFFFFF;
+            border-color: #D4D4D4;
+            scrollbar-color: #BDBDBD transparent;
+        }
+
+        [data-theme="light"] #arCard .ar-preset-item {
+            color: #2A2A2A;
+        }
+
+        [data-theme="light"] #arCard .ar-preset-item:hover,
+        [data-theme="light"] #arCard .ar-preset-item.is-active {
+            background: #F0F0F0;
+            color: #000000;
+        }
+
+        [data-theme="light"] #arCard .ar-checkbox-row input[type="checkbox"] {
+            background: #FFFFFF !important;
+            border-color: #A6A6A6 !important;
+        }
+
+        [data-theme="light"] #arCard .ar-checkbox-row input[type="checkbox"]:checked {
+            background: #0F0F0F !important;
+            border-color: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #arCard .ar-checkbox-row input[type="checkbox"]::before {
+            background-color: #FFFFFF;
+        }
+
+        [data-theme="light"] #arCard .ar-summary {
+            background: #F7F7F7;
+            border-color: #E4E4E4;
+        }
+
+        [data-theme="light"] #arCard #arResult {
+            color: #666666 !important;
+        }
+
+        [data-theme="light"] #arCard #arSimple {
+            color: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #arCard .ar-example {
+            background: #F4F4F4;
+            border-color: #D8D8D8;
+            color: #525252;
+        }
+
+        [data-theme="light"] #arCard #arSwap {
+            background: #0F0F0F !important;
+            border-color: #0F0F0F !important;
+            color: #FFFFFF !important;
+        }
+
+        [data-theme="light"] #arCard #arSwap:hover {
+            background: #262626 !important;
+            border-color: #262626 !important;
+        }
+
+        [data-theme="light"] #arCard #arReset {
+            background: #FFFFFF !important;
+            border-color: #D0D0D0 !important;
+            color: #1F1F1F !important;
+        }
+
+        [data-theme="light"] #arCard #arReset:hover {
+            background: #FEF2F2 !important;
+            border-color: #EF4444 !important;
+            color: #DC2626 !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 960px) {
+            #arCard .ar-layout {
+                grid-template-columns: 1fr;
+                grid-template-areas:
+                    "inputs"
+                    "under"
+                    "side";
+                gap: 16px;
+            }
+
+            #arCard .ar-example-wrap {
+                width: 100%;
+                display: flex;
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 640px) {
+            #arCard {
+                gap: 14px;
+            }
+
+            #arCard .ar-layout {
+                gap: 14px;
+            }
+
+            #arCard .ar-eq-grid {
+                grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr);
+                gap: 6px;
+            }
+
+            #arCard .ar-col {
+                gap: 10px;
+            }
+
+            #arCard .ar-equals {
+                font-size: 1.15rem;
+            }
+
+            #arCard .ar-stepper input {
+                padding: 0 38px 0 11px !important;
+                font-size: 0.9rem !important;
+            }
+
+            #arCard .convert-actions {
+                display: grid;
+                grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+                gap: 8px;
+                width: 100%;
+            }
+
+            #arCard #arSwap,
+            #arCard #arReset {
+                width: 100% !important;
+                height: 42px !important;
+                min-height: 42px !important;
+                padding: 0 10px !important;
+            }
         }
     </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I calculate an aspect ratio online?","acceptedAnswer":{"@type":"Answer","text":"Enter your original width and height ( W1 and H1 ), or pick a common preset like 16:9, 9:16, 4:3, 1:1, or 21:9 . Then enter either your target width ( W2 ) or target height ( H2 ) to instantly calculate the exact proportional dimension without stretching or cropping."}},{"@type":"Question","name":"What are the most common aspect ratios for YouTube, Instagram, and TikTok?","acceptedAnswer":{"@type":"Answer","text":"16:9 (1920×1080, 1280×720, 3840×2160): YouTube videos, thumbnails, TVs, and presentations. 9:16 (1080×1920): YouTube Shorts, Instagram Reels, TikTok, and Stories. 4:5 (1080×1350): Instagram portrait feed posts. 1:1 (1080×1080): Square posts, avatars, and album covers. 4:3 / 3:2 : Classic displays, tablets, and DSLR photography."}},{"@type":"Question","name":"What is the difference between aspect ratio and resolution?","acceptedAnswer":{"@type":"Answer","text":"Aspect ratio is the proportional relationship between width and height (for example 16:9 ). Resolution is the exact pixel count (for example 1920×1080 or 3840×2160 ). Two images can share the same aspect ratio while having very different resolutions."}},{"@type":"Question","name":"How do I resize an image or video without distortion?","acceptedAnswer":{"@type":"Answer","text":"Always keep the aspect ratio locked. Calculate the missing dimension here, then pass the exact width and height into our Image Resizer or video editor so faces, logos, and text stay properly proportioned."}},{"@type":"Question","name":"Why do decimal pixel values appear when scaling?","acceptedAnswer":{"@type":"Answer","text":"Some target widths do not divide evenly by the original ratio. For sharp web graphics and video encoders (especially H.264/MP4), round the final width and height to the nearest even integer to prevent soft edges or encoder errors."}},{"@type":"Question","name":"Can I preview how an aspect ratio actually looks?","acceptedAnswer":{"@type":"Answer","text":"Yes. The live visual preview scales dynamically as you adjust values, and you can press fullscreen preview to inspect framing for thumbnails, banners, monitors, or ultrawide screens."}},{"@type":"Question","name":"Does this aspect ratio calculator work on mobile and offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. All calculations run instantly in JavaScript right in your browser with zero server requests, so it is fast on phones, tablets, and desktops, even on slow connections."}},{"@type":"Question","name":"What keyboard shortcuts are available in Aspect Ratio Calculator?","acceptedAnswer":{"@type":"Answer","text":"Use these shortcuts to work faster: Ctrl + Shift + F : Open or close fullscreen preview. W / S or Arrow Up / Arrow Down : Move through ratio presets. Enter : Apply the highlighted preset. Esc : Close the preset list. Shift + W / Shift + S : Increase or decrease W1 . Shift + E / Shift + D : Increase or decrease H1 . Numpad 8 / Numpad 5 : Increase or decrease W2 . Numpad 9 / Numpad 6 : Increase or decrease H2 ."}}]}</script>
@@ -714,9 +875,10 @@
 
         <p class="subtitle">Fill any 3 values (W1, H1, W2, H2) and the 4th one is calculated automatically.</p>
 
-        <section class="card">
+        <section class="card" id="arCard">
             <div id="arUploadZone" class="ar-upload-zone" role="button" tabindex="0" aria-label="Upload preview image">
-                Drag and drop image here
+                <svg class="ar-upload-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                <span>Drag and drop image here</span>
                 <small>or click to choose image</small>
             </div>
             <input id="arImageInput" type="file" accept="image/*" hidden>
@@ -726,7 +888,7 @@
             <div class="ar-eq-grid">
                 <div class="ar-col">
                     <div>
-                        <label for="arW1">W<sub>1</sub></label>
+                        <label for="arW1" class="ar-field-label">W<sub>1</sub></label>
                         <div class="ar-stepper">
                             <input id="arW1" type="number" min="1" placeholder="e.g. 1920">
                             <div class="ar-spin">
@@ -737,7 +899,7 @@
                     </div>
                     <div class="ar-divider" aria-hidden="true"></div>
                     <div>
-                        <label for="arH1">H<sub>1</sub></label>
+                        <label for="arH1" class="ar-field-label">H<sub>1</sub></label>
                         <div class="ar-stepper">
                             <input id="arH1" type="number" min="1" placeholder="e.g. 1080">
                             <div class="ar-spin">
@@ -752,7 +914,7 @@
 
                 <div class="ar-col">
                     <div>
-                        <label for="arW2">W<sub>2</sub></label>
+                        <label for="arW2" class="ar-field-label">W<sub>2</sub></label>
                         <div class="ar-stepper">
                             <input id="arW2" type="number" min="1" placeholder="e.g. 1280">
                             <div class="ar-spin">
@@ -763,7 +925,7 @@
                     </div>
                     <div class="ar-divider" aria-hidden="true"></div>
                     <div>
-                        <label for="arH2">H<sub>2</sub></label>
+                        <label for="arH2" class="ar-field-label">H<sub>2</sub></label>
                         <div class="ar-stepper">
                             <input id="arH2" type="number" min="1" placeholder="e.g. 720">
                             <div class="ar-spin">
@@ -779,32 +941,33 @@
             <div class="ar-under">
             <div class="ar-panel">
                 <div>
-                    <label for="arPresetTrigger">Common ratios:</label>
+                    <label for="arPresetTrigger" class="ar-field-label">Common ratios</label>
                     <div class="ar-preset-select">
                         <button id="arPresetTrigger" class="ar-preset-trigger" type="button" aria-expanded="false">Select a ratio preset</button>
+                        <svg class="ar-preset-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                         <div id="arPresetList" class="ar-preset-list" hidden></div>
                     </div>
                 </div>
 
-                <label class="ar-checkbox-row"><input id="arRound" type="checkbox" checked> Round results to the nearest whole number</label>
+                <label class="ar-checkbox-row"><input id="arRound" type="checkbox" checked> <span>Round results to the nearest whole number</span></label>
             </div>
 
             <p id="arStatus" class="status" aria-live="polite"></p>
 
             <div class="ar-summary">
-                <p id="arResult" class="note" style="margin:0;">Result: --</p>
-                <p id="arSimple" class="ar-note" style="margin:8px 0 0;">Your aspect ratio is: --</p>
+                <p id="arResult" class="note">Result: --</p>
+                <p id="arSimple" class="ar-note">Your aspect ratio is: --</p>
             </div>
             </div>
 
             <div class="ar-side">
-            <div class="ar-checkbox-row ar-fit-toggle">
+            <div class="ar-checkbox-row">
                 <input id="arFitImage" type="checkbox">
-                <label for="arFitImage" class="ar-inline-label">Strech to aspect ratio</label>
+                <label for="arFitImage" class="ar-inline-label">Stretch to aspect ratio</label>
             </div>
             <div>
                 <div class="ar-example-wrap">
-                    <button id="arShowSample" class="ar-eye-toggle" type="button" aria-label="Toggle sample image" aria-pressed="false">
+                    <button id="arShowSample" class="ar-eye-toggle" type="button" aria-label="Toggle sample image" aria-pressed="false" title="Toggle sample image">
                         <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true">
                             <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"></path>
                             <circle cx="12" cy="12" r="3"></circle>
