@@ -7,6 +7,7 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
+  try{var _c=JSON.parse(localStorage.getItem('pwt-cookie-consent-v1')||'null');gtag('consent','default',{analytics_storage:_c&&_c.analytics==='granted'?'granted':'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500});}catch(e){gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',functionality_storage:'granted',security_storage:'granted'});}
   gtag('config', 'G-2FYPXXL7J8');
 </script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -95,5 +96,5 @@
         <p><strong>Helpful Tip &amp; Privacy:</strong> Your sensitive documents, IDs, and personal photos are compressed privately right inside your browser—nothing is ever uploaded to a remote server.</p>
     </section>
 </main>
-<script src="tools-menu.js?v=5"></script><script src="theme.js"></script><script src="compress-image-2mb.js"></script>
+<script src="tools-menu.js?v=9"></script><script src="theme.js"></script><script src="compress-image-2mb.js"></script>
 </body></html>

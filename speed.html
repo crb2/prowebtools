@@ -8,6 +8,7 @@
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
 
+  try{var _c=JSON.parse(localStorage.getItem('pwt-cookie-consent-v1')||'null');gtag('consent','default',{analytics_storage:_c&&_c.analytics==='granted'?'granted':'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500});}catch(e){gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',functionality_storage:'granted',security_storage:'granted'});}
   gtag('config', 'G-2FYPXXL7J8');
 </script>
     <meta charset="UTF-8">
@@ -180,7 +181,7 @@
     </section>
 </main>
 
-    <script src="tools-menu.js?v=5"></script>
+    <script src="tools-menu.js?v=9"></script>
     <script src="theme.js"></script>
     <script src="speed.js"></script>
 </body>
