@@ -439,12 +439,137 @@
             align-items: center;
         }
 
+        #mobileHomeSearchBtn,
+        #mobileHomeSearchBar {
+            display: none;
+        }
+
         @media (max-width: 640px) {
             html body.home-page main.app {
+                display: flex !important;
+                flex-direction: column !important;
                 width: 100% !important;
                 max-width: 100% !important;
                 padding-left: 0 !important;
                 padding-right: 0 !important;
+            }
+            html body.home-page main.app > .headline-bar {
+                order: 1 !important;
+            }
+            html body.home-page .headline-bar .tools-group > #mobileHomeSearchBtn {
+                order: -2 !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                width: 38px !important;
+                height: 42px !important;
+                min-width: 38px !important;
+                min-height: 42px !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border-radius: 10px !important;
+                border: none !important;
+                background: transparent !important;
+                background-image: none !important;
+                color: #F1F1F1 !important;
+                cursor: pointer !important;
+                box-shadow: none !important;
+                flex-shrink: 0 !important;
+                transition: transform 0.15s ease, opacity 0.15s ease !important;
+            }
+            html body.home-page .headline-bar .tools-group > #mobileHomeSearchBtn:active {
+                transform: scale(0.92) !important;
+            }
+            html[data-theme="light"] body.home-page .headline-bar .tools-group > #mobileHomeSearchBtn,
+            body.home-page[data-theme="light"] .headline-bar .tools-group > #mobileHomeSearchBtn {
+                color: #19191A !important;
+            }
+            html body.home-page .headline-bar .tools-group > #mobileHeaderThemeBtn {
+                order: -1 !important;
+            }
+            html body.home-page main.app > #mobileHomeSearchBar {
+                order: 2 !important;
+                display: none;
+                align-items: center;
+                gap: 8px;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 10px 0 0 0 !important;
+                padding: 8px 12px !important;
+                box-sizing: border-box !important;
+                background: #0F0F0F;
+                border-top: 1px solid #262626;
+                border-bottom: 1px solid #262626;
+                border-radius: 12px;
+            }
+            html body.home-page main.app > #mobileHomeSearchBar.is-open {
+                display: flex !important;
+            }
+            [data-theme="light"] body.home-page main.app > #mobileHomeSearchBar,
+            html[data-theme="light"] body.home-page main.app > #mobileHomeSearchBar,
+            body.home-page[data-theme="light"] main.app > #mobileHomeSearchBar {
+                background: #FFFFFF;
+                border-top-color: #D4D4D4;
+                border-bottom-color: #D4D4D4;
+            }
+            html body.home-page main.app > #mobileHomeSearchBar #mobileHomeSearchInput {
+                flex: 1 1 auto !important;
+                min-width: 0 !important;
+                width: 100% !important;
+                height: 38px !important;
+                min-height: 38px !important;
+                margin: 0 !important;
+                padding: 0 12px !important;
+                border-radius: 10px !important;
+                border: 1px solid #2E2E2E !important;
+                background: #000000 !important;
+                color: #F1F1F1 !important;
+                font-size: 0.92rem !important;
+                box-shadow: none !important;
+                outline: none !important;
+                -webkit-appearance: none;
+                appearance: none;
+            }
+            html body.home-page main.app > #mobileHomeSearchBar #mobileHomeSearchInput::placeholder {
+                color: #8E8E8E !important;
+            }
+            [data-theme="light"] body.home-page main.app > #mobileHomeSearchBar #mobileHomeSearchInput,
+            html[data-theme="light"] body.home-page main.app > #mobileHomeSearchBar #mobileHomeSearchInput,
+            body.home-page[data-theme="light"] main.app > #mobileHomeSearchBar #mobileHomeSearchInput {
+                background: #F4F4F4 !important;
+                border-color: #CCCCCC !important;
+                color: #0F0F0F !important;
+            }
+            [data-theme="light"] body.home-page main.app > #mobileHomeSearchBar #mobileHomeSearchInput::placeholder,
+            html[data-theme="light"] body.home-page main.app > #mobileHomeSearchBar #mobileHomeSearchInput::placeholder,
+            body.home-page[data-theme="light"] main.app > #mobileHomeSearchBar #mobileHomeSearchInput::placeholder {
+                color: #666666 !important;
+            }
+            html body.home-page main.app > #mobileHomeSearchBar #mobileHomeSearchClose {
+                flex: 0 0 36px !important;
+                width: 36px !important;
+                height: 36px !important;
+                min-width: 36px !important;
+                min-height: 36px !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border-radius: 9px !important;
+                border: 1px solid #2E2E2E !important;
+                background: #1A1A1A !important;
+                background-image: none !important;
+                color: #D4D4D4 !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                box-shadow: none !important;
+                cursor: pointer !important;
+            }
+            [data-theme="light"] body.home-page main.app > #mobileHomeSearchBar #mobileHomeSearchClose,
+            html[data-theme="light"] body.home-page main.app > #mobileHomeSearchBar #mobileHomeSearchClose,
+            body.home-page[data-theme="light"] main.app > #mobileHomeSearchBar #mobileHomeSearchClose {
+                background: #F0F0F0 !important;
+                border-color: #CCCCCC !important;
+                color: #1F1F1F !important;
             }
             html body.home-page main.app > :not(.headline-bar):not(.site-footer):not(.tools-footer-legal-global):not(.tools-footer-nav):not(.nav-drawer):not(.nav-drawer-overlay):not(.floating-scroll-btn) {
                 width: 100% !important;
@@ -463,17 +588,29 @@
                 padding-right: 16px !important;
                 box-sizing: border-box !important;
             }
-            html body.home-page main.app > .hero-card,
+            html body.home-page main.app > .section-list {
+                order: 3 !important;
+                margin-top: 10px !important;
+                gap: 12px !important;
+            }
             html body.home-page main.app > .home-empty {
+                order: 4 !important;
                 border-radius: 14px !important;
+                margin-top: 10px !important;
                 padding-left: 16px !important;
                 padding-right: 16px !important;
             }
-            html body.home-page main.app > .section-list {
+            html body.home-page main.app > .hero-card {
+                order: 5 !important;
+                border-radius: 14px !important;
                 margin-top: 12px !important;
-                gap: 12px !important;
+                padding: 18px 16px !important;
+            }
+            html body.home-page main.app > .hero-card .search-row {
+                display: none !important;
             }
             html body.home-page main.app > footer.site-footer {
+                order: 6 !important;
                 display: flex !important;
                 flex-direction: column !important;
                 align-items: center !important;
@@ -574,6 +711,9 @@
                 </h1>
             </div>
             <div class="tools-group">
+                <button type="button" id="mobileHomeSearchBtn" aria-label="Search tools" aria-expanded="false" aria-controls="mobileHomeSearchBar" title="Search tools">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                </button>
                 <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme">
                     <span class="theme-icon sun" aria-hidden="true">
                         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
@@ -584,6 +724,14 @@
                     </span>
                 </button>
             </div>
+        </div>
+
+        <div id="mobileHomeSearchBar" role="search" aria-label="Search tools">
+            <label for="mobileHomeSearchInput" class="sr-only">Search tools</label>
+            <input id="mobileHomeSearchInput" type="search" placeholder="Search tools (thumbnail, pdf, qr, password...)" autocomplete="off" enterkeyhint="search">
+            <button type="button" id="mobileHomeSearchClose" aria-label="Close search" title="Close search">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
         </div>
 
         <section class="hero-card" aria-labelledby="home-title">
@@ -759,7 +907,61 @@
                 }
             }
 
-            searchInput.addEventListener("input", applySearch);
+            searchInput.addEventListener("input", () => {
+                if (mobileSearchInput && mobileSearchInput.value !== searchInput.value) {
+                    mobileSearchInput.value = searchInput.value;
+                }
+                applySearch();
+            });
+
+            const mobileSearchBtn = document.getElementById("mobileHomeSearchBtn");
+            const mobileSearchBar = document.getElementById("mobileHomeSearchBar");
+            const mobileSearchInput = document.getElementById("mobileHomeSearchInput");
+            const mobileSearchClose = document.getElementById("mobileHomeSearchClose");
+
+            function setMobileSearchOpen(open, { clear = false } = {}) {
+                if (!mobileSearchBar || !mobileSearchBtn) return;
+                mobileSearchBar.classList.toggle("is-open", open);
+                mobileSearchBtn.setAttribute("aria-expanded", open ? "true" : "false");
+                if (open) {
+                    if (mobileSearchInput) {
+                        mobileSearchInput.value = searchInput.value;
+                        try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch { window.scrollTo(0, 0); }
+                        setTimeout(() => { mobileSearchInput.focus(); }, 60);
+                    }
+                } else if (clear && (searchInput.value || (mobileSearchInput && mobileSearchInput.value))) {
+                    searchInput.value = "";
+                    if (mobileSearchInput) mobileSearchInput.value = "";
+                    applySearch();
+                }
+            }
+
+            if (mobileSearchBtn && mobileSearchBar && mobileSearchInput) {
+                mobileSearchBtn.addEventListener("click", () => {
+                    const nextOpen = !mobileSearchBar.classList.contains("is-open");
+                    setMobileSearchOpen(nextOpen, { clear: !nextOpen });
+                });
+                mobileSearchInput.addEventListener("input", () => {
+                    searchInput.value = mobileSearchInput.value;
+                    applySearch();
+                });
+                mobileSearchInput.addEventListener("keydown", (event) => {
+                    if (event.key === "Escape") {
+                        event.preventDefault();
+                        setMobileSearchOpen(false, { clear: true });
+                    }
+                });
+                if (mobileSearchClose) {
+                    mobileSearchClose.addEventListener("click", () => {
+                        setMobileSearchOpen(false, { clear: true });
+                    });
+                }
+                if (initialQuery) {
+                    mobileSearchInput.value = initialQuery;
+                    setMobileSearchOpen(true);
+                }
+            }
+
             render(allTools);
             if (initialQuery) {
                 applySearch();
