@@ -210,6 +210,14 @@ function plural(n, word) {
     return `${word}${n === 1 ? "" : "s"}`;
 }
 
+function formatYMD(age) {
+    const parts = [];
+    if (age.years > 0) parts.push(`${age.years} ${plural(age.years, "year")}`);
+    if (age.years > 0 || age.months > 0) parts.push(`${age.months} ${plural(age.months, "month")}`);
+    parts.push(`${age.days} ${plural(age.days, "day")}`);
+    return parts.join(", ");
+}
+
 function isLeapYear(y) {
     return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
 }
@@ -502,7 +510,7 @@ function calculateAge() {
     const nextBdayWeekday = nextBirthday.toLocaleDateString(undefined, { weekday: "long" });
     const bornWeekday = birth.toLocaleDateString(undefined, { weekday: "long" });
 
-    const exactText = `${age.years} ${plural(age.years, "year")}, ${age.months} ${plural(age.months, "month")}, ${age.days} ${plural(age.days, "day")}`;
+    const exactText = formatYMD(age);
     bdAge.textContent = exactText;
     if (bdDays) bdDays.textContent = totalDays.toLocaleString();
     bdWeekday.textContent = bornWeekday;
@@ -565,7 +573,7 @@ function calculateCompare() {
     const remDays = totalDays % 7;
 
     if (bdCmpDiff) {
-        bdCmpDiff.textContent = `${diff.years} ${plural(diff.years, "year")}, ${diff.months} ${plural(diff.months, "month")}, ${diff.days} ${plural(diff.days, "day")}`;
+        bdCmpDiff.textContent = formatYMD(diff);
     }
     if (bdCmpOrder) {
         if (utcA === utcB) bdCmpOrder.textContent = "Same birthdate";
