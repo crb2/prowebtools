@@ -21,11 +21,14 @@ const ulBadgeText = document.getElementById("ulBadgeText");
 
 const dlSeries = [];
 const ulSeries = [];
+const dlTimes = [];
+const ulTimes = [];
 const MAX_CHART_POINTS = 64;
+let parallelPhaseStartAt = 0;
 
 const meterState = {
-    dl: { target: 0, display: 0, hasTarget: false, chartMax: 25, running: false, lastSampleAt: 0 },
-    ul: { target: 0, display: 0, hasTarget: false, chartMax: 25, running: false, lastSampleAt: 0 }
+    dl: { target: 0, display: 0, hasTarget: false, chartMax: 25, lastMax: 25, running: false, lastSampleAt: 0 },
+    ul: { target: 0, display: 0, hasTarget: false, chartMax: 25, lastMax: 25, running: false, lastSampleAt: 0 }
 };
 let smoothRafId = 0;
 let smoothLastTs = 0;
@@ -92,14 +95,71 @@ function renderSparkline(series, lineEl, areaEl, dotEl, scaleEl, smoothMaxOverri
     }
 }
 
-function pushChartPoint(kind, mbps) {
+function pushChartPoint(kind, mbps, elapsedSec = null) {
     const safe = Number.isFinite(mbps) ? Math.max(0, mbps) : 0;
     const arr = kind === "dl" ? dlSeries : ulSeries;
+    const times = kind === "dl" ? dlTimes : ulTimes;
+    const tVal = Number.isFinite(elapsedSec)
+        ? elapsedSec
+        : (parallelPhaseStartAt ? Math.max(0, (performance.now() - parallelPhaseStartAt) / 1000) : arr.length * 0.11);
     arr.push(safe);
-    if (arr.length > MAX_CHART_POINTS) arr.shift();
+    times.push(tVal);
+    if (arr.length > MAX_CHART_POINTS) {
+        arr.shift();
+        times.shift();
+    }
     const m = meterState[kind];
+    const peak = Math.max(...arr, 1);
+    const labelMax = niceCeil(peak * 1.2);
+    m.lastMax = m.chartMax > 0 ? Math.max(m.chartMax, peak * 1.05) : labelMax;
     if (kind === "dl") renderSparkline(arr, dlChartLine, dlChartArea, dlChartDot, dlChartScale, m.chartMax);
     else renderSparkline(arr, ulChartLine, ulChartArea, ulChartDot, ulChartScale, m.chartMax);
+}
+
+function initChartHover(kind) {
+    const chartEl = document.getElementById(kind === "dl" ? "dlChart" : "ulChart");
+    const crossEl = document.getElementById(kind === "dl" ? "dlChartCross" : "ulChartCross");
+    const dotEl = document.getElementById(kind === "dl" ? "dlChartHoverDot" : "ulChartHoverDot");
+    const tipEl = document.getElementById(kind === "dl" ? "dlChartTooltip" : "ulChartTooltip");
+    if (!chartEl || !crossEl || !dotEl || !tipEl) return;
+
+    const showAtClientX = (clientX) => {
+        const arr = kind === "dl" ? dlSeries : ulSeries;
+        const times = kind === "dl" ? dlTimes : ulTimes;
+        if (!arr.length) {
+            chartEl.classList.remove("is-hovering");
+            return;
+        }
+        const rect = chartEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const relX = Math.max(0, Math.min(rect.width, clientX - rect.left));
+        const frac = relX / rect.width;
+        const idx = arr.length === 1 ? 0 : Math.round(frac * (arr.length - 1));
+        const val = arr[idx];
+        const t = times[idx];
+        const xPct = arr.length === 1 ? 100 : (idx / (arr.length - 1)) * 100;
+        const maxVal = meterState[kind].lastMax || niceCeil(Math.max(...arr, 1) * 1.2);
+        const padTop = 18;
+        const padBot = 6;
+        const H = 76;
+        const usableH = H - padTop - padBot;
+        const yPct = ((padTop + usableH * (1 - Math.max(0, Math.min(1, val / maxVal)))) / H) * 100;
+
+        crossEl.style.left = `${xPct.toFixed(2)}%`;
+        dotEl.style.left = `${xPct.toFixed(2)}%`;
+        dotEl.style.top = `${yPct.toFixed(2)}%`;
+
+        const clampedTipPct = Math.max(16, Math.min(84, xPct));
+        tipEl.style.left = `${clampedTipPct.toFixed(2)}%`;
+        const timeStr = Number.isFinite(t) ? `<span>${t.toFixed(1)}s</span>` : "";
+        tipEl.innerHTML = `${val.toFixed(2)} Mbps${timeStr}`;
+        chartEl.classList.add("is-hovering");
+    };
+
+    chartEl.addEventListener("pointermove", (e) => showAtClientX(e.clientX));
+    chartEl.addEventListener("pointerdown", (e) => showAtClientX(e.clientX));
+    chartEl.addEventListener("pointerleave", () => chartEl.classList.remove("is-hovering"));
+    chartEl.addEventListener("pointercancel", () => chartEl.classList.remove("is-hovering"));
 }
 
 function applyMeterDom(kind, value) {
@@ -179,14 +239,19 @@ function feedLiveSample(kind, rawMbps) {
 function resetCharts() {
     dlSeries.length = 0;
     ulSeries.length = 0;
+    dlTimes.length = 0;
+    ulTimes.length = 0;
     for (const kind of ["dl", "ul"]) {
         const m = meterState[kind];
         m.target = 0;
         m.display = 0;
         m.hasTarget = false;
         m.chartMax = 25;
+        m.lastMax = 25;
         m.running = false;
         m.lastSampleAt = 0;
+        const chartEl = document.getElementById(kind === "dl" ? "dlChart" : "ulChart");
+        if (chartEl) chartEl.classList.remove("is-hovering");
     }
     renderSparkline(dlSeries, dlChartLine, dlChartArea, dlChartDot, dlChartScale);
     renderSparkline(ulSeries, ulChartLine, ulChartArea, ulChartDot, ulChartScale);
@@ -872,7 +937,8 @@ async function runSpeedTest() {
         jitterResult.value = `${jitter.toFixed(1)} ms`;
 
         setSpeedStatus("Testing download & upload side by side...");
-        const parallelDeadline = Math.min(hardDeadline, performance.now() + PARALLEL_MAX_MS);
+        parallelPhaseStartAt = performance.now();
+        const parallelDeadline = Math.min(hardDeadline, parallelPhaseStartAt + PARALLEL_MAX_MS);
         const [down, up] = await Promise.all([
             runDownloadTest(profile, usage, signal, parallelDeadline),
             runUploadTest(profile, usage, signal, parallelDeadline)
@@ -956,3 +1022,5 @@ document.addEventListener("keydown", (event) => {
 
 updateModeEta();
 detectNetworkContext();
+initChartHover("dl");
+initChartHover("ul");
