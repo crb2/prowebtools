@@ -1615,17 +1615,111 @@
         pop.hidden = true;
         pop.setAttribute("role", "dialog");
         pop.setAttribute("aria-label", "Select country code");
+        const RESIZE_KEY = "pwt-resize:qr-code-generator.html:qrCountryPopover";
+        const MIN_POP_H = 180;
+        const DEFAULT_POP_H = 440;
+
+        function getMaxPopH() {
+            return Math.max(MIN_POP_H + 60, (window.innerHeight || 800) - 24);
+        }
+
+        function readSavedPopH() {
+            try {
+                const v = Number(localStorage.getItem(RESIZE_KEY));
+                return Number.isFinite(v) && v >= MIN_POP_H ? Math.round(v) : 0;
+            } catch (_) {
+                return 0;
+            }
+        }
+
+        function savePopH(px) {
+            try {
+                if (px >= MIN_POP_H) localStorage.setItem(RESIZE_KEY, String(Math.round(px)));
+                else localStorage.removeItem(RESIZE_KEY);
+            } catch (_) {}
+        }
+
+        function applyPopH(px) {
+            const clamped = Math.max(MIN_POP_H, Math.min(getMaxPopH(), Math.round(px)));
+            pop.style.height = `${clamped}px`;
+            return clamped;
+        }
+
         pop.innerHTML = `
             <input id="qrCountrySearch" type="text" placeholder="Search country or code..." autocomplete="off" spellcheck="false">
             <button id="qrCountryCustomBtn" type="button">Custom Phone Number</button>
             <div class="qr-cc-list" role="listbox"></div>
+            <div class="pwt-resize-handle" role="separator" aria-orientation="horizontal" title="Drag to resize (double-click to reset)" aria-label="Drag to resize country dropdown height">
+                <span class="pwt-resize-bar" aria-hidden="true"></span>
+            </div>
         `;
         document.body.appendChild(pop);
 
         const searchEl = pop.querySelector("#qrCountrySearch");
         const customBtn = pop.querySelector("#qrCountryCustomBtn");
         const listEl = pop.querySelector(".qr-cc-list");
+        const resizeHandle = pop.querySelector(".pwt-resize-handle");
         let activeBtn = null;
+
+        if (resizeHandle) {
+            let resizing = false;
+            let resizePointerId = null;
+            let startY = 0;
+            let startH = DEFAULT_POP_H;
+            let lastH = 0;
+
+            const onResizeMove = (ev) => {
+                if (!resizing) return;
+                if (resizePointerId !== null && ev.pointerId !== resizePointerId) return;
+                ev.preventDefault();
+                lastH = applyPopH(startH + (ev.clientY - startY));
+                positionPop();
+            };
+
+            const endResize = (ev) => {
+                if (!resizing) return;
+                if (ev && resizePointerId !== null && ev.pointerId != null && ev.pointerId !== resizePointerId) return;
+                resizing = false;
+                resizeHandle.classList.remove("is-dragging");
+                document.body.style.cursor = "";
+                document.body.style.userSelect = "";
+                if (resizePointerId !== null) {
+                    try { resizeHandle.releasePointerCapture(resizePointerId); } catch (_) {}
+                }
+                resizePointerId = null;
+                window.removeEventListener("pointermove", onResizeMove);
+                window.removeEventListener("pointerup", endResize);
+                window.removeEventListener("pointercancel", endResize);
+                if (lastH >= MIN_POP_H) savePopH(lastH);
+            };
+
+            resizeHandle.addEventListener("pointerdown", (ev) => {
+                if (ev.button !== 0 && ev.pointerType === "mouse") return;
+                ev.preventDefault();
+                ev.stopPropagation();
+                resizing = true;
+                resizePointerId = ev.pointerId != null ? ev.pointerId : null;
+                startY = ev.clientY;
+                startH = pop.getBoundingClientRect().height || DEFAULT_POP_H;
+                lastH = startH;
+                resizeHandle.classList.add("is-dragging");
+                document.body.style.cursor = "ns-resize";
+                document.body.style.userSelect = "none";
+                if (resizePointerId !== null) {
+                    try { resizeHandle.setPointerCapture(resizePointerId); } catch (_) {}
+                }
+                window.addEventListener("pointermove", onResizeMove, { passive: false });
+                window.addEventListener("pointerup", endResize);
+                window.addEventListener("pointercancel", endResize);
+            });
+
+            resizeHandle.addEventListener("dblclick", (ev) => {
+                ev.stopPropagation();
+                pop.style.height = "";
+                savePopH(0);
+                positionPop();
+            });
+        }
 
         function renderList(filter = "") {
             if (customBtn) customBtn.classList.toggle("is-active", phoneCountryIso === "CUSTOM");
@@ -1673,17 +1767,18 @@
         function positionPop() {
             if (!activeBtn || pop.hidden) return;
             const r = activeBtn.getBoundingClientRect();
-            const pw = pop.offsetWidth || 280;
-            const ph = pop.offsetHeight || 300;
+            const pw = pop.offsetWidth || 296;
+            const ph = pop.offsetHeight || DEFAULT_POP_H;
             const vw = window.innerWidth;
             const vh = window.innerHeight;
             let left = r.left;
             if (left + pw > vw - 8) left = vw - pw - 8;
             if (left < 8) left = 8;
             const spaceBelow = vh - r.bottom - 8;
-            const top = spaceBelow >= Math.min(ph, 220) || spaceBelow >= r.top - 8
+            let top = spaceBelow >= Math.min(ph, 220) || spaceBelow >= r.top - 8
                 ? r.bottom + 6
                 : Math.max(8, r.top - ph - 6);
+            if (top + ph > vh - 8) top = Math.max(8, vh - ph - 8);
             pop.style.left = `${Math.round(left)}px`;
             pop.style.top = `${Math.round(top)}px`;
         }
@@ -1702,6 +1797,9 @@
             if (activeBtn) activeBtn.setAttribute("aria-expanded", "false");
             activeBtn = btn;
             btn.setAttribute("aria-expanded", "true");
+            const savedH = readSavedPopH();
+            if (savedH > 0) applyPopH(savedH);
+            else pop.style.height = "";
             searchEl.value = "";
             renderList("");
             pop.hidden = false;
