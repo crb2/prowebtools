@@ -118,12 +118,29 @@ function saveState() {
     } catch (_) {}
 }
 
+const statusTimers = new WeakMap();
+
 function setStatus(message, mode = "loading", targetEl = bdStatus) {
     if (!targetEl) return;
+    const prevTimer = statusTimers.get(targetEl);
+    if (prevTimer) {
+        clearTimeout(prevTimer);
+        statusTimers.delete(targetEl);
+    }
     targetEl.textContent = message;
     if (mode === "error") targetEl.style.color = "#ef4444";
-    else if (mode === "success") targetEl.style.color = "#22c55e";
-    else targetEl.style.color = document.documentElement.getAttribute("data-theme") === "light" ? "#2A2A2A" : "#fbfbfb";
+    else if (mode === "success") {
+        targetEl.style.color = "#22c55e";
+        if (message) {
+            const timer = setTimeout(() => {
+                if (targetEl.textContent === message) {
+                    targetEl.textContent = "";
+                }
+                statusTimers.delete(targetEl);
+            }, 2800);
+            statusTimers.set(targetEl, timer);
+        }
+    } else targetEl.style.color = document.documentElement.getAttribute("data-theme") === "light" ? "#2A2A2A" : "#fbfbfb";
 }
 
 function formatDate(date) {
