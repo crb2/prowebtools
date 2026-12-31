@@ -30,6 +30,7 @@
     <meta name="twitter:description" content="Find and copy YouTube video tags quickly to improve your video SEO workflow.">
     <meta name="theme-color" content="#181818">
     <script type="application/ld+json" id="pwt-webapp-jsonld">{"@context":"https://schema.org","@type":"WebApplication","name":"YouTube Tags Finder","url":"https://prowebtools.in/youtube-tags-finder/","description":"Find and copy YouTube video tags quickly to improve your video SEO workflow.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"ProwebTools","url":"https://prowebtools.in/"}}</script>
+
 <style id="yt-tags-modern-style">
     #tagsForm.card {
         display: flex !important;
@@ -98,7 +99,9 @@
         border-color: #888888 !important;
     }
 
-    .yt-btn {
+    html[data-theme="dark"] body main.app .yt-btn,
+    :root:not([data-theme="light"]) body main.app .yt-btn,
+    html body main.app .yt-btn {
         height: 40px !important;
         min-height: 40px !important;
         margin: 0 !important;
@@ -122,46 +125,62 @@
         flex: 0 0 auto;
         transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, opacity 0.14s ease !important;
     }
-    .yt-btn:hover:not(:disabled) {
+    html[data-theme="dark"] body main.app .yt-btn:hover:not(:disabled),
+    :root:not([data-theme="light"]) body main.app .yt-btn:hover:not(:disabled),
+    html body main.app .yt-btn:hover:not(:disabled) {
         background: #1E1E1E !important;
+        background-color: #1E1E1E !important;
         border-color: #4A4A4A !important;
         color: #FFFFFF !important;
     }
-    .yt-btn:disabled {
+    html body main.app .yt-btn:disabled {
         opacity: 0.4 !important;
         cursor: not-allowed !important;
     }
-    [data-theme="light"] .yt-btn {
+    html[data-theme="light"] body main.app .yt-btn {
         background: transparent !important;
-        border-color: #D4D4D4 !important;
+        background-color: transparent !important;
+        border: 1px solid #D4D4D4 !important;
         color: #1F1F1F !important;
     }
-    [data-theme="light"] .yt-btn:hover:not(:disabled) {
+    html[data-theme="light"] body main.app .yt-btn:hover:not(:disabled) {
         background: #F2F2F2 !important;
+        background-color: #F2F2F2 !important;
         border-color: #999999 !important;
         color: #0F0F0F !important;
     }
-    .yt-btn-sm {
+    html body main.app .yt-btn-sm {
         height: 34px !important;
         min-height: 34px !important;
         padding: 0 12px !important;
         font-size: 0.8rem !important;
         border-radius: 9px !important;
     }
-    .yt-btn-ghost {
-        border-color: transparent !important;
+    html[data-theme="dark"] body main.app .yt-btn-ghost,
+    :root:not([data-theme="light"]) body main.app .yt-btn-ghost,
+    html body main.app .yt-btn-ghost {
+        background: transparent !important;
+        background-color: transparent !important;
+        border: 1px solid transparent !important;
         color: #9A9A9A !important;
     }
-    .yt-btn-ghost:hover:not(:disabled) {
+    html[data-theme="dark"] body main.app .yt-btn-ghost:hover:not(:disabled),
+    :root:not([data-theme="light"]) body main.app .yt-btn-ghost:hover:not(:disabled),
+    html body main.app .yt-btn-ghost:hover:not(:disabled) {
         background: rgba(239, 68, 68, 0.14) !important;
+        background-color: rgba(239, 68, 68, 0.14) !important;
         border-color: transparent !important;
         color: #FCA5A5 !important;
     }
-    [data-theme="light"] .yt-btn-ghost {
+    html[data-theme="light"] body main.app .yt-btn-ghost {
+        background: transparent !important;
+        background-color: transparent !important;
+        border-color: transparent !important;
         color: #666666 !important;
     }
-    [data-theme="light"] .yt-btn-ghost:hover:not(:disabled) {
+    html[data-theme="light"] body main.app .yt-btn-ghost:hover:not(:disabled) {
         background: #FEF2F2 !important;
+        background-color: #FEF2F2 !important;
         color: #DC2626 !important;
     }
 
