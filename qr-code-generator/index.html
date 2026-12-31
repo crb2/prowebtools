@@ -445,8 +445,24 @@
       }
       #qrCard #qrMargin::-webkit-slider-runnable-track {
         height: 6px;
+        border: 0 !important;
         border-radius: 999px;
-        background: linear-gradient(90deg, var(--pwt-s-fill) 0%, var(--pwt-s-fill) var(--progress, 25%), var(--pwt-s-rest) var(--progress, 25%), var(--pwt-s-rest) 100%);
+        background-color: var(--pwt-s-rest) !important;
+        background-image: linear-gradient(var(--pwt-s-fill), var(--pwt-s-fill)) !important;
+        background-repeat: no-repeat !important;
+        background-size: var(--progress, 12.5%) 100% !important;
+      }
+      #qrCard #qrMargin::-moz-range-track {
+        height: 6px;
+        border: 0 !important;
+        border-radius: 999px;
+        background: var(--pwt-s-rest) !important;
+      }
+      #qrCard #qrMargin::-moz-range-progress {
+        height: 6px;
+        border: 0 !important;
+        border-radius: 999px;
+        background: var(--pwt-s-fill) !important;
       }
       #qrCard #qrMargin::-webkit-slider-thumb {
         -webkit-appearance: none;
