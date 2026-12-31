@@ -1183,7 +1183,12 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
         flex: 0 0 32px;
     }
     .pwt-c-signin-bar {
-        padding: 12px;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 10px;
+        padding: 14px 12px;
     }
 }
 /* Flat monochrome confirm modal */
