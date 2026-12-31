@@ -1,6 +1,11 @@
 const ipv4Value = document.getElementById("ipv4Value");
 const ipv6Value = document.getElementById("ipv6Value");
 const ipTypeValue = document.getElementById("ipTypeValue");
+const ipIspValue = document.getElementById("ipIspValue");
+const ipServicesValue = document.getElementById("ipServicesValue");
+const ipCityValue = document.getElementById("ipCityValue");
+const ipRegionValue = document.getElementById("ipRegionValue");
+const ipCountryValue = document.getElementById("ipCountryValue");
 const ipStatus = document.getElementById("ipStatus");
 const refreshIpBtn = document.getElementById("refreshIpBtn");
 const copyIpv4Btn = document.getElementById("copyIpv4Btn");
@@ -23,13 +28,35 @@ function setIpStatus(message, mode = "loading") {
     ipStatus.style.color = "";
 }
 
-function setTypeText(text) {
-    if (!ipTypeValue) return;
-    if (ipTypeValue.tagName === "INPUT") {
-        ipTypeValue.value = text;
-    } else {
-        ipTypeValue.textContent = text;
+function setText(el, text) {
+    if (!el) return;
+    if (el.tagName === "INPUT") el.value = text;
+    else el.textContent = text;
+}
+
+function setCountry(countryName, countryCode) {
+    if (!ipCountryValue) return;
+    const name = String(countryName || "").trim();
+    const code = String(countryCode || "").trim().toLowerCase();
+    ipCountryValue.textContent = "";
+    if (!name) {
+        ipCountryValue.textContent = "Unavailable";
+        return;
     }
+    if (/^[a-z]{2}$/.test(code)) {
+        const img = document.createElement("img");
+        img.className = "ip-country-flag";
+        img.src = `https://flagcdn.com/w20/${code}.png`;
+        img.srcset = `https://flagcdn.com/w40/${code}.png 2x`;
+        img.width = 20;
+        img.height = 14;
+        img.alt = code.toUpperCase();
+        img.onerror = () => { img.remove(); };
+        ipCountryValue.appendChild(img);
+    }
+    const span = document.createElement("span");
+    span.textContent = name;
+    ipCountryValue.appendChild(span);
 }
 
 function isIpv4(value) {
@@ -40,36 +67,102 @@ function isIpv6(value) {
     return /:/.test(value || "");
 }
 
-async function fetchIp(url) {
+async function fetchJson(url) {
     const response = await fetch(url, { cache: "no-store" });
     if (!response.ok) {
-        throw new Error(`IP service failed (${response.status})`);
+        throw new Error(`Service failed (${response.status})`);
     }
-    const data = await response.json();
+    return response.json();
+}
+
+async function fetchIp(url) {
+    const data = await fetchJson(url);
     return String(data.ip || "").trim();
+}
+
+function detectServicesLabel({ security, connType }) {
+    const flags = [];
+    if (security) {
+        if (security.tor) flags.push("Tor");
+        if (security.vpn) flags.push("VPN");
+        if (security.proxy) flags.push("Proxy");
+    }
+    const t = String(connType || "").toLowerCase();
+    if (t === "hosting" || t === "datacenter") flags.push("Hosting / Datacenter");
+    return flags.length ? flags.join(", ") : "None detected";
+}
+
+async function fetchIpDetails(targetIp) {
+    const safeIp = targetIp ? encodeURIComponent(targetIp) : "";
+    try {
+        const d = await fetchJson(safeIp ? `https://ipwho.is/${safeIp}` : "https://ipwho.is/");
+        if (d && d.success !== false) {
+            return {
+                isp: (d.connection && (d.connection.isp || d.connection.org)) || "",
+                services: detectServicesLabel({ security: d.security, connType: d.connection && d.connection.type }),
+                city: d.city || "",
+                region: d.region || "",
+                country: d.country || "",
+                countryCode: d.country_code || ""
+            };
+        }
+    } catch (_) {}
+
+    try {
+        const d = await fetchJson(safeIp ? `https://ipapi.co/${safeIp}/json/` : "https://ipapi.co/json/");
+        if (d && !d.error) {
+            return {
+                isp: d.org || d.asn || "",
+                services: "None detected",
+                city: d.city || "",
+                region: d.region || "",
+                country: d.country_name || "",
+                countryCode: d.country_code || ""
+            };
+        }
+    } catch (_) {}
+
+    return null;
 }
 
 function updateDetectedType(ipv4, ipv6) {
     if (ipv4 && ipv6) {
-        setTypeText("Dual Stack (IPv4 + IPv6)");
+        setText(ipTypeValue, "Dual Stack (IPv4 + IPv6)");
         return;
     }
     if (ipv6) {
-        setTypeText("IPv6 Only");
+        setText(ipTypeValue, "IPv6 Only");
         return;
     }
     if (ipv4) {
-        setTypeText("IPv4 Only");
+        setText(ipTypeValue, "IPv4 Only");
         return;
     }
-    setTypeText("Unavailable");
+    setText(ipTypeValue, "Unavailable");
+}
+
+function setDetailsLoading() {
+    setText(ipIspValue, "Checking...");
+    setText(ipServicesValue, "Checking...");
+    setText(ipCityValue, "Checking...");
+    setText(ipRegionValue, "Checking...");
+    setText(ipCountryValue, "Checking...");
+}
+
+function setDetailsUnavailable() {
+    setText(ipIspValue, "Unavailable");
+    setText(ipServicesValue, "Unavailable");
+    setText(ipCityValue, "Unavailable");
+    setText(ipRegionValue, "Unavailable");
+    setText(ipCountryValue, "Unavailable");
 }
 
 async function loadPublicIps() {
     setIpStatus("Checking your public IP addresses...");
     ipv4Value.value = "Checking...";
     ipv6Value.value = "Checking...";
-    setTypeText("Checking...");
+    setText(ipTypeValue, "Checking...");
+    setDetailsLoading();
     refreshIpBtn.disabled = true;
     refreshIpBtn.classList.add("is-loading");
     copyIpv4Btn.disabled = true;
@@ -102,6 +195,17 @@ async function loadPublicIps() {
 
         updateDetectedType(ipv4, ipv6);
 
+        const details = await fetchIpDetails(ipv4 || ipv6);
+        if (details) {
+            setText(ipIspValue, details.isp || "Unavailable");
+            setText(ipServicesValue, details.services || "None detected");
+            setText(ipCityValue, details.city || "Unavailable");
+            setText(ipRegionValue, details.region || "Unavailable");
+            setCountry(details.country, details.countryCode);
+        } else {
+            setDetailsUnavailable();
+        }
+
         if (!ipv4 && !ipv6) {
             setIpStatus("Could not detect public IPv4 or IPv6. Try refresh.", "error");
             return;
@@ -111,7 +215,8 @@ async function loadPublicIps() {
     } catch (error) {
         ipv4Value.value = "Unavailable";
         ipv6Value.value = "Unavailable";
-        setTypeText("Unavailable");
+        setText(ipTypeValue, "Unavailable");
+        setDetailsUnavailable();
         setIpStatus(`Failed to fetch IP data: ${error.message || "Unknown error"}`, "error");
     } finally {
         refreshIpBtn.disabled = false;

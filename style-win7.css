@@ -8809,6 +8809,59 @@ textarea[readonly]:focus {
 }
 [data-theme="light"] #ipCard .ip-type-line { color: #525252; }
 [data-theme="light"] #ipCard .ip-type-line strong { color: #0F0F0F; }
+#ipCard .ip-details-list {
+    margin: 14px 0 0 0;
+    padding: 4px 14px;
+    border-radius: 12px;
+    border: 1px solid #222222;
+    background: #0A0A0A;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+}
+#ipCard .ip-details-list dt,
+#ipCard .ip-details-list dd {
+    margin: 0;
+    padding: 9px 0;
+    font-size: 0.92rem;
+    line-height: 1.4;
+    border-bottom: 1px solid #1C1C1C;
+    display: flex;
+    align-items: center;
+}
+#ipCard .ip-details-list dt {
+    padding-right: 22px;
+    color: #9A9A9A;
+    font-weight: 500;
+}
+#ipCard .ip-details-list dd {
+    color: #F1F1F1;
+    font-weight: 600;
+    gap: 8px;
+    min-width: 0;
+    word-break: break-word;
+}
+#ipCard .ip-details-list dt:last-of-type,
+#ipCard .ip-details-list dd:last-of-type {
+    border-bottom: 0;
+}
+#ipCard .ip-country-flag {
+    width: 20px;
+    height: 14px;
+    border-radius: 2px;
+    object-fit: cover;
+    flex: 0 0 20px;
+    display: block;
+}
+[data-theme="light"] #ipCard .ip-details-list {
+    background: #F8F8F8;
+    border-color: #DCDCDC;
+}
+[data-theme="light"] #ipCard .ip-details-list dt,
+[data-theme="light"] #ipCard .ip-details-list dd {
+    border-bottom-color: #E6E6E6;
+}
+[data-theme="light"] #ipCard .ip-details-list dt { color: #595959; }
+[data-theme="light"] #ipCard .ip-details-list dd { color: #0F0F0F; }
 @media (max-width: 680px) {
     #ipCard .ip-fields-grid { grid-template-columns: minmax(0, 1fr); }
 }
