@@ -612,7 +612,7 @@
         border-color: #CFCFCF !important;
         color: #0F0F0F !important;
       }
-      @media (max-width: 760px) {
+      @media (max-width: 960px) {
         .qr-layout { grid-template-columns: minmax(0, 1fr); }
         .qr-preview-panel { order: -1; }
       }
@@ -954,6 +954,9 @@
         text-align: center;
         font-size: 0.82rem;
         color: #8A8A8A;
+      }
+      @media (max-width: 560px) {
+        .qr-two-col:has(.qr-phone-row) { grid-template-columns: minmax(0, 1fr); }
       }
       @media (max-width: 520px) {
         .qr-two-col.qr-options-grid { grid-template-columns: minmax(0, 1fr); }
