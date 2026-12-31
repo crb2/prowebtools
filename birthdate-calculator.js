@@ -551,9 +551,9 @@ function calculateCompare() {
         bdCmpDiff.textContent = `${diff.years} ${plural(diff.years, "year")}, ${diff.months} ${plural(diff.months, "month")}, ${diff.days} ${plural(diff.days, "day")}`;
     }
     if (bdCmpOrder) {
-        if (utcA === utcB) bdCmpOrder.textContent = "Same date";
-        else if (utcA < utcB) bdCmpOrder.textContent = "First date is earlier";
-        else bdCmpOrder.textContent = "Second date is earlier";
+        if (utcA === utcB) bdCmpOrder.textContent = "Same birthdate";
+        else if (utcA < utcB) bdCmpOrder.textContent = "First person is older";
+        else bdCmpOrder.textContent = "Second person is older";
     }
     if (bdCmpDays) bdCmpDays.textContent = `${totalDays.toLocaleString()} ${plural(totalDays, "day")}`;
     if (bdCmpGrid) {
