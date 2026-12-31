@@ -1486,6 +1486,17 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
             };
             authMod.onAuthStateChanged(auth, (user) => {
                 currentUser = user || null;
+                try {
+                    if (currentUser) {
+                        localStorage.setItem("pwt_auth_hint_v1", JSON.stringify({
+                            name: currentUser.displayName || "Account",
+                            email: currentUser.email || "",
+                            photoURL: currentUser.photoURL || ""
+                        }));
+                    } else {
+                        localStorage.removeItem("pwt_auth_hint_v1");
+                    }
+                } catch (_) {}
                 renderAuthUI();
                 renderList();
             });
@@ -1565,8 +1576,13 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
         }
     });
 
-    // Lazy initialize when scrolled near view to keep page loads instant
-    if ("IntersectionObserver" in window) {
+    // Eagerly initialize if signed-in hint exists so header DP + name appear immediately;
+    // otherwise lazy-load when scrolled near the comment section.
+    let hasAuthHint = false;
+    try { hasAuthHint = !!localStorage.getItem("pwt_auth_hint_v1"); } catch (_) {}
+    if (hasAuthHint || !("IntersectionObserver" in window)) {
+        initFirebase();
+    } else {
         let started = false;
         const io = new IntersectionObserver((entries) => {
             if (started) return;
@@ -1577,7 +1593,5 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
             }
         }, { rootMargin: "350px 0px" });
         io.observe(section);
-    } else {
-        initFirebase();
     }
 })();
