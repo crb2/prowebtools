@@ -996,6 +996,121 @@
                 right: 6px;
             }
         }
+
+        /* Download (green) & Upload (blue) accents */
+        #speedCard #dlPanel .speed-split-head svg,
+        #speedCard .speed-metric--dl .speed-metric-head svg {
+            color: #22C55E;
+        }
+
+        #speedCard #dlPanel.is-active .speed-split-dot,
+        #speedCard #dlPanel.is-done .speed-split-dot {
+            background: #22C55E !important;
+        }
+
+        #speedCard #dlNeedle {
+            background: #22C55E !important;
+        }
+
+        #speedCard #dlChartLine {
+            stroke: #22C55E !important;
+        }
+
+        #speedCard #dlChartArea {
+            fill: url(#dlAreaDark) !important;
+        }
+
+        #speedCard #dlChartDot {
+            fill: #22C55E !important;
+        }
+
+        #speedCard #ulPanel .speed-split-head svg,
+        #speedCard .speed-metric--ul .speed-metric-head svg {
+            color: #3B82F6;
+        }
+
+        #speedCard #ulPanel.is-active .speed-split-dot,
+        #speedCard #ulPanel.is-done .speed-split-dot {
+            background: #3B82F6 !important;
+        }
+
+        #speedCard #ulNeedle {
+            background: #3B82F6 !important;
+        }
+
+        #speedCard #ulChartLine {
+            stroke: #3B82F6 !important;
+        }
+
+        #speedCard #ulChartArea {
+            fill: url(#ulAreaDark) !important;
+        }
+
+        #speedCard #ulChartDot {
+            fill: #3B82F6 !important;
+        }
+
+        #speedCard #dlPanel.is-active {
+            border-color: rgba(34, 197, 94, 0.45) !important;
+        }
+
+        #speedCard #ulPanel.is-active {
+            border-color: rgba(59, 130, 246, 0.45) !important;
+        }
+
+        [data-theme="light"] #speedCard #dlPanel .speed-split-head svg,
+        [data-theme="light"] #speedCard .speed-metric--dl .speed-metric-head svg {
+            color: #16A34A;
+        }
+
+        [data-theme="light"] #speedCard #dlNeedle,
+        [data-theme="light"] #speedCard #dlPanel.is-active .speed-split-dot,
+        [data-theme="light"] #speedCard #dlPanel.is-done .speed-split-dot {
+            background: #16A34A !important;
+        }
+
+        [data-theme="light"] #speedCard #dlChartLine {
+            stroke: #16A34A !important;
+        }
+
+        [data-theme="light"] #speedCard #dlChartArea {
+            fill: url(#dlAreaLight) !important;
+        }
+
+        [data-theme="light"] #speedCard #dlChartDot {
+            fill: #16A34A !important;
+        }
+
+        [data-theme="light"] #speedCard #ulPanel .speed-split-head svg,
+        [data-theme="light"] #speedCard .speed-metric--ul .speed-metric-head svg {
+            color: #2563EB;
+        }
+
+        [data-theme="light"] #speedCard #ulNeedle,
+        [data-theme="light"] #speedCard #ulPanel.is-active .speed-split-dot,
+        [data-theme="light"] #speedCard #ulPanel.is-done .speed-split-dot {
+            background: #2563EB !important;
+        }
+
+        [data-theme="light"] #speedCard #ulChartLine {
+            stroke: #2563EB !important;
+        }
+
+        [data-theme="light"] #speedCard #ulChartArea {
+            fill: url(#ulAreaLight) !important;
+        }
+
+        [data-theme="light"] #speedCard #ulChartDot {
+            fill: #2563EB !important;
+        }
+
+        [data-theme="light"] #speedCard #dlPanel.is-active {
+            border-color: rgba(22, 163, 74, 0.45) !important;
+        }
+
+        [data-theme="light"] #speedCard #ulPanel.is-active {
+            border-color: rgba(37, 99, 235, 0.45) !important;
+        }
     </style>
 </head>
 <body>
@@ -1027,6 +1142,22 @@
                         <linearGradient id="speedAreaLight" x1="0" y1="0" x2="0" y2="1">
                             <stop offset="0%" stop-color="#0F0F0F" stop-opacity="0.14"/>
                             <stop offset="100%" stop-color="#0F0F0F" stop-opacity="0"/>
+                        </linearGradient>
+                        <linearGradient id="dlAreaDark" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#22C55E" stop-opacity="0.28"/>
+                            <stop offset="100%" stop-color="#22C55E" stop-opacity="0"/>
+                        </linearGradient>
+                        <linearGradient id="dlAreaLight" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#16A34A" stop-opacity="0.20"/>
+                            <stop offset="100%" stop-color="#16A34A" stop-opacity="0"/>
+                        </linearGradient>
+                        <linearGradient id="ulAreaDark" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.28"/>
+                            <stop offset="100%" stop-color="#3B82F6" stop-opacity="0"/>
+                        </linearGradient>
+                        <linearGradient id="ulAreaLight" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#2563EB" stop-opacity="0.20"/>
+                            <stop offset="100%" stop-color="#2563EB" stop-opacity="0"/>
                         </linearGradient>
                     </defs>
                 </svg>
@@ -1108,14 +1239,14 @@
             </div>
 
             <div class="convert-grid speed-results">
-                <div class="speed-metric">
+                <div class="speed-metric speed-metric--dl">
                     <div class="speed-metric-head">
                         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
                         <label for="downloadResult">Download</label>
                     </div>
                     <input id="downloadResult" type="text" readonly placeholder="-- Mbps">
                 </div>
-                <div class="speed-metric">
+                <div class="speed-metric speed-metric--ul">
                     <div class="speed-metric-head">
                         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
                         <label for="uploadResult">Upload</label>
