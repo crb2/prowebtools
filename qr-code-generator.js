@@ -332,7 +332,7 @@
 
     function getQrOptions(width) {
         const margin = Math.max(0, Math.min(8, Number(marginInput?.value ?? 2)));
-        const ec = logoImg ? "H" : (ecSelect?.value || "M");
+        const ec = logoImg ? "H" : (ecSelect?.value || "H");
         return {
             width: Number(width) || 512,
             margin,
@@ -511,7 +511,7 @@
                 colorHistory,
                 colorHistoryIdx,
                 size: sizeSelect?.value || "1024",
-                ec: ecSelect?.value || "M",
+                ec: ecSelect?.value || "H",
                 margin: marginInput?.value ?? "2",
                 logoLabel,
                 logoDataUrl: logoDataUrl && logoDataUrl.length < 250000 ? logoDataUrl : ""
