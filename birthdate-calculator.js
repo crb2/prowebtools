@@ -845,7 +845,7 @@ function renderPicker() {
             } else {
                 const anchorBtn = bdPickerCells.querySelector(`[data-year="${YEAR_DEFAULT_TOP}"]`);
                 if (anchorBtn) {
-                    bdPickerCells.scrollTop = Math.max(0, anchorBtn.offsetTop - 2);
+                    bdPickerCells.scrollTop = Math.max(0, anchorBtn.offsetTop - bdPickerCells.offsetTop);
                 }
             }
             requestAnimationFrame(() => { isRestoringYearScroll = false; });
