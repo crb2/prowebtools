@@ -412,7 +412,7 @@ async function runDownloadTest(profile, usage, signal, phaseDeadline) {
             const mbps = toMbps(bytes, seconds);
             usage.downloadBytes += bytes;
             readings.push(mbps);
-            setPhase(`Download ${i + 1}/${sizes.length}`, mbps);
+            setPhase("Download", mbps);
         }
         if (partial) break;
     }
@@ -454,7 +454,7 @@ async function runUploadTest(profile, usage, signal, phaseDeadline) {
             usage.uploadBytes += payload.byteLength;
             usage.downloadBytes += responseText.length;
             readings.push({ mbps, bytes: payload.byteLength, seconds });
-            setPhase(`Upload ${i + 1}/${payloadSizes.length}`, mbps);
+            setPhase("Upload", mbps);
         } catch (err) {
             if (signal && signal.aborted) throw err;
             break;
