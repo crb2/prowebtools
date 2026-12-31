@@ -1126,13 +1126,69 @@
         });
     }
 
+    function trimTransparentBounds(img) {
+        return new Promise((resolve) => {
+            const w = img.naturalWidth || 0;
+            const h = img.naturalHeight || 0;
+            if (!w || !h) { resolve(img); return; }
+            try {
+                const c = document.createElement("canvas");
+                c.width = w;
+                c.height = h;
+                const ctx = c.getContext("2d");
+                if (!ctx) { resolve(img); return; }
+                ctx.drawImage(img, 0, 0, w, h);
+                const data = ctx.getImageData(0, 0, w, h).data;
+                let minX = w, minY = h, maxX = -1, maxY = -1;
+                for (let y = 0; y < h; y++) {
+                    const rowOff = y * w * 4;
+                    for (let x = 0; x < w; x++) {
+                        if (data[rowOff + x * 4 + 3] > 8) {
+                            if (x < minX) minX = x;
+                            if (x > maxX) maxX = x;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                    }
+                }
+                if (maxX < minX || maxY < minY) { resolve(img); return; }
+                const cw = maxX - minX + 1;
+                const ch = maxY - minY + 1;
+                if (cw >= w - 4 && ch >= h - 4) { resolve(img); return; }
+                const out = document.createElement("canvas");
+                out.width = cw;
+                out.height = ch;
+                const octx = out.getContext("2d");
+                if (!octx) { resolve(img); return; }
+                octx.drawImage(c, minX, minY, cw, ch, 0, 0, cw, ch);
+                const trimmedUrl = out.toDataURL("image/png");
+                const trimmedImg = new Image();
+                trimmedImg.onload = () => resolve(trimmedImg);
+                trimmedImg.onerror = () => resolve(img);
+                trimmedImg.src = trimmedUrl;
+            } catch (_) {
+                resolve(img);
+            }
+        });
+    }
+
     if (logoAdjustBtn) {
         logoAdjustBtn.addEventListener("click", () => {
             const src = origLogoDataUrl || logoDataUrl;
             if (!src) return;
+            const isLegacyBaked = !origLogoDataUrl || origLogoDataUrl === logoDataUrl;
             const probe = new Image();
-            probe.onload = () => {
-                logoCropper.open(probe, logoLabel || "Logo", logoCropState, { isReadjust: true });
+            probe.onload = async () => {
+                let target = probe;
+                let nextState = logoCropState;
+                if (isLegacyBaked && probe.naturalWidth > 0 && probe.naturalWidth === probe.naturalHeight) {
+                    const trimmed = await trimTransparentBounds(probe);
+                    if (trimmed !== probe) {
+                        target = trimmed;
+                        nextState = { mode: "fill", zoom: 1, offsetX: 0, offsetY: 0 };
+                    }
+                }
+                logoCropper.open(target, logoLabel || "Logo", nextState, { isReadjust: true });
             };
             probe.onerror = () => {
                 setStatus("Could not reopen logo image for adjustment.", "error");
