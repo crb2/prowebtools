@@ -1264,8 +1264,161 @@
         });
     }
 
+    // --- LIVE FIELD VALIDATION ---
+    function isValidEmail(val) {
+        const s = String(val || "").trim();
+        if (!s || s.includes("..")) return false;
+        return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
+    }
+
+    function isValidPhone(val) {
+        const s = String(val || "").trim();
+        if (!s || !/^[+\d\s()\-]+$/.test(s)) return false;
+        const digits = s.replace(/\D/g, "");
+        return digits.length >= 7 && digits.length <= 15;
+    }
+
+    function isValidUrl(val) {
+        const s = String(val || "").trim();
+        if (!s || /\s/.test(s)) return false;
+        try {
+            const normalized = /^https?:\/\//i.test(s) ? s : `https://${s}`;
+            const u = new URL(normalized);
+            return (u.protocol === "http:" || u.protocol === "https:") &&
+                /^([a-z0-9-]+\.)+[a-z]{2,}$/i.test(u.hostname);
+        } catch (_) {
+            return false;
+        }
+    }
+
+    function setFieldFeedback(input, message, level = "error") {
+        if (!input) return;
+        const anchor = input.closest(".qr-pass-wrap") || input;
+        let msgEl = anchor.nextElementSibling;
+        if (!msgEl || !msgEl.classList.contains("qr-field-msg")) {
+            msgEl = document.createElement("p");
+            msgEl.className = "qr-field-msg";
+            msgEl.setAttribute("role", "alert");
+            msgEl.hidden = true;
+            anchor.parentNode.insertBefore(msgEl, anchor.nextSibling);
+        }
+        input.classList.remove("qr-is-invalid", "qr-is-warning");
+        msgEl.classList.remove("is-warning");
+        if (!message) {
+            msgEl.textContent = "";
+            msgEl.hidden = true;
+            input.removeAttribute("aria-invalid");
+            return;
+        }
+        msgEl.textContent = message;
+        msgEl.hidden = false;
+        if (level === "warning") {
+            msgEl.classList.add("is-warning");
+            input.classList.add("qr-is-warning");
+            input.removeAttribute("aria-invalid");
+        } else {
+            input.classList.add("qr-is-invalid");
+            input.setAttribute("aria-invalid", "true");
+        }
+    }
+
+    function getValidationForField(el) {
+        if (!el) return null;
+        const val = el.value || "";
+        const trimmed = val.trim();
+        if (el === emailTo || el === vcardEmail) {
+            if (!trimmed) return null;
+            return isValidEmail(trimmed)
+                ? null
+                : { message: "Enter a valid email address (e.g., name@example.com).", level: "error" };
+        }
+        if (el === phoneNum || el === smsNum || el === vcardPhone) {
+            if (!trimmed) return null;
+            return isValidPhone(trimmed)
+                ? null
+                : { message: "Enter a valid phone number (7\u201315 digits, e.g., +1 555 123 4567).", level: "error" };
+        }
+        if (el === vcardUrl) {
+            if (!trimmed) return null;
+            return isValidUrl(trimmed)
+                ? null
+                : { message: "Enter a valid website URL (e.g., https://example.com).", level: "error" };
+        }
+        if (el === textInput) {
+            if (!trimmed) return null;
+            if (/^(https?:\/\/|www\.)/i.test(trimmed) && !isValidUrl(trimmed)) {
+                return { message: "This link looks incomplete\u2014double-check the URL.", level: "warning" };
+            }
+            return null;
+        }
+        if (el === wifiSsid) {
+            if (!val) return null;
+            const bytes = new TextEncoder().encode(val).length;
+            return bytes > 32
+                ? { message: "Wi-Fi names are normally 32 characters or fewer.", level: "warning" }
+                : null;
+        }
+        if (el === wifiPass) {
+            const enc = wifiEnc?.value || "WPA";
+            if (!val || enc === "nopass") return null;
+            if (enc === "WPA" && (val.length < 8 || val.length > 63)) {
+                return { message: "WPA/WPA2 passwords are normally 8\u201363 characters.", level: "warning" };
+            }
+            if (enc === "WEP") {
+                const okWep = val.length === 5 || val.length === 13 || /^[0-9a-f]{10}$/i.test(val) || /^[0-9a-f]{26}$/i.test(val);
+                if (!okWep) {
+                    return { message: "WEP keys are normally 5/13 chars or 10/26 hex digits.", level: "warning" };
+                }
+            }
+            return null;
+        }
+        return null;
+    }
+
+    function validateField(el) {
+        const res = getValidationForField(el);
+        setFieldFeedback(el, res ? res.message : "", res ? res.level : "error");
+        return res;
+    }
+
+    function getActiveTabFields() {
+        switch (activeTab) {
+            case "wifi": return [wifiSsid, wifiPass];
+            case "email": return [emailTo];
+            case "phone": return [phoneNum];
+            case "sms": return [smsNum];
+            case "vcard": return [vcardPhone, vcardEmail, vcardUrl];
+            case "text":
+            default: return [textInput];
+        }
+    }
+
+    function validateActiveTab({ focusFirstError = false } = {}) {
+        const fields = getActiveTabFields();
+        let firstError = null;
+        let firstEl = null;
+        fields.forEach((el) => {
+            const res = validateField(el);
+            if (res && res.level === "error" && !firstError) {
+                firstError = res;
+                firstEl = el;
+            }
+        });
+        if (focusFirstError && firstEl) firstEl.focus();
+        return firstError;
+    }
+
+    function validateAllFields() {
+        [textInput, wifiSsid, wifiPass, emailTo, phoneNum, smsNum, vcardPhone, vcardEmail, vcardUrl].forEach(validateField);
+    }
+
     if (downloadPngBtn) {
         downloadPngBtn.addEventListener("click", async () => {
+            const errInfo = validateActiveTab({ focusFirstError: true });
+            if (errInfo) {
+                setStatus(errInfo.message, "error");
+                return;
+            }
             try {
                 const out = await renderExportCanvas();
                 if (!out) return;
@@ -1283,6 +1436,11 @@
 
     if (downloadSvgBtn) {
         downloadSvgBtn.addEventListener("click", async () => {
+            const errInfo = validateActiveTab({ focusFirstError: true });
+            if (errInfo) {
+                setStatus(errInfo.message, "error");
+                return;
+            }
             const payload = buildPayload();
             if (!payload || !window.PwtQRCode) return;
             try {
@@ -1314,6 +1472,11 @@
 
     if (copyPngBtn) {
         copyPngBtn.addEventListener("click", async () => {
+            const errInfo = validateActiveTab({ focusFirstError: true });
+            if (errInfo) {
+                setStatus(errInfo.message, "error");
+                return;
+            }
             try {
                 if (!navigator.clipboard || typeof ClipboardItem === "undefined") {
                     setStatus("Clipboard image copy is not supported in this browser.", "error");
@@ -1335,11 +1498,22 @@
     window.addEventListener("pagehide", saveSettings);
     window.addEventListener("beforeunload", saveSettings);
 
+    // Live validation listeners
+    [textInput, wifiSsid, wifiPass, emailTo, phoneNum, smsNum, vcardPhone, vcardEmail, vcardUrl].forEach((el) => {
+        if (!el) return;
+        el.addEventListener("input", () => validateField(el));
+        el.addEventListener("blur", () => validateField(el));
+    });
+    if (wifiEnc) {
+        wifiEnc.addEventListener("change", () => validateField(wifiPass));
+    }
+
     isRestoring = true;
     const saved = loadSettings();
     syncColorTriggers();
     syncWifiPassVisibility();
     setActiveTab(activeTab);
+    validateAllFields();
     renderQr();
     isRestoring = false;
 
