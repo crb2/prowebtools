@@ -742,23 +742,29 @@
         }
 
         #arCard .ar-sample-caption {
-            position: absolute;
-            left: 8px;
-            right: 8px;
-            bottom: 8px;
-            z-index: 2;
+            position: static;
             display: flex;
+            align-items: center;
             justify-content: space-between;
-            gap: 8px;
-            padding: 5px 9px;
-            border-radius: 7px;
-            background: rgba(0, 0, 0, 0.7);
-            color: #F5F5F5;
-            font-size: 0.76rem;
-            font-weight: 600;
+            gap: 10px;
+            margin-top: 8px;
+            padding: 9px 13px;
+            border: 1px solid #242424;
+            border-radius: 10px;
+            background: #141414;
+            color: #F1F1F1;
+            font-size: 0.86rem;
+            font-weight: 700;
             font-variant-numeric: tabular-nums;
             white-space: nowrap;
             overflow: hidden;
+            box-sizing: border-box;
+        }
+
+        [data-theme="light"] #arCard .ar-sample-caption {
+            background: #F7F7F7;
+            border-color: #E4E4E4;
+            color: #0F0F0F;
         }
 
         /* Action buttons */
@@ -1182,12 +1188,12 @@
                                 alt="Ultra realistic nature landscape with mountains, forest, and lake"
                                 loading="lazy"
                             >
-                            <div class="ar-sample-caption">
-                                <span id="arSampleRatio">16:9</span>
-                                <span id="arSampleSize">1600 x 900</span>
-                            </div>
                         </div>
                     </div>
+                </div>
+                <div class="ar-sample-caption">
+                    <span id="arSampleRatio">16:9</span>
+                    <span id="arSampleSize">1920×1080</span>
                 </div>
             </div>
 
