@@ -1066,7 +1066,11 @@ arSwap.addEventListener("click", () => {
     arSwap.classList.remove("is-swapping");
     void arSwap.offsetWidth;
     arSwap.classList.add("is-swapping");
-    setTimeout(() => arSwap.classList.remove("is-swapping"), 320);
+    if (arSwap._spinTimer) clearTimeout(arSwap._spinTimer);
+    arSwap._spinTimer = setTimeout(() => {
+        arSwap.classList.remove("is-swapping");
+        arSwap._spinTimer = null;
+    }, 480);
 
     isInternalUpdate = true;
     const leftW = arW1.value;

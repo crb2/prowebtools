@@ -1019,11 +1019,16 @@
             width: 16px;
             height: 16px;
             display: block;
-            transition: transform 0.28s ease;
+            transform-origin: center;
+        }
+
+        @keyframes arSwapSpin360 {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
         }
 
         #arCard #arSwap.is-swapping svg {
-            transform: rotate(180deg);
+            animation: arSwapSpin360 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         #arCard #arSwap:hover {
@@ -1509,7 +1514,7 @@
 
     <script src="tools-menu.js?v=24"></script>
     <script src="theme.js?v=2"></script>
-    <script src="aspect-ratio-calculator.js?v=22"></script>
+    <script src="aspect-ratio-calculator.js?v=23"></script>
 </body>
 </html>
 
