@@ -290,7 +290,8 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-signin-bar {
     margin-bottom: 20px;
 }
 .pwt-c-composer[hidden],
-.pwt-c-signin-bar[hidden] {
+.pwt-c-signin-bar[hidden],
+html body #pwtCommentsSection [hidden] {
     display: none !important;
 }
 .pwt-c-avatar {
