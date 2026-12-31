@@ -297,6 +297,23 @@ async function fetchIpDetails(targetIp) {
         }
     } catch (_) {}
 
+    try {
+        const d = await fetchJson(`https://get.geojs.io/v1/ip/geo/${safeIp}.json`);
+        if (d && d.ip) {
+            return {
+                isp: d.organization_name || d.organization || "",
+                city: d.city || "",
+                region: d.region || "",
+                country: d.country || "",
+                countryCode: d.country_code || "",
+                postal: d.postal || "",
+                timezone: formatTimezone(d.timezone),
+                asn: formatAsn(d.asn),
+                security: null
+            };
+        }
+    } catch (_) {}
+
     return null;
 }
 
