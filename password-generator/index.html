@@ -323,7 +323,13 @@
             font-size: 0.86rem;
             font-weight: 700;
             white-space: nowrap;
+            font-variant-numeric: tabular-nums;
         }
+        #pgCard #pgMeta sup {
+            font-size: 0.72em;
+            line-height: 0;
+        }
+        #pgCard .pg-odds-short { display: none; }
         #pgCard .meter {
             flex: 1 1 auto;
             min-width: 80px;
@@ -452,6 +458,8 @@
             #pgCard #pgMeta {
                 font-size: 0.8rem;
             }
+            #pgCard .pg-odds-long { display: none; }
+            #pgCard .pg-odds-short { display: inline; }
             #pgCard #pgStatus {
                 width: 100%;
                 order: 3;
@@ -538,7 +546,7 @@
         </div>
 
         <div class="pg-strength-wrap">
-            <p id="pgMeta">Strength: --</p>
+            <p id="pgMeta" title="Probability of guessing this password on the first try"><span class="pg-odds-long">Chance to guess: </span><span class="pg-odds-short">Odds: </span>--</p>
             <div class="meter"><span id="pgMeter"></span></div>
             <p id="pgStatus" class="status" aria-live="polite"></p>
         </div>
@@ -616,6 +624,6 @@
 </main>
 <script src="../tools-menu.js?v=19"></script>
 <script src="../theme.js"></script>
-<script src="../password-generator.js?v=7"></script>
+<script src="../password-generator.js?v=8"></script>
 </body>
 </html>

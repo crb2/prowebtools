@@ -206,11 +206,50 @@ function calculateEntropyBits(len, charsLen, activeSets = []) {
     return validCount > 0n ? log2BigInt(validCount) : len * Math.log2(charsLen);
 }
 
+const ODDS_SCALES = [
+    "", "thousand", "million", "billion", "trillion", "quadrillion",
+    "quintillion", "sextillion", "septillion", "octillion", "nonillion",
+    "decillion", "undecillion", "duodecillion", "tredecillion",
+    "quattuordecillion", "quindecillion", "sexdecillion", "septendecillion",
+    "octodecillion", "novemdecillion", "vigintillion"
+];
+
+function formatGuessOddsHtml(entropyBits) {
+    if (!Number.isFinite(entropyBits) || entropyBits <= 0) return "1 in 1";
+    const log10Count = entropyBits * Math.log10(2);
+    if (log10Count < 3) {
+        const exact = Math.max(1, Math.round(10 ** log10Count));
+        return `1 in ${exact.toLocaleString("en-US")}`;
+    }
+    let group = Math.floor(log10Count / 3);
+    if (group >= ODDS_SCALES.length) {
+        return `1 in 10<sup>${Math.round(log10Count)}</sup>`;
+    }
+    let val = 10 ** (log10Count - group * 3);
+    let rounded = val < 10 ? Math.round(val * 10) / 10 : Math.round(val);
+    if (rounded >= 1000) {
+        group += 1;
+        if (group >= ODDS_SCALES.length) {
+            return `1 in 10<sup>${Math.round(log10Count)}</sup>`;
+        }
+        val = 10 ** (log10Count - group * 3);
+        rounded = val < 10 ? Math.round(val * 10) / 10 : Math.round(val);
+    }
+    const numText = rounded < 10 && rounded % 1 !== 0 ? rounded.toFixed(1) : String(Math.round(rounded));
+    return `1 in ${numText} ${ODDS_SCALES[group]}`;
+}
+
+function setOddsDisplay(oddsHtml, color = "") {
+    if (!metaEl) return;
+    metaEl.innerHTML = `<span class="pg-odds-long">Chance to guess: </span><span class="pg-odds-short">Odds: </span>${oddsHtml}`;
+    metaEl.style.color = color;
+}
+
 function strengthFromEntropy(bits) {
-    if (bits < 45) return { label: "Weak", pct: 25, color: "#ef4444" };
-    if (bits < 65) return { label: "Medium", pct: 50, color: "#f59e0b" };
-    if (bits < 85) return { label: "Strong", pct: 75, color: "#22c55e" };
-    return { label: "Very Strong", pct: 100, color: "#16a34a" };
+    if (bits < 45) return { pct: 25, color: "#ef4444" };
+    if (bits < 65) return { pct: 50, color: "#f59e0b" };
+    if (bits < 85) return { pct: 75, color: "#22c55e" };
+    return { pct: 100, color: "#16a34a" };
 }
 
 function getStoredNumber(key, min, max, fallback) {
@@ -259,10 +298,7 @@ function runGenerate({ silent = false } = {}) {
     if (!chars.length) {
         outEl.value = "";
         meterEl.style.width = "0%";
-        if (metaEl) {
-            metaEl.textContent = "Strength: --";
-            metaEl.style.color = "";
-        }
+        setOddsDisplay("--", "");
         if (!silent) setStatus("Select at least one character set.", "error");
         return false;
     }
@@ -274,10 +310,7 @@ function runGenerate({ silent = false } = {}) {
     } catch (err) {
         outEl.value = "";
         meterEl.style.width = "0%";
-        if (metaEl) {
-            metaEl.textContent = "Strength: --";
-            metaEl.style.color = "";
-        }
+        setOddsDisplay("--", "");
         setStatus(err instanceof Error ? err.message : "Secure random generation failed.", "error");
         return false;
     }
@@ -287,10 +320,7 @@ function runGenerate({ silent = false } = {}) {
     const s = strengthFromEntropy(entropy);
     meterEl.style.width = `${s.pct}%`;
     meterEl.style.background = s.color;
-    if (metaEl) {
-        metaEl.textContent = `Strength: ${s.label}`;
-        metaEl.style.color = s.color;
-    }
+    setOddsDisplay(formatGuessOddsHtml(entropy), s.color);
     hasGenerated = true;
     if (!silent) setStatus("Password generated.", "success");
     return true;
