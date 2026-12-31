@@ -2919,7 +2919,17 @@ function initModernSelects() {
     });
     bodyObs.observe(document.body, { childList: true, subtree: true });
 
-    // Global close handlers
+    // Global close handlers (use capture-phase pointerdown so buttons calling stopPropagation still close the menu)
+    document.addEventListener("pointerdown", (e) => {
+        if (!openInstance) return;
+        const target = e.target;
+        if (openInstance.trigger.contains(target) || openInstance.menu.contains(target)) return;
+        if (openInstance.select && openInstance.select.id && target && target.closest) {
+            const lbl = target.closest(`label[for="${openInstance.select.id}"]`);
+            if (lbl) return;
+        }
+        closeOpenMenu(false);
+    }, true);
     document.addEventListener("click", (e) => {
         if (!openInstance) return;
         if (!openInstance.trigger.contains(e.target) && !openInstance.menu.contains(e.target)) {
@@ -2930,6 +2940,12 @@ function initModernSelects() {
         if (e.key === "Escape" && openInstance) {
             closeOpenMenu(true);
         }
+    });
+    window.addEventListener("blur", () => {
+        if (openInstance) closeOpenMenu(false);
+    });
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden && openInstance) closeOpenMenu(false);
     });
     window.addEventListener("resize", () => {
         if (openInstance) positionMenu(openInstance.trigger, openInstance.menu);
