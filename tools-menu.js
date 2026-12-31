@@ -1840,7 +1840,7 @@ function ensureMobileOrderAndFaqCss() {
                 margin-top: 10px !important;
                 margin-bottom: 10px !important;
             }
-            body:not(.home-page) main.app > *:not(.headline-bar):not(.faq-section):not(h1):not(.subtitle):not(.abb-mobile-about):not(.pwt-mobile-about) {
+            body:not(.home-page) main.app > *:not(.headline-bar):not(.faq-section):not(h1):not(.subtitle):not(.abb-mobile-about):not(.pwt-mobile-about):not(#pwtCommentsSection) {
                 order: 2 !important;
             }
             body:not(.home-page) main.app > .faq-section {
@@ -5188,8 +5188,8 @@ function initToolComments() {
     if (excluded.has(rawPath)) return;
     const menuScript = Array.from(document.scripts).find((s) => s.src && /tools-menu\.js(\?|$)/.test(s.src));
     const scriptUrl = menuScript
-        ? new URL('comments.js?v=1', menuScript.src).href
-        : 'comments.js?v=1';
+        ? new URL('comments.js?v=2', menuScript.src).href
+        : 'comments.js?v=2';
     const script = document.createElement('script');
     script.id = 'pwt-comments-script';
     script.src = scriptUrl;

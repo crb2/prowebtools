@@ -40,7 +40,8 @@
         const style = document.createElement("style");
         style.id = STYLE_ID;
         style.textContent = `
-#pwtCommentsSection {
+html[data-theme="dark"] body #pwtCommentsSection,
+body #pwtCommentsSection {
     width: 100%;
     box-sizing: border-box;
     margin: 18px 0 0;
@@ -51,9 +52,10 @@
     color: #F1F1F1;
     box-shadow: none !important;
     font-family: inherit;
+    order: 7 !important;
 }
-[data-theme="light"] #pwtCommentsSection,
-html[data-theme="light"] #pwtCommentsSection {
+html[data-theme="light"] body #pwtCommentsSection,
+[data-theme="light"] #pwtCommentsSection {
     background: #FFFFFF;
     border-color: #E2E2E2;
     color: #0F0F0F;
@@ -88,11 +90,12 @@ html[data-theme="light"] #pwtCommentsSection {
     border-radius: 9px;
     background: #0A0A0A;
 }
-[data-theme="light"] .pwt-c-sort {
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-sort {
     background: #F4F4F4;
     border-color: #DFDFDF;
 }
-.pwt-c-sort button {
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-sort button,
+body #pwtCommentsSection .pwt-c-sort button {
     height: 28px !important;
     min-height: 28px !important;
     margin: 0 !important;
@@ -100,6 +103,7 @@ html[data-theme="light"] #pwtCommentsSection {
     border: 0 !important;
     border-radius: 7px !important;
     background: transparent !important;
+    background-color: transparent !important;
     background-image: none !important;
     color: #9A9A9A !important;
     font-size: 0.78rem !important;
@@ -109,15 +113,29 @@ html[data-theme="light"] #pwtCommentsSection {
     cursor: pointer !important;
     transition: background-color 0.14s ease, color 0.14s ease;
 }
-.pwt-c-sort button.is-active {
-    background: #242424 !important;
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-sort button:hover,
+body #pwtCommentsSection .pwt-c-sort button:hover {
+    color: #FFFFFF !important;
+    background-color: #1A1A1A !important;
+}
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-sort button.is-active,
+body #pwtCommentsSection .pwt-c-sort button.is-active {
+    background: #2A2A2A !important;
+    background-color: #2A2A2A !important;
     color: #FFFFFF !important;
 }
-[data-theme="light"] .pwt-c-sort button {
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-sort button {
     color: #666666 !important;
+    background: transparent !important;
+    background-color: transparent !important;
 }
-[data-theme="light"] .pwt-c-sort button.is-active {
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-sort button:hover {
+    color: #0F0F0F !important;
+    background-color: #E8E8E8 !important;
+}
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-sort button.is-active {
     background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
     color: #0F0F0F !important;
 }
 .pwt-c-auth-pill {
@@ -163,58 +181,81 @@ html[data-theme="light"] #pwtCommentsSection {
     white-space: nowrap !important;
     transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, opacity 0.14s ease;
 }
-.pwt-c-btn-primary {
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-btn-primary,
+body #pwtCommentsSection .pwt-c-btn-primary {
     background: #F1F1F1 !important;
+    background-color: #F1F1F1 !important;
     border: 1px solid #F1F1F1 !important;
     color: #0F0F0F !important;
 }
-.pwt-c-btn-primary:hover:not(:disabled) {
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-btn-primary:hover:not(:disabled),
+body #pwtCommentsSection .pwt-c-btn-primary:hover:not(:disabled) {
     background: #FFFFFF !important;
+    background-color: #FFFFFF !important;
     border-color: #FFFFFF !important;
+    color: #0F0F0F !important;
 }
-.pwt-c-btn-primary:disabled {
+body #pwtCommentsSection .pwt-c-btn-primary:disabled {
     opacity: 0.4 !important;
     cursor: not-allowed !important;
 }
-[data-theme="light"] .pwt-c-btn-primary {
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-btn-primary {
     background: #0F0F0F !important;
+    background-color: #0F0F0F !important;
     border-color: #0F0F0F !important;
     color: #FFFFFF !important;
 }
-[data-theme="light"] .pwt-c-btn-primary:hover:not(:disabled) {
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-btn-primary:hover:not(:disabled) {
     background: #262626 !important;
+    background-color: #262626 !important;
+    color: #FFFFFF !important;
 }
-.pwt-c-btn-ghost {
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-btn-ghost,
+body #pwtCommentsSection .pwt-c-btn-ghost {
     background: transparent !important;
+    background-color: transparent !important;
     border: 1px solid transparent !important;
     color: #C4C4C4 !important;
 }
-.pwt-c-btn-ghost:hover {
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-btn-ghost:hover,
+body #pwtCommentsSection .pwt-c-btn-ghost:hover {
     background: #222222 !important;
+    background-color: #222222 !important;
     color: #FFFFFF !important;
 }
-[data-theme="light"] .pwt-c-btn-ghost {
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-btn-ghost {
+    background: transparent !important;
+    background-color: transparent !important;
     color: #4A4A4A !important;
 }
-[data-theme="light"] .pwt-c-btn-ghost:hover {
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-btn-ghost:hover {
     background: #EFEFEF !important;
+    background-color: #EFEFEF !important;
     color: #0F0F0F !important;
 }
-.pwt-c-btn {
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-btn,
+body #pwtCommentsSection .pwt-c-btn {
     background: transparent !important;
+    background-color: transparent !important;
     border: 1px solid #303030 !important;
     color: #E5E5E5 !important;
 }
-.pwt-c-btn:hover {
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-btn:hover,
+body #pwtCommentsSection .pwt-c-btn:hover {
     background: #1F1F1F !important;
+    background-color: #1F1F1F !important;
     border-color: #525252 !important;
+    color: #FFFFFF !important;
 }
-[data-theme="light"] .pwt-c-btn {
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-btn {
+    background: transparent !important;
+    background-color: transparent !important;
     border-color: #D4D4D4 !important;
     color: #1F1F1F !important;
 }
-[data-theme="light"] .pwt-c-btn:hover {
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-btn:hover {
     background: #F4F4F4 !important;
+    background-color: #F4F4F4 !important;
 }
 .pwt-c-signin-bar {
     display: flex;
@@ -396,7 +437,8 @@ html[data-theme="light"] #pwtCommentsSection {
     gap: 4px;
     margin-top: 6px;
 }
-.pwt-c-act {
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-act,
+body #pwtCommentsSection .pwt-c-act {
     height: 30px !important;
     min-height: 30px !important;
     margin: 0 !important;
@@ -404,6 +446,7 @@ html[data-theme="light"] #pwtCommentsSection {
     border: 0 !important;
     border-radius: 999px !important;
     background: transparent !important;
+    background-color: transparent !important;
     background-image: none !important;
     color: #9E9E9E !important;
     font-size: 0.78rem !important;
@@ -417,32 +460,42 @@ html[data-theme="light"] #pwtCommentsSection {
     font-variant-numeric: tabular-nums;
     transition: background-color 0.12s ease, color 0.12s ease;
 }
-.pwt-c-act:hover {
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-act:hover,
+body #pwtCommentsSection .pwt-c-act:hover {
     background: #222222 !important;
+    background-color: #222222 !important;
     color: #FFFFFF !important;
 }
-.pwt-c-act.is-active {
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-act.is-active,
+body #pwtCommentsSection .pwt-c-act.is-active {
     color: #FFFFFF !important;
 }
-.pwt-c-act.is-danger:hover {
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-act.is-danger:hover,
+body #pwtCommentsSection .pwt-c-act.is-danger:hover {
     background: rgba(239, 68, 68, 0.14) !important;
+    background-color: rgba(239, 68, 68, 0.14) !important;
     color: #FCA5A5 !important;
 }
-[data-theme="light"] .pwt-c-act {
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-act {
+    background: transparent !important;
+    background-color: transparent !important;
     color: #555555 !important;
 }
-[data-theme="light"] .pwt-c-act:hover {
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-act:hover {
     background: #EFEFEF !important;
+    background-color: #EFEFEF !important;
     color: #0F0F0F !important;
 }
-[data-theme="light"] .pwt-c-act.is-active {
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-act.is-active {
     color: #0F0F0F !important;
 }
-[data-theme="light"] .pwt-c-act.is-danger:hover {
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-act.is-danger:hover {
     background: #FEF2F2 !important;
+    background-color: #FEF2F2 !important;
     color: #DC2626 !important;
 }
-.pwt-c-replies-toggle {
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-replies-toggle,
+body #pwtCommentsSection .pwt-c-replies-toggle {
     height: 30px !important;
     min-height: 30px !important;
     margin: 4px 0 0 !important;
@@ -450,6 +503,7 @@ html[data-theme="light"] #pwtCommentsSection {
     border: 0 !important;
     border-radius: 999px !important;
     background: transparent !important;
+    background-color: transparent !important;
     background-image: none !important;
     color: #60A5FA !important;
     font-size: 0.8rem !important;
@@ -460,10 +514,14 @@ html[data-theme="light"] #pwtCommentsSection {
     box-shadow: none !important;
     cursor: pointer !important;
 }
-.pwt-c-replies-toggle:hover {
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-replies-toggle:hover,
+body #pwtCommentsSection .pwt-c-replies-toggle:hover {
     background: rgba(59, 130, 246, 0.12) !important;
+    background-color: rgba(59, 130, 246, 0.12) !important;
 }
-[data-theme="light"] .pwt-c-replies-toggle {
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-replies-toggle {
+    background: transparent !important;
+    background-color: transparent !important;
     color: #2563EB !important;
 }
 .pwt-c-replies {
@@ -477,10 +535,16 @@ html[data-theme="light"] #pwtCommentsSection {
     margin-top: 10px;
 }
 @media (max-width: 640px) {
-    #pwtCommentsSection {
-        margin-top: 14px;
-        padding: 14px;
-        border-radius: 14px;
+    html body:not(.home-page) main.app > #pwtCommentsSection,
+    html[data-theme="dark"] body #pwtCommentsSection,
+    html[data-theme="light"] body #pwtCommentsSection {
+        order: 7 !important;
+        width: calc(100% - 20px) !important;
+        max-width: calc(100% - 20px) !important;
+        margin: 10px 10px 0 10px !important;
+        padding: 14px !important;
+        border-radius: 14px !important;
+        box-sizing: border-box !important;
     }
     .pwt-c-avatar {
         width: 32px;
