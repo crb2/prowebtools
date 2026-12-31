@@ -29,6 +29,64 @@ let pickerViewDate = new Date();
 let pickerMode = "day";
 const YEAR_MIN = 1800;
 const YEAR_MAX = 2026;
+const STORAGE_KEY = "pwt_birthdate_calc_v1";
+let isRestoringState = false;
+let asOfIsCustom = false;
+
+function saveState() {
+    if (isRestoringState) return;
+    try {
+        const birthIso = getInputIso(bdBirth);
+        const asOfIso = getInputIso(bdAsOf);
+        const payload = {
+            birthIso: birthIso || "",
+            asOfIso: asOfIsCustom ? (asOfIso || "") : "",
+            asOfIsCustom: Boolean(asOfIsCustom)
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch (_) {}
+}
+
+function restoreState() {
+    isRestoringState = true;
+    try {
+        let saved = null;
+        try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            saved = raw ? JSON.parse(raw) : null;
+        } catch (_) {}
+
+        if (saved && saved.asOfIsCustom && saved.asOfIso) {
+            const savedAsOf = parseISO(saved.asOfIso);
+            if (savedAsOf) {
+                asOfIsCustom = true;
+                bdAsOf.dataset.iso = formatISO(savedAsOf);
+                bdAsOf.value = formatDate(savedAsOf);
+            } else {
+                setTodayAsOf(false);
+            }
+        } else {
+            setTodayAsOf(false);
+        }
+
+        if (saved && saved.birthIso) {
+            const savedBirth = parseISO(saved.birthIso);
+            if (savedBirth) {
+                bdBirth.dataset.iso = formatISO(savedBirth);
+                bdBirth.value = formatDate(savedBirth);
+                if (hasBothDates()) {
+                    const birth = toDateOnly(getInputIso(bdBirth));
+                    const asOf = toDateOnly(getInputIso(bdAsOf));
+                    if (birth && asOf && birth <= asOf) {
+                        calculateAge();
+                    }
+                }
+            }
+        }
+    } finally {
+        isRestoringState = false;
+    }
+}
 
 const MONTH_NAMES_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
@@ -191,17 +249,23 @@ function getInputIso(input) {
     return input.dataset.iso || "";
 }
 
-function setInputDate(input, date) {
+function setInputDate(input, date, markCustom = true) {
     input.dataset.iso = formatISO(date);
     input.value = formatDate(date);
+    if (input === bdAsOf && markCustom) {
+        asOfIsCustom = formatISO(date) !== formatISO(new Date());
+    }
+    saveState();
     maybeAutoCalculate();
 }
 
 function clearInputDate(input) {
     input.dataset.iso = "";
     input.value = "";
+    if (input === bdAsOf) asOfIsCustom = false;
     resetResults();
     bdStatus.textContent = "";
+    saveState();
 }
 
 function toDateOnly(value) {
@@ -285,8 +349,13 @@ function calculateAge() {
     setStatus("Age calculated successfully.", "success");
 }
 
-function setTodayAsOf() {
-    setInputDate(bdAsOf, new Date());
+function setTodayAsOf(shouldSave = true) {
+    asOfIsCustom = false;
+    const today = new Date();
+    bdAsOf.dataset.iso = formatISO(today);
+    bdAsOf.value = formatDate(today);
+    if (shouldSave) saveState();
+    maybeAutoCalculate();
 }
 
 function placePicker(anchorInput) {
@@ -462,7 +531,7 @@ if (bdCalcBtn) {
     });
 }
 bdTodayBtn.addEventListener("click", () => {
-    setTodayAsOf();
+    restoreState();
     if (hasBothDates()) calculateAge();
 });
 
@@ -582,8 +651,10 @@ function autoFormatDateInput(value, isDeleting) {
         const raw = input.value.trim();
         if (!raw) {
             input.dataset.iso = "";
+            if (input === bdAsOf) asOfIsCustom = false;
             resetResults();
             bdStatus.textContent = "";
+            saveState();
             return;
         }
         // Only auto-calculate full 4-digit year dates while typing so yearless inputs like "1-12" can still become "1-12-2000"
@@ -592,9 +663,15 @@ function autoFormatDateInput(value, isDeleting) {
             input.dataset.iso = "";
             resetResults();
             bdStatus.textContent = "";
+            saveState();
             return;
         }
-        input.dataset.iso = formatISO(parsed);
+        const iso = formatISO(parsed);
+        input.dataset.iso = iso;
+        if (input === bdAsOf) {
+            asOfIsCustom = iso !== formatISO(new Date());
+        }
+        saveState();
         if (hasBothDates()) {
             const birth = toDateOnly(getInputIso(bdBirth));
             const asOf = toDateOnly(getInputIso(bdAsOf));
@@ -681,4 +758,4 @@ window.addEventListener("scroll", () => {
     if (!bdPicker.hidden && activeDateInput) placePicker(activeDateInput);
 }, true);
 
-setTodayAsOf();
+restoreState();
