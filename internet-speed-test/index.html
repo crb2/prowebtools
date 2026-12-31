@@ -186,7 +186,7 @@
             height: 5px !important;
             min-height: 5px !important;
             border-radius: 999px !important;
-            background: #2C2C2C !important;
+            background: #333333 !important;
             box-shadow: none !important;
             opacity: 1 !important;
             transition: height 0.2s ease, background-color 0.2s ease;
@@ -276,11 +276,23 @@
             font-size: 0.86rem !important;
             font-weight: 600 !important;
             line-height: 1 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 6px !important;
             box-shadow: none !important;
             text-shadow: none !important;
             cursor: pointer !important;
             white-space: nowrap !important;
             transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
+        }
+
+        #speedCard #speedModeButtons .mode-btn small {
+            font-size: 0.78rem;
+            font-weight: 500;
+            opacity: 0.78;
+            font-variant-numeric: tabular-nums;
+            line-height: 1;
         }
 
         html[data-theme="dark"] body #speedCard #speedModeButtons .mode-btn:hover,
@@ -634,10 +646,16 @@
             }
 
             #speedCard #speedModeButtons .mode-btn {
-                height: 38px !important;
-                min-height: 38px !important;
-                padding: 0 6px !important;
-                font-size: 0.78rem !important;
+                height: auto !important;
+                min-height: 46px !important;
+                padding: 8px 6px !important;
+                flex-direction: column !important;
+                gap: 3px !important;
+                font-size: 0.84rem !important;
+            }
+
+            #speedCard #speedModeButtons .mode-btn small {
+                font-size: 0.68rem;
             }
 
             #speedCard .speed-metric {
@@ -725,9 +743,9 @@
                     <p id="speedModeUsage" class="speed-mode-usage">Approx data usage: --</p>
                 </div>
                 <div id="speedModeButtons" class="mode-buttons" role="tablist" aria-label="Speed test mode">
-                    <button type="button" class="mode-btn" data-mode="fast">Fast 15-25s</button>
-                    <button type="button" class="mode-btn is-active" data-mode="medium">Medium 25-45s</button>
-                    <button type="button" class="mode-btn" data-mode="slow">Slow 45-80s</button>
+                    <button type="button" class="mode-btn" data-mode="fast"><span>Fast</span><small>15-25s</small></button>
+                    <button type="button" class="mode-btn is-active" data-mode="medium"><span>Medium</span><small>25-45s</small></button>
+                    <button type="button" class="mode-btn" data-mode="slow"><span>Slow</span><small>45-80s</small></button>
                 </div>
                 <p id="speedModeDetail" class="speed-mode-detail">Balanced mode for daily use. Good mix of speed and accuracy.</p>
             </div>
