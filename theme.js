@@ -19,6 +19,19 @@
             button.setAttribute("aria-label", `Switch to ${isDark ? "light" : "dark"} mode`);
             button.setAttribute("title", `Switch to ${isDark ? "light" : "dark"} mode`);
         });
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) {
+            metaTheme.setAttribute("content", isDark ? "#181818" : "#F4F4F4");
+        }
+    }
+
+    function isMobileViewport() {
+        try {
+            if (window.matchMedia) {
+                return window.matchMedia("(max-width: 640px)").matches;
+            }
+        } catch (_) {}
+        return window.innerWidth > 0 && window.innerWidth <= 640;
     }
 
     function getInitialTheme() {
@@ -28,7 +41,7 @@
                 return saved;
             }
         } catch (_) {}
-        return "dark";
+        return isMobileViewport() ? "light" : "dark";
     }
 
     function toggleTheme() {
