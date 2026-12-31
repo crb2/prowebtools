@@ -1182,13 +1182,32 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
         height: 32px;
         flex: 0 0 32px;
     }
+    .pwt-c-head {
+        flex-wrap: nowrap;
+        margin-bottom: 14px;
+    }
+    .pwt-c-head-left {
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        gap: 10px;
+    }
+    .pwt-c-auth-pill:empty {
+        display: none;
+    }
     .pwt-c-signin-bar {
         flex-direction: column;
         align-items: center;
         justify-content: center;
         text-align: center;
-        gap: 10px;
-        padding: 14px 12px;
+        gap: 12px;
+        padding: 16px 14px;
+    }
+    .pwt-c-gsi-mount {
+        width: 100%;
+        padding: 0;
+        display: flex;
+        justify-content: center;
     }
 }
 /* Flat monochrome confirm modal */
