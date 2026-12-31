@@ -553,6 +553,20 @@ function calculateMissing(changedInput = null) {
     const previouslyComputed = FIELDS.find((input) => input.classList.contains("is-computed"));
     changedInput.classList.remove("is-computed");
 
+    // When a user clears an input field, also clear the previously auto-computed field
+    // instead of instantly re-filling the field the user just erased.
+    if (String(changedInput.value || "").trim() === "" && previouslyComputed && previouslyComputed !== changedInput) {
+        isInternalUpdate = true;
+        previouslyComputed.value = "";
+        previouslyComputed.classList.remove("is-computed");
+        isInternalUpdate = false;
+        clearComputedStyles();
+        updateResultText();
+        updateAspectText();
+        setStatus("");
+        return;
+    }
+
     const w1 = parseValue(arW1);
     const h1 = parseValue(arH1);
     const w2 = parseValue(arW2);
@@ -743,12 +757,16 @@ function initPresetList() {
 }
 
 function clampInputValue(input) {
+    // Allow users to leave any field empty without snapping back to 1.
+    if (String(input.value || "").trim() === "") return;
     const min = Number(input.min || 1);
     const max = Number(input.max || Number.MAX_SAFE_INTEGER);
-    const fallback = Number(input.defaultValue || min || 1);
     const raw = Number(input.value);
-    const next = Number.isFinite(raw) ? raw : fallback;
-    input.value = String(Math.max(min, Math.min(max, next)));
+    if (!Number.isFinite(raw)) {
+        input.value = "";
+        return;
+    }
+    input.value = String(Math.max(min, Math.min(max, raw)));
 }
 
 function stepInputValue(targetId, direction) {
