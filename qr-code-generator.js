@@ -192,7 +192,7 @@
                 return `WIFI:T:${enc};S:${escapeWifi(ssid)};P:${escapeWifi(pass)};H:${hidden};;`;
             }
             case "email": {
-                const to = (emailTo?.value || "").trim();
+                const to = (emailTo?.value || "").trim().replace(/\s+/g, "");
                 if (!to) return "";
                 const params = [];
                 if ((emailSubj?.value || "").trim()) params.push(`subject=${encodeURIComponent(emailSubj.value.trim())}`);
@@ -211,10 +211,10 @@
             }
             case "vcard": {
                 const fn = (vcardName?.value || "").trim();
-                const ph = (vcardPhone?.value || "").trim();
-                const em = (vcardEmail?.value || "").trim();
+                const ph = (vcardPhone?.value || "").trim().replace(/\s+/g, "");
+                const em = (vcardEmail?.value || "").trim().replace(/\s+/g, "");
                 const org = (vcardOrg?.value || "").trim();
-                const url = (vcardUrl?.value || "").trim();
+                const url = (vcardUrl?.value || "").trim().replace(/\s+/g, "");
                 if (!fn && !ph && !em && !org && !url) return "";
                 const lines = ["BEGIN:VCARD", "VERSION:3.0"];
                 if (fn) {
@@ -476,22 +476,22 @@
             if (!raw) return null;
             const s = JSON.parse(raw);
             if (!s || typeof s !== "object") return null;
-            if (textInput && typeof s.text === "string") textInput.value = s.text;
+            if (textInput && typeof s.text === "string") textInput.value = s.text.trim();
             if (wifiSsid && typeof s.wifiSsid === "string") wifiSsid.value = s.wifiSsid;
             if (wifiPass && typeof s.wifiPass === "string") wifiPass.value = s.wifiPass;
             if (wifiEnc && typeof s.wifiEnc === "string") { wifiEnc.value = s.wifiEnc; syncCustomSelect(wifiEnc); }
             if (wifiHidden && typeof s.wifiHidden === "boolean") wifiHidden.checked = s.wifiHidden;
-            if (emailTo && typeof s.emailTo === "string") emailTo.value = s.emailTo;
-            if (emailSubj && typeof s.emailSubj === "string") emailSubj.value = s.emailSubj;
-            if (emailBody && typeof s.emailBody === "string") emailBody.value = s.emailBody;
-            if (phoneNum && typeof s.phoneNum === "string") phoneNum.value = s.phoneNum;
-            if (smsNum && typeof s.smsNum === "string") smsNum.value = s.smsNum;
-            if (smsMsg && typeof s.smsMsg === "string") smsMsg.value = s.smsMsg;
-            if (vcardName && typeof s.vcardName === "string") vcardName.value = s.vcardName;
-            if (vcardPhone && typeof s.vcardPhone === "string") vcardPhone.value = s.vcardPhone;
-            if (vcardEmail && typeof s.vcardEmail === "string") vcardEmail.value = s.vcardEmail;
-            if (vcardOrg && typeof s.vcardOrg === "string") vcardOrg.value = s.vcardOrg;
-            if (vcardUrl && typeof s.vcardUrl === "string") vcardUrl.value = s.vcardUrl;
+            if (emailTo && typeof s.emailTo === "string") emailTo.value = s.emailTo.replace(/\s+/g, "");
+            if (emailSubj && typeof s.emailSubj === "string") emailSubj.value = s.emailSubj.trim();
+            if (emailBody && typeof s.emailBody === "string") emailBody.value = s.emailBody.trim();
+            if (phoneNum && typeof s.phoneNum === "string") phoneNum.value = s.phoneNum.trim();
+            if (smsNum && typeof s.smsNum === "string") smsNum.value = s.smsNum.trim();
+            if (smsMsg && typeof s.smsMsg === "string") smsMsg.value = s.smsMsg.trim();
+            if (vcardName && typeof s.vcardName === "string") vcardName.value = s.vcardName.trim();
+            if (vcardPhone && typeof s.vcardPhone === "string") vcardPhone.value = s.vcardPhone.trim();
+            if (vcardEmail && typeof s.vcardEmail === "string") vcardEmail.value = s.vcardEmail.replace(/\s+/g, "");
+            if (vcardOrg && typeof s.vcardOrg === "string") vcardOrg.value = s.vcardOrg.trim();
+            if (vcardUrl && typeof s.vcardUrl === "string") vcardUrl.value = s.vcardUrl.replace(/\s+/g, "");
             if (fgColor && typeof s.fg === "string") fgColor.value = s.fg;
             if (bgColor && typeof s.bg === "string") bgColor.value = s.bg;
             if (Array.isArray(s.colorHistory) && s.colorHistory.length > 0) {
@@ -565,6 +565,33 @@
         if (!el) return;
         el.addEventListener("input", scheduleRender);
         el.addEventListener("change", scheduleRender);
+    });
+
+    // Auto-strip all whitespace in email/URL fields (immediately on input & blur)
+    [emailTo, vcardEmail, vcardUrl].forEach((el) => {
+        if (!el) return;
+        const stripAll = () => {
+            const cleaned = el.value.replace(/\s+/g, "");
+            if (cleaned !== el.value) {
+                el.value = cleaned;
+                scheduleRender();
+            }
+        };
+        el.addEventListener("input", stripAll);
+        el.addEventListener("change", stripAll);
+        el.addEventListener("blur", stripAll);
+    });
+
+    // Trim accidental leading/trailing spaces on blur (keeps intentional spaces inside messages/names)
+    [textInput, emailSubj, emailBody, phoneNum, smsNum, smsMsg, vcardName, vcardPhone, vcardOrg].forEach((el) => {
+        if (!el) return;
+        el.addEventListener("blur", () => {
+            const trimmed = el.value.trim();
+            if (trimmed !== el.value) {
+                el.value = trimmed;
+                scheduleRender();
+            }
+        });
     });
 
     if (wifiEnc) {
