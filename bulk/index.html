@@ -38,6 +38,7 @@
 
 
 
+
 <style id="yt-tags-modern-style">
     #tagsForm.card {
         display: flex !important;
@@ -177,30 +178,52 @@
         border-color: #999999 !important;
         color: #0F0F0F !important;
     }
+    html[data-theme="dark"] body main.app #tagsForm button.yt-btn-icon,
+    :root:not([data-theme="light"]) body main.app #tagsForm button.yt-btn-icon,
     html body main.app #tagsForm button.yt-btn-icon {
         width: 32px !important;
         min-width: 32px !important;
         height: 32px !important;
         min-height: 32px !important;
+        margin: 0 !important;
         padding: 0 !important;
         border: 0 !important;
         border-radius: 8px !important;
         background: transparent !important;
         background-color: transparent !important;
         color: #9A9A9A !important;
+        flex: 0 0 32px !important;
     }
+    html[data-theme="dark"] body main.app #tagsForm button.yt-btn-icon:hover:not(:disabled),
+    :root:not([data-theme="light"]) body main.app #tagsForm button.yt-btn-icon:hover:not(:disabled),
     html body main.app #tagsForm button.yt-btn-icon:hover:not(:disabled) {
         background: #1F1F1F !important;
         background-color: #1F1F1F !important;
+        border: 0 !important;
         color: #FFFFFF !important;
     }
     html[data-theme="light"] body main.app #tagsForm button.yt-btn-icon {
+        border: 0 !important;
+        background: transparent !important;
+        background-color: transparent !important;
         color: #666666 !important;
     }
     html[data-theme="light"] body main.app #tagsForm button.yt-btn-icon:hover:not(:disabled) {
+        border: 0 !important;
         background: #E8E8E8 !important;
         background-color: #E8E8E8 !important;
         color: #0F0F0F !important;
+    }
+    html[data-theme="dark"] body main.app #tagsForm button.yt-btn-ghost:hover:not(:disabled),
+    :root:not([data-theme="light"]) body main.app #tagsForm button.yt-btn-ghost:hover:not(:disabled) {
+        background: rgba(239, 68, 68, 0.14) !important;
+        background-color: rgba(239, 68, 68, 0.14) !important;
+        color: #FCA5A5 !important;
+    }
+    html[data-theme="light"] body main.app #tagsForm button.yt-btn-ghost:hover:not(:disabled) {
+        background: #FEF2F2 !important;
+        background-color: #FEF2F2 !important;
+        color: #DC2626 !important;
     }
     html body main.app #tagsForm button.yt-btn-icon svg {
         width: 17px !important;
