@@ -34,6 +34,9 @@
     const fgHexText = document.getElementById("qrFgHexText");
     const bgHexText = document.getElementById("qrBgHexText");
     const swapColorsBtn = document.getElementById("qrSwapColorsBtn");
+    const prevColorBtn = document.getElementById("qrPrevColorBtn");
+    const nextColorBtn = document.getElementById("qrNextColorBtn");
+    const randomColorsBtn = document.getElementById("qrRandomColorsBtn");
     const resetColorsBtn = document.getElementById("qrResetColorsBtn");
     const sizeSelect = document.getElementById("qrSize");
     const ecSelect = document.getElementById("qrEc");
@@ -51,6 +54,40 @@
 
     const DB_NAME = "pwt_qr_db";
     const DB_STORE = "logo";
+
+    const POPULAR_COLOR_COMBOS = [
+        ["#000000", "#FFFFFF"],
+        ["#0F172A", "#FFFFFF"],
+        ["#1D4ED8", "#EFF6FF"],
+        ["#312E81", "#EEF2FF"],
+        ["#0F766E", "#F0FDFA"],
+        ["#14532D", "#F7FEE7"],
+        ["#047857", "#ECFDF5"],
+        ["#991B1B", "#FEF2F2"],
+        ["#581C3C", "#FDF2F8"],
+        ["#581C87", "#FAF5FF"],
+        ["#6D28D9", "#F5F3FF"],
+        ["#9A3412", "#FFF7ED"],
+        ["#451A03", "#FFFBEB"],
+        ["#1E293B", "#FFFFFF"],
+        ["#1E40AF", "#FFFFFF"],
+        ["#9D174D", "#FFF1F2"],
+        ["#1E3A8A", "#F0F9FF"],
+        ["#365314", "#F7F6F0"],
+        ["#4A044E", "#FDF4FF"],
+        ["#0C4A6E", "#F8FAFC"],
+        ["#F59E0B", "#0F0F0F"],
+        ["#FFFFFF", "#0F172A"],
+        ["#34D399", "#111827"],
+        ["#38BDF8", "#0B1120"],
+        ["#FDA4AF", "#1C1917"],
+        ["#FBBF24", "#1E293B"],
+        ["#B91C1C", "#FEFCE8"],
+        ["#115E59", "#FEFCE8"]
+    ];
+    const MAX_COLOR_HISTORY = 50;
+    let colorHistory = [{ fg: "#000000", bg: "#FFFFFF" }];
+    let colorHistoryIdx = 0;
 
     let activeTab = "text";
     let logoDataUrl = "";
@@ -370,6 +407,8 @@
                 vcardUrl: vcardUrl?.value || "",
                 fg: fgColor?.value || "#000000",
                 bg: bgColor?.value || "#FFFFFF",
+                colorHistory,
+                colorHistoryIdx,
                 size: sizeSelect?.value || "1024",
                 ec: ecSelect?.value || "M",
                 margin: marginInput?.value ?? "2",
@@ -446,6 +485,20 @@
             if (vcardUrl && typeof s.vcardUrl === "string") vcardUrl.value = s.vcardUrl;
             if (fgColor && typeof s.fg === "string") fgColor.value = s.fg;
             if (bgColor && typeof s.bg === "string") bgColor.value = s.bg;
+            if (Array.isArray(s.colorHistory) && s.colorHistory.length > 0) {
+                colorHistory = s.colorHistory
+                    .filter((c) => c && typeof c.fg === "string" && typeof c.bg === "string")
+                    .map((c) => ({ fg: normalizeHex(c.fg, "#000000"), bg: normalizeHex(c.bg, "#FFFFFF") }))
+                    .slice(-MAX_COLOR_HISTORY);
+                if (colorHistory.length === 0) {
+                    colorHistory = [{ fg: normalizeHex(fgColor?.value, "#000000"), bg: normalizeHex(bgColor?.value, "#FFFFFF") }];
+                }
+                const savedIdx = Number(s.colorHistoryIdx);
+                colorHistoryIdx = Number.isInteger(savedIdx) ? Math.max(0, Math.min(colorHistory.length - 1, savedIdx)) : colorHistory.length - 1;
+            } else {
+                colorHistory = [{ fg: normalizeHex(fgColor?.value, "#000000"), bg: normalizeHex(bgColor?.value, "#FFFFFF") }];
+                colorHistoryIdx = 0;
+            }
             if (sizeSelect && typeof s.size === "string") { sizeSelect.value = s.size; syncCustomSelect(sizeSelect); }
             if (ecSelect && typeof s.ec === "string") { ecSelect.value = s.ec; syncCustomSelect(ecSelect); }
             if (marginInput && s.margin !== undefined) marginInput.value = String(s.margin);
@@ -509,22 +562,81 @@
         wifiEnc.addEventListener("change", syncWifiPassVisibility);
     }
 
+    function syncColorHistoryButtons() {
+        if (prevColorBtn) prevColorBtn.disabled = colorHistoryIdx <= 0;
+        if (nextColorBtn) nextColorBtn.disabled = colorHistoryIdx >= colorHistory.length - 1;
+    }
+
+    function pushColorHistory(fgVal, bgVal) {
+        const fg = normalizeHex(fgVal, "#000000");
+        const bg = normalizeHex(bgVal, "#FFFFFF");
+        const cur = colorHistory[colorHistoryIdx];
+        if (cur && cur.fg === fg && cur.bg === bg) {
+            syncColorHistoryButtons();
+            return;
+        }
+        if (colorHistoryIdx < colorHistory.length - 1) {
+            colorHistory = colorHistory.slice(0, colorHistoryIdx + 1);
+        }
+        colorHistory.push({ fg, bg });
+        if (colorHistory.length > MAX_COLOR_HISTORY) {
+            colorHistory.shift();
+        }
+        colorHistoryIdx = colorHistory.length - 1;
+        syncColorHistoryButtons();
+    }
+
+    function applyColorPair(fg, bg, { recordHistory = true } = {}) {
+        if (!fgColor || !bgColor) return;
+        const nfg = normalizeHex(fg, "#000000");
+        const nbg = normalizeHex(bg, "#FFFFFF");
+        fgColor.value = nfg.toLowerCase();
+        bgColor.value = nbg.toLowerCase();
+        if (recordHistory) pushColorHistory(nfg, nbg);
+        syncColorTriggers();
+        scheduleRender();
+    }
+
     if (swapColorsBtn && fgColor && bgColor) {
         swapColorsBtn.addEventListener("click", () => {
-            const tmp = fgColor.value;
-            fgColor.value = bgColor.value;
-            bgColor.value = tmp;
-            syncColorTriggers();
-            scheduleRender();
+            applyColorPair(bgColor.value, fgColor.value, { recordHistory: true });
+        });
+    }
+
+    if (prevColorBtn && fgColor && bgColor) {
+        prevColorBtn.addEventListener("click", () => {
+            if (colorHistoryIdx <= 0) return;
+            colorHistoryIdx -= 1;
+            const entry = colorHistory[colorHistoryIdx];
+            syncColorHistoryButtons();
+            applyColorPair(entry.fg, entry.bg, { recordHistory: false });
+        });
+    }
+
+    if (nextColorBtn && fgColor && bgColor) {
+        nextColorBtn.addEventListener("click", () => {
+            if (colorHistoryIdx >= colorHistory.length - 1) return;
+            colorHistoryIdx += 1;
+            const entry = colorHistory[colorHistoryIdx];
+            syncColorHistoryButtons();
+            applyColorPair(entry.fg, entry.bg, { recordHistory: false });
+        });
+    }
+
+    if (randomColorsBtn && fgColor && bgColor) {
+        randomColorsBtn.addEventListener("click", () => {
+            const curFg = normalizeHex(fgColor.value, "#000000");
+            const curBg = normalizeHex(bgColor.value, "#FFFFFF");
+            const candidates = POPULAR_COLOR_COMBOS.filter(([f, b]) => f !== curFg || b !== curBg);
+            const pool = candidates.length > 0 ? candidates : POPULAR_COLOR_COMBOS;
+            const [fg, bg] = pool[Math.floor(Math.random() * pool.length)];
+            applyColorPair(fg, bg, { recordHistory: true });
         });
     }
 
     if (resetColorsBtn && fgColor && bgColor) {
         resetColorsBtn.addEventListener("click", () => {
-            fgColor.value = "#000000";
-            bgColor.value = "#ffffff";
-            syncColorTriggers();
-            scheduleRender();
+            applyColorPair("#000000", "#FFFFFF", { recordHistory: true });
         });
     }
 
@@ -545,6 +657,7 @@
         if (fgHexText) fgHexText.textContent = fg;
         if (bgHexText) bgHexText.textContent = bg;
         if (resetColorsBtn) resetColorsBtn.disabled = fg === "#000000" && bg === "#FFFFFF";
+        syncColorHistoryButtons();
     }
 
     function hexToHsv(hex) {
@@ -688,6 +801,10 @@
                     el.removeEventListener("pointermove", onMove);
                     el.removeEventListener("pointerup", onUp);
                     el.removeEventListener("pointercancel", onUp);
+                    if (fgColor && bgColor) {
+                        pushColorHistory(fgColor.value, bgColor.value);
+                        saveSettings();
+                    }
                 };
                 el.addEventListener("pointermove", onMove);
                 el.addEventListener("pointerup", onUp);
@@ -714,12 +831,20 @@
         });
         hexInput.addEventListener("blur", () => {
             hexInput.value = hsvToHex(hsv.h, hsv.s, hsv.v);
+            if (fgColor && bgColor) {
+                pushColorHistory(fgColor.value, bgColor.value);
+                saveSettings();
+            }
         });
 
         pop.querySelectorAll(".qr-cp-dot").forEach((dot) => {
             dot.addEventListener("click", () => {
                 hsv = hexToHsv(dot.dataset.color || "#000000");
                 paintPicker();
+                if (fgColor && bgColor) {
+                    pushColorHistory(fgColor.value, bgColor.value);
+                    saveSettings();
+                }
             });
         });
 
@@ -730,6 +855,10 @@
                     if (res && res.sRGBHex) {
                         hsv = hexToHsv(res.sRGBHex);
                         paintPicker();
+                        if (fgColor && bgColor) {
+                            pushColorHistory(fgColor.value, bgColor.value);
+                            saveSettings();
+                        }
                     }
                 } catch (_) {}
             });
