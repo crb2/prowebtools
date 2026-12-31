@@ -810,6 +810,11 @@ function startStepHold(targetId, direction) {
 }
 
 arSwap.addEventListener("click", () => {
+    arSwap.classList.remove("is-swapping");
+    void arSwap.offsetWidth;
+    arSwap.classList.add("is-swapping");
+    setTimeout(() => arSwap.classList.remove("is-swapping"), 320);
+
     isInternalUpdate = true;
     const leftW = arW1.value;
     const leftH = arH1.value;

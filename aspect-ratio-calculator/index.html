@@ -101,7 +101,7 @@
         /* Equation W1/H1 = W2/H2 */
         #arCard .ar-eq-grid {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
+            grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr);
             gap: 10px;
             align-items: center;
         }
@@ -130,12 +130,14 @@
 
         #arCard .ar-equals {
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            font-size: 1.35rem;
+            gap: 10px;
+            font-size: 1.25rem;
             font-weight: 700;
             color: #8E8E8E;
-            padding-top: 18px;
+            padding-top: 22px;
             margin: 0;
         }
 
@@ -543,7 +545,7 @@
         #arCard .ar-preview-stage {
             position: relative;
             width: 100%;
-            height: 326px;
+            height: 342px;
             padding: 10px;
             box-sizing: border-box;
             border: 1px solid #242424;
@@ -599,7 +601,7 @@
             width: 538px;
             aspect-ratio: 16 / 9;
             max-width: 100%;
-            max-height: 304px;
+            max-height: 320px;
             padding: 0;
             box-sizing: border-box;
             text-align: center;
@@ -893,14 +895,41 @@
         }
 
         #arCard #arSwap {
-            background: #F1F1F1 !important;
-            border: 1px solid #F1F1F1 !important;
-            color: #0F0F0F !important;
+            width: 34px !important;
+            height: 34px !important;
+            min-width: 34px !important;
+            min-height: 34px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border-radius: 9px !important;
+            background: #141414 !important;
+            background-image: none !important;
+            border: 1px solid #2E2E2E !important;
+            color: #E5E5E5 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+            cursor: pointer !important;
+            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s ease !important;
+        }
+
+        #arCard #arSwap svg {
+            width: 16px;
+            height: 16px;
+            display: block;
+            transition: transform 0.28s ease;
+        }
+
+        #arCard #arSwap.is-swapping svg {
+            transform: rotate(180deg);
         }
 
         #arCard #arSwap:hover {
-            background: #FFFFFF !important;
-            border-color: #FFFFFF !important;
+            background: #242424 !important;
+            border-color: #525252 !important;
+            color: #FFFFFF !important;
         }
 
         #arCard #arReset {
@@ -1074,14 +1103,15 @@
         }
 
         [data-theme="light"] #arCard #arSwap {
-            background: #0F0F0F !important;
-            border-color: #0F0F0F !important;
-            color: #FFFFFF !important;
+            background: #FFFFFF !important;
+            border-color: #D4D4D4 !important;
+            color: #1F1F1F !important;
         }
 
         [data-theme="light"] #arCard #arSwap:hover {
-            background: #262626 !important;
-            border-color: #262626 !important;
+            background: #F0F0F0 !important;
+            border-color: #999999 !important;
+            color: #0F0F0F !important;
         }
 
         [data-theme="light"] #arCard #arReset {
@@ -1124,7 +1154,7 @@
             }
 
             #arCard .ar-eq-grid {
-                grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr);
+                grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
                 gap: 6px;
             }
 
@@ -1134,6 +1164,8 @@
 
             #arCard .ar-equals {
                 font-size: 1.15rem;
+                gap: 8px;
+                padding-top: 20px;
             }
 
             #arCard .ar-stepper input {
@@ -1147,18 +1179,6 @@
 
             #arCard .ar-example {
                 max-height: 218px;
-            }
-
-            #arCard .convert-actions {
-                display: block;
-                width: 100%;
-            }
-
-            #arCard #arSwap {
-                width: 100% !important;
-                height: 42px !important;
-                min-height: 42px !important;
-                padding: 0 12px !important;
             }
         }
     </style>
@@ -1226,7 +1246,12 @@
                     </div>
                 </div>
 
-                <div class="ar-equals" aria-hidden="true">=</div>
+                <div class="ar-equals">
+                    <span aria-hidden="true">=</span>
+                    <button id="arSwap" type="button" title="Swap Ratio Sides" aria-label="Swap Ratio Sides">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+                    </button>
+                </div>
 
                 <div class="ar-col">
                     <div>
@@ -1299,10 +1324,6 @@
                 <span id="arSampleRatio">16:9</span>
                 <span id="arSampleSize">1920×1080</span>
             </div>
-
-            <div class="convert-actions">
-                <button id="arSwap" type="button" class="download-btn">Swap Ratio Sides</button>
-            </div>
             </div>
             </div>
         </section>
@@ -1372,7 +1393,7 @@
 
     <script src="../tools-menu.js?v=24"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../aspect-ratio-calculator.js?v=10"></script>
+    <script src="../aspect-ratio-calculator.js?v=11"></script>
 </body>
 </html>
 
