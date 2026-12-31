@@ -867,6 +867,20 @@ function autoFormatDateInput(value, isDeleting) {
     return cleaned;
 }
 
+function isMobileKeyboardDevice() {
+    try {
+        if (window.matchMedia && (window.matchMedia("(max-width: 640px)").matches || window.matchMedia("(pointer: coarse)").matches)) {
+            return true;
+        }
+    } catch (_) {}
+    return window.innerWidth > 0 && window.innerWidth <= 640;
+}
+
+function dismissMobileKeyboard(input) {
+    if (!input || !isMobileKeyboardDevice()) return;
+    try { input.blur(); } catch (_) {}
+}
+
 function bindDateInput(input, isCompare) {
     if (!input) return;
     const statusEl = isCompare ? bdCmpStatus : bdStatus;
@@ -922,8 +936,10 @@ function bindDateInput(input, isCompare) {
         }
         saveState();
 
+        let didSucceed = false;
         if (isCompare) {
             calculateCompare();
+            didSucceed = true;
         } else if (hasBothDates()) {
             const birth = toDateOnly(getInputIso(bdBirth));
             const asOf = toDateOnly(getInputIso(bdAsOf));
@@ -932,7 +948,14 @@ function bindDateInput(input, isCompare) {
                 setStatus("Birth date cannot be after the calculation date.", "error");
             } else {
                 calculateAge();
+                didSucceed = true;
             }
+        } else {
+            didSucceed = true;
+        }
+
+        if (didSucceed && !isDeleting) {
+            dismissMobileKeyboard(input);
         }
     });
 
@@ -966,6 +989,7 @@ function bindDateInput(input, isCompare) {
             }
             if (isCompare) calculateCompare();
             else if (hasBothDates()) calculateAge();
+            dismissMobileKeyboard(input);
             return;
         }
         if ((event.key === " " || event.key === "ArrowDown") && bdPicker.hidden) {
