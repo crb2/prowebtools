@@ -1879,7 +1879,7 @@ function buildToolsFooter() {
             <a href="${new URL("./about-us/", baseUrl).href}">About Us</a>
             <a href="${new URL("./privacy-policy/", baseUrl).href}">Privacy Policy</a>
             <a href="${new URL("./terms-and-conditions/", baseUrl).href}" aria-label="Terms and Conditions">Terms</a>
-            <button type="button" class="pwt-cookie-settings-link" onclick="window.pwtOpenCookieSettings && window.pwtOpenCookieSettings()">Cookie Settings</button>
+            <a href="#cookie-settings" role="button" class="pwt-cookie-settings-link" onclick="event.preventDefault(); if(window.pwtOpenCookieSettings) window.pwtOpenCookieSettings();">Cookie Settings</a>
         </nav>
         <p class="pwt-mobile-footer-copy">&copy; ${year} ProwebTools. All rights reserved.</p>
     `;
@@ -2526,7 +2526,7 @@ function initNavDrawer() {
             <a href="${new URL("./about-us/", baseUrl).href}">About Us</a>
             <a href="${new URL("./privacy-policy/", baseUrl).href}">Privacy Policy</a>
             <a href="${new URL("./terms-and-conditions/", baseUrl).href}">Terms and Conditions</a>
-            <button type="button" class="pwt-cookie-settings-link" onclick="window.pwtOpenCookieSettings && window.pwtOpenCookieSettings()">Cookie Settings</button>
+            <a href="#cookie-settings" role="button" class="pwt-cookie-settings-link" onclick="event.preventDefault(); if(window.pwtOpenCookieSettings) window.pwtOpenCookieSettings();">Cookie Settings</a>
         </div>
         <p class="footer-note" style="margin-top:10px;font-size:0.78rem;">&copy; ${drawerYear} ProwebTools. All rights reserved.</p>
     `;
@@ -4767,15 +4767,25 @@ function initCookieConsentBanner() {
     // Ensure footer Cookie Settings link has clean styles even when banner stays hidden
     injectStyles();
 
-    // Also add Cookie Settings pill button to static .footer-links footers (home, legal pages)
+    // Also add Cookie Settings pill link to static .footer-links footers (home, legal pages)
     document.querySelectorAll(".footer-links").forEach((wrap) => {
         if (wrap.querySelector(".pwt-cookie-settings-pill")) return;
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "pwt-cookie-settings-pill";
-        btn.textContent = "Cookie Settings";
-        btn.addEventListener("click", showBanner);
-        wrap.appendChild(btn);
+        const link = document.createElement("a");
+        link.href = "#cookie-settings";
+        link.setAttribute("role", "button");
+        link.className = "pwt-cookie-settings-pill";
+        link.textContent = "Cookie Settings";
+        link.addEventListener("click", (e) => {
+            e.preventDefault();
+            showBanner();
+        });
+        link.addEventListener("keydown", (e) => {
+            if (e.key === " ") {
+                e.preventDefault();
+                showBanner();
+            }
+        });
+        wrap.appendChild(link);
     });
 
     const existing = readConsent();
