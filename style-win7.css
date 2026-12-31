@@ -8672,4 +8672,15 @@ main.app .cv-vp-shell:-webkit-full-screen .cv-vp-frame { width: 100% !important;
 main.app .cv-vp-shell:fullscreen #cvPreview,
 main.app .cv-vp-shell:-webkit-full-screen #cvPreview { width: 100% !important; height: 100% !important; max-height: 100vh !important; }
 
+/* Read-only output fields: keep text copyable, hide blinking typing caret */
+input[readonly],
+textarea[readonly] {
+    caret-color: transparent !important;
+    cursor: default !important;
+}
+input[readonly]:focus,
+textarea[readonly]:focus {
+    outline: none !important;
+}
+
 
