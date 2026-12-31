@@ -248,7 +248,7 @@ function previewPair(pair) {
     arExampleText.textContent = `Example (${sw}:${sh})`;
     if (arSampleRatio) arSampleRatio.textContent = `${sw}:${sh}`;
     if (arSampleSize) arSampleSize.textContent = `${formatDim(pair.w)}x${formatDim(pair.h)}`;
-    arSimple.textContent = `Your aspect ratio is: ${sw} : ${sh}`;
+    if (arSimple) arSimple.textContent = `Your aspect ratio is: ${sw} : ${sh}`;
     if (isSampleVisible()) arSample.style.aspectRatio = `${pair.w} / ${pair.h}`;
 }
 
@@ -445,7 +445,7 @@ function updateAspectText() {
     updateExampleBoxSize(pair);
 
     if (!pair) {
-        arSimple.textContent = "Your aspect ratio is: 16 : 9";
+        if (arSimple) arSimple.textContent = "Your aspect ratio is: 16 : 9";
         arExampleText.textContent = "Example (16:9)";
         if (arSampleRatio) arSampleRatio.textContent = "16:9";
         if (arSampleSize) arSampleSize.textContent = "1920x1080";
@@ -456,7 +456,7 @@ function updateAspectText() {
     const g = gcd(pair.w, pair.h);
     const sw = Math.round(pair.w / g);
     const sh = Math.round(pair.h / g);
-    arSimple.textContent = `Your aspect ratio is: ${sw} : ${sh}`;
+    if (arSimple) arSimple.textContent = `Your aspect ratio is: ${sw} : ${sh}`;
     arExampleText.textContent = `Example (${sw}:${sh})`;
     if (arSampleRatio) arSampleRatio.textContent = `${sw}:${sh}`;
     if (arSampleSize) arSampleSize.textContent = `${formatDim(pair.w)}x${formatDim(pair.h)}`;
@@ -470,6 +470,7 @@ function updateSampleVisibility() {
 }
 
 function updateResultText() {
+    if (!arResult) return;
     const w1 = parseValue(arW1);
     const h1 = parseValue(arH1);
     const w2 = parseValue(arW2);
