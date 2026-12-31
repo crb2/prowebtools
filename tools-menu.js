@@ -1252,11 +1252,11 @@ const FAQ_CONTENT_BY_TOOL = {
         { q: "Is the text I paste kept private?", a: "<p>Yes. All encoding and decoding execute purely inside your browser memory with zero network uploads or logging, making it safe for local debugging and developer workflows.</p>" }
     ],
     "birthdate-calculator.html": [
-        { q: "How do I calculate my exact age from my birthdate?", a: "<p>Select your date of birth (and optionally a custom target/as-of date). The calculator instantly displays your exact age broken down into <strong>years, months, days</strong>, along with total months, total weeks, total days lived, and a countdown to your next birthday.</p>" },
+        { q: "How do I calculate my exact age from my birthdate?", a: "<p>Select your date of birth (and optionally a custom target/as-of date). The calculator instantly displays your exact age broken down into <strong>years, months, days</strong>, along with total months, total weeks, total days, and a countdown to your next birthday.</p>" },
         { q: "Does the birthdate calculator account for leap years?", a: "<p>Yes. Calendar math properly accounts for 28-, 29-, 30-, and 31-day months as well as February 29 leap-year birthdays so your day count stays accurate.</p>" },
         { q: "Can I calculate age on a past or future date?", a: "<p>Yes. Change the reference/target date field to find how old someone was on a historical date, how old they will be at retirement or a future event, or the exact age difference between two milestones.</p>" },
         { q: "How accurate is this tool for official forms, exams, and job applications?", a: "<p>It computes standard Gregorian calendar elapsed age using the exact month lengths of your date range. Always double-check whether an official form counts age inclusively or strictly as completed years.</p>" },
-        { q: "What happens if someone is born on February 29 (Leap Day)?", a: "<p>Leap-year birthdays are handled accurately when counting total days lived. In non-leap years, next-birthday countdowns align with standard February/March rollovers.</p>" },
+        { q: "What happens if someone is born on February 29 (Leap Day)?", a: "<p>Leap-year birthdays are handled accurately when counting total days. In non-leap years, next-birthday countdowns align with standard February/March rollovers.</p>" },
         { q: "Is my date of birth stored or sent anywhere?", a: "<p>No. Every calculation happens locally inside your browser, your birthdate is never transmitted to a server or saved online.</p>" },
         { q: "Can I use the Birthdate Calculator on mobile?", a: "<p>Yes. It works smoothly on Android and iOS browsers using your phone's native date picker for quick input.</p>" }
     ],

@@ -688,7 +688,7 @@
             }
         }
     </style>
-    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I calculate my exact age from my birthdate?","acceptedAnswer":{"@type":"Answer","text":"Select your date of birth (and optionally a custom target/as-of date). The calculator instantly displays your exact age broken down into years, months, days, along with total months, total weeks, total days lived, and a countdown to your next birthday."}},{"@type":"Question","name":"Does the birthdate calculator account for leap years?","acceptedAnswer":{"@type":"Answer","text":"Yes. Calendar math properly accounts for 28-, 29-, 30-, and 31-day months as well as February 29 leap-year birthdays so your day count stays accurate."}},{"@type":"Question","name":"Can I calculate age on a past or future date?","acceptedAnswer":{"@type":"Answer","text":"Yes. Change the reference/target date field to find how old someone was on a historical date, how old they will be at retirement or a future event, or the exact age difference between two milestones."}},{"@type":"Question","name":"How accurate is this tool for official forms, exams, and job applications?","acceptedAnswer":{"@type":"Answer","text":"It computes standard Gregorian calendar elapsed age using the exact month lengths of your date range. Always double-check whether an official form counts age inclusively or strictly as completed years."}},{"@type":"Question","name":"What happens if someone is born on February 29 (Leap Day)?","acceptedAnswer":{"@type":"Answer","text":"Leap-year birthdays are handled accurately when counting total days lived. In non-leap years, next-birthday countdowns align with standard February/March rollovers."}},{"@type":"Question","name":"Is my date of birth stored or sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Every calculation happens locally inside your browser, your birthdate is never transmitted to a server or saved online."}},{"@type":"Question","name":"Can I use the Birthdate Calculator on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. It works smoothly on Android and iOS browsers using your phone's native date picker for quick input."}}]}</script>
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I calculate my exact age from my birthdate?","acceptedAnswer":{"@type":"Answer","text":"Select your date of birth (and optionally a custom target/as-of date). The calculator instantly displays your exact age broken down into years, months, days, along with total months, total weeks, total days, and a countdown to your next birthday."}},{"@type":"Question","name":"Does the birthdate calculator account for leap years?","acceptedAnswer":{"@type":"Answer","text":"Yes. Calendar math properly accounts for 28-, 29-, 30-, and 31-day months as well as February 29 leap-year birthdays so your day count stays accurate."}},{"@type":"Question","name":"Can I calculate age on a past or future date?","acceptedAnswer":{"@type":"Answer","text":"Yes. Change the reference/target date field to find how old someone was on a historical date, how old they will be at retirement or a future event, or the exact age difference between two milestones."}},{"@type":"Question","name":"How accurate is this tool for official forms, exams, and job applications?","acceptedAnswer":{"@type":"Answer","text":"It computes standard Gregorian calendar elapsed age using the exact month lengths of your date range. Always double-check whether an official form counts age inclusively or strictly as completed years."}},{"@type":"Question","name":"What happens if someone is born on February 29 (Leap Day)?","acceptedAnswer":{"@type":"Answer","text":"Leap-year birthdays are handled accurately when counting total days. In non-leap years, next-birthday countdowns align with standard February/March rollovers."}},{"@type":"Question","name":"Is my date of birth stored or sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Every calculation happens locally inside your browser, your birthdate is never transmitted to a server or saved online."}},{"@type":"Question","name":"Can I use the Birthdate Calculator on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. It works smoothly on Android and iOS browsers using your phone's native date picker for quick input."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://prowebtools.in/birthdate-calculator/">
     <meta property="og:type" content="website">
@@ -720,7 +720,7 @@
         </div>
 <h1>Birthdate Calculator</h1>
 
-        <p class="subtitle">Find your exact age, total days lived, and next birthday in real time.</p>
+        <p class="subtitle">Calculate exact age, total days, and next birthday in real time.</p>
 
         <section class="card" id="bdCard">
             <div class="bd-grid">
@@ -769,7 +769,7 @@
 
             <div class="bd-stats">
                 <div class="bd-stat bd-stat--primary"><p class="bd-key">Exact Age</p><p id="bdAge" class="bd-value">--</p></div>
-                <div class="bd-stat"><p class="bd-key">Total Days Lived</p><p id="bdDays" class="bd-value">--</p></div>
+                <div class="bd-stat"><p class="bd-key">Total Days</p><p id="bdDays" class="bd-value">--</p></div>
                 <div class="bd-stat"><p class="bd-key">Born On</p><p id="bdWeekday" class="bd-value">--</p></div>
                 <div class="bd-stat"><p class="bd-key">Next Birthday</p><p id="bdNext" class="bd-value">--</p></div>
             </div>
@@ -790,7 +790,7 @@
                 <div>
                     <p class="bd-section-label">Milestones</p>
                     <div class="bd-milestones">
-                        <div class="bd-bk-tile"><p class="bd-key">Leap Years Lived</p><p id="bdLeapYears" class="bd-bk-val">--</p></div>
+                        <div class="bd-bk-tile"><p class="bd-key">Leap Years</p><p id="bdLeapYears" class="bd-bk-val">--</p></div>
                         <div class="bd-bk-tile"><p class="bd-key">10,000th Day</p><p id="bdDay10k" class="bd-bk-val">--</p></div>
                         <div class="bd-bk-tile"><p class="bd-key">1 Billionth Second</p><p id="bdSec1b" class="bd-bk-val">--</p></div>
                     </div>
@@ -807,7 +807,7 @@
             <div class="faq-list">
             <details class="faq-item">
                 <summary><span>How do I calculate my exact age from my birthdate?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <p>Select your date of birth (and optionally a custom target/as-of date). The calculator instantly displays your exact age broken down into <strong>years, months, days</strong>, along with total months, total weeks, total days lived, and a countdown to your next birthday.</p>
+                <p>Select your date of birth (and optionally a custom target/as-of date). The calculator instantly displays your exact age broken down into <strong>years, months, days</strong>, along with total months, total weeks, total days, and a countdown to your next birthday.</p>
             </details>
             <details class="faq-item">
                 <summary><span>Does the birthdate calculator account for leap years?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -823,7 +823,7 @@
             </details>
             <details class="faq-item">
                 <summary><span>What happens if someone is born on February 29 (Leap Day)?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <p>Leap-year birthdays are handled accurately when counting total days lived. In non-leap years, next-birthday countdowns align with standard February/March rollovers.</p>
+                <p>Leap-year birthdays are handled accurately when counting total days. In non-leap years, next-birthday countdowns align with standard February/March rollovers.</p>
             </details>
             <details class="faq-item">
                 <summary><span>Is my date of birth stored or sent anywhere?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
