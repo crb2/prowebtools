@@ -4647,7 +4647,7 @@ function initCookieConsentBanner() {
                 <svg class="pwt-cb-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></svg>
                 <p class="pwt-cb-title">Privacy &amp; Cookies</p>
             </div>
-            <p class="pwt-cb-text">We use local browser storage for your settings and Google Analytics to improve the site. No files leave your device. <a class="pwt-cb-link" href="${privacyHref}">Privacy Policy</a></p>
+            <p class="pwt-cb-text">We use cookies and similar technologies to remember your preferences and help improve your experience. <a class="pwt-cb-link" href="${privacyHref}">Privacy Policy</a></p>
             <div class="pwt-cb-actions">
                 <button type="button" id="pwtCookieDecline" class="pwt-cb-btn">Decline</button>
                 <button type="button" id="pwtCookieAccept" class="pwt-cb-btn">Accept</button>
