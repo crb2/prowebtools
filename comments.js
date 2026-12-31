@@ -1230,7 +1230,7 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
                 renderGrid();
                 const rect = btn.getBoundingClientRect();
                 const spaceBelow = window.innerHeight - rect.bottom;
-                popover.classList.toggle("is-up", spaceBelow < 245 && rect.top > 245);
+                popover.classList.toggle("is-up", spaceBelow < 200 && rect.top > spaceBelow);
             }
         });
 
