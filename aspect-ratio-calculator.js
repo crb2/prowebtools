@@ -353,22 +353,16 @@ function loadImageFile(file) {
 
 function initImageUpload() {
     const dropTarget = arUploadZone || arExampleBox;
+    const uploadBtn = document.getElementById("arUploadBtn") || document.querySelector(".ar-drop-badge");
     if (!(dropTarget instanceof HTMLElement) || !(arImageInput instanceof HTMLInputElement)) return;
 
-    dropTarget.addEventListener("click", (event) => {
-        if (suppressNextUploadClick) {
-            suppressNextUploadClick = false;
-            return;
-        }
-        if (event.target instanceof Element && (event.target.closest("#arShowSample") || event.target.closest("#arFitToggle"))) return;
-        arImageInput.click();
-    });
-    dropTarget.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        if (event.target instanceof Element && (event.target.closest("#arShowSample") || event.target.closest("#arFitToggle"))) return;
-        event.preventDefault();
-        arImageInput.click();
-    });
+    if (uploadBtn instanceof HTMLElement) {
+        uploadBtn.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            arImageInput.click();
+        });
+    }
 
     arImageInput.addEventListener("change", () => {
         const file = arImageInput.files && arImageInput.files[0];

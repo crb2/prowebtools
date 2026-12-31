@@ -581,7 +581,7 @@
             align-items: center;
             justify-content: center;
             overflow: hidden;
-            cursor: pointer;
+            cursor: default;
             transition: border-color 0.15s ease, background-color 0.15s ease;
         }
 
@@ -640,7 +640,7 @@
             display: grid;
             place-items: center;
             overflow: hidden;
-            cursor: pointer;
+            cursor: default;
             box-shadow: none !important;
             transition: width 0.16s ease, aspect-ratio 0.16s ease;
         }
@@ -761,6 +761,35 @@
         #arCard #arShowSample .icon-eye-off { display: block; }
         #arCard #arShowSample[aria-pressed="true"] .icon-eye { display: block; }
         #arCard #arShowSample[aria-pressed="true"] .icon-eye-off { display: none; }
+
+        #arCard #arUploadBtn {
+            position: absolute !important;
+            top: 8px !important;
+            left: 8px !important;
+            z-index: 3 !important;
+            width: 32px !important;
+            height: 32px !important;
+            min-width: 32px !important;
+            min-height: 32px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 1px solid rgba(255, 255, 255, 0.16) !important;
+            border-radius: 8px !important;
+            background: rgba(0, 0, 0, 0.62) !important;
+            background-image: none !important;
+            color: #F5F5F5 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+            box-shadow: none !important;
+            transition: opacity 0.28s ease, background-color 0.14s ease, border-color 0.14s ease !important;
+        }
+
+        #arCard #arUploadBtn:hover {
+            background: rgba(0, 0, 0, 0.82) !important;
+            border-color: rgba(255, 255, 255, 0.35) !important;
+        }
 
         #arCard .ar-drop-badge {
             position: absolute;
@@ -1338,14 +1367,14 @@
             <div class="ar-side">
             <input id="arFitImage" type="checkbox" hidden>
             <div id="arPreviewStage" class="ar-preview-stage">
-                <span class="ar-drop-badge" title="Drop or click to upload image" aria-label="Drop or click to upload image">
+                <button id="arUploadBtn" type="button" class="ar-drop-badge" title="Upload image" aria-label="Upload image">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
-                </span>
+                </button>
                 <button id="arFitToggle" type="button" aria-pressed="false" aria-label="Stretch to aspect ratio: OFF (click to Stretch)" title="Stretch to aspect ratio: OFF (click to Stretch)">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 8 4 4-4 4"/><path d="M2 12h20"/><path d="m6 8-4 4 4 4"/></svg>
                 </button>
                 <div class="ar-example-wrap">
-                    <div id="arExampleBox" class="ar-example is-showing-sample" role="button" tabindex="0" aria-label="Drag and drop image here or click to choose image">
+                    <div id="arExampleBox" class="ar-example is-showing-sample" aria-label="Aspect ratio preview image">
                         <div id="arPlaceholder" class="ar-placeholder" hidden>
                             <svg class="ar-placeholder-icon" xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
                             <span id="arExampleText" class="ar-placeholder-title">Example (16:9)</span>
@@ -1437,7 +1466,7 @@
 
     <script src="../tools-menu.js?v=24"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../aspect-ratio-calculator.js?v=16"></script>
+    <script src="../aspect-ratio-calculator.js?v=17"></script>
 </body>
 </html>
 
