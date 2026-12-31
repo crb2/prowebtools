@@ -173,71 +173,8 @@
             font-weight: 500;
         }
 
-        #bdCard .bd-actions-row {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 10px 14px;
-            padding-bottom: 18px;
-            border-bottom: 1px solid #1F1F1F;
-        }
-
-        #bdCard .bd-actions-row .convert-actions {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin: 0 !important;
-            padding: 0 !important;
-        }
-
-        #bdCard #bdCalcBtn,
-        #bdCard #bdTodayBtn {
-            height: 40px !important;
-            min-height: 40px !important;
-            margin: 0 !important;
-            padding: 0 18px !important;
-            border-radius: 10px !important;
-            font-size: 0.9rem !important;
-            font-weight: 600 !important;
-            letter-spacing: 0.005em;
-            box-shadow: none !important;
-            text-shadow: none !important;
-            background-image: none !important;
-            cursor: pointer !important;
-            white-space: nowrap !important;
-            transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease !important;
-        }
-
-        #bdCard #bdCalcBtn {
-            background: #F1F1F1 !important;
-            border: 1px solid #F1F1F1 !important;
-            color: #0F0F0F !important;
-        }
-
-        #bdCard #bdCalcBtn:hover {
-            background: #FFFFFF !important;
-            border-color: #FFFFFF !important;
-        }
-
-        #bdCard #bdTodayBtn {
-            background: transparent !important;
-            border: 1px solid #2E2E2E !important;
-            color: #E5E5E5 !important;
-        }
-
-        #bdCard #bdTodayBtn:hover {
-            background: rgba(255, 255, 255, 0.06) !important;
-            border-color: #4A4A4A !important;
-            color: #FFFFFF !important;
-        }
-
-        #bdCard #bdCalcBtn:active,
-        #bdCard #bdTodayBtn:active {
-            transform: scale(0.98);
-        }
-
         #bdCard #bdStatus {
-            margin: 0 0 0 auto !important;
+            margin: 0 !important;
             padding: 0 !important;
             min-height: 0 !important;
             font-size: 0.84rem !important;
@@ -339,10 +276,6 @@
             color: #666666;
         }
 
-        [data-theme="light"] #bdCard .bd-actions-row {
-            border-bottom-color: #E6E6E6;
-        }
-
         [data-theme="light"] #bdCard .bd-date-wrap--asof #bdTodayBtn {
             background: transparent !important;
             background-color: transparent !important;
@@ -353,28 +286,6 @@
         [data-theme="light"] #bdCard .bd-date-wrap--asof #bdTodayBtn:hover {
             background: rgba(0, 0, 0, 0.06) !important;
             color: #0F0F0F !important;
-        }
-
-        [data-theme="light"] #bdCard #bdCalcBtn {
-            background: #0F0F0F !important;
-            border-color: #0F0F0F !important;
-            color: #FFFFFF !important;
-        }
-
-        [data-theme="light"] #bdCard #bdCalcBtn:hover {
-            background: #262626 !important;
-            border-color: #262626 !important;
-        }
-
-        [data-theme="light"] #bdCard #bdTodayBtn {
-            background: #FFFFFF !important;
-            border-color: #CCCCCC !important;
-            color: #171717 !important;
-        }
-
-        [data-theme="light"] #bdCard #bdTodayBtn:hover {
-            background: #F4F4F4 !important;
-            border-color: #999999 !important;
         }
 
         [data-theme="light"] #bdCard .bd-stat {
@@ -675,27 +586,7 @@
                 gap: 12px;
             }
 
-            #bdCard .bd-actions-row {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 10px;
-                padding-bottom: 14px;
-            }
-
-            #bdCard .bd-actions-row .convert-actions {
-                display: block;
-                width: 100%;
-            }
-
-            #bdCard #bdCalcBtn {
-                width: 100% !important;
-                height: 42px !important;
-                min-height: 42px !important;
-                padding: 0 12px !important;
-            }
-
             #bdCard #bdStatus {
-                margin: 0 !important;
                 text-align: center;
             }
 
@@ -749,7 +640,7 @@
         </div>
 <h1>Birthdate Calculator</h1>
 
-        <p class="subtitle">Find your exact age, total days lived, and next birthday in one click.</p>
+        <p class="subtitle">Find your exact age, total days lived, and next birthday in real time.</p>
 
         <section class="card" id="bdCard">
             <div class="bd-grid">
@@ -794,12 +685,7 @@
                 </div>
             </div>
 
-            <div class="bd-actions-row">
-                <div class="convert-actions">
-                    <button id="bdCalcBtn" type="button">Calculate Age</button>
-                </div>
-                <p id="bdStatus" class="status" aria-live="polite"></p>
-            </div>
+            <p id="bdStatus" class="status" aria-live="polite"></p>
 
             <div class="bd-stats">
                 <div class="bd-stat bd-stat--primary"><p class="bd-key">Exact Age</p><p id="bdAge" class="bd-value">--</p></div>
@@ -870,6 +756,6 @@
 
     <script src="tools-menu.js?v=24"></script>
     <script src="theme.js?v=2"></script>
-    <script src="birthdate-calculator.js?v=3"></script>
+    <script src="birthdate-calculator.js?v=4"></script>
 </body>
 </html>
