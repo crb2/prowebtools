@@ -239,52 +239,105 @@
             font-size: clamp(1.12rem, 2vw, 1.38rem);
         }
 
-        #bdCard .bd-breakdown {
-            padding: 16px 18px;
+        #bdCard .bd-breakdown-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        #bdCard .bd-section-label {
+            margin: 0 0 2px;
+            font-size: 0.74rem;
+            font-weight: 600;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #8E8E8E;
+        }
+
+        #bdCard .bd-bk-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        #bdCard .bd-bk-tile {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 13px 15px;
+            border: 1px solid #242424;
+            border-radius: 12px;
+            background: #141414;
+            box-shadow: none !important;
+            transition: border-color 0.15s ease;
+        }
+
+        #bdCard .bd-bk-tile:hover {
+            border-color: #363636;
+        }
+
+        #bdCard .bd-bk-val {
+            margin: 0;
+            font-size: 1.04rem;
+            font-weight: 700;
+            line-height: 1.3;
+            color: #F5F5F5;
+            font-variant-numeric: tabular-nums;
+            overflow-wrap: anywhere;
+        }
+
+        #bdCard .bd-progress-box {
+            padding: 14px 16px;
             border: 1px solid #242424;
             border-radius: 12px;
             background: #141414;
             box-shadow: none !important;
         }
 
-        #bdCard .bd-breakdown-list {
-            margin-top: 10px;
+        #bdCard .bd-progress-head {
             display: flex;
-            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
         }
 
-        #bdCard .bd-breakdown-line {
+        #bdCard .bd-progress-label {
             margin: 0;
-            padding: 8px 0;
-            border-top: 1px solid #1F1F1F;
-            font-size: 0.98rem;
-            font-weight: 500;
-            line-height: 1.4;
+            font-size: 0.84rem;
+            font-weight: 600;
             color: #D4D4D4;
-            font-variant-numeric: tabular-nums;
-            overflow-wrap: anywhere;
         }
 
-        #bdCard .bd-breakdown-line:first-child {
-            border-top: 0;
-            padding-top: 2px;
-        }
-
-        #bdCard .bd-breakdown-line:last-child {
-            padding-bottom: 2px;
-        }
-
-        #bdCard .bd-breakdown-line.is-primary {
-            font-size: 1.04rem;
+        #bdCard .bd-progress-pct {
+            margin: 0;
+            font-size: 0.86rem;
             font-weight: 700;
             color: #F5F5F5;
+            font-variant-numeric: tabular-nums;
         }
 
-        #bdCard .bd-breakdown-empty {
-            margin: 0;
-            padding: 2px 0;
-            font-size: 0.9rem;
-            color: #7A7A7A;
+        #bdCard .bd-progress-track {
+            width: 100%;
+            height: 6px;
+            border-radius: 999px;
+            background: #242424;
+            overflow: hidden;
+        }
+
+        #bdCard .bd-progress-fill {
+            width: 0%;
+            height: 100%;
+            border-radius: 999px;
+            background: #F1F1F1;
+            transition: width 0.25s ease;
+        }
+
+        #bdCard .bd-milestones {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
         }
 
         /* Light mode */
@@ -358,22 +411,35 @@
             color: #0F0F0F;
         }
 
-        [data-theme="light"] #bdCard .bd-breakdown {
+        [data-theme="light"] #bdCard .bd-section-label {
+            color: #666666;
+        }
+
+        [data-theme="light"] #bdCard .bd-bk-tile,
+        [data-theme="light"] #bdCard .bd-progress-box {
             background: #F7F7F7;
             border-color: #E4E4E4;
         }
 
-        [data-theme="light"] #bdCard .bd-breakdown-line {
-            border-top-color: #E6E6E6;
-            color: #2A2A2A;
+        [data-theme="light"] #bdCard .bd-bk-tile:hover {
+            border-color: #CCCCCC;
         }
 
-        [data-theme="light"] #bdCard .bd-breakdown-line.is-primary {
+        [data-theme="light"] #bdCard .bd-bk-val,
+        [data-theme="light"] #bdCard .bd-progress-pct {
             color: #0F0F0F;
         }
 
-        [data-theme="light"] #bdCard .bd-breakdown-empty {
-            color: #6B6B6B;
+        [data-theme="light"] #bdCard .bd-progress-label {
+            color: #2A2A2A;
+        }
+
+        [data-theme="light"] #bdCard .bd-progress-track {
+            background: #E2E2E2;
+        }
+
+        [data-theme="light"] #bdCard .bd-progress-fill {
+            background: #0F0F0F;
         }
 
         /* Calendar Picker Popup */
@@ -661,6 +727,16 @@
                 gap: 10px;
             }
 
+            #bdCard .bd-bk-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+
+            #bdCard .bd-milestones {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
             #bdCard .bd-stat {
                 min-height: 0;
                 padding: 13px 15px;
@@ -760,10 +836,36 @@
                 <div class="bd-stat"><p class="bd-key">Next Birthday</p><p id="bdNext" class="bd-value">--</p></div>
             </div>
 
-            <div class="bd-breakdown" aria-live="polite">
-                <p class="bd-key">Age Breakdown</p>
-                <div id="bdBreakdownList" class="bd-breakdown-list">
-                    <p class="bd-breakdown-empty">Enter a valid birth date to see the full breakdown.</p>
+            <div class="bd-breakdown-wrap" aria-live="polite">
+                <div class="bd-progress-box">
+                    <div class="bd-progress-head">
+                        <p id="bdProgressLabel" class="bd-progress-label">Birthday Progress</p>
+                        <p id="bdProgressPct" class="bd-progress-pct">--</p>
+                    </div>
+                    <div class="bd-progress-track" aria-hidden="true">
+                        <div id="bdProgressFill" class="bd-progress-fill"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="bd-section-label">Age in Other Units</p>
+                    <div id="bdBreakdownGrid" class="bd-bk-grid">
+                        <div class="bd-bk-tile"><p class="bd-key">Months</p><p class="bd-bk-val" data-bk="months">--</p></div>
+                        <div class="bd-bk-tile"><p class="bd-key">Weeks</p><p class="bd-bk-val" data-bk="weeks">--</p></div>
+                        <div class="bd-bk-tile"><p class="bd-key">Days</p><p class="bd-bk-val" data-bk="days">--</p></div>
+                        <div class="bd-bk-tile"><p class="bd-key">Hours</p><p class="bd-bk-val" data-bk="hours">--</p></div>
+                        <div class="bd-bk-tile"><p class="bd-key">Minutes</p><p class="bd-bk-val" data-bk="minutes">--</p></div>
+                        <div class="bd-bk-tile"><p class="bd-key">Seconds</p><p class="bd-bk-val" data-bk="seconds">--</p></div>
+                    </div>
+                </div>
+
+                <div>
+                    <p class="bd-section-label">Milestones</p>
+                    <div class="bd-milestones">
+                        <div class="bd-bk-tile"><p class="bd-key">Leap Years Lived</p><p id="bdLeapYears" class="bd-bk-val">--</p></div>
+                        <div class="bd-bk-tile"><p class="bd-key">10,000th Day</p><p id="bdDay10k" class="bd-bk-val">--</p></div>
+                        <div class="bd-bk-tile"><p class="bd-key">1 Billionth Second</p><p id="bdSec1b" class="bd-bk-val">--</p></div>
+                    </div>
                 </div>
             </div>
         </section>
@@ -829,6 +931,6 @@
 
     <script src="tools-menu.js?v=24"></script>
     <script src="theme.js?v=2"></script>
-    <script src="birthdate-calculator.js?v=7"></script>
+    <script src="birthdate-calculator.js?v=8"></script>
 </body>
 </html>

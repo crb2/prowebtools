@@ -7,7 +7,13 @@ const bdAge = document.getElementById("bdAge");
 const bdDays = document.getElementById("bdDays");
 const bdWeekday = document.getElementById("bdWeekday");
 const bdNext = document.getElementById("bdNext");
-const bdBreakdownList = document.getElementById("bdBreakdownList");
+const bdBreakdownGrid = document.getElementById("bdBreakdownGrid");
+const bdProgressLabel = document.getElementById("bdProgressLabel");
+const bdProgressPct = document.getElementById("bdProgressPct");
+const bdProgressFill = document.getElementById("bdProgressFill");
+const bdLeapYears = document.getElementById("bdLeapYears");
+const bdDay10k = document.getElementById("bdDay10k");
+const bdSec1b = document.getElementById("bdSec1b");
 
 const bdPicker = document.getElementById("bdPicker");
 const bdPickerDays = document.getElementById("bdPickerDays");
@@ -103,10 +109,50 @@ function plural(n, word) {
     return `${word}${n === 1 ? "" : "s"}`;
 }
 
-function renderBreakdown(age, totalDays) {
-    if (!bdBreakdownList) return;
-    if (!age || !Number.isFinite(totalDays) || totalDays < 0) {
-        bdBreakdownList.innerHTML = '<p class="bd-breakdown-empty">Enter a valid birth date to see the full breakdown.</p>';
+function isLeapYear(y) {
+    return (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+}
+
+function countLeapDaysBetween(birth, asOf) {
+    const utcBirth = Date.UTC(birth.getFullYear(), birth.getMonth(), birth.getDate());
+    const utcAsOf = Date.UTC(asOf.getFullYear(), asOf.getMonth(), asOf.getDate());
+    let count = 0;
+    for (let y = birth.getFullYear(); y <= asOf.getFullYear(); y += 1) {
+        if (!isLeapYear(y)) continue;
+        const leapDay = Date.UTC(y, 1, 29);
+        if (leapDay >= utcBirth && leapDay <= utcAsOf) count += 1;
+    }
+    return count;
+}
+
+function formatUtcDate(ms) {
+    const d = new Date(ms);
+    return `${String(d.getUTCDate()).padStart(2, "0")}-${String(d.getUTCMonth() + 1).padStart(2, "0")}-${d.getUTCFullYear()}`;
+}
+
+function formatMilestone(targetMs, utcAsOf) {
+    const targetDayMs = Date.UTC(
+        new Date(targetMs).getUTCFullYear(),
+        new Date(targetMs).getUTCMonth(),
+        new Date(targetMs).getUTCDate()
+    );
+    const diffDays = Math.round((targetDayMs - utcAsOf) / 86400000);
+    const dateStr = formatUtcDate(targetDayMs);
+    if (diffDays === 0) return `${dateStr} (Today)`;
+    if (diffDays > 0) return `${dateStr} (in ${diffDays.toLocaleString()} ${plural(diffDays, "day")})`;
+    return `${dateStr} (passed)`;
+}
+
+function renderBreakdown(age, totalDays, birth, asOf) {
+    if (!bdBreakdownGrid) return;
+    if (!age || !Number.isFinite(totalDays) || totalDays < 0 || !birth || !asOf) {
+        bdBreakdownGrid.querySelectorAll("[data-bk]").forEach((el) => { el.textContent = "--"; });
+        if (bdProgressLabel) bdProgressLabel.textContent = "Birthday Progress";
+        if (bdProgressPct) bdProgressPct.textContent = "--";
+        if (bdProgressFill) bdProgressFill.style.width = "0%";
+        if (bdLeapYears) bdLeapYears.textContent = "--";
+        if (bdDay10k) bdDay10k.textContent = "--";
+        if (bdSec1b) bdSec1b.textContent = "--";
         return;
     }
     const totalMonths = age.years * 12 + age.months;
@@ -116,19 +162,43 @@ function renderBreakdown(age, totalDays) {
     const minutes = totalDays * 1440;
     const seconds = totalDays * 86400;
 
-    const lines = [
-        `${age.years.toLocaleString()} ${plural(age.years, "year")} ${age.months} ${plural(age.months, "month")} ${age.days} ${plural(age.days, "day")}`,
-        `or ${totalMonths.toLocaleString()} ${plural(totalMonths, "month")} ${age.days} ${plural(age.days, "day")}`,
-        `or ${weeks.toLocaleString()} ${plural(weeks, "week")} ${remDays} ${plural(remDays, "day")}`,
-        `or ${totalDays.toLocaleString()} ${plural(totalDays, "day")}`,
-        `or ${hours.toLocaleString()} ${plural(hours, "hour")}`,
-        `or ${minutes.toLocaleString()} ${plural(minutes, "minute")}`,
-        `or ${seconds.toLocaleString()} ${plural(seconds, "second")}`
-    ];
+    const map = {
+        months: `${totalMonths.toLocaleString()} mo ${age.days} d`,
+        weeks: `${weeks.toLocaleString()} wk ${remDays} d`,
+        days: totalDays.toLocaleString(),
+        hours: hours.toLocaleString(),
+        minutes: minutes.toLocaleString(),
+        seconds: seconds.toLocaleString()
+    };
+    Object.entries(map).forEach(([key, val]) => {
+        const el = bdBreakdownGrid.querySelector(`[data-bk="${key}"]`);
+        if (el) el.textContent = val;
+    });
 
-    bdBreakdownList.innerHTML = lines
-        .map((line, i) => `<p class="bd-breakdown-line${i === 0 ? " is-primary" : ""}">${line}</p>`)
-        .join("");
+    // Birthday year progress
+    const utcBirth = Date.UTC(birth.getFullYear(), birth.getMonth(), birth.getDate());
+    const utcAsOf = Date.UTC(asOf.getFullYear(), asOf.getMonth(), asOf.getDate());
+    const nextBday = getNextBirthday(birth, asOf);
+    const utcNext = Date.UTC(nextBday.getFullYear(), nextBday.getMonth(), nextBday.getDate());
+    const prevBdayYear = utcNext === utcAsOf ? asOf.getFullYear() : nextBday.getFullYear() - 1;
+    const utcPrev = Date.UTC(prevBdayYear, birth.getMonth(), birth.getDate());
+    const span = Math.max(86400000, utcNext - utcPrev);
+    const daysLeft = Math.round((utcNext - utcAsOf) / 86400000);
+    const pct = utcNext === utcAsOf ? 100 : Math.max(0, Math.min(100, ((utcAsOf - utcPrev) / span) * 100));
+
+    if (bdProgressLabel) {
+        bdProgressLabel.textContent = daysLeft === 0
+            ? `Happy Birthday! Turning ${age.years}`
+            : `Progress through age ${age.years} (${daysLeft.toLocaleString()} ${plural(daysLeft, "day")} to ${age.years + 1})`;
+    }
+    if (bdProgressPct) bdProgressPct.textContent = `${pct.toFixed(1)}%`;
+    if (bdProgressFill) bdProgressFill.style.width = `${pct.toFixed(1)}%`;
+
+    // Milestones
+    const leapCount = countLeapDaysBetween(birth, asOf);
+    if (bdLeapYears) bdLeapYears.textContent = `${leapCount} ${plural(leapCount, "leap year")}`;
+    if (bdDay10k) bdDay10k.textContent = formatMilestone(utcBirth + 10000 * 86400000, utcAsOf);
+    if (bdSec1b) bdSec1b.textContent = formatMilestone(utcBirth + 1000000000 * 1000, utcAsOf);
 }
 
 function resetResults() {
@@ -136,7 +206,7 @@ function resetResults() {
     bdDays.textContent = "--";
     bdWeekday.textContent = "--";
     bdNext.textContent = "--";
-    renderBreakdown(null, -1);
+    renderBreakdown(null, -1, null, null);
 }
 
 function getInputIso(input) {
@@ -233,7 +303,7 @@ function calculateAge() {
 
     const birthdaySuffix = daysUntilBirthday === 0 ? "Today" : `in ${daysUntilBirthday} day${daysUntilBirthday === 1 ? "" : "s"}`;
     bdNext.textContent = `${formatDate(nextBirthday)} (${birthdaySuffix})`;
-    renderBreakdown(age, totalDays);
+    renderBreakdown(age, totalDays, birth, asOf);
     setStatus("Age calculated successfully.", "success");
 }
 
