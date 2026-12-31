@@ -49,12 +49,14 @@
         <h1>Internet Speed Test</h1>
         <p class="subtitle">Run a modern animated speed test for ping, download, and upload in one click.</p>
 
-        <section class="card speed-card">
+        <section id="speedCard" class="card speed-card">
             <div class="speed-hero">
                 <div class="speed-display">
                     <p id="speedPhase" class="speed-phase">Ready</p>
-                    <p id="speedLive" class="speed-live">0.00</p>
-                    <p class="speed-unit">Mbps</p>
+                    <div class="speed-readout">
+                        <p id="speedLive" class="speed-live">0.00</p>
+                        <p class="speed-unit">Mbps</p>
+                    </div>
                     <div class="speed-track" aria-hidden="true">
                         <span id="speedNeedle" class="speed-needle"></span>
                     </div>
@@ -75,45 +77,68 @@
                 </div>
             </div>
 
-            <div class="speed-settings">
-                <div>
-                    <label>Test Mode</label>
-                    <div id="speedModeButtons" class="mode-buttons" role="tablist" aria-label="Speed test mode">
-                        <button type="button" class="mode-btn" data-mode="fast">Fast 15-25s</button>
-                        <button type="button" class="mode-btn is-active" data-mode="medium">Medium 25-45s</button>
-                        <button type="button" class="mode-btn" data-mode="slow">Slow 45-80s</button>
-                    </div>
+            <div class="speed-mode-block">
+                <div class="speed-mode-head">
+                    <label class="speed-section-label">Test Mode</label>
+                    <p id="speedModeUsage" class="speed-mode-usage">Approx data usage: --</p>
                 </div>
+                <div id="speedModeButtons" class="mode-buttons" role="tablist" aria-label="Speed test mode">
+                    <button type="button" class="mode-btn" data-mode="fast">Fast 15-25s</button>
+                    <button type="button" class="mode-btn is-active" data-mode="medium">Medium 25-45s</button>
+                    <button type="button" class="mode-btn" data-mode="slow">Slow 45-80s</button>
+                </div>
+                <p id="speedModeDetail" class="speed-mode-detail">Balanced mode for daily use. Good mix of speed and accuracy.</p>
             </div>
-            <p id="speedModeDetail" class="note speed-mode-detail">Balanced mode for daily use. Good mix of speed and accuracy.</p>
-            <p id="speedModeUsage" class="note speed-mode-detail">Approx data usage: --</p>
 
             <div class="convert-grid speed-results">
-                <div>
-                    <label for="downloadResult">Download</label>
+                <div class="speed-metric">
+                    <div class="speed-metric-head">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+                        <label for="downloadResult">Download</label>
+                    </div>
                     <input id="downloadResult" type="text" readonly placeholder="-- Mbps">
                 </div>
-                <div>
-                    <label for="uploadResult">Upload</label>
+                <div class="speed-metric">
+                    <div class="speed-metric-head">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+                        <label for="uploadResult">Upload</label>
+                    </div>
                     <input id="uploadResult" type="text" readonly placeholder="-- Mbps">
                 </div>
-                <div>
-                    <label for="pingResult">Ping</label>
+                <div class="speed-metric">
+                    <div class="speed-metric-head">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                        <label for="pingResult">Ping</label>
+                    </div>
                     <input id="pingResult" type="text" readonly placeholder="-- ms">
                 </div>
-                <div>
-                    <label for="jitterResult">Jitter</label>
+                <div class="speed-metric">
+                    <div class="speed-metric-head">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg>
+                        <label for="jitterResult">Jitter</label>
+                    </div>
                     <input id="jitterResult" type="text" readonly placeholder="-- ms">
                 </div>
             </div>
 
-            <div class="convert-actions">
-                <button id="startSpeedBtn" type="button">Start Speed Test</button>
-                <button id="copySpeedBtn" type="button" class="download-btn">Copy Results</button>
+            <div class="speed-actions-row">
+                <div class="convert-actions">
+                    <button id="startSpeedBtn" type="button">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                        <span>Start Speed Test</span>
+                    </button>
+                    <button id="copySpeedBtn" type="button" class="download-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                        <span>Copy Results</span>
+                    </button>
+                </div>
+                <p id="speedStatus" class="status" aria-live="polite"></p>
             </div>
-            <p id="speedStatus" class="status" aria-live="polite"></p>
-            <p id="speedDataUsed" class="speed-data-used" aria-live="polite">Data used this test: --</p>
-            <p id="speedContext" class="speed-context" aria-live="polite">Connection: Detecting... | Provider: Detecting...</p>
+
+            <div class="speed-meta-footer">
+                <p id="speedDataUsed" class="speed-data-used" aria-live="polite">Data used this test: --</p>
+                <p id="speedContext" class="speed-context" aria-live="polite">Connection: Detecting... | Provider: Detecting...</p>
+            </div>
         </section>
 
         <section class="faq-section">
@@ -159,6 +184,6 @@
 
     <script src="../tools-menu.js?v=24"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../speed.js"></script>
+    <script src="../speed.js?v=2"></script>
 </body>
 </html>

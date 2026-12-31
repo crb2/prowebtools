@@ -17,7 +17,648 @@
     <meta name="description" content="Check your internet speed online with a modern animated test for ping, download, and upload speed.">
     <link rel="icon" type="image/svg+xml" href="../favicon-speed.svg?v=2">
     <link rel="stylesheet" href="../style-win7.css?v=32">
-    
+    <style>
+        #speedCard {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            box-shadow: none !important;
+        }
+
+        /* Hero live readout */
+        #speedCard .speed-hero {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin: 0 !important;
+            padding: 26px 22px 20px !important;
+            border: 1px solid #242424 !important;
+            border-radius: 14px !important;
+            background: #0A0A0A !important;
+            background-image: none !important;
+            box-shadow: none !important;
+            overflow: hidden;
+        }
+
+        #speedCard .speed-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 6px;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            background: transparent !important;
+            background-image: none !important;
+            box-shadow: none !important;
+        }
+
+        #speedCard .speed-phase {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            margin: 0 0 2px !important;
+            padding: 4px 12px !important;
+            border: 1px solid #2A2A2A !important;
+            border-radius: 999px !important;
+            background: #141414 !important;
+            color: #C4C4C4 !important;
+            font-size: 0.72rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.08em !important;
+            text-transform: uppercase !important;
+            line-height: 1.2 !important;
+        }
+
+        #speedCard .speed-phase::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: #7A7A7A;
+            flex: 0 0 6px;
+        }
+
+        #speedCard.is-testing .speed-phase {
+            border-color: #525252 !important;
+            color: #FFFFFF !important;
+        }
+
+        #speedCard.is-testing .speed-phase::before {
+            background: #22C55E;
+            animation: speedPulseDot 1.1s ease-in-out infinite;
+        }
+
+        @keyframes speedPulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.35; transform: scale(0.8); }
+        }
+
+        #speedCard .speed-readout {
+            display: inline-flex;
+            align-items: baseline;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        #speedCard .speed-live {
+            margin: 0 !important;
+            color: #F5F5F5 !important;
+            font-size: clamp(2.8rem, 7vw, 4.4rem) !important;
+            font-weight: 800 !important;
+            line-height: 1 !important;
+            letter-spacing: -0.03em !important;
+            font-variant-numeric: tabular-nums !important;
+            text-shadow: none !important;
+        }
+
+        #speedCard .speed-unit {
+            margin: 0 !important;
+            color: #9A9A9A !important;
+            font-size: 1rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.02em !important;
+            line-height: 1 !important;
+        }
+
+        #speedCard .speed-track {
+            position: relative;
+            width: 100%;
+            max-width: 520px;
+            height: 6px !important;
+            margin: 12px auto 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            border-radius: 999px !important;
+            background: #1E1E1E !important;
+            overflow: hidden;
+            box-shadow: none !important;
+        }
+
+        #speedCard .speed-needle {
+            display: block;
+            height: 100% !important;
+            width: 0%;
+            border-radius: 999px !important;
+            background: #F1F1F1 !important;
+            background-image: none !important;
+            box-shadow: none !important;
+            transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+        }
+
+        /* Visualizer bars */
+        #speedCard .speed-wave {
+            height: 44px !important;
+            margin: 0 !important;
+            padding: 6px 10px !important;
+            border: 1px solid #1F1F1F !important;
+            border-radius: 10px !important;
+            background: #111111 !important;
+            background-image: none !important;
+            display: grid !important;
+            grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+            align-items: end !important;
+            gap: 8px !important;
+            box-shadow: none !important;
+        }
+
+        #speedCard .speed-wave::after {
+            display: none !important;
+        }
+
+        #speedCard .wave-col {
+            display: block !important;
+            width: 100% !important;
+            height: 5px !important;
+            min-height: 5px !important;
+            border-radius: 999px !important;
+            background: #2C2C2C !important;
+            box-shadow: none !important;
+            opacity: 1 !important;
+            transition: height 0.2s ease, background-color 0.2s ease;
+        }
+
+        #speedCard.is-testing .wave-col {
+            background: #E5E5E5 !important;
+            animation: speedBarBounce 1.1s ease-in-out infinite !important;
+        }
+
+        #speedCard.is-testing .wave-col.w1 { animation-delay: 0.00s !important; }
+        #speedCard.is-testing .wave-col.w2 { animation-delay: 0.08s !important; }
+        #speedCard.is-testing .wave-col.w3 { animation-delay: 0.16s !important; }
+        #speedCard.is-testing .wave-col.w4 { animation-delay: 0.24s !important; }
+        #speedCard.is-testing .wave-col.w5 { animation-delay: 0.32s !important; }
+        #speedCard.is-testing .wave-col.w6 { animation-delay: 0.40s !important; }
+        #speedCard.is-testing .wave-col.w7 { animation-delay: 0.36s !important; }
+        #speedCard.is-testing .wave-col.w8 { animation-delay: 0.28s !important; }
+        #speedCard.is-testing .wave-col.w9 { animation-delay: 0.20s !important; }
+        #speedCard.is-testing .wave-col.w10 { animation-delay: 0.12s !important; }
+        #speedCard.is-testing .wave-col.w11 { animation-delay: 0.04s !important; }
+        #speedCard.is-testing .wave-col.w12 { animation-delay: 0.18s !important; }
+
+        @keyframes speedBarBounce {
+            0%, 100% { height: 6px; opacity: 0.45; }
+            50% { height: 30px; opacity: 1; }
+        }
+
+        /* Mode selector */
+        #speedCard .speed-mode-block {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        #speedCard .speed-mode-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        #speedCard .speed-section-label {
+            margin: 0 !important;
+            color: #D4D4D4 !important;
+            font-size: 0.86rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.01em;
+        }
+
+        #speedCard .speed-mode-usage {
+            margin: 0 !important;
+            color: #9A9A9A !important;
+            font-size: 0.78rem !important;
+            font-weight: 600 !important;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.3 !important;
+        }
+
+        #speedCard #speedModeButtons {
+            display: grid !important;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+            gap: 4px !important;
+            margin: 0 !important;
+            padding: 4px !important;
+            border: 1px solid #242424 !important;
+            border-radius: 12px !important;
+            background: #0A0A0A !important;
+            box-shadow: none !important;
+        }
+
+        html[data-theme="dark"] body #speedCard #speedModeButtons .mode-btn,
+        [data-theme="dark"] #speedCard #speedModeButtons .mode-btn,
+        #speedCard #speedModeButtons .mode-btn {
+            width: 100% !important;
+            height: 40px !important;
+            min-height: 40px !important;
+            margin: 0 !important;
+            padding: 0 12px !important;
+            border: 1px solid transparent !important;
+            border-radius: 9px !important;
+            background: transparent !important;
+            background-color: transparent !important;
+            background-image: none !important;
+            color: #B3B3B3 !important;
+            font-size: 0.86rem !important;
+            font-weight: 600 !important;
+            line-height: 1 !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+            cursor: pointer !important;
+            white-space: nowrap !important;
+            transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
+        }
+
+        html[data-theme="dark"] body #speedCard #speedModeButtons .mode-btn:hover,
+        #speedCard #speedModeButtons .mode-btn:hover {
+            background: #1A1A1A !important;
+            background-color: #1A1A1A !important;
+            color: #F5F5F5 !important;
+        }
+
+        html[data-theme="dark"] body #speedCard #speedModeButtons .mode-btn.is-active,
+        [data-theme="dark"] #speedCard #speedModeButtons .mode-btn.is-active,
+        #speedCard #speedModeButtons .mode-btn.is-active {
+            background: #F1F1F1 !important;
+            background-color: #F1F1F1 !important;
+            border-color: #F1F1F1 !important;
+            color: #0F0F0F !important;
+            font-weight: 700 !important;
+        }
+
+        #speedCard .speed-mode-detail {
+            margin: 0 !important;
+            color: #9A9A9A !important;
+            font-size: 0.82rem !important;
+            font-weight: 500 !important;
+            line-height: 1.4 !important;
+        }
+
+        /* 4 metric cards */
+        #speedCard .speed-results {
+            display: grid !important;
+            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+            gap: 10px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        #speedCard .speed-metric {
+            display: flex !important;
+            flex-direction: column !important;
+            gap: 8px !important;
+            margin: 0 !important;
+            padding: 14px 15px !important;
+            border: 1px solid #242424 !important;
+            border-radius: 12px !important;
+            background: #141414 !important;
+            box-shadow: none !important;
+            min-width: 0;
+        }
+
+        #speedCard .speed-metric-head {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: #9A9A9A;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            line-height: 1;
+        }
+
+        #speedCard .speed-metric-head label {
+            margin: 0 !important;
+            padding: 0 !important;
+            color: inherit !important;
+            font-size: inherit !important;
+            font-weight: inherit !important;
+            letter-spacing: inherit !important;
+            cursor: default;
+        }
+
+        #speedCard .speed-metric input[readonly] {
+            width: 100% !important;
+            height: auto !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            background-image: none !important;
+            color: #F5F5F5 !important;
+            font-size: 1.32rem !important;
+            font-weight: 700 !important;
+            line-height: 1.2 !important;
+            font-variant-numeric: tabular-nums !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        #speedCard .speed-metric input[readonly]::placeholder {
+            color: #6B6B6B !important;
+        }
+
+        /* Actions + footer */
+        #speedCard .speed-actions-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        #speedCard .convert-actions {
+            display: flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        #speedCard #startSpeedBtn,
+        #speedCard #copySpeedBtn {
+            height: 44px !important;
+            min-height: 44px !important;
+            margin: 0 !important;
+            padding: 0 20px !important;
+            border-radius: 11px !important;
+            font-size: 0.92rem !important;
+            font-weight: 700 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 8px !important;
+            background-image: none !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+            cursor: pointer !important;
+            white-space: nowrap !important;
+            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.12s ease, opacity 0.14s ease !important;
+        }
+
+        #speedCard #startSpeedBtn {
+            background: #F1F1F1 !important;
+            border: 1px solid #F1F1F1 !important;
+            color: #0F0F0F !important;
+        }
+
+        #speedCard #startSpeedBtn:hover:not(:disabled) {
+            background: #FFFFFF !important;
+            border-color: #FFFFFF !important;
+        }
+
+        #speedCard #startSpeedBtn:disabled {
+            opacity: 0.65 !important;
+            cursor: wait !important;
+        }
+
+        #speedCard #copySpeedBtn {
+            background: transparent !important;
+            border: 1px solid #3A3A3A !important;
+            color: #E5E5E5 !important;
+        }
+
+        #speedCard #copySpeedBtn:hover:not(:disabled) {
+            background: #1E1E1E !important;
+            border-color: #5C5C5C !important;
+            color: #FFFFFF !important;
+        }
+
+        #speedCard #copySpeedBtn:disabled {
+            opacity: 0.5 !important;
+            cursor: not-allowed !important;
+        }
+
+        #speedCard #startSpeedBtn:active:not(:disabled),
+        #speedCard #copySpeedBtn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        #speedCard #speedStatus {
+            margin: 0 !important;
+            padding: 0 !important;
+            min-height: 0 !important;
+            font-size: 0.86rem !important;
+            font-weight: 600 !important;
+            line-height: 1.4 !important;
+        }
+
+        #speedCard #speedStatus:empty {
+            display: none !important;
+        }
+
+        #speedCard .speed-meta-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px 18px;
+            padding-top: 14px;
+            border-top: 1px solid #242424;
+        }
+
+        #speedCard #speedDataUsed,
+        #speedCard #speedContext {
+            margin: 0 !important;
+            padding: 0 !important;
+            color: #9A9A9A !important;
+            font-size: 0.8rem !important;
+            font-weight: 600 !important;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.4 !important;
+        }
+
+        /* Light mode */
+        [data-theme="light"] #speedCard .speed-hero {
+            background: #F5F5F5 !important;
+            border-color: #DCDCDC !important;
+        }
+
+        [data-theme="light"] #speedCard .speed-phase {
+            background: #FFFFFF !important;
+            border-color: #D4D4D4 !important;
+            color: #4A4A4A !important;
+        }
+
+        [data-theme="light"] #speedCard.is-testing .speed-phase {
+            border-color: #A3A3A3 !important;
+            color: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #speedCard .speed-live {
+            color: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #speedCard .speed-unit {
+            color: #666666 !important;
+        }
+
+        [data-theme="light"] #speedCard .speed-track {
+            background: #DFDFDF !important;
+        }
+
+        [data-theme="light"] #speedCard .speed-needle {
+            background: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #speedCard .speed-wave {
+            background: #EBEBEB !important;
+            border-color: #DCDCDC !important;
+        }
+
+        [data-theme="light"] #speedCard .wave-col {
+            background: #C8C8C8 !important;
+        }
+
+        [data-theme="light"] #speedCard.is-testing .wave-col {
+            background: #1A1A1A !important;
+        }
+
+        [data-theme="light"] #speedCard .speed-section-label {
+            color: #1F1F1F !important;
+        }
+
+        [data-theme="light"] #speedCard .speed-mode-usage,
+        [data-theme="light"] #speedCard .speed-mode-detail {
+            color: #555555 !important;
+        }
+
+        [data-theme="light"] #speedCard #speedModeButtons {
+            background: #EFEFEF !important;
+            border-color: #DCDCDC !important;
+        }
+
+        [data-theme="light"] #speedCard #speedModeButtons .mode-btn {
+            color: #4A4A4A !important;
+        }
+
+        [data-theme="light"] #speedCard #speedModeButtons .mode-btn:hover {
+            background: #E2E2E2 !important;
+            background-color: #E2E2E2 !important;
+            color: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #speedCard #speedModeButtons .mode-btn.is-active {
+            background: #0F0F0F !important;
+            background-color: #0F0F0F !important;
+            border-color: #0F0F0F !important;
+            color: #FFFFFF !important;
+        }
+
+        [data-theme="light"] #speedCard .speed-metric {
+            background: #F7F7F7 !important;
+            border-color: #E0E0E0 !important;
+        }
+
+        [data-theme="light"] #speedCard .speed-metric-head {
+            color: #666666 !important;
+        }
+
+        [data-theme="light"] #speedCard .speed-metric input[readonly] {
+            color: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #speedCard .speed-metric input[readonly]::placeholder {
+            color: #8A8A8A !important;
+        }
+
+        [data-theme="light"] #speedCard #startSpeedBtn {
+            background: #0F0F0F !important;
+            border-color: #0F0F0F !important;
+            color: #FFFFFF !important;
+        }
+
+        [data-theme="light"] #speedCard #startSpeedBtn:hover:not(:disabled) {
+            background: #262626 !important;
+            border-color: #262626 !important;
+        }
+
+        [data-theme="light"] #speedCard #copySpeedBtn {
+            background: #FFFFFF !important;
+            border-color: #D0D0D0 !important;
+            color: #1F1F1F !important;
+        }
+
+        [data-theme="light"] #speedCard #copySpeedBtn:hover:not(:disabled) {
+            background: #F0F0F0 !important;
+            border-color: #999999 !important;
+            color: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #speedCard .speed-meta-footer {
+            border-top-color: #E4E4E4;
+        }
+
+        [data-theme="light"] #speedCard #speedDataUsed,
+        [data-theme="light"] #speedCard #speedContext {
+            color: #555555 !important;
+        }
+
+        /* Responsive */
+        @media (max-width: 780px) {
+            #speedCard .speed-results {
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            }
+        }
+
+        @media (max-width: 640px) {
+            #speedCard {
+                gap: 14px;
+            }
+
+            #speedCard .speed-hero {
+                padding: 20px 14px 16px !important;
+                gap: 12px;
+            }
+
+            #speedCard .speed-wave {
+                gap: 5px !important;
+                padding: 6px 8px !important;
+            }
+
+            #speedCard #speedModeButtons .mode-btn {
+                height: 38px !important;
+                min-height: 38px !important;
+                padding: 0 6px !important;
+                font-size: 0.78rem !important;
+            }
+
+            #speedCard .speed-metric {
+                padding: 12px 13px !important;
+            }
+
+            #speedCard .speed-metric input[readonly] {
+                font-size: 1.16rem !important;
+            }
+
+            #speedCard .convert-actions {
+                width: 100%;
+                display: grid !important;
+                grid-template-columns: 1.25fr 1fr !important;
+                gap: 8px !important;
+            }
+
+            #speedCard #startSpeedBtn,
+            #speedCard #copySpeedBtn {
+                width: 100% !important;
+                height: 42px !important;
+                min-height: 42px !important;
+                padding: 0 12px !important;
+                font-size: 0.86rem !important;
+            }
+
+            #speedCard .speed-meta-footer {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 4px;
+                padding-top: 12px;
+            }
+        }
+    </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I check my internet speed accurately online?","acceptedAnswer":{"@type":"Answer","text":"Click Start (or press Enter ) to measure your live ping (latency), download speed, and upload speed . For the most accurate reading, pause active downloads, close streaming tabs, and stay close to your Wi-Fi router or use Ethernet."}},{"@type":"Question","name":"What do Download, Upload, and Ping mean?","acceptedAnswer":{"@type":"Answer","text":"Download (Mbps) : How fast you load websites, stream 4K video, and download files. Upload (Mbps) : How fast you send files, run video calls, livestream, or upload to YouTube. Ping (ms) : Network responsiveness/latency, lower is better for online gaming, Zoom calls, and snappy browsing."}},{"@type":"Question","name":"What is a good internet speed for 4K streaming, gaming, and video calls?","acceptedAnswer":{"@type":"Answer","text":"HD streaming: 10–15 Mbps. 4K streaming: 25+ Mbps per screen. Video calls: 5–10 Mbps up/down. Online gaming: Low ping (< 30–50 ms) matters far more than huge download Mbps."}},{"@type":"Question","name":"Why is my Wi-Fi test slower than my ISP plan speed?","acceptedAnswer":{"@type":"Answer","text":"ISP plans advertise wired Ethernet speeds under ideal conditions. Walls, distance, 2.4 GHz vs 5 GHz Wi-Fi bands, older routers, VPNs, and other devices sharing your network commonly cut real-world Wi-Fi throughput."}},{"@type":"Question","name":"What is the difference between Mbps and MB/s?","acceptedAnswer":{"@type":"Answer","text":"Internet speeds are measured in mega bits per second ( Mbps ), while browser downloads show mega bytes per second ( MB/s ). Divide Mbps by 8 to estimate real download speed, for example, 100 Mbps ≈ 12.5 MB/s ."}},{"@type":"Question","name":"Why does my ping jump up and down?","acceptedAnswer":{"@type":"Answer","text":"Wi-Fi interference, background cloud backups (Google Photos, OneDrive), torrenting, or ISP congestion cause jitter and ping spikes. Testing over wired Ethernet helps isolate Wi-Fi vs ISP issues."}},{"@type":"Question","name":"Does this speed test work on 4G/5G mobile data and tablets?","acceptedAnswer":{"@type":"Answer","text":"Yes. It runs cleanly on phones and tablets to compare Wi-Fi vs mobile 4G/5G speeds, just note that speed tests transfer real data, so be mindful of limited cellular data plans."}},{"@type":"Question","name":"What keyboard shortcuts are available in Internet Speed Test?","acceptedAnswer":{"@type":"Answer","text":"Use these shortcuts to work faster: Enter : Start speed test when no input field is focused."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://prowebtools.in/internet-speed-test/">
@@ -51,12 +692,14 @@
 <h1>Internet Speed Test</h1>
         <p class="subtitle">Run a modern animated speed test for ping, download, and upload in one click.</p>
 
-        <section class="card speed-card">
+        <section id="speedCard" class="card speed-card">
             <div class="speed-hero">
                 <div class="speed-display">
                     <p id="speedPhase" class="speed-phase">Ready</p>
-                    <p id="speedLive" class="speed-live">0.00</p>
-                    <p class="speed-unit">Mbps</p>
+                    <div class="speed-readout">
+                        <p id="speedLive" class="speed-live">0.00</p>
+                        <p class="speed-unit">Mbps</p>
+                    </div>
                     <div class="speed-track" aria-hidden="true">
                         <span id="speedNeedle" class="speed-needle"></span>
                     </div>
@@ -77,45 +720,68 @@
                 </div>
             </div>
 
-            <div class="speed-settings">
-                <div>
-                    <label>Test Mode</label>
-                    <div id="speedModeButtons" class="mode-buttons" role="tablist" aria-label="Speed test mode">
-                        <button type="button" class="mode-btn" data-mode="fast">Fast 15-25s</button>
-                        <button type="button" class="mode-btn is-active" data-mode="medium">Medium 25-45s</button>
-                        <button type="button" class="mode-btn" data-mode="slow">Slow 45-80s</button>
-                    </div>
+            <div class="speed-mode-block">
+                <div class="speed-mode-head">
+                    <label class="speed-section-label">Test Mode</label>
+                    <p id="speedModeUsage" class="speed-mode-usage">Approx data usage: --</p>
                 </div>
+                <div id="speedModeButtons" class="mode-buttons" role="tablist" aria-label="Speed test mode">
+                    <button type="button" class="mode-btn" data-mode="fast">Fast 15-25s</button>
+                    <button type="button" class="mode-btn is-active" data-mode="medium">Medium 25-45s</button>
+                    <button type="button" class="mode-btn" data-mode="slow">Slow 45-80s</button>
+                </div>
+                <p id="speedModeDetail" class="speed-mode-detail">Balanced mode for daily use. Good mix of speed and accuracy.</p>
             </div>
-            <p id="speedModeDetail" class="note speed-mode-detail">Balanced mode for daily use. Good mix of speed and accuracy.</p>
-            <p id="speedModeUsage" class="note speed-mode-detail">Approx data usage: --</p>
 
             <div class="convert-grid speed-results">
-                <div>
-                    <label for="downloadResult">Download</label>
+                <div class="speed-metric">
+                    <div class="speed-metric-head">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+                        <label for="downloadResult">Download</label>
+                    </div>
                     <input id="downloadResult" type="text" readonly placeholder="-- Mbps">
                 </div>
-                <div>
-                    <label for="uploadResult">Upload</label>
+                <div class="speed-metric">
+                    <div class="speed-metric-head">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+                        <label for="uploadResult">Upload</label>
+                    </div>
                     <input id="uploadResult" type="text" readonly placeholder="-- Mbps">
                 </div>
-                <div>
-                    <label for="pingResult">Ping</label>
+                <div class="speed-metric">
+                    <div class="speed-metric-head">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                        <label for="pingResult">Ping</label>
+                    </div>
                     <input id="pingResult" type="text" readonly placeholder="-- ms">
                 </div>
-                <div>
-                    <label for="jitterResult">Jitter</label>
+                <div class="speed-metric">
+                    <div class="speed-metric-head">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg>
+                        <label for="jitterResult">Jitter</label>
+                    </div>
                     <input id="jitterResult" type="text" readonly placeholder="-- ms">
                 </div>
             </div>
 
-            <div class="convert-actions">
-                <button id="startSpeedBtn" type="button">Start Speed Test</button>
-                <button id="copySpeedBtn" type="button" class="download-btn">Copy Results</button>
+            <div class="speed-actions-row">
+                <div class="convert-actions">
+                    <button id="startSpeedBtn" type="button">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                        <span>Start Speed Test</span>
+                    </button>
+                    <button id="copySpeedBtn" type="button" class="download-btn">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                        <span>Copy Results</span>
+                    </button>
+                </div>
+                <p id="speedStatus" class="status" aria-live="polite"></p>
             </div>
-            <p id="speedStatus" class="status" aria-live="polite"></p>
-            <p id="speedDataUsed" class="speed-data-used" aria-live="polite">Data used this test: --</p>
-            <p id="speedContext" class="speed-context" aria-live="polite">Connection: Detecting... | Provider: Detecting...</p>
+
+            <div class="speed-meta-footer">
+                <p id="speedDataUsed" class="speed-data-used" aria-live="polite">Data used this test: --</p>
+                <p id="speedContext" class="speed-context" aria-live="polite">Connection: Detecting... | Provider: Detecting...</p>
+            </div>
         </section>
 
         <section class="faq-section faq-section--collapsible" data-static-faq="1">
@@ -183,6 +849,6 @@
 
     <script src="../tools-menu.js?v=24"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../speed.js"></script>
+    <script src="../speed.js?v=2"></script>
 </body>
 </html>
