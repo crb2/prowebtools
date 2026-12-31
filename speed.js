@@ -2,6 +2,12 @@ const speedCard = document.querySelector(".speed-card");
 const speedNeedle = document.getElementById("speedNeedle");
 const speedPhase = document.getElementById("speedPhase");
 const speedLive = document.getElementById("speedLive");
+const dlPanel = document.getElementById("dlPanel");
+const ulPanel = document.getElementById("ulPanel");
+const dlLive = document.getElementById("dlLive");
+const ulLive = document.getElementById("ulLive");
+const dlNeedle = document.getElementById("dlNeedle");
+const ulNeedle = document.getElementById("ulNeedle");
 const pingResult = document.getElementById("pingResult");
 const jitterResult = document.getElementById("jitterResult");
 const downloadResult = document.getElementById("downloadResult");
@@ -69,14 +75,38 @@ const SPEED_PROFILES = {
 
 const TEST_MAX_MS = 35_000;
 const PING_MAX_MS = 4_000;
-const DOWNLOAD_MAX_MS = 17_000;
-const UPLOAD_MAX_MS = 13_000;
+const PARALLEL_MAX_MS = 22_000;
 
 const TEST_PROFILE = {
     pingSamples: 6,
     downloadSizes: [2_000_000, 5_000_000, 10_000_000, 16_000_000, 24_000_000],
     uploadSizes: [1_500_000, 4_000_000, 8_000_000, 12_000_000]
 };
+
+function speedToPct(mbps) {
+    const safe = Number.isFinite(mbps) ? Math.max(0, mbps) : 0;
+    return Math.max(0, Math.min(100, (Math.log10(safe + 1) / Math.log10(501)) * 100));
+}
+
+function updateSplitMeter(kind, mbps) {
+    const safe = Number.isFinite(mbps) ? Math.max(0, mbps) : 0;
+    const pct = speedToPct(safe);
+    if (kind === "dl") {
+        if (dlLive) dlLive.textContent = safe.toFixed(2);
+        if (dlNeedle) dlNeedle.style.width = `${pct.toFixed(1)}%`;
+        if (downloadResult) downloadResult.value = safe > 0 ? `${safe.toFixed(2)} Mbps` : "-- Mbps";
+    } else {
+        if (ulLive) ulLive.textContent = safe.toFixed(2);
+        if (ulNeedle) ulNeedle.style.width = `${pct.toFixed(1)}%`;
+        if (uploadResult) uploadResult.value = safe > 0 ? `${safe.toFixed(2)} Mbps` : "-- Mbps";
+    }
+}
+
+function setPanelState(panel, state) {
+    if (!panel) return;
+    panel.classList.toggle("is-active", state === "active");
+    panel.classList.toggle("is-done", state === "done");
+}
 
 function getSelectedProfile() {
     return TEST_PROFILE;
@@ -401,70 +431,195 @@ function summarizeUploadReadings(readings) {
     return toMbps(totalBytes, totalSeconds);
 }
 
+async function timedFetchBytesLive(url, signal, phaseDeadline, onProgress) {
+    throwIfAborted(signal);
+    const localController = new AbortController();
+    const onParentAbort = () => localController.abort();
+    if (signal) signal.addEventListener("abort", onParentAbort, { once: true });
+    const remaining = Math.max(250, phaseDeadline - performance.now());
+    const timer = setTimeout(() => localController.abort(), remaining);
+    const start = performance.now();
+    let bytes = 0;
+    let lastEmit = 0;
+
+    try {
+        const response = await fetch(url, { cache: "no-store", signal: localController.signal });
+        if (!response.ok) {
+            throw new Error(`Speed endpoint failed (${response.status})`);
+        }
+        if (response.body && response.body.getReader) {
+            const reader = response.body.getReader();
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+                if (value) {
+                    bytes += value.byteLength;
+                    const now = performance.now();
+                    if (now - lastEmit >= 90 && now - start >= 120) {
+                        lastEmit = now;
+                        if (onProgress) onProgress(toMbps(bytes, (now - start) / 1000));
+                    }
+                }
+            }
+        } else {
+            const blob = await response.blob();
+            bytes = blob.size;
+        }
+        const end = performance.now();
+        return { bytes, seconds: Math.max((end - start) / 1000, 0.001), partial: false };
+    } catch (err) {
+        if (signal && signal.aborted) throw err;
+        const elapsed = Math.max((performance.now() - start) / 1000, 0.001);
+        if (bytes > 0 && elapsed > 0.25) {
+            return { bytes, seconds: elapsed, partial: true };
+        }
+        return { bytes: 0, seconds: elapsed, partial: true };
+    } finally {
+        clearTimeout(timer);
+        if (signal) signal.removeEventListener("abort", onParentAbort);
+    }
+}
+
+function timedUploadXhrLive(url, payload, signal, phaseDeadline, onProgress) {
+    return new Promise((resolve, reject) => {
+        if (signal && signal.aborted) {
+            reject(createAbortError());
+            return;
+        }
+        const xhr = new XMLHttpRequest();
+        const start = performance.now();
+        let lastEmit = 0;
+        let finished = false;
+        let lastLoaded = 0;
+
+        const finish = (result, isErr = false) => {
+            if (finished) return;
+            finished = true;
+            clearTimeout(timer);
+            if (signal) signal.removeEventListener("abort", onParentAbort);
+            if (isErr) reject(result);
+            else resolve(result);
+        };
+
+        const onParentAbort = () => {
+            try { xhr.abort(); } catch (_) {}
+            finish(createAbortError(), true);
+        };
+        if (signal) signal.addEventListener("abort", onParentAbort, { once: true });
+
+        const remaining = Math.max(300, phaseDeadline - performance.now());
+        const timer = setTimeout(() => {
+            try { xhr.abort(); } catch (_) {}
+            const elapsed = Math.max((performance.now() - start) / 1000, 0.001);
+            finish({ bytes: lastLoaded, seconds: elapsed, responseBytes: 0, partial: true });
+        }, remaining);
+
+        xhr.open("POST", url, true);
+        xhr.upload.onprogress = (evt) => {
+            if (!evt.lengthComputable && !evt.loaded) return;
+            lastLoaded = evt.loaded;
+            const now = performance.now();
+            if (now - lastEmit >= 90 && now - start >= 120) {
+                lastEmit = now;
+                if (onProgress) onProgress(toMbps(lastLoaded, (now - start) / 1000));
+            }
+        };
+        xhr.onload = () => {
+            const elapsed = Math.max((performance.now() - start) / 1000, 0.001);
+            if (xhr.status >= 200 && xhr.status < 300) {
+                finish({
+                    bytes: payload.byteLength,
+                    seconds: elapsed,
+                    responseBytes: (xhr.responseText || "").length,
+                    partial: false
+                });
+            } else {
+                finish({ bytes: 0, seconds: elapsed, responseBytes: 0, partial: true });
+            }
+        };
+        xhr.onerror = () => {
+            const elapsed = Math.max((performance.now() - start) / 1000, 0.001);
+            finish({ bytes: 0, seconds: elapsed, responseBytes: 0, partial: true });
+        };
+        xhr.onabort = () => {
+            const elapsed = Math.max((performance.now() - start) / 1000, 0.001);
+            if (signal && signal.aborted) finish(createAbortError(), true);
+            else finish({ bytes: lastLoaded, seconds: elapsed, responseBytes: 0, partial: true });
+        };
+        xhr.send(payload);
+    });
+}
+
 async function runDownloadTest(profile, usage, signal, phaseDeadline) {
     const sizes = profile.downloadSizes;
     const readings = [];
+    setPanelState(dlPanel, "active");
 
-    for (let i = 0; i < sizes.length; i += 1) {
-        if (i > 0 && performance.now() >= phaseDeadline - 250) break;
-        const { bytes, seconds, partial } = await timedFetchBytes(`${DOWN_URL}?bytes=${sizes[i]}&n=${Date.now()}_${i + 1}`, signal, phaseDeadline);
-        if (bytes > 0) {
-            const mbps = toMbps(bytes, seconds);
-            usage.downloadBytes += bytes;
-            readings.push(mbps);
-            setPhase("Download", mbps);
+    try {
+        for (let i = 0; i < sizes.length; i += 1) {
+            if (i > 0 && performance.now() >= phaseDeadline - 250) break;
+            const { bytes, seconds, partial } = await timedFetchBytesLive(
+                `${DOWN_URL}?bytes=${sizes[i]}&n=${Date.now()}_${i + 1}`,
+                signal,
+                phaseDeadline,
+                (liveMbps) => updateSplitMeter("dl", liveMbps)
+            );
+            if (bytes > 0) {
+                const mbps = toMbps(bytes, seconds);
+                usage.downloadBytes += bytes;
+                readings.push(mbps);
+                updateSplitMeter("dl", mbps);
+            }
+            if (partial) break;
         }
-        if (partial) break;
+        const finalDl = summarizeSpeedReadings(readings);
+        updateSplitMeter("dl", finalDl);
+        setPanelState(dlPanel, "done");
+        return finalDl;
+    } catch (err) {
+        setPanelState(dlPanel, "idle");
+        throw err;
     }
-
-    return summarizeSpeedReadings(readings);
 }
 
 async function runUploadTest(profile, usage, signal, phaseDeadline) {
     const payloadSizes = profile.uploadSizes;
     const readings = [];
+    setPanelState(ulPanel, "active");
 
-    for (let i = 0; i < payloadSizes.length; i += 1) {
-        if (i > 0 && performance.now() >= phaseDeadline - 350) break;
-        const remaining = phaseDeadline - performance.now();
-        if (remaining < 350) break;
+    try {
+        for (let i = 0; i < payloadSizes.length; i += 1) {
+            if (i > 0 && performance.now() >= phaseDeadline - 350) break;
+            const remaining = phaseDeadline - performance.now();
+            if (remaining < 350) break;
 
-        const payload = new Uint8Array(payloadSizes[i]);
-        crypto.getRandomValues(payload.subarray(0, Math.min(65536, payload.length)));
+            const payload = new Uint8Array(payloadSizes[i]);
+            crypto.getRandomValues(payload.subarray(0, Math.min(65536, payload.length)));
 
-        const localController = new AbortController();
-        const onParentAbort = () => localController.abort();
-        if (signal) signal.addEventListener("abort", onParentAbort, { once: true });
-        const timer = setTimeout(() => localController.abort(), remaining);
-        const start = performance.now();
-        try {
-            const response = await fetch(`${UP_URL}?n=${Date.now()}_${i}`, {
-                method: "POST",
-                body: payload,
-                cache: "no-store",
-                signal: localController.signal
-            });
-            if (!response.ok) {
-                throw new Error(`Upload endpoint failed (${response.status})`);
+            const result = await timedUploadXhrLive(
+                `${UP_URL}?n=${Date.now()}_${i}`,
+                payload,
+                signal,
+                phaseDeadline,
+                (liveMbps) => updateSplitMeter("ul", liveMbps)
+            );
+            if (result.bytes > 0) {
+                const mbps = toMbps(result.bytes, result.seconds);
+                usage.uploadBytes += result.bytes;
+                usage.downloadBytes += result.responseBytes || 0;
+                readings.push({ mbps, bytes: result.bytes, seconds: result.seconds });
+                updateSplitMeter("ul", mbps);
             }
-            const responseText = await response.text();
-            const end = performance.now();
-            const seconds = Math.max((end - start) / 1000, 0.001);
-            const mbps = toMbps(payload.byteLength, seconds);
-            usage.uploadBytes += payload.byteLength;
-            usage.downloadBytes += responseText.length;
-            readings.push({ mbps, bytes: payload.byteLength, seconds });
-            setPhase("Upload", mbps);
-        } catch (err) {
-            if (signal && signal.aborted) throw err;
-            break;
-        } finally {
-            clearTimeout(timer);
-            if (signal) signal.removeEventListener("abort", onParentAbort);
+            if (result.partial) break;
         }
+        const finalUl = summarizeUploadReadings(readings);
+        updateSplitMeter("ul", finalUl);
+        setPanelState(ulPanel, "done");
+        return finalUl;
+    } catch (err) {
+        setPanelState(ulPanel, "idle");
+        throw err;
     }
-
-    return summarizeUploadReadings(readings);
 }
 
 function renderFinal(pingMs, jitterMs, downMbps, upMbps) {
@@ -472,6 +627,8 @@ function renderFinal(pingMs, jitterMs, downMbps, upMbps) {
     jitterResult.value = `${jitterMs.toFixed(1)} ms`;
     downloadResult.value = `${downMbps.toFixed(2)} Mbps`;
     uploadResult.value = `${upMbps.toFixed(2)} Mbps`;
+    updateSplitMeter("dl", downMbps);
+    updateSplitMeter("ul", upMbps);
     setPhase("Done", downMbps);
 }
 
@@ -485,13 +642,18 @@ async function runSpeedTest() {
     activeTestController = controller;
     startSpeedBtn.disabled = true;
     copySpeedBtn.disabled = true;
+    if (speedCard) speedCard.classList.add("has-split");
+    setPanelState(dlPanel, "idle");
+    setPanelState(ulPanel, "idle");
+    updateSplitMeter("dl", 0);
+    updateSplitMeter("ul", 0);
     animateOrb(true);
     pingResult.value = "-- ms";
     jitterResult.value = "-- ms";
     downloadResult.value = "-- Mbps";
     uploadResult.value = "-- Mbps";
     updateDataUsedLine(0, 0);
-    setSpeedStatus("Testing your connection (max 35s)...");
+    setSpeedStatus("Testing ping...");
 
     try {
         setPhase("Ping", 0);
@@ -500,18 +662,20 @@ async function runSpeedTest() {
         pingResult.value = `${ping.toFixed(0)} ms`;
         jitterResult.value = `${jitter.toFixed(1)} ms`;
 
-        const downDeadline = Math.min(hardDeadline - 4000, performance.now() + DOWNLOAD_MAX_MS);
-        const down = await runDownloadTest(profile, usage, signal, downDeadline);
-        downloadResult.value = `${down.toFixed(2)} Mbps`;
-
-        const upDeadline = Math.min(hardDeadline, performance.now() + UPLOAD_MAX_MS);
-        const up = await runUploadTest(profile, usage, signal, upDeadline);
+        setSpeedStatus("Testing download & upload side by side...");
+        const parallelDeadline = Math.min(hardDeadline, performance.now() + PARALLEL_MAX_MS);
+        const [down, up] = await Promise.all([
+            runDownloadTest(profile, usage, signal, parallelDeadline),
+            runUploadTest(profile, usage, signal, parallelDeadline)
+        ]);
 
         renderFinal(ping, jitter, down, up);
         updateDataUsedLine(usage.downloadBytes, usage.uploadBytes);
         setSpeedStatus("Speed test completed.", "success");
         copySpeedBtn.disabled = false;
     } catch (error) {
+        setPanelState(dlPanel, "idle");
+        setPanelState(ulPanel, "idle");
         if (error && error.name === "AbortError") {
             setPhase("Stopped", 0);
             updateDataUsedLine(usage.downloadBytes, usage.uploadBytes);
