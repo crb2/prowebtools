@@ -16,10 +16,19 @@ const ulChartLine = document.getElementById("ulChartLine");
 const ulChartArea = document.getElementById("ulChartArea");
 const ulChartDot = document.getElementById("ulChartDot");
 const ulChartScale = document.getElementById("ulChartScale");
+const dlBadgeText = document.getElementById("dlBadgeText");
+const ulBadgeText = document.getElementById("ulBadgeText");
 
 const dlSeries = [];
 const ulSeries = [];
-const MAX_CHART_POINTS = 48;
+const MAX_CHART_POINTS = 64;
+
+const meterState = {
+    dl: { target: 0, display: 0, hasTarget: false, chartMax: 25, running: false, lastSampleAt: 0 },
+    ul: { target: 0, display: 0, hasTarget: false, chartMax: 25, running: false, lastSampleAt: 0 }
+};
+let smoothRafId = 0;
+let smoothLastTs = 0;
 
 function niceCeil(val) {
     if (val <= 10) return 10;
@@ -32,7 +41,7 @@ function niceCeil(val) {
     return Math.ceil(val / 250) * 250;
 }
 
-function renderSparkline(series, lineEl, areaEl, dotEl, scaleEl) {
+function renderSparkline(series, lineEl, areaEl, dotEl, scaleEl, smoothMaxOverride = 0) {
     if (!lineEl || !areaEl) return;
     const W = 300;
     const H = 76;
@@ -49,8 +58,9 @@ function renderSparkline(series, lineEl, areaEl, dotEl, scaleEl) {
     }
 
     const peak = Math.max(...series, 1);
-    const maxVal = niceCeil(peak * 1.15);
-    if (scaleEl) scaleEl.textContent = `${maxVal} Mbps`;
+    const labelMax = niceCeil(peak * 1.2);
+    const maxVal = smoothMaxOverride > 0 ? Math.max(smoothMaxOverride, peak * 1.05) : labelMax;
+    if (scaleEl) scaleEl.textContent = `${labelMax} Mbps`;
 
     const pts = series.map((v, idx) => {
         const x = series.length === 1 ? W : (idx / (series.length - 1)) * W;
@@ -59,26 +69,26 @@ function renderSparkline(series, lineEl, areaEl, dotEl, scaleEl) {
     });
 
     // Smooth quadratic curve through midpoints
-    let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    let d = `M ${pts[0][0].toFixed(2)} ${pts[0][1].toFixed(2)}`;
     if (pts.length === 2) {
-        d += ` L ${pts[1][0].toFixed(1)} ${pts[1][1].toFixed(1)}`;
+        d += ` L ${pts[1][0].toFixed(2)} ${pts[1][1].toFixed(2)}`;
     } else {
         for (let i = 1; i < pts.length - 1; i += 1) {
             const xc = (pts[i][0] + pts[i + 1][0]) / 2;
             const yc = (pts[i][1] + pts[i + 1][1]) / 2;
-            d += ` Q ${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${xc.toFixed(1)} ${yc.toFixed(1)}`;
+            d += ` Q ${pts[i][0].toFixed(2)} ${pts[i][1].toFixed(2)} ${xc.toFixed(2)} ${yc.toFixed(2)}`;
         }
         const last = pts[pts.length - 1];
-        d += ` L ${last[0].toFixed(1)} ${last[1].toFixed(1)}`;
+        d += ` L ${last[0].toFixed(2)} ${last[1].toFixed(2)}`;
     }
 
     const lastPt = pts[pts.length - 1];
-    const areaD = `${d} L ${lastPt[0].toFixed(1)} ${H} L ${pts[0][0].toFixed(1)} ${H} Z`;
+    const areaD = `${d} L ${lastPt[0].toFixed(2)} ${H} L ${pts[0][0].toFixed(2)} ${H} Z`;
     lineEl.setAttribute("d", d);
     areaEl.setAttribute("d", areaD);
     if (dotEl) {
-        dotEl.setAttribute("cx", lastPt[0].toFixed(1));
-        dotEl.setAttribute("cy", lastPt[1].toFixed(1));
+        dotEl.setAttribute("cx", lastPt[0].toFixed(2));
+        dotEl.setAttribute("cy", lastPt[1].toFixed(2));
     }
 }
 
@@ -87,13 +97,97 @@ function pushChartPoint(kind, mbps) {
     const arr = kind === "dl" ? dlSeries : ulSeries;
     arr.push(safe);
     if (arr.length > MAX_CHART_POINTS) arr.shift();
-    if (kind === "dl") renderSparkline(arr, dlChartLine, dlChartArea, dlChartDot, dlChartScale);
-    else renderSparkline(arr, ulChartLine, ulChartArea, ulChartDot, ulChartScale);
+    const m = meterState[kind];
+    if (kind === "dl") renderSparkline(arr, dlChartLine, dlChartArea, dlChartDot, dlChartScale, m.chartMax);
+    else renderSparkline(arr, ulChartLine, ulChartArea, ulChartDot, ulChartScale, m.chartMax);
+}
+
+function applyMeterDom(kind, value) {
+    const safe = Number.isFinite(value) ? Math.max(0, value) : 0;
+    const pct = speedToPct(safe);
+    if (kind === "dl") {
+        if (dlLive) dlLive.textContent = safe.toFixed(2);
+        if (dlNeedle) dlNeedle.style.width = `${pct.toFixed(2)}%`;
+        if (downloadResult) downloadResult.value = safe > 0 ? `${safe.toFixed(2)} Mbps` : "-- Mbps";
+    } else {
+        if (ulLive) ulLive.textContent = safe.toFixed(2);
+        if (ulNeedle) ulNeedle.style.width = `${pct.toFixed(2)}%`;
+        if (uploadResult) uploadResult.value = safe > 0 ? `${safe.toFixed(2)} Mbps` : "-- Mbps";
+    }
+}
+
+function stepSmoothLoop(ts) {
+    const dt = smoothLastTs ? Math.min(0.05, (ts - smoothLastTs) / 1000) : 0.016;
+    smoothLastTs = ts;
+    let keepGoing = false;
+
+    for (const kind of ["dl", "ul"]) {
+        const m = meterState[kind];
+        const diff = m.target - m.display;
+        const alpha = 1 - Math.exp(-dt * 6.5);
+        if (Math.abs(diff) > 0.02) {
+            m.display += diff * alpha;
+            applyMeterDom(kind, m.display);
+            keepGoing = true;
+        } else if (m.display !== m.target) {
+            m.display = m.target;
+            applyMeterDom(kind, m.display);
+        }
+
+        const arr = kind === "dl" ? dlSeries : ulSeries;
+        const targetMax = arr.length ? niceCeil(Math.max(...arr, m.display, 1) * 1.2) : 25;
+        m.chartMax += (targetMax - m.chartMax) * (1 - Math.exp(-dt * 5));
+
+        if (m.running) {
+            keepGoing = true;
+            if (m.hasTarget && ts - m.lastSampleAt >= 110) {
+                m.lastSampleAt = ts;
+                pushChartPoint(kind, m.display);
+            }
+        }
+    }
+
+    if (keepGoing) {
+        smoothRafId = requestAnimationFrame(stepSmoothLoop);
+    } else {
+        smoothRafId = 0;
+        smoothLastTs = 0;
+    }
+}
+
+function ensureSmoothLoop() {
+    if (!smoothRafId) {
+        smoothLastTs = 0;
+        smoothRafId = requestAnimationFrame(stepSmoothLoop);
+    }
+}
+
+function feedLiveSample(kind, rawMbps) {
+    const safe = Number.isFinite(rawMbps) ? Math.max(0, rawMbps) : 0;
+    const m = meterState[kind];
+    if (!m.hasTarget) {
+        m.hasTarget = true;
+        m.target = safe;
+    } else {
+        // Clamp extreme single-packet spikes so curve stays natural & smooth
+        const clamped = Math.min(safe, Math.max(m.target * 1.65, m.target + 15));
+        m.target = m.target * 0.72 + clamped * 0.28;
+    }
+    ensureSmoothLoop();
 }
 
 function resetCharts() {
     dlSeries.length = 0;
     ulSeries.length = 0;
+    for (const kind of ["dl", "ul"]) {
+        const m = meterState[kind];
+        m.target = 0;
+        m.display = 0;
+        m.hasTarget = false;
+        m.chartMax = 25;
+        m.running = false;
+        m.lastSampleAt = 0;
+    }
     renderSparkline(dlSeries, dlChartLine, dlChartArea, dlChartDot, dlChartScale);
     renderSparkline(ulSeries, ulChartLine, ulChartArea, ulChartDot, ulChartScale);
 }
@@ -179,23 +273,35 @@ function speedToPct(mbps) {
 
 function updateSplitMeter(kind, mbps, recordPoint = false) {
     const safe = Number.isFinite(mbps) ? Math.max(0, mbps) : 0;
-    const pct = speedToPct(safe);
-    if (kind === "dl") {
-        if (dlLive) dlLive.textContent = safe.toFixed(2);
-        if (dlNeedle) dlNeedle.style.width = `${pct.toFixed(1)}%`;
-        if (downloadResult) downloadResult.value = safe > 0 ? `${safe.toFixed(2)} Mbps` : "-- Mbps";
-    } else {
-        if (ulLive) ulLive.textContent = safe.toFixed(2);
-        if (ulNeedle) ulNeedle.style.width = `${pct.toFixed(1)}%`;
-        if (uploadResult) uploadResult.value = safe > 0 ? `${safe.toFixed(2)} Mbps` : "-- Mbps";
+    if (recordPoint) {
+        feedLiveSample(kind, safe);
+        return;
     }
-    if (recordPoint) pushChartPoint(kind, safe);
+    const m = meterState[kind];
+    m.target = safe;
+    if (!m.running) {
+        m.display = safe;
+        applyMeterDom(kind, safe);
+    } else {
+        ensureSmoothLoop();
+    }
 }
 
 function setPanelState(panel, state) {
     if (!panel) return;
+    const kind = panel === dlPanel ? "dl" : "ul";
     panel.classList.toggle("is-active", state === "active");
     panel.classList.toggle("is-done", state === "done");
+    meterState[kind].running = state === "active";
+    if (state === "active") {
+        meterState[kind].lastSampleAt = 0;
+        ensureSmoothLoop();
+    }
+    const labelEl = kind === "dl" ? dlBadgeText : ulBadgeText;
+    if (labelEl) {
+        if (state === "done") labelEl.textContent = "Completed";
+        else labelEl.textContent = kind === "dl" ? "Download" : "Upload";
+    }
 }
 
 function getSelectedProfile() {
@@ -648,11 +754,16 @@ async function runDownloadTest(profile, usage, signal, phaseDeadline) {
     try {
         for (let i = 0; i < sizes.length; i += 1) {
             if (i > 0 && performance.now() >= phaseDeadline - 250) break;
+            const passStart = performance.now();
             const { bytes, seconds, partial } = await timedFetchBytesLive(
                 `${DOWN_URL}?bytes=${sizes[i]}&n=${Date.now()}_${i + 1}`,
                 signal,
                 phaseDeadline,
-                (liveMbps) => updateSplitMeter("dl", liveMbps, true)
+                (liveMbps) => {
+                    // Ignore brief connection warm-up on subsequent passes to avoid dips
+                    if (i > 0 && performance.now() - passStart < 350) return;
+                    updateSplitMeter("dl", liveMbps, true);
+                }
             );
             if (bytes > 0) {
                 const mbps = toMbps(bytes, seconds);
@@ -663,8 +774,9 @@ async function runDownloadTest(profile, usage, signal, phaseDeadline) {
             if (partial) break;
         }
         const finalDl = summarizeSpeedReadings(readings);
-        updateSplitMeter("dl", finalDl);
         setPanelState(dlPanel, "done");
+        meterState.dl.target = finalDl;
+        ensureSmoothLoop();
         return finalDl;
     } catch (err) {
         setPanelState(dlPanel, "idle");
@@ -686,12 +798,17 @@ async function runUploadTest(profile, usage, signal, phaseDeadline) {
             const payload = new Uint8Array(payloadSizes[i]);
             crypto.getRandomValues(payload.subarray(0, Math.min(65536, payload.length)));
 
+            const passStart = performance.now();
             const result = await timedUploadXhrLive(
                 `${UP_URL}?n=${Date.now()}_${i}`,
                 payload,
                 signal,
                 phaseDeadline,
-                (liveMbps) => updateSplitMeter("ul", liveMbps, true)
+                (liveMbps) => {
+                    // Ignore brief connection warm-up on subsequent passes to avoid spikes
+                    if (i > 0 && performance.now() - passStart < 350) return;
+                    updateSplitMeter("ul", liveMbps, true);
+                }
             );
             if (result.bytes > 0) {
                 const mbps = toMbps(result.bytes, result.seconds);
@@ -703,8 +820,9 @@ async function runUploadTest(profile, usage, signal, phaseDeadline) {
             if (result.partial) break;
         }
         const finalUl = summarizeUploadReadings(readings);
-        updateSplitMeter("ul", finalUl);
         setPanelState(ulPanel, "done");
+        meterState.ul.target = finalUl;
+        ensureSmoothLoop();
         return finalUl;
     } catch (err) {
         setPanelState(ulPanel, "idle");
