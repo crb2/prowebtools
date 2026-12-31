@@ -481,10 +481,6 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-wrap.is-open .pwt
 .pwt-c-emoji-wrap.is-open .pwt-c-emoji-popover {
     display: flex;
 }
-.pwt-c-emoji-popover.is-up {
-    top: auto;
-    bottom: calc(100% + 6px);
-}
 html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-popover {
     background: #FFFFFF;
     border-color: #D4D4D4;
@@ -1230,9 +1226,6 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
             btn.setAttribute("aria-expanded", String(willOpen));
             if (willOpen) {
                 renderGrid();
-                const rect = btn.getBoundingClientRect();
-                const spaceBelow = window.innerHeight - rect.bottom;
-                popover.classList.toggle("is-up", spaceBelow < 200 && rect.top > spaceBelow);
             }
         });
 
