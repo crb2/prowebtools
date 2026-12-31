@@ -8908,8 +8908,45 @@ textarea[readonly]:focus {
 #ipCard .ip-details-list .ip-mob-loc {
     display: none;
 }
+#ipCard .ip-device-bar {
+    margin: 14px 0 0 0;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1px solid #242424;
+    background: #0A0A0A;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px 18px;
+}
+#ipCard .ip-device-item {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+#ipCard .ip-device-item span {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: #9A9A9A;
+}
+#ipCard .ip-device-item strong {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: #F1F1F1;
+    word-break: break-word;
+}
+[data-theme="light"] #ipCard .ip-device-bar {
+    background: #F8F8F8;
+    border-color: #DCDCDC;
+}
+[data-theme="light"] #ipCard .ip-device-item span { color: #595959; }
+[data-theme="light"] #ipCard .ip-device-item strong { color: #0F0F0F; }
 @media (max-width: 760px) {
     #ipCard .ip-panels-grid { grid-template-columns: minmax(0, 1fr); }
+    #ipCard .ip-device-bar { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    #ipCard .ip-device-item { flex-direction: row; justify-content: space-between; align-items: center; gap: 12px; }
+    #ipCard .ip-device-item span { font-size: 0.88rem; }
+    #ipCard .ip-device-item strong { font-size: 0.90rem; text-align: right; }
 }
 @media (max-width: 640px) {
     #ipCard .ip-details-list .ip-desk-loc { display: none; }

@@ -5,6 +5,9 @@ const ipStatus = document.getElementById("ipStatus");
 const refreshIpBtn = document.getElementById("refreshIpBtn");
 const copyIpv4Btn = document.getElementById("copyIpv4Btn");
 const copyIpv6Btn = document.getElementById("copyIpv6Btn");
+const ipOsValue = document.getElementById("ipOsValue");
+const ipBrowserValue = document.getElementById("ipBrowserValue");
+const ipProxyValue = document.getElementById("ipProxyValue");
 
 const COPY_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
 const CHECK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
@@ -166,6 +169,78 @@ function formatIspName(rawIsp) {
     return isp;
 }
 
+function detectOs() {
+    const ua = navigator.userAgent || "";
+    const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+    if (/iPad|iPhone|iPod/i.test(ua) || (/Mac/i.test(plat) && navigator.maxTouchPoints > 1)) {
+        const m = ua.match(/OS (\d+[_\.]\d+)/);
+        const label = /iPad/i.test(ua) || (/Mac/i.test(plat) && navigator.maxTouchPoints > 1) ? "iPadOS" : "iOS";
+        return m ? `${label} ${m[1].replace("_", ".")}` : label;
+    }
+    if (/Android/i.test(ua)) {
+        const m = ua.match(/Android (\d+(?:\.\d+)?)/i);
+        return m ? `Android ${m[1]}` : "Android";
+    }
+    if (/CrOS/i.test(ua)) return "ChromeOS";
+    if (/Windows/i.test(ua) || /Win/i.test(plat)) {
+        if (/Windows NT 10\.0/i.test(ua)) return "Windows 10/11";
+        if (/Windows NT 6\.3/i.test(ua)) return "Windows 8.1";
+        if (/Windows NT 6\.2/i.test(ua)) return "Windows 8";
+        if (/Windows NT 6\.1/i.test(ua)) return "Windows 7";
+        return "Windows";
+    }
+    if (/Mac OS X|Macintosh/i.test(ua) || /Mac/i.test(plat)) {
+        const m = ua.match(/Mac OS X (\d+[_\.]\d+)/i);
+        return m ? `macOS ${m[1].replace("_", ".")}` : "macOS";
+    }
+    if (/Linux/i.test(ua) || /Linux/i.test(plat)) return "Linux";
+    return "Unknown";
+}
+
+function detectBrowser() {
+    const ua = navigator.userAgent || "";
+    let m;
+    if ((m = ua.match(/EdgA?\/(\d+)/i))) return `Edge ${m[1]}`;
+    if ((m = ua.match(/OPR\/(\d+)/i))) return `Opera ${m[1]}`;
+    if ((m = ua.match(/SamsungBrowser\/(\d+)/i))) return `Samsung Internet ${m[1]}`;
+    if ((m = ua.match(/Firefox\/(\d+)/i))) return `Firefox ${m[1]}`;
+    if ((m = ua.match(/CriOS\/(\d+)/i))) return `Chrome ${m[1]}`;
+    if ((m = ua.match(/Chrome\/(\d+)/i))) {
+        const isBrave = Boolean(navigator.brave && typeof navigator.brave.isBrave === "function");
+        return isBrave ? `Brave (${m[1]})` : `Chrome ${m[1]}`;
+    }
+    if ((m = ua.match(/Version\/(\d+(?:\.\d+)?).*Safari/i))) return `Safari ${m[1]}`;
+    return "Unknown";
+}
+
+function applyDeviceInfo() {
+    setText(ipOsValue, detectOs());
+    setText(ipBrowserValue, detectBrowser());
+    if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
+        navigator.userAgentData.getHighEntropyValues(["platformVersion", "platform"]).then((vals) => {
+            if (vals.platform === "Windows" && vals.platformVersion) {
+                const major = parseInt(String(vals.platformVersion).split(".")[0], 10);
+                if (major >= 13) setText(ipOsValue, "Windows 11");
+                else if (major > 0) setText(ipOsValue, "Windows 10");
+            }
+        }).catch(() => {});
+    }
+}
+
+function detectProxyFromSecurity(securityList) {
+    const flags = new Set();
+    let sawResponse = false;
+    for (const sec of securityList) {
+        if (!sec) continue;
+        sawResponse = true;
+        if (sec.tor) flags.add("Tor");
+        if (sec.vpn) flags.add("VPN");
+        if (sec.proxy) flags.add("Proxy");
+    }
+    if (!sawResponse) return "None detected";
+    return flags.size ? Array.from(flags).join(", ") : "None detected";
+}
+
 function formatTimezone(tz, utcOffset) {
     if (!tz) return "";
     if (typeof tz === "string") {
@@ -199,7 +274,8 @@ async function fetchIpDetails(targetIp) {
                 countryCode: d.country_code || "",
                 postal: d.postal || "",
                 timezone: formatTimezone(d.timezone),
-                asn: formatAsn(d.connection && d.connection.asn)
+                asn: formatAsn(d.connection && d.connection.asn),
+                security: d.security || null
             };
         }
     } catch (_) {}
@@ -215,7 +291,8 @@ async function fetchIpDetails(targetIp) {
                 countryCode: d.country_code || "",
                 postal: d.postal || "",
                 timezone: formatTimezone(d.timezone, d.utc_offset ? d.utc_offset.replace(/([+-]\d{2})(\d{2})/, "$1:$2") : ""),
-                asn: formatAsn(d.asn)
+                asn: formatAsn(d.asn),
+                security: null
             };
         }
     } catch (_) {}
@@ -267,6 +344,7 @@ async function loadPublicIps() {
     setText(ipTypeValue, "Checking...");
     setPanelState(PANEL_FIELDS.v4, "Checking...");
     setPanelState(PANEL_FIELDS.v6, "Checking...");
+    setText(ipProxyValue, "Checking...");
     refreshIpBtn.disabled = true;
     refreshIpBtn.classList.add("is-loading");
     copyIpv4Btn.disabled = true;
@@ -306,8 +384,11 @@ async function loadPublicIps() {
             ipv6 ? fetchIpDetails(ipv6) : Promise.resolve(null)
         ]);
 
-        if (ipv4) applyPanelDetails(PANEL_FIELDS.v4, d4.status === "fulfilled" ? d4.value : null);
-        if (ipv6) applyPanelDetails(PANEL_FIELDS.v6, d6.status === "fulfilled" ? d6.value : null);
+        const det4 = d4.status === "fulfilled" ? d4.value : null;
+        const det6 = d6.status === "fulfilled" ? d6.value : null;
+        if (ipv4) applyPanelDetails(PANEL_FIELDS.v4, det4);
+        if (ipv6) applyPanelDetails(PANEL_FIELDS.v6, det6);
+        setText(ipProxyValue, (det4 || det6) ? detectProxyFromSecurity([det4 && det4.security, det6 && det6.security]) : "Unavailable");
 
         if (!ipv4 && !ipv6) {
             setIpStatus("Could not detect public IPv4 or IPv6. Try refresh.", "error");
@@ -321,6 +402,7 @@ async function loadPublicIps() {
         setText(ipTypeValue, "Unavailable");
         setPanelState(PANEL_FIELDS.v4, "Unavailable");
         setPanelState(PANEL_FIELDS.v6, "Unavailable");
+        setText(ipProxyValue, "Unavailable");
         setIpStatus(`Failed to fetch IP data: ${error.message || "Unknown error"}`, "error");
     } finally {
         refreshIpBtn.disabled = false;
@@ -361,4 +443,5 @@ refreshIpBtn.addEventListener("click", loadPublicIps);
 copyIpv4Btn.addEventListener("click", () => copyText(ipv4Value.value, "IPv4", copyIpv4Btn));
 copyIpv6Btn.addEventListener("click", () => copyText(ipv6Value.value, "IPv6", copyIpv6Btn));
 
+applyDeviceInfo();
 loadPublicIps();
