@@ -32,6 +32,7 @@
     <script type="application/ld+json" id="pwt-webapp-jsonld">{"@context":"https://schema.org","@type":"WebApplication","name":"YouTube Tags Finder","url":"https://prowebtools.in/youtube-tags-finder/","description":"Find and copy YouTube video tags quickly to improve your video SEO workflow.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"ProwebTools","url":"https://prowebtools.in/"}}</script>
 
 
+
 <style id="yt-tags-modern-style">
     #tagsForm.card {
         display: flex !important;
@@ -64,8 +65,9 @@
         align-items: center;
         gap: 8px;
     }
-    #tagsForm #videoUrl,
-    #tagsForm #youtubeApiKey {
+    #tagsForm #videoUrl {
+        flex: 1 1 auto;
+        min-width: 0;
         width: 100% !important;
         height: 40px !important;
         min-height: 40px !important;
@@ -81,22 +83,15 @@
         box-sizing: border-box !important;
         transition: border-color 0.14s ease !important;
     }
-    #tagsForm #videoUrl {
-        flex: 1 1 auto;
-        min-width: 0;
-    }
-    #tagsForm #videoUrl:focus,
-    #tagsForm #youtubeApiKey:focus {
+    #tagsForm #videoUrl:focus {
         border-color: #525252 !important;
     }
-    [data-theme="light"] #tagsForm #videoUrl,
-    [data-theme="light"] #tagsForm #youtubeApiKey {
+    [data-theme="light"] #tagsForm #videoUrl {
         background: #F7F7F7 !important;
         border-color: #D4D4D4 !important;
         color: #0F0F0F !important;
     }
-    [data-theme="light"] #tagsForm #videoUrl:focus,
-    [data-theme="light"] #tagsForm #youtubeApiKey:focus {
+    [data-theme="light"] #tagsForm #videoUrl:focus {
         border-color: #888888 !important;
     }
 
@@ -189,52 +184,6 @@
         background: #FEF2F2 !important;
         background-color: #FEF2F2 !important;
         color: #DC2626 !important;
-    }
-
-    #tagsForm .yt-advanced {
-        border-top: 1px solid #222222;
-        padding-top: 10px;
-    }
-    [data-theme="light"] #tagsForm .yt-advanced {
-        border-top-color: #E5E5E5;
-    }
-    #tagsForm .yt-advanced > summary {
-        list-style: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 0.78rem;
-        font-weight: 600;
-        color: #8E8E8E;
-        cursor: pointer;
-        user-select: none;
-        padding: 2px 0;
-    }
-    #tagsForm .yt-advanced > summary::-webkit-details-marker {
-        display: none;
-    }
-    #tagsForm .yt-advanced > summary:hover {
-        color: #E5E5E5;
-    }
-    [data-theme="light"] #tagsForm .yt-advanced > summary:hover {
-        color: #0F0F0F;
-    }
-    #tagsForm .yt-adv-chev {
-        transition: transform 0.16s ease;
-    }
-    #tagsForm .yt-advanced[open] .yt-adv-chev {
-        transform: rotate(180deg);
-    }
-    #tagsForm .yt-adv-body {
-        margin-top: 10px;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-    }
-    #tagsForm .yt-adv-hint {
-        margin: 0;
-        font-size: 0.74rem;
-        color: #7D7D7D;
     }
 
     #tagsForm .yt-tags-status {
@@ -470,22 +419,6 @@
                 </div>
             </div>
 
-            <details class="yt-advanced">
-                <summary>
-                    <svg class="yt-adv-chev" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                    <span>Advanced: YouTube API Key (optional)</span>
-                </summary>
-                <div class="yt-adv-body">
-                    <input
-                        id="youtubeApiKey"
-                        type="text"
-                        placeholder="AIza..."
-                        autocomplete="off"
-                    >
-                    <p class="yt-adv-hint">Saved only in your browser. Used as a fallback if public lookup is restricted.</p>
-                </div>
-            </details>
-
             <p id="tagsStatus" class="yt-tags-status" aria-live="polite"></p>
         </form>
 
@@ -534,7 +467,7 @@
 
     <script src="../tools-menu.js?v=45"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../bulk.js?v=2"></script>
+    <script src="../bulk.js?v=3"></script>
 </body>
 </html>
 
