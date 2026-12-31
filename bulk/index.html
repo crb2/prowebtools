@@ -31,6 +31,382 @@
     <meta name="twitter:description" content="Find and copy YouTube video tags quickly to improve your video SEO workflow.">
     <meta name="theme-color" content="#181818">
     <script type="application/ld+json" id="pwt-webapp-jsonld">{"@context":"https://schema.org","@type":"WebApplication","name":"YouTube Tags Finder","url":"https://prowebtools.in/youtube-tags-finder/","description":"Find and copy YouTube video tags quickly to improve your video SEO workflow.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"ProwebTools","url":"https://prowebtools.in/"}}</script>
+<style id="yt-tags-modern-style">
+    #tagsForm.card {
+        display: flex !important;
+        flex-direction: column !important;
+        gap: 14px !important;
+        padding: 20px 22px !important;
+        border: 1px solid #262626 !important;
+        border-radius: 14px !important;
+        background: #0F0F0F !important;
+        box-shadow: none !important;
+    }
+    [data-theme="light"] #tagsForm.card {
+        background: #FFFFFF !important;
+        border-color: #D4D4D4 !important;
+    }
+    #tagsForm .yt-label {
+        display: block;
+        margin: 0 0 7px !important;
+        font-size: 0.72rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.06em !important;
+        text-transform: uppercase !important;
+        color: #9A9A9A !important;
+    }
+    [data-theme="light"] #tagsForm .yt-label {
+        color: #666666 !important;
+    }
+    #tagsForm .yt-input-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    #tagsForm #videoUrl,
+    #tagsForm #youtubeApiKey {
+        width: 100% !important;
+        height: 40px !important;
+        min-height: 40px !important;
+        margin: 0 !important;
+        padding: 0 13px !important;
+        border: 1px solid #2E2E2E !important;
+        border-radius: 10px !important;
+        background: #0A0A0A !important;
+        color: #F5F5F5 !important;
+        font-size: 0.9rem !important;
+        box-shadow: none !important;
+        outline: none !important;
+        box-sizing: border-box !important;
+        transition: border-color 0.14s ease !important;
+    }
+    #tagsForm #videoUrl {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+    #tagsForm #videoUrl:focus,
+    #tagsForm #youtubeApiKey:focus {
+        border-color: #525252 !important;
+    }
+    [data-theme="light"] #tagsForm #videoUrl,
+    [data-theme="light"] #tagsForm #youtubeApiKey {
+        background: #F7F7F7 !important;
+        border-color: #D4D4D4 !important;
+        color: #0F0F0F !important;
+    }
+    [data-theme="light"] #tagsForm #videoUrl:focus,
+    [data-theme="light"] #tagsForm #youtubeApiKey:focus {
+        border-color: #888888 !important;
+    }
+
+    .yt-btn {
+        height: 40px !important;
+        min-height: 40px !important;
+        margin: 0 !important;
+        padding: 0 14px !important;
+        border: 1px solid #2E2E2E !important;
+        border-radius: 10px !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        background-image: none !important;
+        color: #E5E5E5 !important;
+        font-size: 0.84rem !important;
+        font-weight: 600 !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 7px !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        cursor: pointer !important;
+        white-space: nowrap !important;
+        flex: 0 0 auto;
+        transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, opacity 0.14s ease !important;
+    }
+    .yt-btn:hover:not(:disabled) {
+        background: #1E1E1E !important;
+        border-color: #4A4A4A !important;
+        color: #FFFFFF !important;
+    }
+    .yt-btn:disabled {
+        opacity: 0.4 !important;
+        cursor: not-allowed !important;
+    }
+    [data-theme="light"] .yt-btn {
+        background: transparent !important;
+        border-color: #D4D4D4 !important;
+        color: #1F1F1F !important;
+    }
+    [data-theme="light"] .yt-btn:hover:not(:disabled) {
+        background: #F2F2F2 !important;
+        border-color: #999999 !important;
+        color: #0F0F0F !important;
+    }
+    .yt-btn-sm {
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 0 12px !important;
+        font-size: 0.8rem !important;
+        border-radius: 9px !important;
+    }
+    .yt-btn-ghost {
+        border-color: transparent !important;
+        color: #9A9A9A !important;
+    }
+    .yt-btn-ghost:hover:not(:disabled) {
+        background: rgba(239, 68, 68, 0.14) !important;
+        border-color: transparent !important;
+        color: #FCA5A5 !important;
+    }
+    [data-theme="light"] .yt-btn-ghost {
+        color: #666666 !important;
+    }
+    [data-theme="light"] .yt-btn-ghost:hover:not(:disabled) {
+        background: #FEF2F2 !important;
+        color: #DC2626 !important;
+    }
+
+    #tagsForm .yt-advanced {
+        border-top: 1px solid #222222;
+        padding-top: 10px;
+    }
+    [data-theme="light"] #tagsForm .yt-advanced {
+        border-top-color: #E5E5E5;
+    }
+    #tagsForm .yt-advanced > summary {
+        list-style: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: #8E8E8E;
+        cursor: pointer;
+        user-select: none;
+        padding: 2px 0;
+    }
+    #tagsForm .yt-advanced > summary::-webkit-details-marker {
+        display: none;
+    }
+    #tagsForm .yt-advanced > summary:hover {
+        color: #E5E5E5;
+    }
+    [data-theme="light"] #tagsForm .yt-advanced > summary:hover {
+        color: #0F0F0F;
+    }
+    #tagsForm .yt-adv-chev {
+        transition: transform 0.16s ease;
+    }
+    #tagsForm .yt-advanced[open] .yt-adv-chev {
+        transform: rotate(180deg);
+    }
+    #tagsForm .yt-adv-body {
+        margin-top: 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+    #tagsForm .yt-adv-hint {
+        margin: 0;
+        font-size: 0.74rem;
+        color: #7D7D7D;
+    }
+
+    #tagsForm .yt-tags-status {
+        margin: 0 !important;
+        font-size: 0.8rem !important;
+        font-weight: 600 !important;
+        color: #9A9A9A;
+    }
+    #tagsForm .yt-tags-status:empty {
+        display: none;
+    }
+    #tagsForm .yt-tags-status.is-success { color: #22C55E; }
+    #tagsForm .yt-tags-status.is-error { color: #EF4444; }
+    [data-theme="light"] #tagsForm .yt-tags-status.is-success { color: #16A34A; }
+    [data-theme="light"] #tagsForm .yt-tags-status.is-error { color: #DC2626; }
+
+    #tagsResult.result {
+        margin-top: 14px !important;
+        padding: 18px 22px !important;
+        border: 1px solid #262626 !important;
+        border-radius: 14px !important;
+        background: #0F0F0F !important;
+        box-shadow: none !important;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+    #tagsResult.result.hidden {
+        display: none !important;
+    }
+    [data-theme="light"] #tagsResult.result {
+        background: #FFFFFF !important;
+        border-color: #D4D4D4 !important;
+    }
+    #tagsResult .yt-res-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    #tagsResult .yt-res-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    #tagsResult .yt-res-title {
+        margin: 0 !important;
+        font-size: 0.78rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.06em !important;
+        text-transform: uppercase !important;
+        color: #9A9A9A !important;
+    }
+    [data-theme="light"] #tagsResult .yt-res-title {
+        color: #666666 !important;
+    }
+    #tagsResult #tagsCount,
+    #tagsResult .yt-tags-chars {
+        margin: 0 !important;
+        font-size: 0.76rem !important;
+        font-weight: 600 !important;
+        padding: 2px 9px;
+        border-radius: 999px;
+        border: 1px solid #2A2A2A;
+        background: #161616;
+        color: #B8B8B8;
+        font-variant-numeric: tabular-nums;
+    }
+    #tagsResult .yt-tags-chars:empty,
+    #tagsResult #tagsCount:empty {
+        display: none;
+    }
+    #tagsResult .yt-tags-chars.is-near {
+        color: #F59E0B;
+        border-color: rgba(245, 158, 11, 0.4);
+        background: rgba(245, 158, 11, 0.1);
+    }
+    #tagsResult .yt-tags-chars.is-over {
+        color: #FCA5A5;
+        border-color: rgba(239, 68, 68, 0.45);
+        background: rgba(239, 68, 68, 0.12);
+    }
+    [data-theme="light"] #tagsResult #tagsCount,
+    [data-theme="light"] #tagsResult .yt-tags-chars {
+        background: #F4F4F4;
+        border-color: #DCDCDC;
+        color: #4A4A4A;
+    }
+    #tagsResult .yt-res-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    #tagsResult .tags-list {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 7px !important;
+        margin: 0 !important;
+    }
+    #tagsResult .tag-chip {
+        height: 32px !important;
+        min-height: 32px !important;
+        margin: 0 !important;
+        padding: 0 12px !important;
+        border: 1px solid #2A2A2A !important;
+        border-radius: 999px !important;
+        background: #151515 !important;
+        background-image: none !important;
+        color: #E5E5E5 !important;
+        font-size: 0.82rem !important;
+        font-weight: 500 !important;
+        cursor: pointer !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+        transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease !important;
+    }
+    #tagsResult .tag-chip:hover {
+        background: #222222 !important;
+        border-color: #4A4A4A !important;
+        color: #FFFFFF !important;
+    }
+    #tagsResult .tag-chip.is-copied {
+        border-color: rgba(34, 197, 94, 0.6) !important;
+        background: rgba(34, 197, 94, 0.14) !important;
+        color: #22C55E !important;
+    }
+    [data-theme="light"] #tagsResult .tag-chip {
+        background: #F5F5F5 !important;
+        border-color: #DCDCDC !important;
+        color: #1F1F1F !important;
+    }
+    [data-theme="light"] #tagsResult .tag-chip:hover {
+        background: #EAEAEA !important;
+        border-color: #999999 !important;
+        color: #0F0F0F !important;
+    }
+    [data-theme="light"] #tagsResult .tag-chip.is-copied {
+        border-color: rgba(22, 163, 74, 0.55) !important;
+        background: rgba(22, 163, 74, 0.1) !important;
+        color: #16A34A !important;
+    }
+
+    #tagsResult .yt-raw-wrap {
+        padding-top: 12px;
+        border-top: 1px solid #222222;
+    }
+    [data-theme="light"] #tagsResult .yt-raw-wrap {
+        border-top-color: #E5E5E5;
+    }
+    #tagsResult #tagsRawBox {
+        width: 100% !important;
+        height: 40px !important;
+        min-height: 40px !important;
+        margin: 0 !important;
+        padding: 0 12px !important;
+        border: 1px solid #262626 !important;
+        border-radius: 10px !important;
+        background: #0A0A0A !important;
+        color: #CFCFCF !important;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
+        font-size: 0.8rem !important;
+        box-shadow: none !important;
+        outline: none !important;
+        box-sizing: border-box !important;
+    }
+    [data-theme="light"] #tagsResult #tagsRawBox {
+        background: #F7F7F7 !important;
+        border-color: #DCDCDC !important;
+        color: #262626 !important;
+    }
+
+    @media (max-width: 640px) {
+        #tagsForm.card,
+        #tagsResult.result {
+            padding: 14px !important;
+        }
+        #tagsForm .yt-input-row {
+            flex-wrap: wrap;
+        }
+        #tagsForm #videoUrl {
+            flex: 1 1 100%;
+        }
+        #tagsForm .yt-btn-submit {
+            flex: 1 1 auto;
+        }
+        #tagsResult .yt-res-actions {
+            width: 100%;
+        }
+        #tagsResult .yt-res-actions .yt-btn {
+            flex: 1 1 0;
+        }
+    }
+</style>
 </head>
 <body>
     <main class="app">
@@ -52,32 +428,65 @@
         <p class="subtitle">Paste a YouTube video URL and extract tags used in that video.</p>
 
         <form id="tagsForm" class="card">
-            <label for="videoUrl">YouTube Video URL</label>
-            <input
-                id="videoUrl"
-                type="url"
-                placeholder="https://www.youtube.com/watch?v=VIDEO_ID"
-                autocomplete="off"
-                required
-            >
-            <label for="youtubeApiKey">YouTube API Key (optional)</label>
-            <input
-                id="youtubeApiKey"
-                type="text"
-                placeholder="AIza..."
-                autocomplete="off"
-            >
-            <div class="bulk-actions">
-                <button type="submit">Find Tags</button>
-                <button id="copyTagsBtn" type="button">Copy Tags</button>
+            <div>
+                <label class="yt-label" for="videoUrl">YouTube Video URL</label>
+                <div class="yt-input-row">
+                    <input
+                        id="videoUrl"
+                        type="url"
+                        placeholder="Paste YouTube URL or 11-character video ID"
+                        autocomplete="off"
+                        required
+                    >
+                    <button type="submit" class="yt-btn yt-btn-submit">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                        <span>Find Tags</span>
+                    </button>
+                    <button id="clearTagsBtn" type="button" class="yt-btn yt-btn-ghost">Clear</button>
+                </div>
             </div>
-            <p id="tagsStatus" class="status" aria-live="polite"></p>
+
+            <details class="yt-advanced">
+                <summary>
+                    <svg class="yt-adv-chev" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                    <span>Advanced: YouTube API Key (optional)</span>
+                </summary>
+                <div class="yt-adv-body">
+                    <input
+                        id="youtubeApiKey"
+                        type="text"
+                        placeholder="AIza..."
+                        autocomplete="off"
+                    >
+                    <p class="yt-adv-hint">Saved only in your browser. Used as a fallback if public lookup is restricted.</p>
+                </div>
+            </details>
+
+            <p id="tagsStatus" class="yt-tags-status" aria-live="polite"></p>
         </form>
 
         <section id="tagsResult" class="result hidden">
-            <h2>Extracted Tags</h2>
-            <p id="tagsCount" class="single-preview-size"></p>
+            <div class="yt-res-head">
+                <div class="yt-res-meta">
+                    <h2 class="yt-res-title">Extracted Tags</h2>
+                    <span id="tagsCount"></span>
+                    <span id="tagsCharCount" class="yt-tags-chars"></span>
+                </div>
+                <div class="yt-res-actions">
+                    <button id="copyTagsBtn" type="button" class="yt-btn yt-btn-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                        <span>Copy Tags</span>
+                    </button>
+                    <button id="downloadTagsBtn" type="button" class="yt-btn yt-btn-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                        <span>Download TXT</span>
+                    </button>
+                </div>
+            </div>
             <div id="tagsList" class="tags-list"></div>
+            <div class="yt-raw-wrap">
+                <input id="tagsRawBox" type="text" readonly placeholder="Comma-separated tags ready for YouTube Studio" aria-label="Comma-separated tags">
+            </div>
         </section>
         <section class="faq-section faq-section--collapsible" data-static-faq="1">
         <details class="faq-accordion">
@@ -140,7 +549,7 @@
 
     <script src="../tools-menu.js?v=45"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../bulk.js"></script>
+    <script src="../bulk.js?v=2"></script>
 </body>
 </html>
 
