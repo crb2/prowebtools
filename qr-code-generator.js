@@ -935,8 +935,19 @@
         function clampOffsets(viewSize) {
             if (!activeImg) return;
             const { dw, dh } = getDrawMetrics(viewSize);
-            const maxX = mode === "fill" ? Math.max(0, (dw - viewSize) / 2) : Math.max(0, viewSize * 0.45);
-            const maxY = mode === "fill" ? Math.max(0, (dh - viewSize) / 2) : Math.max(0, viewSize * 0.45);
+            let maxX;
+            let maxY;
+            if (mode === "fill") {
+                maxX = Math.max(0, (dw - viewSize) / 2);
+                maxY = Math.max(0, (dh - viewSize) / 2);
+            } else {
+                maxX = dw > viewSize
+                    ? (dw - viewSize) / 2
+                    : Math.max((viewSize - dw) / 2, Math.round(viewSize * 0.45));
+                maxY = dh > viewSize
+                    ? (dh - viewSize) / 2
+                    : Math.max((viewSize - dh) / 2, Math.round(viewSize * 0.45));
+            }
             offsetX = Math.max(-maxX, Math.min(maxX, offsetX));
             offsetY = Math.max(-maxY, Math.min(maxY, offsetY));
         }
@@ -1025,34 +1036,56 @@
 
             if (stage) {
                 let dragging = false;
+                let activePointerId = null;
                 let startX = 0;
                 let startY = 0;
                 let startOx = 0;
                 let startOy = 0;
-                stage.addEventListener("pointerdown", (ev) => {
-                    if (!activeImg) return;
-                    dragging = true;
-                    startX = ev.clientX;
-                    startY = ev.clientY;
-                    startOx = offsetX;
-                    startOy = offsetY;
-                    stage.classList.add("is-dragging");
-                    stage.setPointerCapture?.(ev.pointerId);
-                });
-                stage.addEventListener("pointermove", (ev) => {
+
+                const onMove = (ev) => {
                     if (!dragging || !activeImg || !cropCanvas) return;
+                    if (activePointerId !== null && ev.pointerId !== activePointerId) return;
+                    ev.preventDefault();
                     const rect = stage.getBoundingClientRect();
                     const scaleFactor = rect.width > 0 ? cropCanvas.width / rect.width : 1;
                     offsetX = startOx + (ev.clientX - startX) * scaleFactor;
                     offsetY = startOy + (ev.clientY - startY) * scaleFactor;
                     renderPreview();
-                });
-                const endDrag = () => {
+                };
+
+                const endDrag = (ev) => {
+                    if (!dragging) return;
+                    if (ev && activePointerId !== null && ev.pointerId != null && ev.pointerId !== activePointerId) return;
                     dragging = false;
                     stage.classList.remove("is-dragging");
+                    if (activePointerId !== null) {
+                        try { stage.releasePointerCapture(activePointerId); } catch (_) {}
+                    }
+                    activePointerId = null;
+                    window.removeEventListener("pointermove", onMove);
+                    window.removeEventListener("pointerup", endDrag);
+                    window.removeEventListener("pointercancel", endDrag);
                 };
-                stage.addEventListener("pointerup", endDrag);
-                stage.addEventListener("pointercancel", endDrag);
+
+                stage.addEventListener("pointerdown", (ev) => {
+                    if (!activeImg) return;
+                    if (ev.button !== 0 && ev.pointerType === "mouse") return;
+                    ev.preventDefault();
+                    ev.stopPropagation();
+                    dragging = true;
+                    activePointerId = ev.pointerId != null ? ev.pointerId : null;
+                    startX = ev.clientX;
+                    startY = ev.clientY;
+                    startOx = offsetX;
+                    startOy = offsetY;
+                    stage.classList.add("is-dragging");
+                    if (activePointerId !== null) {
+                        try { stage.setPointerCapture(activePointerId); } catch (_) {}
+                    }
+                    window.addEventListener("pointermove", onMove, { passive: false });
+                    window.addEventListener("pointerup", endDrag);
+                    window.addEventListener("pointercancel", endDrag);
+                });
 
                 stage.addEventListener("wheel", (ev) => {
                     if (!activeImg || !zoomInput) return;
