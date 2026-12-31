@@ -4,6 +4,7 @@ const arW2 = document.getElementById("arW2");
 const arH2 = document.getElementById("arH2");
 const arPresetTrigger = document.getElementById("arPresetTrigger");
 const arPresetList = document.getElementById("arPresetList");
+const arPresetButtons = document.getElementById("arPresetButtons");
 const arRound = document.getElementById("arRound");
 const arSwap = document.getElementById("arSwap");
 const arReset = document.getElementById("arReset");
@@ -68,6 +69,41 @@ function saveUserState() {
     }
 }
 
+function syncPresetButtonStates() {
+    if (!arPresetButtons) return;
+    arPresetButtons.querySelectorAll(".ar-preset-btn").forEach((btn) => {
+        const isActive = btn.dataset.value === selectedPresetValue;
+        btn.classList.toggle("is-active", isActive);
+        btn.setAttribute("aria-pressed", String(isActive));
+    });
+}
+
+function formatPresetChip(opt) {
+    const [w, h] = opt.value.split("x");
+    const dim = `${w}×${h}`;
+    const tagMap = {
+        "1920x1080": "HD",
+        "7680x4320": "8K",
+        "5120x2880": "5K",
+        "3840x2160": "4K",
+        "2048x1536": "iPad",
+        "1920x1200": "WUXGA",
+        "1334x750": "iPhone 6",
+        "1200x630": "FB",
+        "1136x640": "iPhone 5",
+        "1024x768": "4:3",
+        "1024x512": "2:1",
+        "960x640": "iPhone 4",
+        "728x90": "Banner",
+        "720x576": "PAL",
+        "640x480": "VGA",
+        "576x486": "NTSC",
+        "320x480": "HVGA"
+    };
+    const tag = tagMap[opt.value] || "";
+    return tag ? `<span>${dim}</span><small>${tag}</small>` : `<span>${dim}</span>`;
+}
+
 function loadUserState() {
     try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -84,9 +120,10 @@ function loadUserState() {
         if (typeof parsed.preset === "string" && parsed.preset) {
             selectedPresetValue = parsed.preset;
             const selectedPreset = PRESET_OPTIONS.find((item) => item.value === selectedPresetValue);
-            if (selectedPreset) {
+            if (selectedPreset && arPresetTrigger) {
                 arPresetTrigger.textContent = selectedPreset.label;
             }
+            syncPresetButtonStates();
         }
     } catch (_) {
         // Ignore malformed storage data
@@ -546,7 +583,8 @@ function applyCommonRatio(value) {
     isInternalUpdate = false;
     selectedPresetValue = value;
     const selectedPreset = PRESET_OPTIONS.find((item) => item.value === value);
-    arPresetTrigger.textContent = selectedPreset ? selectedPreset.label : "Select a ratio preset";
+    if (arPresetTrigger) arPresetTrigger.textContent = selectedPreset ? selectedPreset.label : "Select a ratio preset";
+    syncPresetButtonStates();
     setSampleVisibility(true);
     updateResultText();
     updateAspectText();
@@ -555,6 +593,29 @@ function applyCommonRatio(value) {
 }
 
 function initPresetList() {
+    if (arPresetButtons) {
+        const frag = document.createDocumentFragment();
+        PRESET_OPTIONS.forEach((opt) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "ar-preset-btn";
+            btn.dataset.value = opt.value;
+            btn.title = opt.label;
+            btn.setAttribute("aria-pressed", String(opt.value === selectedPresetValue));
+            btn.innerHTML = formatPresetChip(opt);
+            btn.addEventListener("mouseenter", () => {
+                const pair = parseRatioValue(opt.value);
+                if (pair) previewPair(pair);
+            });
+            btn.addEventListener("click", () => applyCommonRatio(opt.value));
+            frag.appendChild(btn);
+        });
+        arPresetButtons.innerHTML = "";
+        arPresetButtons.appendChild(frag);
+        arPresetButtons.addEventListener("mouseleave", restorePreviewFromInputs);
+        syncPresetButtonStates();
+        return;
+    }
     if (!arPresetList || !arPresetTrigger) return;
     const frag = document.createDocumentFragment();
     PRESET_OPTIONS.forEach((opt) => {

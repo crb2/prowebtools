@@ -243,6 +243,84 @@
             gap: 12px;
         }
 
+        #arCard .ar-preset-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        #arCard .ar-preset-btn {
+            height: 32px !important;
+            min-height: 32px !important;
+            margin: 0 !important;
+            padding: 0 10px !important;
+            border: 1px solid #2A2A2A !important;
+            border-radius: 8px !important;
+            background: #0A0A0A !important;
+            background-image: none !important;
+            color: #D4D4D4 !important;
+            font-size: 0.78rem !important;
+            font-weight: 600 !important;
+            font-variant-numeric: tabular-nums;
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 5px !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+            cursor: pointer !important;
+            white-space: nowrap !important;
+            transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease !important;
+        }
+
+        #arCard .ar-preset-btn small {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: #7D7D7D;
+            line-height: 1;
+        }
+
+        #arCard .ar-preset-btn:hover {
+            background: #1B1B1B !important;
+            border-color: #4A4A4A !important;
+            color: #FFFFFF !important;
+        }
+
+        #arCard .ar-preset-btn.is-active {
+            background: #F1F1F1 !important;
+            border-color: #F1F1F1 !important;
+            color: #0F0F0F !important;
+        }
+
+        #arCard .ar-preset-btn.is-active small {
+            color: #4A4A4A;
+        }
+
+        [data-theme="light"] #arCard .ar-preset-btn {
+            background: #FFFFFF !important;
+            border-color: #D4D4D4 !important;
+            color: #2A2A2A !important;
+        }
+
+        [data-theme="light"] #arCard .ar-preset-btn small {
+            color: #737373;
+        }
+
+        [data-theme="light"] #arCard .ar-preset-btn:hover {
+            background: #F2F2F2 !important;
+            border-color: #9A9A9A !important;
+            color: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #arCard .ar-preset-btn.is-active {
+            background: #0F0F0F !important;
+            border-color: #0F0F0F !important;
+            color: #FFFFFF !important;
+        }
+
+        [data-theme="light"] #arCard .ar-preset-btn.is-active small {
+            color: #C4C4C4;
+        }
+
         #arCard .ar-preset-select {
             position: relative;
         }
@@ -1041,12 +1119,8 @@
             <div class="ar-under">
             <div class="ar-panel">
                 <div>
-                    <label for="arPresetTrigger" class="ar-field-label">Common ratios</label>
-                    <div class="ar-preset-select">
-                        <button id="arPresetTrigger" class="ar-preset-trigger" type="button" aria-expanded="false">Select a ratio preset</button>
-                        <svg class="ar-preset-chevron" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                        <div id="arPresetList" class="ar-preset-list" hidden></div>
-                    </div>
+                    <label class="ar-field-label">Common ratios</label>
+                    <div id="arPresetButtons" class="ar-preset-grid" role="group" aria-label="Common aspect ratio presets"></div>
                 </div>
 
                 <label class="ar-checkbox-row"><input id="arRound" type="checkbox" checked> <span>Round results to the nearest whole number</span></label>
@@ -1164,7 +1238,7 @@
 
     <script src="../tools-menu.js?v=24"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../aspect-ratio-calculator.js?v=6"></script>
+    <script src="../aspect-ratio-calculator.js?v=7"></script>
 </body>
 </html>
 
