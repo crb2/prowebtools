@@ -399,38 +399,13 @@ function updateExampleBoxSize(pair) {
         maxW = Math.max(120, window.innerWidth - pad);
         maxH = Math.max(120, window.innerHeight - pad);
     } else {
-        const maxPreviewW = 480;
-        const maxPreviewH = 270;
+        const maxPreviewW = 460;
+        const maxPreviewH = 260;
         const card = arExampleBox.closest(".card");
         const cardWidth = card ? card.clientWidth - 32 : maxPreviewW;
         const viewportWidth = window.innerWidth - 36;
-        maxW = Math.max(120, Math.min(maxPreviewW, cardWidth, viewportWidth));
+        maxW = Math.max(140, Math.min(maxPreviewW, cardWidth, viewportWidth));
         maxH = maxPreviewH;
-
-        // Portrait/square ratios: cap preview height so the bottom line of
-        // the action buttons aligns with the bottom of the left summary box.
-        if (ratio <= 1) {
-            const summaryBox = arSimple ? arSimple.closest(".ar-summary") : null;
-            if (summaryBox) {
-                const exampleRect = arExampleBox.getBoundingClientRect();
-                const summaryRect = summaryBox.getBoundingClientRect();
-                const actionsRect = arActions ? arActions.getBoundingClientRect() : null;
-                const actionsHeight = actionsRect ? actionsRect.height : 0;
-                const verticalGap = 7;
-                const bySummaryBottom = Math.floor(summaryRect.bottom - exampleRect.top - actionsHeight - verticalGap);
-                if (Number.isFinite(bySummaryBottom) && bySummaryBottom > 0) {
-                    maxH = Math.max(80, bySummaryBottom);
-                }
-            }
-        } else if (arResult) {
-            // Landscape ratios keep the previous cap near the Result line.
-            const exampleTop = arExampleBox.getBoundingClientRect().top;
-            const resultTop = arResult.getBoundingClientRect().top;
-            const byResultLine = Math.floor(resultTop - exampleTop - 8);
-            if (Number.isFinite(byResultLine) && byResultLine > 0) {
-                maxH = Math.max(120, byResultLine);
-            }
-        }
     }
 
     // Fit preview inside available box in both dimensions (contain behavior).
