@@ -1408,6 +1408,7 @@ function ensureMobileOrderAndFaqCss() {
                 width: 100% !important;
                 margin: 28px 0 0 0 !important;
                 padding: 18px clamp(16px, 3.5vw, 48px) !important;
+                padding-right: 78px !important;
                 box-sizing: border-box !important;
                 background: #181818 !important;
                 border-top: 1px solid #2A2A2A !important;
