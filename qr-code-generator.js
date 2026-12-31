@@ -743,6 +743,16 @@
         });
     }
 
+    const colorRowEl = document.querySelector("#qrCard .qr-color-row");
+    if (colorRowEl) {
+        // Prevent rapid/double clicks on color buttons from triggering browser text selection on nearby labels
+        colorRowEl.addEventListener("mousedown", (ev) => {
+            if (ev.detail > 1 || ev.target.closest(".qr-color-tools, #qrSwapColorsBtn")) {
+                ev.preventDefault();
+            }
+        });
+    }
+
     if (prevColorBtn && fgColor && bgColor) {
         prevColorBtn.addEventListener("click", () => {
             if (colorHistoryIdx <= 0) return;

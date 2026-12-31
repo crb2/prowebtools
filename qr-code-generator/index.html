@@ -108,11 +108,17 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 10px;
       }
+      .qr-options-grid > div > label {
+        user-select: none;
+        -webkit-user-select: none;
+      }
       .qr-color-row {
         display: flex;
         align-items: center;
         flex-wrap: wrap;
         gap: 8px;
+        user-select: none;
+        -webkit-user-select: none;
       }
       .qr-color-pair {
         display: flex;
@@ -1522,6 +1528,6 @@
     <script src="../tools-menu.js?v=9"></script>
     <script src="../theme.js"></script>
     <script src="../vendor/qrcode/qrcode.min.js?v=1"></script>
-    <script src="../qr-code-generator.js?v=23"></script>
+    <script src="../qr-code-generator.js?v=24"></script>
 </body>
 </html>
