@@ -85,9 +85,22 @@
         const isCustom = phoneCountryIso === "CUSTOM";
         const [iso, name, dial] = isCustom ? ["#", "Custom number", "Custom"] : getCountryByIso(phoneCountryIso);
         ccTriggers.forEach((btn) => {
+            const flagEl = btn.querySelector(".qr-cc-flag");
             const isoEl = btn.querySelector(".qr-cc-iso");
             const dialEl = btn.querySelector(".qr-cc-dial");
-            if (isoEl) isoEl.textContent = iso;
+            if (isCustom) {
+                if (flagEl) flagEl.hidden = true;
+                if (isoEl) { isoEl.hidden = false; isoEl.textContent = "#"; }
+            } else {
+                const code = iso.toLowerCase();
+                if (flagEl) {
+                    flagEl.hidden = false;
+                    flagEl.src = `https://flagcdn.com/w20/${code}.png`;
+                    flagEl.srcset = `https://flagcdn.com/w40/${code}.png 2x`;
+                    flagEl.alt = iso;
+                }
+                if (isoEl) { isoEl.hidden = true; isoEl.textContent = iso; }
+            }
             if (dialEl) dialEl.textContent = dial;
             btn.title = isCustom ? "Custom phone number (no auto country code)" : `${name} (${dial})`;
         });
@@ -1735,12 +1748,22 @@
                 listEl.innerHTML = `<div class="qr-cc-empty">No country found</div>`;
                 return;
             }
-            listEl.innerHTML = matches.map(([iso, name, dial]) => `
+            listEl.innerHTML = matches.map(([iso, name, dial]) => {
+                const code = iso.toLowerCase();
+                return `
                 <button type="button" class="qr-cc-opt${iso === phoneCountryIso ? " is-active" : ""}" data-iso="${iso}" role="option" aria-selected="${iso === phoneCountryIso ? "true" : "false"}">
-                    <span class="qr-cc-opt-left"><span class="qr-cc-iso">${iso}</span><span class="qr-cc-opt-name">${name}</span></span>
+                    <span class="qr-cc-opt-left"><img class="qr-cc-flag" src="https://flagcdn.com/w20/${code}.png" srcset="https://flagcdn.com/w40/${code}.png 2x" alt="${iso}" width="20" height="14" loading="lazy"><span class="qr-cc-iso" hidden>${iso}</span><span class="qr-cc-opt-name">${name}</span></span>
                     <span class="qr-cc-opt-dial">${dial}</span>
                 </button>
-            `).join("");
+            `;
+            }).join("");
+            listEl.querySelectorAll(".qr-cc-flag").forEach((img) => {
+                img.addEventListener("error", () => {
+                    img.hidden = true;
+                    const fb = img.nextElementSibling;
+                    if (fb && fb.classList.contains("qr-cc-iso")) fb.hidden = false;
+                });
+            });
             listEl.querySelectorAll(".qr-cc-opt").forEach((opt) => {
                 opt.addEventListener("click", () => {
                     phoneCountryIso = opt.dataset.iso || "US";

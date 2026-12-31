@@ -699,6 +699,21 @@
         background: #F3F3F3 !important;
         border-color: #A3A3A3 !important;
       }
+      .qr-cc-flag {
+        width: 20px;
+        height: 14px;
+        border-radius: 3px;
+        object-fit: cover;
+        flex: 0 0 20px;
+        display: block;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: #242424;
+        box-sizing: border-box;
+      }
+      [data-theme="light"] .qr-cc-flag {
+        border-color: rgba(0, 0, 0, 0.14);
+        background: #EAEAEA;
+      }
       .qr-cc-iso {
         font-size: 0.7rem;
         font-weight: 700;
@@ -1269,7 +1284,8 @@
                             <label for="qrPhone">Phone Number</label>
                             <div class="qr-phone-row">
                                 <button type="button" class="qr-cc-btn" data-cc-trigger aria-haspopup="listbox" aria-expanded="false" aria-label="Select country code">
-                                    <span class="qr-cc-iso">US</span>
+                                    <img class="qr-cc-flag" src="https://flagcdn.com/w20/us.png" srcset="https://flagcdn.com/w40/us.png 2x" alt="US" width="20" height="14">
+                                    <span class="qr-cc-iso" hidden>#</span>
                                     <span class="qr-cc-dial">+1</span>
                                     <svg class="qr-cc-caret" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                                 </button>
@@ -1284,7 +1300,8 @@
                             <label for="qrSmsNum">Phone Number</label>
                             <div class="qr-phone-row">
                                 <button type="button" class="qr-cc-btn" data-cc-trigger aria-haspopup="listbox" aria-expanded="false" aria-label="Select country code">
-                                    <span class="qr-cc-iso">US</span>
+                                    <img class="qr-cc-flag" src="https://flagcdn.com/w20/us.png" srcset="https://flagcdn.com/w40/us.png 2x" alt="US" width="20" height="14">
+                                    <span class="qr-cc-iso" hidden>#</span>
                                     <span class="qr-cc-dial">+1</span>
                                     <svg class="qr-cc-caret" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                                 </button>
@@ -1314,7 +1331,8 @@
                                 <label for="qrVcardPhone">Phone</label>
                                 <div class="qr-phone-row">
                                     <button type="button" class="qr-cc-btn" data-cc-trigger aria-haspopup="listbox" aria-expanded="false" aria-label="Select country code">
-                                        <span class="qr-cc-iso">US</span>
+                                        <img class="qr-cc-flag" src="https://flagcdn.com/w20/us.png" srcset="https://flagcdn.com/w40/us.png 2x" alt="US" width="20" height="14">
+                                        <span class="qr-cc-iso" hidden>#</span>
                                         <span class="qr-cc-dial">+1</span>
                                         <svg class="qr-cc-caret" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                                     </button>
@@ -1503,6 +1521,6 @@
     <script src="tools-menu.js?v=7"></script>
     <script src="theme.js"></script>
     <script src="vendor/qrcode/qrcode.min.js?v=1"></script>
-    <script src="qr-code-generator.js?v=22"></script>
+    <script src="qr-code-generator.js?v=23"></script>
 </body>
 </html>
