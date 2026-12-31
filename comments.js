@@ -1386,6 +1386,38 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
     const loadingReplies = new Set();
     const openReplies = new Set();
     let statusTimer = null;
+    const COOLDOWN_MS = 15000;
+    const LAST_POST_KEY = "pwt_last_comment_at_v1";
+    const LINK_BLOCK_RE = /(https?:\/\/|ftp:\/\/|www\.|t\.me\/|wa\.me\/|bit\.ly\/|tinyurl\.com\/|goo\.gl\/|is\.gd\/|linktr\.ee\/|discord\.gg\/|discord\.com\/invite|[a-z0-9-]+\.(com|net|org|io|co|ru|cn|xyz|top|vip|shop|click|link|info|biz|tk|ml|ga|cf|site|online|store|live|app|dev)(\/|$|\s|\?|:)|[a-z0-9-]+\.in(\/|$|\?))/i;
+    const EXCESS_REPEAT_RE = /(.)\1{14,}/;
+
+    function getCooldownRemainingSec() {
+        try {
+            const last = Number(localStorage.getItem(LAST_POST_KEY)) || 0;
+            const rem = COOLDOWN_MS - (Date.now() - last);
+            return rem > 0 ? Math.ceil(rem / 1000) : 0;
+        } catch (_) {
+            return 0;
+        }
+    }
+
+    function markCommentPostedNow() {
+        try {
+            localStorage.setItem(LAST_POST_KEY, String(Date.now()));
+        } catch (_) {}
+    }
+
+    function validateCommentText(text, checkCooldown = true) {
+        if (!text || text.length < 1) return "Please write a comment first.";
+        if (text.length > 1000) return "Comments must be 1000 characters or fewer.";
+        if (LINK_BLOCK_RE.test(text)) return "Links are not allowed in comments.";
+        if (EXCESS_REPEAT_RE.test(text)) return "Please avoid repeating the same character.";
+        if (checkCooldown) {
+            const waitSec = getCooldownRemainingSec();
+            if (waitSec > 0) return `Please wait ${waitSec}s before posting again.`;
+        }
+        return "";
+    }
 
     function getPageTitle() {
         const h1 = document.querySelector("h1");
@@ -2201,30 +2233,45 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
                 post.addEventListener("click", async () => {
                     const text = ta.value.trim();
                     if (!text || !fb || !currentUser) return;
+                    const problem = validateCommentText(text, true);
+                    if (problem) {
+                        setStatus(problem, "error");
+                        return;
+                    }
                     closeAllEmojiPickers();
                     post.disabled = true;
                     try {
                         await ensurePageDoc();
                         const replyId = makeReadableId(currentUser.displayName);
-                        await fb.setDoc(fb.doc(fb.db, "pages", PAGE_KEY, "comments", item.id, "replies", replyId), {
+                        const safePhoto = (currentUser.photoURL && /^https:\/\/lh3\.googleusercontent\.com\//i.test(currentUser.photoURL)) ? currentUser.photoURL : "";
+                        const batch = fb.writeBatch(fb.db);
+                        batch.set(fb.doc(fb.db, "rateLimits", currentUser.uid), {
+                            lastPostAt: fb.serverTimestamp()
+                        });
+                        batch.set(fb.doc(fb.db, "pages", PAGE_KEY, "comments", item.id, "replies", replyId), {
                             uid: currentUser.uid,
                             name: (currentUser.displayName || "User").slice(0, 80),
-                            photoURL: currentUser.photoURL || "",
+                            photoURL: safePhoto,
                             text,
                             likedBy: [],
                             dislikedBy: [],
                             createdAt: fb.serverTimestamp(),
                             updatedAt: null
                         });
-                        await fb.updateDoc(fb.doc(fb.db, "pages", PAGE_KEY, "comments", item.id), {
+                        batch.update(fb.doc(fb.db, "pages", PAGE_KEY, "comments", item.id), {
                             replyCount: fb.increment(1)
                         });
+                        await batch.commit();
+                        markCommentPostedNow();
                         item.replyCount = (Number(item.replyCount) || 0) + 1;
                         openReplies.add(item.id);
                         setStatus("Reply posted.", "success");
                         await loadReplies(item.id, true);
                     } catch (err) {
-                        setStatus(err.message || "Could not post reply.", "error");
+                        const msg = err && err.code === "permission-denied"
+                            ? "Post blocked by spam protection (wait 15s and avoid links)."
+                            : (err.message || "Could not post reply.");
+                        setStatus(msg, "error");
                         post.disabled = false;
                     }
                 });
@@ -2300,6 +2347,11 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
                 save.addEventListener("click", async () => {
                     const nextText = ta.value.trim();
                     if (!nextText || !fb) return;
+                    const problem = validateCommentText(nextText, false);
+                    if (problem) {
+                        setStatus(problem, "error");
+                        return;
+                    }
                     closeAllEmojiPickers();
                     save.disabled = true;
                     try {
@@ -2311,7 +2363,10 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
                         if (item.parentId) await loadReplies(item.parentId, true);
                         else await loadComments();
                     } catch (err) {
-                        setStatus(err.message || "Could not update comment.", "error");
+                        const msg = err && err.code === "permission-denied"
+                            ? "Edit blocked by spam protection (links are not allowed)."
+                            : (err.message || "Could not update comment.");
+                        setStatus(msg, "error");
                         save.disabled = false;
                     }
                 });
@@ -2492,6 +2547,7 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
                 deleteDoc: fsMod.deleteDoc,
                 doc: fsMod.doc,
                 increment: fsMod.increment,
+                writeBatch: fsMod.writeBatch,
                 serverTimestamp: fsMod.serverTimestamp
             };
             authMod.onAuthStateChanged(auth, (user) => {
@@ -2562,15 +2618,25 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
     els.submitBtn.addEventListener("click", async () => {
         const text = els.input.value.trim();
         if (!text || !fb || !currentUser) return;
+        const problem = validateCommentText(text, true);
+        if (problem) {
+            setStatus(problem, "error");
+            return;
+        }
         closeAllEmojiPickers();
         els.submitBtn.disabled = true;
         try {
             await ensurePageDoc();
             const commentId = makeReadableId(currentUser.displayName);
-            await fb.setDoc(fb.doc(fb.db, "pages", PAGE_KEY, "comments", commentId), {
+            const safePhoto = (currentUser.photoURL && /^https:\/\/lh3\.googleusercontent\.com\//i.test(currentUser.photoURL)) ? currentUser.photoURL : "";
+            const batch = fb.writeBatch(fb.db);
+            batch.set(fb.doc(fb.db, "rateLimits", currentUser.uid), {
+                lastPostAt: fb.serverTimestamp()
+            });
+            batch.set(fb.doc(fb.db, "pages", PAGE_KEY, "comments", commentId), {
                 uid: currentUser.uid,
                 name: (currentUser.displayName || "User").slice(0, 80),
-                photoURL: currentUser.photoURL || "",
+                photoURL: safePhoto,
                 text,
                 likedBy: [],
                 dislikedBy: [],
@@ -2578,6 +2644,8 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
                 createdAt: fb.serverTimestamp(),
                 updatedAt: null
             });
+            await batch.commit();
+            markCommentPostedNow();
             els.input.value = "";
             autoResize(els.input);
             els.charCount.textContent = "0 / 1000";
@@ -2585,7 +2653,10 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
             setStatus("Comment posted.", "success");
             await loadComments();
         } catch (err) {
-            setStatus(err.message || "Could not post comment.", "error");
+            const msg = err && err.code === "permission-denied"
+                ? "Post blocked by spam protection (wait 15s and avoid links)."
+                : (err.message || "Could not post comment.");
+            setStatus(msg, "error");
             els.submitBtn.disabled = false;
         }
     });
