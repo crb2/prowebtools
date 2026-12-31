@@ -12,7 +12,16 @@ const metaEl = document.getElementById("pgMeta");
 const meterEl = document.getElementById("pgMeter");
 const generateBtn = document.getElementById("pgGenerate");
 const copyBtn = document.getElementById("pgCopy");
-const copyLabelEl = copyBtn ? copyBtn.querySelector("span") : null;
+
+const COPY_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`;
+const CHECK_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
+
+function updateCopyLabel(count) {
+    if (!copyBtn || copyBtn.classList.contains("is-copied")) return;
+    const label = Number(count) > 1 ? "Copy all passwords" : "Copy password";
+    copyBtn.setAttribute("aria-label", label);
+    copyBtn.setAttribute("title", label);
+}
 
 const STORAGE_KEYS = {
     length: "pg_length",
@@ -359,10 +368,13 @@ if (copyBtn) {
             setStatus(count > 1 ? "Copied all passwords." : "Copied password.", "success");
             if (copyResetTimer) clearTimeout(copyResetTimer);
             copyBtn.classList.add("is-copied");
-            if (copyLabelEl) copyLabelEl.textContent = "Copied";
+            copyBtn.innerHTML = CHECK_ICON_SVG;
+            copyBtn.setAttribute("aria-label", "Copied");
+            copyBtn.setAttribute("title", "Copied");
             copyResetTimer = setTimeout(() => {
                 copyBtn.classList.remove("is-copied");
-                if (copyLabelEl) copyLabelEl.textContent = count > 1 ? "Copy All" : "Copy";
+                copyBtn.innerHTML = COPY_ICON_SVG;
+                updateCopyLabel(countEl ? countEl.value : count);
             }, 1500);
         } catch {
             outEl.focus();
@@ -402,9 +414,7 @@ document.addEventListener("pointerup", clearStepHold);
         if (input === lengthEl) saveSetting(STORAGE_KEYS.length, input.value);
         if (input === countEl) {
             saveSetting(STORAGE_KEYS.count, input.value);
-            if (copyLabelEl && !copyBtn?.classList.contains("is-copied")) {
-                copyLabelEl.textContent = Number(input.value) > 1 ? "Copy All" : "Copy";
-            }
+            updateCopyLabel(input.value);
         }
         if (hasGenerated) runGenerate({ silent: true });
     });
@@ -426,12 +436,10 @@ if (lengthEl && lengthValEl) {
 if (countEl) {
     const restoredCount = getStoredNumber(STORAGE_KEYS.count, 1, 50, Number(countEl.value) || 1);
     countEl.value = String(restoredCount);
-    if (copyLabelEl) copyLabelEl.textContent = restoredCount > 1 ? "Copy All" : "Copy";
+    updateCopyLabel(restoredCount);
     countEl.addEventListener("input", () => {
         saveSetting(STORAGE_KEYS.count, countEl.value);
-        if (copyLabelEl && !copyBtn?.classList.contains("is-copied")) {
-            copyLabelEl.textContent = Number(countEl.value) > 1 ? "Copy All" : "Copy";
-        }
+        updateCopyLabel(countEl.value);
         runGenerate({ silent: true });
     });
 }
