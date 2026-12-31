@@ -1427,6 +1427,8 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
     const repliesByParent = new Map();
     const loadingReplies = new Set();
     const openReplies = new Set();
+    const replyUnsubs = new Map();
+    let commentsUnsub = null;
     let statusTimer = null;
     const COOLDOWN_MS = 15000;
     const LAST_POST_KEY = "pwt_last_comment_at_v1";
@@ -1492,11 +1494,122 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
         }, { merge: true });
     }
 
+    function getCommentKey(item) {
+        return `${item.parentId || "root"}:${item.id}`;
+    }
+
+    function updateReactionButtonsInPlace(item) {
+        const key = getCommentKey(item);
+        const nodes = els.list.querySelectorAll(".pwt-c-item");
+        let targetEl = null;
+        for (const n of nodes) {
+            if (n.getAttribute("data-pwt-ckey") === key) {
+                targetEl = n;
+                break;
+            }
+        }
+        if (!targetEl) return false;
+        const likedBy = Array.isArray(item.likedBy) ? item.likedBy : [];
+        const dislikedBy = Array.isArray(item.dislikedBy) ? item.dislikedBy : [];
+        const iLiked = Boolean(currentUser && likedBy.includes(currentUser.uid));
+        const iDisliked = Boolean(currentUser && dislikedBy.includes(currentUser.uid));
+        const likeBtn = targetEl.querySelector(":scope > .pwt-c-main > .pwt-c-actions > [data-pwt-like]");
+        const dislikeBtn = targetEl.querySelector(":scope > .pwt-c-main > .pwt-c-actions > [data-pwt-dislike]");
+        if (likeBtn) {
+            likeBtn.classList.toggle("is-active", iLiked);
+            likeBtn.innerHTML = svgIcon('<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>', iLiked) + (likedBy.length ? `<span>${likedBy.length}</span>` : "");
+        }
+        if (dislikeBtn) {
+            dislikeBtn.classList.toggle("is-active", iDisliked);
+            dislikeBtn.innerHTML = svgIcon('<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>', iDisliked);
+        }
+        return true;
+    }
+
+    function updateTotalCount() {
+        const replySum = allComments.reduce((sum, c) => {
+            const loaded = repliesByParent.get(c.id);
+            return sum + (Array.isArray(loaded) ? loaded.length : Math.max(0, Number(c.replyCount) || 0));
+        }, 0);
+        const total = allComments.length + replySum;
+        els.count.textContent = total === 1 ? "1 Comment" : `${total} Comments`;
+    }
+
+    function hasActiveDraftEditor() {
+        return Boolean(els.list.querySelector(".pwt-c-reply-box, .pwt-c-edit-box"));
+    }
+
+    function patchOrRenderList() {
+        if (hasActiveDraftEditor()) {
+            updateTotalCount();
+            allComments.forEach((c) => updateReactionButtonsInPlace(c));
+            repliesByParent.forEach((kids) => {
+                if (Array.isArray(kids)) kids.forEach((r) => updateReactionButtonsInPlace(r));
+            });
+            return;
+        }
+        renderList();
+    }
+
+    function unsubscribeReplies(parentId) {
+        const unsub = replyUnsubs.get(parentId);
+        if (typeof unsub === "function") {
+            try { unsub(); } catch (_) {}
+        }
+        replyUnsubs.delete(parentId);
+    }
+
+    function unsubscribeAll() {
+        if (typeof commentsUnsub === "function") {
+            try { commentsUnsub(); } catch (_) {}
+            commentsUnsub = null;
+        }
+        replyUnsubs.forEach((unsub) => {
+            try { unsub(); } catch (_) {}
+        });
+        replyUnsubs.clear();
+    }
+
+    function subscribeReplies(parentId) {
+        if (!fb || !parentId) return;
+        if (replyUnsubs.has(parentId)) return;
+        if (!repliesByParent.has(parentId)) {
+            loadingReplies.add(parentId);
+            patchOrRenderList();
+        }
+        const getMs = (c) => (c.createdAt && typeof c.createdAt.toMillis === "function" ? c.createdAt.toMillis() : 0);
+        const unsub = fb.onSnapshot(
+            fb.collection(fb.db, "pages", PAGE_KEY, "comments", parentId, "replies"),
+            (snap) => {
+                const list = snap.docs
+                    .map((d) => ({ id: d.id, parentId, ...d.data() }))
+                    .sort((a, b) => getMs(a) - getMs(b));
+                repliesByParent.set(parentId, list);
+                const parent = allComments.find((c) => c.id === parentId);
+                if (parent) parent.replyCount = list.length;
+                loadingReplies.delete(parentId);
+                patchOrRenderList();
+            },
+            (err) => {
+                loadingReplies.delete(parentId);
+                unsubscribeReplies(parentId);
+                setStatus(err.message || "Could not load replies.", "error");
+                patchOrRenderList();
+            }
+        );
+        replyUnsubs.set(parentId, unsub);
+    }
+
     async function loadReplies(parentId, force = false) {
         if (!fb || !parentId) return;
+        if (force) unsubscribeReplies(parentId);
+        if (openReplies.has(parentId)) {
+            subscribeReplies(parentId);
+            return;
+        }
         if (!force && repliesByParent.has(parentId)) return;
         loadingReplies.add(parentId);
-        renderList();
+        patchOrRenderList();
         try {
             const snap = await fb.getDocs(fb.collection(fb.db, "pages", PAGE_KEY, "comments", parentId, "replies"));
             const getMs = (c) => (c.createdAt && typeof c.createdAt.toMillis === "function" ? c.createdAt.toMillis() : 0);
@@ -1508,7 +1621,7 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
             setStatus(err.message || "Could not load replies.", "error");
         } finally {
             loadingReplies.delete(parentId);
-            renderList();
+            patchOrRenderList();
         }
     }
 
@@ -2151,38 +2264,55 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
         }
         if (!fb) return;
         const uid = currentUser.uid;
-        const likedBy = new Set(Array.isArray(item.likedBy) ? item.likedBy : []);
-        const dislikedBy = new Set(Array.isArray(item.dislikedBy) ? item.dislikedBy : []);
+        const prevLiked = Array.isArray(item.likedBy) ? item.likedBy.slice() : [];
+        const prevDisliked = Array.isArray(item.dislikedBy) ? item.dislikedBy.slice() : [];
+        const wasLiked = prevLiked.includes(uid);
+        const wasDisliked = prevDisliked.includes(uid);
+
+        const likedBy = new Set(prevLiked);
+        const dislikedBy = new Set(prevDisliked);
+        const payload = {};
 
         if (kind === "like") {
-            if (likedBy.has(uid)) likedBy.delete(uid);
-            else { likedBy.add(uid); dislikedBy.delete(uid); }
+            if (wasLiked) {
+                likedBy.delete(uid);
+                payload.likedBy = fb.arrayRemove(uid);
+            } else {
+                likedBy.add(uid);
+                dislikedBy.delete(uid);
+                payload.likedBy = fb.arrayUnion(uid);
+                if (wasDisliked) payload.dislikedBy = fb.arrayRemove(uid);
+            }
         } else {
-            if (dislikedBy.has(uid)) dislikedBy.delete(uid);
-            else { dislikedBy.add(uid); likedBy.delete(uid); }
+            if (wasDisliked) {
+                dislikedBy.delete(uid);
+                payload.dislikedBy = fb.arrayRemove(uid);
+            } else {
+                dislikedBy.add(uid);
+                likedBy.delete(uid);
+                payload.dislikedBy = fb.arrayUnion(uid);
+                if (wasLiked) payload.likedBy = fb.arrayRemove(uid);
+            }
         }
 
-        const nextLiked = Array.from(likedBy);
-        const nextDisliked = Array.from(dislikedBy);
-        item.likedBy = nextLiked;
-        item.dislikedBy = nextDisliked;
-        renderList();
+        item.likedBy = Array.from(likedBy);
+        item.dislikedBy = Array.from(dislikedBy);
+        if (!updateReactionButtonsInPlace(item)) renderList();
 
         try {
-            await fb.updateDoc(getCommentDocRef(item), {
-                likedBy: nextLiked,
-                dislikedBy: nextDisliked
-            });
+            await fb.updateDoc(getCommentDocRef(item), payload);
         } catch (err) {
+            item.likedBy = prevLiked;
+            item.dislikedBy = prevDisliked;
+            if (!updateReactionButtonsInPlace(item)) renderList();
             setStatus(err.message || "Could not update reaction.", "error");
-            if (item.parentId) await loadReplies(item.parentId, true);
-            else await loadComments();
         }
     }
 
     function buildCommentEl(item, isReply, repliesMap) {
         const wrap = document.createElement("div");
         wrap.className = "pwt-c-item";
+        wrap.setAttribute("data-pwt-ckey", getCommentKey(item));
         wrap.appendChild(makeAvatar(item.photoURL, item.name, isReply));
 
         const main = document.createElement("div");
@@ -2215,6 +2345,7 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
         const likeBtn = document.createElement("button");
         likeBtn.type = "button";
         likeBtn.className = "pwt-c-act" + (iLiked ? " is-active" : "");
+        likeBtn.setAttribute("data-pwt-like", "1");
         likeBtn.setAttribute("aria-label", "Like comment");
         likeBtn.innerHTML = svgIcon('<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>', iLiked) + (likedBy.length ? `<span>${likedBy.length}</span>` : "");
         likeBtn.addEventListener("click", () => toggleReaction(item, "like"));
@@ -2223,6 +2354,7 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
         const dislikeBtn = document.createElement("button");
         dislikeBtn.type = "button";
         dislikeBtn.className = "pwt-c-act" + (iDisliked ? " is-active" : "");
+        dislikeBtn.setAttribute("data-pwt-dislike", "1");
         dislikeBtn.setAttribute("aria-label", "Dislike comment");
         dislikeBtn.innerHTML = svgIcon('<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>', iDisliked);
         dislikeBtn.addEventListener("click", () => toggleReaction(item, "dislike"));
@@ -2307,8 +2439,9 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
                         markCommentPostedNow();
                         item.replyCount = (Number(item.replyCount) || 0) + 1;
                         openReplies.add(item.id);
+                        box.remove();
                         setStatus("Reply posted.", "success");
-                        await loadReplies(item.id, true);
+                        subscribeReplies(item.id);
                     } catch (err) {
                         const msg = err && err.code === "permission-denied"
                             ? "Post blocked by spam protection (wait 15s and avoid links)."
@@ -2445,12 +2578,13 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
                             replyCount: fb.increment(-1)
                         }).catch(() => {});
                         setStatus("Reply deleted.", "success");
-                        await loadReplies(item.parentId, true);
+                        if (!replyUnsubs.has(item.parentId)) await loadReplies(item.parentId, true);
                     } else {
+                        unsubscribeReplies(item.id);
                         repliesByParent.delete(item.id);
                         openReplies.delete(item.id);
                         setStatus("Comment deleted.", "success");
-                        await loadComments();
+                        if (!commentsUnsub) await loadComments();
                     }
                 } catch (err) {
                     setStatus(err.message || "Could not delete comment.", "error");
@@ -2482,14 +2616,15 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
                 tBtn.type = "button";
                 tBtn.className = "pwt-c-replies-toggle";
                 tBtn.innerHTML = svgIcon(isOpen ? '<path d="m18 15-6-6-6 6"/>' : '<path d="m6 9 6 6 6-6"/>') + `<span>${replyTotal} ${replyTotal === 1 ? "reply" : "replies"}</span>`;
-                tBtn.addEventListener("click", async () => {
+                tBtn.addEventListener("click", () => {
                     if (openReplies.has(item.id)) {
                         openReplies.delete(item.id);
+                        unsubscribeReplies(item.id);
                         renderList();
                     } else {
                         openReplies.add(item.id);
-                        if (!repliesByParent.has(item.id)) await loadReplies(item.id);
-                        else renderList();
+                        subscribeReplies(item.id);
+                        renderList();
                     }
                 });
                 main.appendChild(tBtn);
@@ -2516,12 +2651,7 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
     }
 
     function renderList() {
-        const replySum = allComments.reduce((sum, c) => {
-            const loaded = repliesByParent.get(c.id);
-            return sum + (Array.isArray(loaded) ? loaded.length : Math.max(0, Number(c.replyCount) || 0));
-        }, 0);
-        const total = allComments.length + replySum;
-        els.count.textContent = total === 1 ? "1 Comment" : `${total} Comments`;
+        updateTotalCount();
         els.list.innerHTML = "";
         if (!allComments.length) {
             const empty = document.createElement("div");
@@ -2545,12 +2675,40 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
         els.list.appendChild(frag);
     }
 
+    function subscribeComments() {
+        if (!fb) return;
+        if (commentsUnsub) return;
+        commentsUnsub = fb.onSnapshot(
+            fb.collection(fb.db, "pages", PAGE_KEY, "comments"),
+            (snap) => {
+                const liveIds = new Set();
+                allComments = snap.docs.map((d) => {
+                    liveIds.add(d.id);
+                    return { id: d.id, parentId: null, ...d.data() };
+                });
+                replyUnsubs.forEach((_, pid) => {
+                    if (!liveIds.has(pid)) {
+                        unsubscribeReplies(pid);
+                        repliesByParent.delete(pid);
+                        openReplies.delete(pid);
+                    }
+                });
+                patchOrRenderList();
+            },
+            (err) => {
+                els.list.innerHTML = `<div class="pwt-c-empty">Could not load comments right now.</div>`;
+                setStatus(err.message || "Error loading comments.", "error");
+            }
+        );
+    }
+
     async function loadComments() {
         if (!fb) return;
+        if (commentsUnsub) return;
         try {
             const snap = await fb.getDocs(fb.collection(fb.db, "pages", PAGE_KEY, "comments"));
             allComments = snap.docs.map((d) => ({ id: d.id, parentId: null, ...d.data() }));
-            renderList();
+            patchOrRenderList();
         } catch (err) {
             els.list.innerHTML = `<div class="pwt-c-empty">Could not load comments right now.</div>`;
             setStatus(err.message || "Error loading comments.", "error");
@@ -2584,11 +2742,14 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
                 query: fsMod.query,
                 where: fsMod.where,
                 getDocs: fsMod.getDocs,
+                onSnapshot: fsMod.onSnapshot,
                 setDoc: fsMod.setDoc,
                 updateDoc: fsMod.updateDoc,
                 deleteDoc: fsMod.deleteDoc,
                 doc: fsMod.doc,
                 increment: fsMod.increment,
+                arrayUnion: fsMod.arrayUnion,
+                arrayRemove: fsMod.arrayRemove,
                 writeBatch: fsMod.writeBatch,
                 serverTimestamp: fsMod.serverTimestamp
             };
@@ -2609,7 +2770,8 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
                 renderList();
             });
             initDirectGoogleSignIn();
-            await loadComments();
+            subscribeComments();
+            window.addEventListener("pagehide", unsubscribeAll, { once: true });
         } catch (err) {
             els.list.innerHTML = `<div class="pwt-c-empty">Could not connect to comments service.</div>`;
             setStatus(err.message || "Firebase failed to load.", "error");
@@ -2693,7 +2855,7 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
             els.charCount.textContent = "0 / 1000";
             els.composerActions.classList.remove("is-open");
             setStatus("Comment posted.", "success");
-            await loadComments();
+            if (!commentsUnsub) await loadComments();
         } catch (err) {
             const msg = err && err.code === "permission-denied"
                 ? "Post blocked by spam protection (wait 15s and avoid links)."
