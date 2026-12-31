@@ -80,6 +80,49 @@ async function fetchIp(url) {
     return String(data.ip || "").trim();
 }
 
+const ISP_SHORT_NAMES = [
+    [/gujarat\s+telelink/i, "GTPL"],
+    [/reliance\s+jio|jio\s+infocomm/i, "Jio"],
+    [/bharti\s+airtel/i, "Airtel"],
+    [/vodafone\s+idea/i, "Vi"],
+    [/bharat\s+sanchar\s+nigam/i, "BSNL"],
+    [/mahanagar\s+telephone\s+nigam/i, "MTNL"],
+    [/atria\s+convergence/i, "ACT Fibernet"],
+    [/hathway\s+cable/i, "Hathway"],
+    [/you\s+broadband/i, "YOU Broadband"],
+    [/tata\s+communications|tata\s+teleservices/i, "Tata"],
+    [/excitel\s+broadband/i, "Excitel"],
+    [/asianet\s+satellite/i, "Asianet"],
+    [/alliance\s+broadband/i, "Alliance"],
+    [/railwire|railtel/i, "RailWire"],
+    [/tikona\s+infinet/i, "Tikona"],
+    [/comcast\s+cable/i, "Xfinity"],
+    [/charter\s+communications/i, "Spectrum"],
+    [/british\s+telecommunications/i, "BT"],
+    [/deutsche\s+telekom/i, "Telekom"],
+    [/space\s*exploration|spacex/i, "Starlink"],
+    [/telefonica/i, "Movistar"],
+    [/nippon\s+telegraph/i, "NTT"],
+    [/pakistan\s+telecommunication/i, "PTCL"],
+    [/emirati|emirates\s+telecommunications/i, "e& / Etisalat"],
+    [/saudi\s+telecom/i, "STC"],
+    [/singapore\s+telecommunications/i, "Singtel"],
+    [/philippine\s+long\s+distance/i, "PLDT"]
+];
+
+function formatIspName(rawIsp) {
+    const isp = String(rawIsp || "").trim();
+    if (!isp) return "";
+    for (const [pattern, shortName] of ISP_SHORT_NAMES) {
+        if (pattern.test(isp)) {
+            const escaped = shortName.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            if (new RegExp(`\\b${escaped}\\b`, "i").test(isp)) return isp;
+            return `${isp} (${shortName})`;
+        }
+    }
+    return isp;
+}
+
 function detectServicesLabel({ security, connType }) {
     const flags = [];
     if (security) {
@@ -197,7 +240,7 @@ async function loadPublicIps() {
 
         const details = await fetchIpDetails(ipv4 || ipv6);
         if (details) {
-            setText(ipIspValue, details.isp || "Unavailable");
+            setText(ipIspValue, formatIspName(details.isp) || "Unavailable");
             setText(ipServicesValue, details.services || "None detected");
             setText(ipCityValue, details.city || "Unavailable");
             setText(ipRegionValue, details.region || "Unavailable");
