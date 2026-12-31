@@ -3557,9 +3557,16 @@ function initPersistentResizeHandles() {
         attachHandle(queueList, { mode: "maxHeight", minHeight: 84, fallbackKey: "abbQueueList" });
     }
 
+    // 1b. UUID Generator output list panel
+    const uuidList = document.getElementById("uuidList");
+    if (uuidList) {
+        attachHandle(uuidList, { mode: "maxHeight", minHeight: 88, fallbackKey: "uuidList" });
+    }
+
     // 2. Vertically resizable textareas across text & developer tools
     document.querySelectorAll("textarea").forEach((ta, idx) => {
         if (ta.classList.contains("file-stats-box")) return;
+        if (ta.hidden || ta.getAttribute("aria-hidden") === "true") return;
         const computedResize = (window.getComputedStyle(ta).resize || "").toLowerCase();
         const isTextTool = /base64|case-converter|favicon-generator|find-replace|json-formatter|password-generator|regex-tester|uuid-generator/i.test(pageKey);
         if (computedResize === "vertical" || computedResize === "both" || isTextTool) {

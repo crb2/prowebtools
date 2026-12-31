@@ -391,9 +391,16 @@
             color: #7D7D7D;
         }
 
-        #uuidCard #uuidOut,
-        #uuidCard .pwt-resize-handle {
+        #uuidCard #uuidOut {
             display: none !important;
+        }
+        #uuidCard .uuid-list-wrap > .pwt-resize-handle {
+            border-top: 1px solid #1C1C1C;
+            margin-top: 0;
+            height: 18px;
+        }
+        [data-theme="light"] #uuidCard .uuid-list-wrap > .pwt-resize-handle {
+            border-top-color: #E5E5E5;
         }
         #uuidCard .uuid-validator {
             padding-top: 14px;
