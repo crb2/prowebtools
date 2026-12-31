@@ -43,6 +43,7 @@
 
 
 
+
 <style id="yt-tags-modern-style">
     #tagsForm.card {
         display: flex !important;
@@ -315,7 +316,12 @@
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 10px;
+        gap: 8px;
+    }
+    #tagsResult .yt-res-badges {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
     }
     #tagsResult .yt-res-title {
         margin: 0 !important;
@@ -425,19 +431,26 @@
     }
     #tagsResult #tagsRawBox {
         width: 100% !important;
-        height: 40px !important;
         min-height: 40px !important;
+        height: auto !important;
         margin: 0 !important;
-        padding: 0 12px !important;
+        padding: 10px 12px !important;
         border: 1px solid #262626 !important;
         border-radius: 10px !important;
         background: #0A0A0A !important;
         color: #CFCFCF !important;
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace !important;
         font-size: 0.8rem !important;
+        line-height: 1.5 !important;
         box-shadow: none !important;
         outline: none !important;
         box-sizing: border-box !important;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        user-select: all;
+    }
+    #tagsResult #tagsRawBox:empty {
+        display: none;
     }
     [data-theme="light"] #tagsResult #tagsRawBox {
         background: #F7F7F7 !important;
@@ -457,11 +470,18 @@
             flex: 1 1 auto;
             min-width: 0;
         }
+        #tagsResult .yt-res-meta {
+            width: 100%;
+            justify-content: space-between;
+        }
         #tagsResult .yt-res-actions {
             width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
         }
         #tagsResult .yt-res-actions .yt-btn {
-            flex: 1 1 0;
+            width: 100% !important;
         }
     }
 </style>
@@ -512,8 +532,10 @@
             <div class="yt-res-head">
                 <div class="yt-res-meta">
                     <h2 class="yt-res-title">Extracted Tags</h2>
-                    <span id="tagsCount"></span>
-                    <span id="tagsCharCount" class="yt-tags-chars"></span>
+                    <div class="yt-res-badges">
+                        <span id="tagsCount"></span>
+                        <span id="tagsCharCount" class="yt-tags-chars"></span>
+                    </div>
                 </div>
                 <div class="yt-res-actions">
                     <button id="copyTagsBtn" type="button" class="yt-btn yt-btn-sm">
@@ -528,7 +550,7 @@
             </div>
             <div id="tagsList" class="tags-list"></div>
             <div class="yt-raw-wrap">
-                <input id="tagsRawBox" type="text" readonly placeholder="Comma-separated tags ready for YouTube Studio" aria-label="Comma-separated tags">
+                <div id="tagsRawBox" aria-label="Comma-separated tags"></div>
             </div>
         </section>
         <section class="faq-section faq-section--collapsible" data-static-faq="1">
@@ -592,7 +614,7 @@
 
     <script src="../tools-menu.js?v=47"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../bulk.js?v=7"></script>
+    <script src="../bulk.js?v=8"></script>
 </body>
 </html>
 
