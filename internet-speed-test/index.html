@@ -689,6 +689,201 @@
                 padding-top: 12px;
             }
         }
+
+        /* Side-by-side live split panels */
+        #speedCard .speed-split {
+            display: none;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        #speedCard.has-split .speed-single {
+            display: none !important;
+        }
+
+        #speedCard.has-split .speed-split {
+            display: grid !important;
+        }
+
+        #speedCard .speed-split-panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 10px;
+            padding: 18px 16px 14px;
+            border: 1px solid #242424;
+            border-radius: 12px;
+            background: #111111;
+            min-width: 0;
+            box-shadow: none;
+            transition: border-color 0.18s ease;
+        }
+
+        #speedCard .speed-split-panel.is-active {
+            border-color: #4A4A4A;
+        }
+
+        #speedCard .speed-split-head {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border: 1px solid #262626;
+            border-radius: 999px;
+            background: #171717;
+            color: #B3B3B3;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+
+        #speedCard .speed-split-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 999px;
+            background: #666666;
+            flex: 0 0 6px;
+        }
+
+        #speedCard .speed-split-panel.is-active .speed-split-head {
+            border-color: #525252;
+            color: #FFFFFF;
+        }
+
+        #speedCard .speed-split-panel.is-active .speed-split-dot {
+            background: #22C55E;
+            animation: speedPulseDot 1.1s ease-in-out infinite;
+        }
+
+        #speedCard .speed-split-panel.is-done .speed-split-dot {
+            background: #22C55E;
+        }
+
+        #speedCard .speed-split-live {
+            margin: 0 !important;
+            color: #F5F5F5 !important;
+            font-size: clamp(1.9rem, 4.4vw, 3.1rem) !important;
+            font-weight: 800 !important;
+            line-height: 1 !important;
+            letter-spacing: -0.03em !important;
+            font-variant-numeric: tabular-nums !important;
+        }
+
+        #speedCard .speed-split-panel .speed-track {
+            margin: 2px auto 0 !important;
+            max-width: 100%;
+        }
+
+        #speedCard .speed-mini-wave {
+            width: 100%;
+            height: 30px;
+            padding: 4px 6px;
+            border: 1px solid #1E1E1E;
+            border-radius: 8px;
+            background: #0B0B0B;
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            align-items: end;
+            gap: 6px;
+            box-sizing: border-box;
+        }
+
+        #speedCard .speed-mini-wave .mini-col {
+            display: block;
+            width: 100%;
+            height: 4px;
+            min-height: 4px;
+            border-radius: 999px;
+            background: #333333;
+            transition: height 0.2s ease, background-color 0.2s ease;
+        }
+
+        #speedCard .speed-split-panel.is-active .speed-mini-wave .mini-col {
+            background: #E5E5E5;
+            animation: speedMiniBounce 0.95s ease-in-out infinite;
+        }
+
+        #speedCard .speed-split-panel.is-active .mini-col.m1 { animation-delay: 0.00s; }
+        #speedCard .speed-split-panel.is-active .mini-col.m2 { animation-delay: 0.12s; }
+        #speedCard .speed-split-panel.is-active .mini-col.m3 { animation-delay: 0.24s; }
+        #speedCard .speed-split-panel.is-active .mini-col.m4 { animation-delay: 0.18s; }
+        #speedCard .speed-split-panel.is-active .mini-col.m5 { animation-delay: 0.08s; }
+        #speedCard .speed-split-panel.is-active .mini-col.m6 { animation-delay: 0.28s; }
+
+        @keyframes speedMiniBounce {
+            0%, 100% { height: 4px; opacity: 0.45; }
+            50% { height: 20px; opacity: 1; }
+        }
+
+        [data-theme="light"] #speedCard .speed-split-panel {
+            background: #FFFFFF;
+            border-color: #DCDCDC;
+        }
+
+        [data-theme="light"] #speedCard .speed-split-panel.is-active {
+            border-color: #999999;
+        }
+
+        [data-theme="light"] #speedCard .speed-split-head {
+            background: #F4F4F4;
+            border-color: #D4D4D4;
+            color: #4A4A4A;
+        }
+
+        [data-theme="light"] #speedCard .speed-split-panel.is-active .speed-split-head {
+            border-color: #888888;
+            color: #0F0F0F;
+        }
+
+        [data-theme="light"] #speedCard .speed-split-live {
+            color: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #speedCard .speed-mini-wave {
+            background: #F2F2F2;
+            border-color: #E0E0E0;
+        }
+
+        [data-theme="light"] #speedCard .speed-mini-wave .mini-col {
+            background: #C8C8C8;
+        }
+
+        [data-theme="light"] #speedCard .speed-split-panel.is-active .speed-mini-wave .mini-col {
+            background: #1A1A1A;
+        }
+
+        @media (max-width: 640px) {
+            #speedCard .speed-split {
+                gap: 8px;
+            }
+
+            #speedCard .speed-split-panel {
+                padding: 13px 10px 10px;
+                gap: 8px;
+            }
+
+            #speedCard .speed-split-live {
+                font-size: 1.55rem !important;
+            }
+
+            #speedCard .speed-unit {
+                font-size: 0.78rem !important;
+            }
+
+            #speedCard .speed-split-head {
+                font-size: 0.62rem;
+                padding: 3px 7px;
+            }
+
+            #speedCard .speed-mini-wave {
+                gap: 4px;
+                padding: 4px;
+                height: 24px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -711,29 +906,79 @@
 
         <section id="speedCard" class="card speed-card">
             <div class="speed-hero">
-                <div class="speed-display">
-                    <p id="speedPhase" class="speed-phase">Ready</p>
-                    <div class="speed-readout">
-                        <p id="speedLive" class="speed-live">0.00</p>
-                        <p class="speed-unit">Mbps</p>
+                <div class="speed-single">
+                    <div class="speed-display">
+                        <p id="speedPhase" class="speed-phase">Ready</p>
+                        <div class="speed-readout">
+                            <p id="speedLive" class="speed-live">0.00</p>
+                            <p class="speed-unit">Mbps</p>
+                        </div>
+                        <div class="speed-track" aria-hidden="true">
+                            <span id="speedNeedle" class="speed-needle"></span>
+                        </div>
                     </div>
-                    <div class="speed-track" aria-hidden="true">
-                        <span id="speedNeedle" class="speed-needle"></span>
+                    <div class="speed-wave" aria-hidden="true" style="margin-top:16px">
+                        <span class="wave-col w1"></span>
+                        <span class="wave-col w2"></span>
+                        <span class="wave-col w3"></span>
+                        <span class="wave-col w4"></span>
+                        <span class="wave-col w5"></span>
+                        <span class="wave-col w6"></span>
+                        <span class="wave-col w7"></span>
+                        <span class="wave-col w8"></span>
+                        <span class="wave-col w9"></span>
+                        <span class="wave-col w10"></span>
+                        <span class="wave-col w11"></span>
+                        <span class="wave-col w12"></span>
                     </div>
                 </div>
-                <div class="speed-wave" aria-hidden="true">
-                    <span class="wave-col w1"></span>
-                    <span class="wave-col w2"></span>
-                    <span class="wave-col w3"></span>
-                    <span class="wave-col w4"></span>
-                    <span class="wave-col w5"></span>
-                    <span class="wave-col w6"></span>
-                    <span class="wave-col w7"></span>
-                    <span class="wave-col w8"></span>
-                    <span class="wave-col w9"></span>
-                    <span class="wave-col w10"></span>
-                    <span class="wave-col w11"></span>
-                    <span class="wave-col w12"></span>
+
+                <div class="speed-split" aria-live="polite">
+                    <div id="dlPanel" class="speed-split-panel">
+                        <div class="speed-split-head">
+                            <span class="speed-split-dot" aria-hidden="true"></span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+                            <span>Download</span>
+                        </div>
+                        <div class="speed-readout">
+                            <p id="dlLive" class="speed-split-live">0.00</p>
+                            <p class="speed-unit">Mbps</p>
+                        </div>
+                        <div class="speed-track" aria-hidden="true">
+                            <span id="dlNeedle" class="speed-needle"></span>
+                        </div>
+                        <div class="speed-mini-wave" aria-hidden="true">
+                            <span class="mini-col m1"></span>
+                            <span class="mini-col m2"></span>
+                            <span class="mini-col m3"></span>
+                            <span class="mini-col m4"></span>
+                            <span class="mini-col m5"></span>
+                            <span class="mini-col m6"></span>
+                        </div>
+                    </div>
+
+                    <div id="ulPanel" class="speed-split-panel">
+                        <div class="speed-split-head">
+                            <span class="speed-split-dot" aria-hidden="true"></span>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+                            <span>Upload</span>
+                        </div>
+                        <div class="speed-readout">
+                            <p id="ulLive" class="speed-split-live">0.00</p>
+                            <p class="speed-unit">Mbps</p>
+                        </div>
+                        <div class="speed-track" aria-hidden="true">
+                            <span id="ulNeedle" class="speed-needle"></span>
+                        </div>
+                        <div class="speed-mini-wave" aria-hidden="true">
+                            <span class="mini-col m1"></span>
+                            <span class="mini-col m2"></span>
+                            <span class="mini-col m3"></span>
+                            <span class="mini-col m4"></span>
+                            <span class="mini-col m5"></span>
+                            <span class="mini-col m6"></span>
+                        </div>
+                    </div>
                 </div>
             </div>
 
@@ -831,6 +1076,6 @@
 
     <script src="../tools-menu.js?v=24"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../speed.js?v=4"></script>
+    <script src="../speed.js?v=5"></script>
 </body>
 </html>
