@@ -708,8 +708,8 @@
             top: 8px;
             left: 8px;
             z-index: 2;
-            padding: 4px 9px;
-            border-radius: 7px;
+            padding: 5px 9px;
+            border-radius: 8px;
             background: rgba(0, 0, 0, 0.62);
             color: #F5F5F5;
             font-size: 0.72rem;
@@ -719,6 +719,44 @@
             display: inline-flex;
             align-items: center;
             gap: 5px;
+        }
+
+        #arCard #arFitToggle {
+            position: absolute !important;
+            top: 8px !important;
+            right: 8px !important;
+            z-index: 3 !important;
+            width: 32px !important;
+            height: 32px !important;
+            min-width: 32px !important;
+            min-height: 32px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 1px solid rgba(255, 255, 255, 0.16) !important;
+            border-radius: 8px !important;
+            background: rgba(0, 0, 0, 0.62) !important;
+            background-image: none !important;
+            color: #F5F5F5 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-shadow: none !important;
+            cursor: pointer !important;
+            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+        }
+
+        #arCard #arFitToggle:hover {
+            background: rgba(0, 0, 0, 0.82) !important;
+            border-color: rgba(255, 255, 255, 0.35) !important;
+        }
+
+        #arCard #arFitToggle.is-active,
+        html[data-theme="dark"] #arCard #arFitToggle.is-active,
+        html[data-theme="light"] #arCard #arFitToggle.is-active {
+            background: #F1F1F1 !important;
+            background-color: #F1F1F1 !important;
+            border-color: #F1F1F1 !important;
+            color: #0F0F0F !important;
         }
 
         #arCard .ar-sample {
