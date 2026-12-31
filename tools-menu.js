@@ -4513,17 +4513,28 @@ function initCookieConsentBanner() {
     window.__pwtCookieInit = true;
 
     const CONSENT_KEY = "pwt-cookie-consent-v1";
+    const SEEN_KEY = "pwt-cookie-prompted-v1";
+    const COOKIE_NAME = "pwt_cookie_consent";
+
+    function readCookieConsent() {
+        try {
+            const match = document.cookie.match(new RegExp(`(?:^|;\\s*)${COOKIE_NAME}=(granted|denied)(?:;|$)`));
+            if (match) return match[1];
+        } catch (_) {}
+        return null;
+    }
 
     function readConsent() {
         try {
             const raw = localStorage.getItem(CONSENT_KEY);
-            if (!raw) return null;
-            const parsed = JSON.parse(raw);
-            if (parsed && (parsed.analytics === "granted" || parsed.analytics === "denied")) {
-                return parsed.analytics;
+            if (raw) {
+                const parsed = JSON.parse(raw);
+                if (parsed && (parsed.analytics === "granted" || parsed.analytics === "denied")) {
+                    return parsed.analytics;
+                }
             }
         } catch (_) {}
-        return null;
+        return readCookieConsent();
     }
 
     function saveConsent(state) {
@@ -4534,6 +4545,26 @@ function initCookieConsentBanner() {
                 ts: Date.now()
             }));
         } catch (_) {}
+        try {
+            const secure = window.location.protocol === "https:" ? "; Secure" : "";
+            document.cookie = `${COOKIE_NAME}=${state}; path=/; max-age=31536000; SameSite=Lax${secure}`;
+        } catch (_) {}
+        markPrompted();
+    }
+
+    function hasBeenPrompted() {
+        try {
+            if (localStorage.getItem(SEEN_KEY) === "1") return true;
+        } catch (_) {}
+        try {
+            if (sessionStorage.getItem(SEEN_KEY) === "1") return true;
+        } catch (_) {}
+        return false;
+    }
+
+    function markPrompted() {
+        try { localStorage.setItem(SEEN_KEY, "1"); } catch (_) {}
+        try { sessionStorage.setItem(SEEN_KEY, "1"); } catch (_) {}
     }
 
     function clearAnalyticsCookies() {
@@ -4901,8 +4932,12 @@ function initCookieConsentBanner() {
     const existing = readConsent();
     if (existing) {
         applyConsent(existing);
-    } else {
-        setTimeout(showBanner, 450);
+    } else if (!hasBeenPrompted()) {
+        setTimeout(() => {
+            if (readConsent() || hasBeenPrompted()) return;
+            markPrompted();
+            showBanner();
+        }, 450);
     }
 }
 
