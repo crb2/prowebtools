@@ -199,17 +199,28 @@ function updateModeEta() {
     }
 }
 
+let speedStatusTimer = null;
+
 function setSpeedStatus(message, mode = "loading") {
+    if (speedStatusTimer) {
+        clearTimeout(speedStatusTimer);
+        speedStatusTimer = null;
+    }
     speedStatus.textContent = message;
     if (mode === "success") {
         speedStatus.style.color = "#22c55e";
+        speedStatusTimer = setTimeout(() => {
+            speedStatus.textContent = "";
+            speedStatusTimer = null;
+        }, 3200);
         return;
     }
     if (mode === "error") {
         speedStatus.style.color = "#ef4444";
         return;
     }
-    speedStatus.style.color = "#fbfbfb";
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    speedStatus.style.color = isLight ? "#1F1F1F" : "#E5E5E5";
 }
 
 function formatBytes(bytes) {
