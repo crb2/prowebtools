@@ -8038,7 +8038,7 @@ iframe {
 
 /* ==========================================================================
    Shared Processing Status + Inline Circular Cancel Button
-   (Matches Media Speed Changer design — reusable across all tools)
+   (Matches Media Speed Changer design, reusable across all tools)
    ========================================================================== */
 main.app .pwt-processing-row {
     display: flex;
