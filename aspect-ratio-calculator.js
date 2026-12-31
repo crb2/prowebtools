@@ -925,6 +925,39 @@ document.addEventListener("keydown", (event) => {
     if (isTypingTarget(event.target)) return;
     handleValueShortcut(event);
 });
+function initPreviewControlsAutoHide() {
+    const stage = document.getElementById("arPreviewStage");
+    if (!stage) return;
+    let hideTimer = null;
+    const HIDE_DELAY_MS = 3000;
+
+    const showControls = (autoHideAfter) => {
+        if (hideTimer) {
+            clearTimeout(hideTimer);
+            hideTimer = null;
+        }
+        stage.classList.remove("is-controls-hidden");
+        if (autoHideAfter) {
+            hideTimer = setTimeout(() => {
+                if (stage.matches(":hover") || stage.matches(":focus-within") || stage.classList.contains("is-dragover")) {
+                    return;
+                }
+                stage.classList.add("is-controls-hidden");
+            }, HIDE_DELAY_MS);
+        }
+    };
+
+    stage.addEventListener("mouseenter", () => showControls(false));
+    stage.addEventListener("mouseleave", () => showControls(true));
+    stage.addEventListener("dragenter", () => showControls(false));
+    stage.addEventListener("touchstart", () => showControls(true), { passive: true });
+    stage.addEventListener("focusin", () => showControls(false));
+    stage.addEventListener("focusout", () => showControls(true));
+
+    // Show on initial load, then auto-hide after a few seconds.
+    showControls(true);
+}
+
 loadUserState();
 setSampleVisibility(true);
 updateSampleFitMode();
@@ -935,3 +968,4 @@ document.addEventListener("fullscreenchange", updateAspectText);
 document.addEventListener("webkitfullscreenchange", updateAspectText);
 initPresetList();
 initImageUpload();
+initPreviewControlsAutoHide();
