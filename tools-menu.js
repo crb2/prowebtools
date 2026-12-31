@@ -1879,6 +1879,7 @@ function buildToolsFooter() {
             <a href="${new URL("./about-us/", baseUrl).href}">About Us</a>
             <a href="${new URL("./privacy-policy/", baseUrl).href}">Privacy Policy</a>
             <a href="${new URL("./terms-and-conditions/", baseUrl).href}" aria-label="Terms and Conditions">Terms</a>
+            <button type="button" class="pwt-cookie-settings-link" onclick="window.pwtOpenCookieSettings && window.pwtOpenCookieSettings()">Cookie Settings</button>
         </nav>
         <p class="pwt-mobile-footer-copy">&copy; ${year} ProwebTools. All rights reserved.</p>
     `;
@@ -4401,6 +4402,289 @@ function initEmailDomainAutocomplete() {
     window.addEventListener("scroll", () => { if (activeInput) positionMenu(activeInput); }, true);
 }
 
+function initCookieConsentBanner() {
+    if (window.__pwtCookieInit) return;
+    window.__pwtCookieInit = true;
+
+    const CONSENT_KEY = "pwt-cookie-consent-v1";
+
+    function readConsent() {
+        try {
+            const raw = localStorage.getItem(CONSENT_KEY);
+            if (!raw) return null;
+            const parsed = JSON.parse(raw);
+            if (parsed && (parsed.analytics === "granted" || parsed.analytics === "denied")) {
+                return parsed.analytics;
+            }
+        } catch (_) {}
+        return null;
+    }
+
+    function saveConsent(state) {
+        try {
+            localStorage.setItem(CONSENT_KEY, JSON.stringify({
+                v: 1,
+                analytics: state,
+                ts: Date.now()
+            }));
+        } catch (_) {}
+    }
+
+    function clearAnalyticsCookies() {
+        try {
+            const host = window.location.hostname || "";
+            const parts = host.split(".");
+            const domains = ["", host];
+            if (parts.length >= 2) domains.push(`.${parts.slice(-2).join(".")}`);
+            const names = document.cookie.split(";").map((c) => c.split("=")[0].trim()).filter((n) => /^_ga($|_)|^_gid$|^_gat/.test(n));
+            names.forEach((name) => {
+                domains.forEach((domain) => {
+                    const domPart = domain ? `; domain=${domain}` : "";
+                    document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domPart}`;
+                });
+            });
+        } catch (_) {}
+    }
+
+    function applyConsent(state) {
+        try {
+            if (typeof window.gtag === "function") {
+                window.gtag("consent", "update", {
+                    analytics_storage: state,
+                    ad_storage: "denied",
+                    ad_user_data: "denied",
+                    ad_personalization: "denied"
+                });
+            }
+        } catch (_) {}
+        if (state === "denied") clearAnalyticsCookies();
+    }
+
+    function injectStyles() {
+        if (document.getElementById("pwt-cookie-styles")) return;
+        const st = document.createElement("style");
+        st.id = "pwt-cookie-styles";
+        st.textContent = `
+            .pwt-cookie-settings-link {
+                appearance: none !important;
+                border: 0 !important;
+                background: transparent !important;
+                background-image: none !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                min-height: 0 !important;
+                height: auto !important;
+                box-shadow: none !important;
+                color: inherit !important;
+                font: inherit !important;
+                opacity: 0.85;
+                cursor: pointer !important;
+                text-decoration: none;
+            }
+            .pwt-cookie-settings-link:hover {
+                opacity: 1;
+                text-decoration: underline;
+            }
+            #pwtCookieBanner {
+                position: fixed;
+                left: 16px;
+                bottom: 16px;
+                z-index: 10090;
+                width: min(410px, calc(100vw - 32px));
+                padding: 14px 16px;
+                border-radius: 14px;
+                border: 1px solid #2E2E2E;
+                background: rgba(18, 18, 18, 0.96);
+                backdrop-filter: blur(12px);
+                -webkit-backdrop-filter: blur(12px);
+                color: #E5E5E5;
+                box-shadow: 0 16px 48px rgba(0, 0, 0, 0.58);
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                box-sizing: border-box;
+                opacity: 0;
+                transform: translateY(14px);
+                transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+            }
+            #pwtCookieBanner.is-visible {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            #pwtCookieBanner[hidden] { display: none !important; }
+            [data-theme="light"] #pwtCookieBanner {
+                background: rgba(255, 255, 255, 0.96);
+                border-color: #D4D4D4;
+                color: #262626;
+                box-shadow: 0 14px 40px rgba(0, 0, 0, 0.14);
+            }
+            #pwtCookieBanner .pwt-cb-head {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            #pwtCookieBanner .pwt-cb-icon {
+                width: 17px;
+                height: 17px;
+                color: #F1F1F1;
+                flex: 0 0 17px;
+            }
+            [data-theme="light"] #pwtCookieBanner .pwt-cb-icon { color: #0F0F0F; }
+            #pwtCookieBanner .pwt-cb-title {
+                margin: 0 !important;
+                font-size: 0.92rem !important;
+                font-weight: 700 !important;
+                line-height: 1.2 !important;
+                color: #F1F1F1 !important;
+            }
+            [data-theme="light"] #pwtCookieBanner .pwt-cb-title { color: #0F0F0F !important; }
+            #pwtCookieBanner .pwt-cb-text {
+                margin: 0 !important;
+                font-size: 0.81rem !important;
+                line-height: 1.48 !important;
+                color: #A8A8A8 !important;
+            }
+            [data-theme="light"] #pwtCookieBanner .pwt-cb-text { color: #525252 !important; }
+            #pwtCookieBanner .pwt-cb-link {
+                color: #F1F1F1 !important;
+                font-weight: 600;
+                text-decoration: underline;
+                text-underline-offset: 2px;
+            }
+            [data-theme="light"] #pwtCookieBanner .pwt-cb-link { color: #0F0F0F !important; }
+            #pwtCookieBanner .pwt-cb-actions {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+            }
+            #pwtCookieBanner .pwt-cb-btn {
+                flex: 1 1 0%;
+                height: 36px !important;
+                min-height: 36px !important;
+                padding: 0 14px !important;
+                margin: 0 !important;
+                border-radius: 9px !important;
+                font-size: 0.84rem !important;
+                font-weight: 700 !important;
+                line-height: 1 !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                cursor: pointer !important;
+                box-shadow: none !important;
+                text-shadow: none !important;
+                background-image: none !important;
+                transition: background-color 0.14s ease, border-color 0.14s ease !important;
+            }
+            #pwtCookieBanner #pwtCookieDecline {
+                border: 1px solid #363636 !important;
+                background: #1C1C1C !important;
+                color: #F1F1F1 !important;
+            }
+            #pwtCookieBanner #pwtCookieDecline:hover {
+                background: #272727 !important;
+                border-color: #4D4D4D !important;
+            }
+            [data-theme="light"] #pwtCookieBanner #pwtCookieDecline {
+                border-color: #CFCFCF !important;
+                background: #FFFFFF !important;
+                color: #0F0F0F !important;
+            }
+            [data-theme="light"] #pwtCookieBanner #pwtCookieDecline:hover {
+                background: #F2F2F2 !important;
+                border-color: #A3A3A3 !important;
+            }
+            #pwtCookieBanner #pwtCookieAccept {
+                border: 1px solid #F1F1F1 !important;
+                background: #F1F1F1 !important;
+                color: #0F0F0F !important;
+            }
+            #pwtCookieBanner #pwtCookieAccept:hover {
+                background: #DCDCDC !important;
+                border-color: #DCDCDC !important;
+            }
+            [data-theme="light"] #pwtCookieBanner #pwtCookieAccept {
+                border-color: #0F0F0F !important;
+                background: #0F0F0F !important;
+                color: #FFFFFF !important;
+            }
+            [data-theme="light"] #pwtCookieBanner #pwtCookieAccept:hover {
+                background: #2A2A2A !important;
+                border-color: #2A2A2A !important;
+            }
+            @media (max-width: 560px) {
+                #pwtCookieBanner {
+                    left: 12px;
+                    right: 12px;
+                    bottom: 12px;
+                    width: auto;
+                    padding: 13px 14px;
+                }
+            }
+        `;
+        document.head.appendChild(st);
+    }
+
+    function createBanner() {
+        let banner = document.getElementById("pwtCookieBanner");
+        if (banner) return banner;
+        injectStyles();
+        const baseUrl = getToolBaseUrl();
+        const privacyHref = new URL("./privacy-policy/", baseUrl).href;
+        banner = document.createElement("aside");
+        banner.id = "pwtCookieBanner";
+        banner.hidden = true;
+        banner.setAttribute("role", "dialog");
+        banner.setAttribute("aria-live", "polite");
+        banner.setAttribute("aria-label", "Cookie consent");
+        banner.innerHTML = `
+            <div class="pwt-cb-head">
+                <svg class="pwt-cb-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5"/><path d="M8.5 8.5v.01"/><path d="M16 15.5v.01"/><path d="M12 12v.01"/><path d="M11 17v.01"/><path d="M7 14v.01"/></svg>
+                <p class="pwt-cb-title">Privacy &amp; Cookies</p>
+            </div>
+            <p class="pwt-cb-text">We use local browser storage for your settings and Google Analytics to improve the site. No files leave your device. <a class="pwt-cb-link" href="${privacyHref}">Privacy Policy</a></p>
+            <div class="pwt-cb-actions">
+                <button type="button" id="pwtCookieDecline" class="pwt-cb-btn">Decline</button>
+                <button type="button" id="pwtCookieAccept" class="pwt-cb-btn">Accept</button>
+            </div>
+        `;
+        document.body.appendChild(banner);
+
+        function choose(state) {
+            saveConsent(state);
+            applyConsent(state);
+            banner.classList.remove("is-visible");
+            setTimeout(() => { banner.hidden = true; }, 220);
+        }
+
+        banner.querySelector("#pwtCookieDecline").addEventListener("click", () => choose("denied"));
+        banner.querySelector("#pwtCookieAccept").addEventListener("click", () => choose("granted"));
+        return banner;
+    }
+
+    function showBanner() {
+        const banner = createBanner();
+        banner.hidden = false;
+        requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+                banner.classList.add("is-visible");
+            });
+        });
+    }
+
+    window.pwtOpenCookieSettings = showBanner;
+
+    // Ensure footer Cookie Settings link has clean styles even when banner stays hidden
+    injectStyles();
+
+    const existing = readConsent();
+    if (existing) {
+        applyConsent(existing);
+    } else {
+        setTimeout(showBanner, 450);
+    }
+}
+
 function initToolsPage() {
     normalizeCleanUrl();
     preventClicksAfterTextSelection();
@@ -4420,6 +4704,7 @@ function initToolsPage() {
     initGlobalKeyboardShortcuts();
     initHeaderScrollBehavior();
     initFloatingScrollButton();
+    initCookieConsentBanner();
     collectTranslatableNodes(document.body);
     scheduleLanguageApply();
     observeTranslations();
