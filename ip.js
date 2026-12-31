@@ -249,7 +249,8 @@ function applyDeviceInfo() {
                         ? "Chrome"
                         : (pick.brand === "Microsoft Edge" ? "Edge" : pick.brand);
                     const bits = vals.bitness === "64" || vals.bitness === "32" ? ` (${vals.bitness}-bit)` : "";
-                    setText(ipBrowserValue, `${displayName} ${pick.version}${bits}`);
+                    const cleanVer = String(pick.version).replace(/\.0\.0\.0$/, "");
+                    setText(ipBrowserValue, `${displayName} ${cleanVer}${bits}`);
                 }
             }
         }).catch(() => {});
