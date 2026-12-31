@@ -1111,6 +1111,49 @@
         [data-theme="light"] #speedCard #ulPanel.is-active {
             border-color: rgba(37, 99, 235, 0.45) !important;
         }
+
+        /* Silky 60fps needle + Completed badge */
+        #speedCard .speed-split-panel .speed-needle {
+            transition: none !important;
+            will-change: width;
+        }
+
+        #speedCard .speed-split-check {
+            display: none;
+        }
+
+        #speedCard .speed-split-panel.is-done .speed-split-arrow,
+        #speedCard .speed-split-panel.is-done .speed-split-dot {
+            display: none !important;
+        }
+
+        #speedCard .speed-split-panel.is-done .speed-split-check {
+            display: inline-block !important;
+        }
+
+        #speedCard #dlPanel.is-done .speed-split-head {
+            border-color: rgba(34, 197, 94, 0.45);
+            background: rgba(34, 197, 94, 0.12);
+            color: #4ADE80;
+        }
+
+        #speedCard #ulPanel.is-done .speed-split-head {
+            border-color: rgba(59, 130, 246, 0.45);
+            background: rgba(59, 130, 246, 0.12);
+            color: #60A5FA;
+        }
+
+        [data-theme="light"] #speedCard #dlPanel.is-done .speed-split-head {
+            border-color: rgba(22, 163, 74, 0.4);
+            background: rgba(22, 163, 74, 0.1);
+            color: #15803D;
+        }
+
+        [data-theme="light"] #speedCard #ulPanel.is-done .speed-split-head {
+            border-color: rgba(37, 99, 235, 0.4);
+            background: rgba(37, 99, 235, 0.1);
+            color: #1D4ED8;
+        }
     </style>
 </head>
 <body>
@@ -1188,8 +1231,9 @@
                     <div id="dlPanel" class="speed-split-panel">
                         <div class="speed-split-head">
                             <span class="speed-split-dot" aria-hidden="true"></span>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
-                            <span>Download</span>
+                            <svg class="speed-split-arrow" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+                            <svg class="speed-split-check" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                            <span id="dlBadgeText">Download</span>
                         </div>
                         <div class="speed-readout">
                             <p id="dlLive" class="speed-split-live">0.00</p>
@@ -1214,8 +1258,9 @@
                     <div id="ulPanel" class="speed-split-panel">
                         <div class="speed-split-head">
                             <span class="speed-split-dot" aria-hidden="true"></span>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
-                            <span>Upload</span>
+                            <svg class="speed-split-arrow" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
+                            <svg class="speed-split-check" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                            <span id="ulBadgeText">Upload</span>
                         </div>
                         <div class="speed-readout">
                             <p id="ulLive" class="speed-split-live">0.00</p>
@@ -1355,6 +1400,6 @@
 
     <script src="tools-menu.js?v=24"></script>
     <script src="theme.js?v=2"></script>
-    <script src="speed.js?v=6"></script>
+    <script src="speed.js?v=7"></script>
 </body>
 </html>
