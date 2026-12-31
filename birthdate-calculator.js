@@ -542,6 +542,8 @@ function autoFormatDateInput(value, isDeleting) {
         const parsed = parseTypedDate(raw, false);
         if (!parsed) {
             input.dataset.iso = "";
+            resetResults();
+            bdStatus.textContent = "";
             return;
         }
         input.dataset.iso = formatISO(parsed);
