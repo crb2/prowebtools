@@ -582,13 +582,14 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-replies-toggle {
     margin-top: 10px;
 }
 /* Header account menu (shown only when signed in) */
+html body .headline-bar .tools-group > #pwtHeaderAccount,
 #pwtHeaderAccount {
     position: relative;
-    display: inline-flex;
-    align-items: center;
-    flex: 0 0 auto;
-    margin: 0;
-    padding: 0;
+    display: inline-flex !important;
+    align-items: center !important;
+    flex: 0 0 auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
     z-index: 60;
 }
 html[data-theme="dark"] body #pwtHeaderAccount .pwt-ha-trigger,
