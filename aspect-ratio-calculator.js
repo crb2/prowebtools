@@ -16,6 +16,7 @@ const arExampleBox = document.getElementById("arExampleBox");
 const arSampleRatio = document.getElementById("arSampleRatio");
 const arSampleSize = document.getElementById("arSampleSize");
 const arFitImage = document.getElementById("arFitImage");
+const arFitToggle = document.getElementById("arFitToggle");
 const arActions = document.querySelector(".ar-side .convert-actions");
 const arUploadZone = document.getElementById("arUploadZone");
 const arImageInput = document.getElementById("arImageInput");
@@ -144,9 +145,20 @@ function setSampleVisibility() {
     if (arSample) arSample.style.aspectRatio = `${pair.w} / ${pair.h}`;
 }
 
+function syncFitToggleBtn() {
+    if (!arFitToggle || !arFitImage) return;
+    const on = Boolean(arFitImage.checked);
+    arFitToggle.classList.toggle("is-active", on);
+    arFitToggle.setAttribute("aria-pressed", String(on));
+    const label = on ? "Stretch to aspect ratio: ON (click for Crop / Cover)" : "Stretch to aspect ratio: OFF (click to Stretch)";
+    arFitToggle.setAttribute("title", label);
+    arFitToggle.setAttribute("aria-label", label);
+}
+
 function updateSampleFitMode() {
     if (!(arSampleImage instanceof HTMLImageElement)) return;
     arSampleImage.style.objectFit = arFitImage.checked ? "fill" : "cover";
+    syncFitToggleBtn();
 }
 
 function setPreviewImageSource(src, srcset = "") {
@@ -215,12 +227,12 @@ function initImageUpload() {
     if (!(dropTarget instanceof HTMLElement) || !(arImageInput instanceof HTMLInputElement)) return;
 
     dropTarget.addEventListener("click", (event) => {
-        if (event.target instanceof Element && event.target.closest("#arShowSample")) return;
+        if (event.target instanceof Element && (event.target.closest("#arShowSample") || event.target.closest("#arFitToggle"))) return;
         arImageInput.click();
     });
     dropTarget.addEventListener("keydown", (event) => {
         if (event.key !== "Enter" && event.key !== " ") return;
-        if (event.target instanceof Element && event.target.closest("#arShowSample")) return;
+        if (event.target instanceof Element && (event.target.closest("#arShowSample") || event.target.closest("#arFitToggle"))) return;
         event.preventDefault();
         arImageInput.click();
     });
@@ -855,6 +867,15 @@ if (arShowSample) {
     });
 }
 
+if (arFitToggle && arFitImage) {
+    arFitToggle.addEventListener("click", (event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        arFitImage.checked = !arFitImage.checked;
+        updateSampleFitMode();
+        saveUserState();
+    });
+}
 arFitImage.addEventListener("change", updateSampleFitMode);
 arFitImage.addEventListener("change", saveUserState);
 
