@@ -1071,12 +1071,19 @@ arSwap.addEventListener("click", () => {
     isInternalUpdate = true;
     const leftW = arW1.value;
     const leftH = arH1.value;
+    const leftWComp = arW1.classList.contains("is-computed");
+    const leftHComp = arH1.classList.contains("is-computed");
+    const rightWComp = arW2.classList.contains("is-computed");
+    const rightHComp = arH2.classList.contains("is-computed");
     arW1.value = arW2.value;
     arH1.value = arH2.value;
     arW2.value = leftW;
     arH2.value = leftH;
+    arW1.classList.toggle("is-computed", rightWComp);
+    arH1.classList.toggle("is-computed", rightHComp);
+    arW2.classList.toggle("is-computed", leftWComp);
+    arH2.classList.toggle("is-computed", leftHComp);
     isInternalUpdate = false;
-    clearComputedStyles();
     updateResultText();
     updateAspectText();
     setStatus("Sides swapped.", "success");
@@ -1112,8 +1119,19 @@ if (arReset) {
 
 arRound.addEventListener("change", () => {
     const computed = FIELDS.find((input) => input.classList.contains("is-computed"));
-    if (computed) calculateMissing(computed);
-    else updateResultText();
+    const w1 = parseValue(arW1);
+    const h1 = parseValue(arH1);
+    const w2 = parseValue(arW2);
+    const h2 = parseValue(arH2);
+    if (computed && w1 && h1 && w2 && h2) {
+        computeFromTarget(computed, w1, h1, w2, h2);
+        updateResultText();
+        updateAspectText();
+    } else if (computed) {
+        calculateMissing(computed);
+    } else {
+        updateResultText();
+    }
 });
 
 if (arShowSample) {
