@@ -193,7 +193,9 @@
             padding-bottom: 14px;
         }
 
-        .tool-section-toggle {
+        #toolSections .tool-section-toggle,
+        [data-theme="dark"] #toolSections .tool-section-toggle,
+        [data-theme="light"] #toolSections .tool-section-toggle {
             width: 100% !important;
             min-height: 0 !important;
             height: auto !important;
@@ -202,6 +204,7 @@
             border: 0 !important;
             border-radius: 0 !important;
             background: transparent !important;
+            background-color: transparent !important;
             background-image: none !important;
             box-shadow: none !important;
             color: inherit !important;
@@ -215,7 +218,17 @@
             -webkit-user-select: none;
         }
 
-        .tool-section-toggle:hover .tool-section-chevron {
+        #toolSections .tool-section-toggle:hover,
+        [data-theme="dark"] #toolSections .tool-section-toggle:hover,
+        [data-theme="light"] #toolSections .tool-section-toggle:hover {
+            background: transparent !important;
+            background-color: transparent !important;
+            background-image: none !important;
+            border: 0 !important;
+            box-shadow: none !important;
+        }
+
+        #toolSections .tool-section-toggle:hover .tool-section-chevron {
             color: #FFFFFF !important;
         }
 
