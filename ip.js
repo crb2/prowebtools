@@ -1,14 +1,6 @@
 const ipv4Value = document.getElementById("ipv4Value");
 const ipv6Value = document.getElementById("ipv6Value");
 const ipTypeValue = document.getElementById("ipTypeValue");
-const ipIspValue = document.getElementById("ipIspValue");
-const ipServicesValue = document.getElementById("ipServicesValue");
-const ipCityValue = document.getElementById("ipCityValue");
-const ipRegionValue = document.getElementById("ipRegionValue");
-const ipCountryValue = document.getElementById("ipCountryValue");
-const ipPostalValue = document.getElementById("ipPostalValue");
-const ipTimezoneValue = document.getElementById("ipTimezoneValue");
-const ipAsnValue = document.getElementById("ipAsnValue");
 const ipStatus = document.getElementById("ipStatus");
 const refreshIpBtn = document.getElementById("refreshIpBtn");
 const copyIpv4Btn = document.getElementById("copyIpv4Btn");
@@ -17,6 +9,29 @@ const copyIpv6Btn = document.getElementById("copyIpv6Btn");
 const COPY_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
 const CHECK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
 const copyTimers = new WeakMap();
+
+const PANEL_FIELDS = {
+    v4: {
+        isp: document.getElementById("ip4IspValue"),
+        services: document.getElementById("ip4ServicesValue"),
+        city: document.getElementById("ip4CityValue"),
+        region: document.getElementById("ip4RegionValue"),
+        country: document.getElementById("ip4CountryValue"),
+        postal: document.getElementById("ip4PostalValue"),
+        timezone: document.getElementById("ip4TimezoneValue"),
+        asn: document.getElementById("ip4AsnValue")
+    },
+    v6: {
+        isp: document.getElementById("ip6IspValue"),
+        services: document.getElementById("ip6ServicesValue"),
+        city: document.getElementById("ip6CityValue"),
+        region: document.getElementById("ip6RegionValue"),
+        country: document.getElementById("ip6CountryValue"),
+        postal: document.getElementById("ip6PostalValue"),
+        timezone: document.getElementById("ip6TimezoneValue"),
+        asn: document.getElementById("ip6AsnValue")
+    }
+};
 
 function setIpStatus(message, mode = "loading") {
     ipStatus.textContent = message;
@@ -37,13 +52,13 @@ function setText(el, text) {
     else el.textContent = text;
 }
 
-function setCountry(countryName, countryCode) {
-    if (!ipCountryValue) return;
+function setCountry(el, countryName, countryCode) {
+    if (!el) return;
     const name = String(countryName || "").trim();
     const code = String(countryCode || "").trim().toLowerCase();
-    ipCountryValue.textContent = "";
+    el.textContent = "";
     if (!name) {
-        ipCountryValue.textContent = "Unavailable";
+        el.textContent = "Unavailable";
         return;
     }
     if (/^[a-z]{2}$/.test(code)) {
@@ -55,11 +70,11 @@ function setCountry(countryName, countryCode) {
         img.height = 14;
         img.alt = code.toUpperCase();
         img.onerror = () => { img.remove(); };
-        ipCountryValue.appendChild(img);
+        el.appendChild(img);
     }
     const span = document.createElement("span");
     span.textContent = name;
-    ipCountryValue.appendChild(span);
+    el.appendChild(span);
 }
 
 function isIpv4(value) {
@@ -158,9 +173,10 @@ function formatAsn(raw) {
 }
 
 async function fetchIpDetails(targetIp) {
-    const safeIp = targetIp ? encodeURIComponent(targetIp) : "";
+    if (!targetIp) return null;
+    const safeIp = encodeURIComponent(targetIp);
     try {
-        const d = await fetchJson(safeIp ? `https://ipwho.is/${safeIp}` : "https://ipwho.is/");
+        const d = await fetchJson(`https://ipwho.is/${safeIp}`);
         if (d && d.success !== false) {
             return {
                 isp: (d.connection && (d.connection.isp || d.connection.org)) || "",
@@ -177,7 +193,7 @@ async function fetchIpDetails(targetIp) {
     } catch (_) {}
 
     try {
-        const d = await fetchJson(safeIp ? `https://ipapi.co/${safeIp}/json/` : "https://ipapi.co/json/");
+        const d = await fetchJson(`https://ipapi.co/${safeIp}/json/`);
         if (d && !d.error) {
             return {
                 isp: d.org || d.asn || "",
@@ -196,6 +212,27 @@ async function fetchIpDetails(targetIp) {
     return null;
 }
 
+function setPanelState(fields, value) {
+    if (!fields) return;
+    Object.values(fields).forEach((el) => setText(el, value));
+}
+
+function applyPanelDetails(fields, details) {
+    if (!fields) return;
+    if (!details) {
+        setPanelState(fields, "Unavailable");
+        return;
+    }
+    setText(fields.isp, formatIspName(details.isp) || "Unavailable");
+    setText(fields.services, details.services || "None detected");
+    setText(fields.city, details.city || "Unavailable");
+    setText(fields.region, details.region || "Unavailable");
+    setCountry(fields.country, details.country, details.countryCode);
+    setText(fields.postal, details.postal || "Unavailable");
+    setText(fields.timezone, details.timezone || "Unavailable");
+    setText(fields.asn, details.asn || "Unavailable");
+}
+
 function updateDetectedType(ipv4, ipv6) {
     if (ipv4 && ipv6) {
         setText(ipTypeValue, "Dual Stack (IPv4 + IPv6)");
@@ -212,34 +249,13 @@ function updateDetectedType(ipv4, ipv6) {
     setText(ipTypeValue, "Unavailable");
 }
 
-function setDetailsLoading() {
-    setText(ipIspValue, "Checking...");
-    setText(ipServicesValue, "Checking...");
-    setText(ipCityValue, "Checking...");
-    setText(ipRegionValue, "Checking...");
-    setText(ipCountryValue, "Checking...");
-    setText(ipPostalValue, "Checking...");
-    setText(ipTimezoneValue, "Checking...");
-    setText(ipAsnValue, "Checking...");
-}
-
-function setDetailsUnavailable() {
-    setText(ipIspValue, "Unavailable");
-    setText(ipServicesValue, "Unavailable");
-    setText(ipCityValue, "Unavailable");
-    setText(ipRegionValue, "Unavailable");
-    setText(ipCountryValue, "Unavailable");
-    setText(ipPostalValue, "Unavailable");
-    setText(ipTimezoneValue, "Unavailable");
-    setText(ipAsnValue, "Unavailable");
-}
-
 async function loadPublicIps() {
     setIpStatus("Checking your public IP addresses...");
     ipv4Value.value = "Checking...";
     ipv6Value.value = "Checking...";
     setText(ipTypeValue, "Checking...");
-    setDetailsLoading();
+    setPanelState(PANEL_FIELDS.v4, "Checking...");
+    setPanelState(PANEL_FIELDS.v6, "Checking...");
     refreshIpBtn.disabled = true;
     refreshIpBtn.classList.add("is-loading");
     copyIpv4Btn.disabled = true;
@@ -260,6 +276,7 @@ async function loadPublicIps() {
             copyIpv4Btn.disabled = false;
         } else {
             ipv4Value.value = "Unavailable";
+            setPanelState(PANEL_FIELDS.v4, "Unavailable");
         }
 
         if (v6.status === "fulfilled" && isIpv6(v6.value)) {
@@ -268,23 +285,18 @@ async function loadPublicIps() {
             copyIpv6Btn.disabled = false;
         } else {
             ipv6Value.value = "Unavailable";
+            setPanelState(PANEL_FIELDS.v6, "Unavailable");
         }
 
         updateDetectedType(ipv4, ipv6);
 
-        const details = await fetchIpDetails(ipv4 || ipv6);
-        if (details) {
-            setText(ipIspValue, formatIspName(details.isp) || "Unavailable");
-            setText(ipServicesValue, details.services || "None detected");
-            setText(ipCityValue, details.city || "Unavailable");
-            setText(ipRegionValue, details.region || "Unavailable");
-            setCountry(details.country, details.countryCode);
-            setText(ipPostalValue, details.postal || "Unavailable");
-            setText(ipTimezoneValue, details.timezone || "Unavailable");
-            setText(ipAsnValue, details.asn || "Unavailable");
-        } else {
-            setDetailsUnavailable();
-        }
+        const [d4, d6] = await Promise.allSettled([
+            ipv4 ? fetchIpDetails(ipv4) : Promise.resolve(null),
+            ipv6 ? fetchIpDetails(ipv6) : Promise.resolve(null)
+        ]);
+
+        if (ipv4) applyPanelDetails(PANEL_FIELDS.v4, d4.status === "fulfilled" ? d4.value : null);
+        if (ipv6) applyPanelDetails(PANEL_FIELDS.v6, d6.status === "fulfilled" ? d6.value : null);
 
         if (!ipv4 && !ipv6) {
             setIpStatus("Could not detect public IPv4 or IPv6. Try refresh.", "error");
@@ -296,7 +308,8 @@ async function loadPublicIps() {
         ipv4Value.value = "Unavailable";
         ipv6Value.value = "Unavailable";
         setText(ipTypeValue, "Unavailable");
-        setDetailsUnavailable();
+        setPanelState(PANEL_FIELDS.v4, "Unavailable");
+        setPanelState(PANEL_FIELDS.v6, "Unavailable");
         setIpStatus(`Failed to fetch IP data: ${error.message || "Unknown error"}`, "error");
     } finally {
         refreshIpBtn.disabled = false;
