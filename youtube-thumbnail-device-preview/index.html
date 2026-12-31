@@ -1685,13 +1685,15 @@
         .tvp-page .tvp-remember-wrap {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            font-size: 0.78rem;
+            gap: 7px;
+            font-size: 0.82rem;
             font-weight: 600;
             color: #DCD7D5;
-            user-select: text;
+            user-select: none;
             white-space: normal;
             flex: 0 0 auto;
+            margin: 10px 0 4px 0;
+            cursor: pointer;
         }
 
         .tvp-page .tools-group {
@@ -1701,30 +1703,6 @@
             margin: 0;
         }
 
-        .tvp-page .headline-with-brand {
-            grid-template-columns: minmax(0, 1fr) auto;
-            grid-template-areas:
-                "brand remember"
-                "title tools";
-            column-gap: 14px;
-            row-gap: 2px;
-            align-items: start;
-        }
-
-        .tvp-page .headline-with-brand .tvp-remember-wrap {
-            grid-area: remember;
-            justify-self: end;
-            align-self: end;
-            margin: 0;
-        }
-
-        .tvp-page .headline-with-brand .tools-group {
-            grid-area: tools;
-            justify-self: end;
-            align-self: center;
-            margin-top: 0;
-        }
-
         .tvp-page .site-tool-title {
             margin-top: 0;
             margin-bottom: 0;
@@ -1732,7 +1710,7 @@
         }
 
         .tvp-page .subtitle {
-            margin-top: 8px;
+            margin-top: 6px;
         }
 
         .tvp-page .tvp-tools-row {
@@ -1742,15 +1720,17 @@
         }
 
         .tvp-page .tvp-remember-wrap input {
-            width: 14px;
-            height: 14px;
+            width: 15px;
+            height: 15px;
             margin: 0;
             accent-color: #2A2A2A;
+            cursor: pointer;
         }
 
         :root:not([data-theme="dark"]) .tvp-page .tvp-remember-wrap,
-        [data-theme="light"] .tvp-page .tvp-remember-wrap,
-        
+        [data-theme="light"] .tvp-page .tvp-remember-wrap {
+            color: #333333;
+        }
 
         [data-theme="dark"] .tvp-page .tvp-remember-wrap {
             color: #DCD7D5;
@@ -1758,7 +1738,7 @@
 
         @media (max-width: 900px) {
             .tvp-page .tools-group {
-                align-items: flex-start;
+                align-items: center;
             }
 
             .tvp-page .tvp-remember-wrap span {
@@ -1766,16 +1746,10 @@
             }
         }
 
-        @media (max-width: 700px) {
-            .tvp-page .headline-with-brand {
-                grid-template-areas:
-                    "brand remember"
-                    "title tools";
-                row-gap: 6px;
-            }
-
-            .tvp-page .headline-with-brand .tools-group {
-                justify-self: end;
+        @media (max-width: 640px) {
+            .tvp-page .tvp-remember-wrap {
+                margin: 10px 10px 0 10px;
+                padding: 2px 4px;
             }
         }
     </style>
@@ -1794,12 +1768,7 @@
 </head>
 <body class="tvp-page">
     <main class="app">
-        <div class="headline-bar headline-with-brand">
-            <h1>YouTube Thumbnail Device Preview</h1>
-            <label class="tvp-remember-wrap" for="tvpRememberProfile" title="Remember channel name and profile logo on this browser">
-                <input id="tvpRememberProfile" type="checkbox">
-                <span>Remember channel name and logo</span>
-            </label>
+        <div class="headline-bar">
             <div class="tools-group">
                 <div class="tvp-tools-row">
                     <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme">
@@ -1814,7 +1783,12 @@
                 </div>
             </div>
         </div>
+        <h1>YouTube Thumbnail Device Preview</h1>
         <p class="subtitle">Build and compare thumbnail concepts with a studio-style preview workspace for YouTube and size-based placements.</p>
+        <label class="tvp-remember-wrap" for="tvpRememberProfile" title="Remember channel name and profile logo on this browser">
+            <input id="tvpRememberProfile" type="checkbox">
+            <span>Remember channel name and logo</span>
+        </label>
 
         <section class="tvp-workspace">
             <input id="tvpFileInput" class="sr-only-input" type="file" accept="image/*" multiple>
