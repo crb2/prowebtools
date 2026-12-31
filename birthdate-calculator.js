@@ -76,6 +76,18 @@ function parseTypedDate(value) {
         }
     }
 
+    const ddmm = raw.match(/^(\d{1,2})[-/](\d{1,2})$/);
+    if (ddmm) {
+        const d = Number(ddmm[1]);
+        const m = Number(ddmm[2]);
+        const y = new Date().getFullYear();
+        const date = new Date(y, m - 1, d);
+        date.setHours(0, 0, 0, 0);
+        if (date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d) {
+            return date;
+        }
+    }
+
     const iso = raw.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
     if (iso) {
         return parseISO(`${iso[1]}-${String(iso[2]).padStart(2, "0")}-${String(iso[3]).padStart(2, "0")}`);
