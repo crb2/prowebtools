@@ -260,11 +260,14 @@
         flex-shrink: 0;
       }
       [data-theme="light"] .qr-canvas-box { background: #FFFFFF; border-color: #CCCCCC; }
-      #qrCanvas {
-        display: block;
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
+      #qrCard #qrCanvas {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        max-width: 100% !important;
+        max-height: 100% !important;
+        aspect-ratio: 1 / 1 !important;
+        object-fit: contain !important;
       }
       #qrCanvas.hidden, #qrPlaceholder.hidden { display: none !important; }
       #qrPlaceholder {
