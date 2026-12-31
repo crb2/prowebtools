@@ -774,10 +774,11 @@ html body .headline-bar .tools-group > #pwtHeaderAccount,
 }
 html[data-theme="dark"] body #pwtHeaderAccount .pwt-ha-trigger,
 body #pwtHeaderAccount .pwt-ha-trigger {
-    height: 36px !important;
-    min-height: 36px !important;
+    box-sizing: border-box !important;
+    height: 42px !important;
+    min-height: 42px !important;
     margin: 0 !important;
-    padding: 3px 10px 3px 4px !important;
+    padding: 4px 12px 4px 4px !important;
     border: 1px solid #2E2E2E !important;
     border-radius: 999px !important;
     background: #141414 !important;
@@ -785,11 +786,11 @@ body #pwtHeaderAccount .pwt-ha-trigger {
     background-image: none !important;
     color: #F1F1F1 !important;
     font-family: inherit !important;
-    font-size: 0.82rem !important;
+    font-size: 0.84rem !important;
     font-weight: 600 !important;
     display: inline-flex !important;
     align-items: center !important;
-    gap: 7px !important;
+    gap: 8px !important;
     cursor: pointer !important;
     box-shadow: none !important;
     text-shadow: none !important;
@@ -817,8 +818,8 @@ html[data-theme="light"] body #pwtHeaderAccount.is-open .pwt-ha-trigger {
     border-color: #999999 !important;
 }
 #pwtHeaderAccount .pwt-ha-avatar {
-    width: 28px;
-    height: 28px;
+    width: 32px;
+    height: 32px;
     border-radius: 999px;
     object-fit: cover;
     display: inline-flex;
@@ -826,9 +827,9 @@ html[data-theme="light"] body #pwtHeaderAccount.is-open .pwt-ha-trigger {
     justify-content: center;
     background: #2A2A2A;
     color: #F1F1F1;
-    font-size: 0.76rem;
+    font-size: 0.8rem;
     font-weight: 700;
-    flex: 0 0 28px;
+    flex: 0 0 32px;
 }
 html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-avatar {
     background: #E5E5E5;
@@ -944,10 +945,11 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
     html[data-theme="dark"] body #pwtHeaderAccount .pwt-ha-trigger,
     html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-trigger,
     body #pwtHeaderAccount .pwt-ha-trigger {
-        width: 34px !important;
-        height: 34px !important;
-        min-height: 34px !important;
-        padding: 2px !important;
+        box-sizing: border-box !important;
+        width: 42px !important;
+        height: 42px !important;
+        min-height: 42px !important;
+        padding: 4px !important;
         justify-content: center !important;
         gap: 0 !important;
     }
