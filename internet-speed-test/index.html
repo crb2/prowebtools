@@ -1264,6 +1264,97 @@
         [data-theme="light"] #speedCard .speed-chart-tooltip span {
             color: #666666;
         }
+
+        /* Single-line Ping + Jitter + Actions bar */
+        #speedCard .speed-bottom-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: nowrap;
+        }
+
+        #speedCard .speed-bottom-bar .speed-results {
+            display: flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            flex: 0 1 auto;
+        }
+
+        #speedCard .speed-bottom-bar .speed-metric {
+            display: inline-flex !important;
+            flex-direction: row !important;
+            align-items: center !important;
+            gap: 10px !important;
+            height: 44px !important;
+            min-height: 44px !important;
+            margin: 0 !important;
+            padding: 0 14px !important;
+            border: 1px solid #242424 !important;
+            border-radius: 11px !important;
+            background: #141414 !important;
+            box-sizing: border-box !important;
+            flex: 0 0 auto;
+            white-space: nowrap;
+        }
+
+        [data-theme="light"] #speedCard .speed-bottom-bar .speed-metric {
+            background: #F7F7F7 !important;
+            border-color: #E0E0E0 !important;
+        }
+
+        #speedCard .speed-bottom-bar .speed-metric input[readonly] {
+            width: 72px !important;
+            font-size: 1rem !important;
+            font-weight: 700 !important;
+            text-align: right !important;
+        }
+
+        #speedCard .speed-bottom-bar .convert-actions {
+            display: flex !important;
+            align-items: center !important;
+            gap: 10px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            flex: 0 0 auto;
+        }
+
+        @media (max-width: 780px) {
+            #speedCard .speed-bottom-bar {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+            }
+
+            #speedCard .speed-bottom-bar .speed-results {
+                display: grid !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                width: 100%;
+                gap: 8px !important;
+            }
+
+            #speedCard .speed-bottom-bar .speed-metric {
+                justify-content: space-between !important;
+                width: 100% !important;
+                padding: 0 12px !important;
+            }
+
+            #speedCard .speed-bottom-bar .speed-metric input[readonly] {
+                width: auto !important;
+                min-width: 0 !important;
+                flex: 1 1 auto !important;
+                font-size: 0.96rem !important;
+            }
+
+            #speedCard .speed-bottom-bar .convert-actions {
+                width: 100%;
+                display: grid !important;
+                grid-template-columns: 1.25fr 1fr !important;
+                gap: 8px !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -1405,24 +1496,24 @@
 
             <input id="downloadResult" type="hidden" value="-- Mbps">
             <input id="uploadResult" type="hidden" value="-- Mbps">
-            <div class="convert-grid speed-results">
-                <div class="speed-metric">
-                    <div class="speed-metric-head">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-                        <label for="pingResult">Ping</label>
+            <div class="speed-bottom-bar">
+                <div class="convert-grid speed-results">
+                    <div class="speed-metric">
+                        <div class="speed-metric-head">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                            <label for="pingResult">Ping</label>
+                        </div>
+                        <input id="pingResult" type="text" readonly placeholder="-- ms">
                     </div>
-                    <input id="pingResult" type="text" readonly placeholder="-- ms">
-                </div>
-                <div class="speed-metric">
-                    <div class="speed-metric-head">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg>
-                        <label for="jitterResult">Jitter</label>
+                    <div class="speed-metric">
+                        <div class="speed-metric-head">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg>
+                            <label for="jitterResult">Jitter</label>
+                        </div>
+                        <input id="jitterResult" type="text" readonly placeholder="-- ms">
                     </div>
-                    <input id="jitterResult" type="text" readonly placeholder="-- ms">
                 </div>
-            </div>
 
-            <div class="speed-actions-row">
                 <div class="convert-actions">
                     <button id="startSpeedBtn" type="button">
                         <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
@@ -1433,8 +1524,8 @@
                         <span>Copy Results</span>
                     </button>
                 </div>
-                <p id="speedStatus" class="status" aria-live="polite"></p>
             </div>
+            <p id="speedStatus" class="status" aria-live="polite"></p>
 
             <div class="speed-meta-footer">
                 <p id="speedContext" class="speed-context" aria-live="polite">Provider: Detecting...</p>
