@@ -4752,22 +4752,22 @@ function initCookieConsentBanner() {
                 color: #0F0F0F !important;
             }
             #pwtCookieBanner #pwtCookieAccept {
-                border: 1px solid #4A4A4A !important;
-                background: #2C2C2C !important;
-                color: #F1F1F1 !important;
+                border: 1px solid #B8B8B8 !important;
+                background: #CFCFCF !important;
+                color: #111111 !important;
             }
             #pwtCookieBanner #pwtCookieAccept:hover {
-                background: #3A3A3A !important;
-                border-color: #606060 !important;
+                background: #DEDEDE !important;
+                border-color: #C8C8C8 !important;
             }
             [data-theme="light"] #pwtCookieBanner #pwtCookieAccept {
-                border-color: #C4C4C4 !important;
-                background: #EAEAEA !important;
+                border-color: #BDBDBD !important;
+                background: #D9D9D9 !important;
                 color: #0F0F0F !important;
             }
             [data-theme="light"] #pwtCookieBanner #pwtCookieAccept:hover {
-                background: #DFDFDF !important;
-                border-color: #A3A3A3 !important;
+                background: #CCCCCC !important;
+                border-color: #A8A8A8 !important;
             }
             .floating-scroll-btn {
                 transition: bottom 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, transform 0.2s ease, background-color 0.15s ease, border-color 0.15s ease;
