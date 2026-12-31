@@ -219,82 +219,6 @@
             color: #FFFFFF;
         }
 
-        #pgCard .pg-options-row {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px 12px;
-        }
-        #pgCard .pg-actions {
-            display: flex;
-            align-items: center;
-            flex: 0 0 auto;
-        }
-        #pgCard #pgGenerate {
-            width: auto !important;
-            height: 38px !important;
-            min-height: 38px !important;
-            margin: 0 !important;
-            padding: 0 18px !important;
-            border-radius: 10px !important;
-            font-size: 0.9rem !important;
-            font-weight: 600 !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            gap: 7px !important;
-            box-shadow: none !important;
-            white-space: nowrap !important;
-            cursor: pointer;
-            background: #F1F1F1 !important;
-            background-image: none !important;
-            border: 1px solid #F1F1F1 !important;
-            color: #0F0F0F !important;
-        }
-        #pgCard #pgGenerate:hover {
-            background: #DCDCDC !important;
-            border-color: #DCDCDC !important;
-        }
-        #pgCard #pgGenerate:active {
-            transform: scale(0.97);
-        }
-        #pgCard #pgGenerate svg {
-            flex: 0 0 auto;
-            transform-origin: 35% 65%;
-            transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        #pgCard #pgGenerate:hover svg {
-            transform: rotate(-14deg) scale(1.08);
-        }
-        #pgCard #pgGenerate.is-rolling svg {
-            animation: pgKeyTurn 0.52s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-        @keyframes pgKeyTurn {
-            0% { transform: rotate(0deg) scale(1); }
-            24% { transform: rotate(-22deg) scale(1.08); }
-            58% { transform: rotate(98deg) scale(1.14); }
-            80% { transform: rotate(-8deg) scale(0.96); }
-            100% { transform: rotate(0deg) scale(1); }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            #pgCard #pgGenerate svg,
-            #pgCard #pgGenerate:hover svg,
-            #pgCard #pgGenerate.is-rolling svg {
-                animation: none !important;
-                transition: none !important;
-                transform: none !important;
-            }
-        }
-        [data-theme="light"] #pgCard #pgGenerate {
-            background: #0F0F0F !important;
-            border-color: #0F0F0F !important;
-            color: #FFFFFF !important;
-        }
-        [data-theme="light"] #pgCard #pgGenerate:hover {
-            background: #262626 !important;
-            border-color: #262626 !important;
-        }
         #pgCard #pgStatus {
             flex: 0 0 auto;
             margin: 0 !important;
@@ -362,7 +286,7 @@
         #pgCard .pg-output {
             width: 100%;
             min-height: 120px;
-            padding: 12px 48px 12px 14px;
+            padding: 12px 86px 12px 14px;
             border-radius: 12px;
             font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
             font-size: 0.94rem;
@@ -371,11 +295,16 @@
             box-sizing: border-box;
             margin: 0 !important;
         }
-        #pgCard #pgCopy {
-            position: absolute !important;
-            top: 8px !important;
-            right: 8px !important;
-            z-index: 2 !important;
+        #pgCard .pg-out-tools {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        #pgCard .pg-icon-btn {
             width: 34px !important;
             height: 34px !important;
             min-width: 34px !important;
@@ -392,24 +321,50 @@
             justify-content: center !important;
             box-shadow: none !important;
             cursor: pointer;
-            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, transform 0.14s ease;
         }
-        #pgCard #pgCopy:hover {
+        #pgCard .pg-icon-btn:hover {
             background: rgba(255, 255, 255, 0.08) !important;
             border-color: rgba(255, 255, 255, 0.14) !important;
             color: #F1F1F1 !important;
+        }
+        #pgCard .pg-icon-btn:active {
+            transform: scale(0.94);
+        }
+        #pgCard #pgGenerate svg {
+            transform-origin: center;
+            transition: transform 0.22s ease;
+        }
+        #pgCard #pgGenerate:hover svg {
+            transform: rotate(35deg);
+        }
+        #pgCard #pgGenerate.is-rolling svg {
+            animation: pgSpin 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes pgSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            #pgCard #pgGenerate svg,
+            #pgCard #pgGenerate:hover svg,
+            #pgCard #pgGenerate.is-rolling svg {
+                animation: none !important;
+                transition: none !important;
+                transform: none !important;
+            }
         }
         #pgCard #pgCopy.is-copied {
             color: #22C55E !important;
             border-color: rgba(34, 197, 94, 0.35) !important;
             background: rgba(34, 197, 94, 0.1) !important;
         }
-        [data-theme="light"] #pgCard #pgCopy {
+        [data-theme="light"] #pgCard .pg-icon-btn {
             background: transparent !important;
             border-color: transparent !important;
             color: #595959 !important;
         }
-        [data-theme="light"] #pgCard #pgCopy:hover {
+        [data-theme="light"] #pgCard .pg-icon-btn:hover {
             background: rgba(0, 0, 0, 0.06) !important;
             border-color: rgba(0, 0, 0, 0.12) !important;
             color: #0F0F0F !important;
@@ -422,11 +377,6 @@
 
         @media (max-width: 640px) {
             #pgCard { gap: 14px; }
-            #pgCard .pg-options-row {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 10px;
-            }
             #pgCard .pg-checks {
                 display: grid;
                 grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -440,16 +390,6 @@
             }
             #pgCard .pg-chip--wide {
                 grid-column: 1 / -1;
-            }
-            #pgCard .pg-actions {
-                width: 100%;
-            }
-            #pgCard #pgGenerate {
-                width: 100% !important;
-                height: 40px !important;
-                min-height: 40px !important;
-                padding: 0 12px !important;
-                font-size: 0.88rem !important;
             }
             #pgCard .pg-strength-wrap {
                 flex-wrap: wrap;
@@ -510,40 +450,32 @@
             </div>
         </div>
 
-        <div class="pg-options-row">
-            <div class="pg-checks" role="group" aria-label="Character sets">
-                <label class="pg-chip is-checked">
-                    <input id="pgLower" type="checkbox" checked>
-                    <span class="pg-chip-box" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-                    <span>Lowercase (a-z)</span>
-                </label>
-                <label class="pg-chip is-checked">
-                    <input id="pgUpper" type="checkbox" checked>
-                    <span class="pg-chip-box" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-                    <span>Uppercase (A-Z)</span>
-                </label>
-                <label class="pg-chip is-checked">
-                    <input id="pgNum" type="checkbox" checked>
-                    <span class="pg-chip-box" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-                    <span>Numbers (0-9)</span>
-                </label>
-                <label class="pg-chip is-checked">
-                    <input id="pgSym" type="checkbox" checked>
-                    <span class="pg-chip-box" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-                    <span>Symbols (!@#$...)</span>
-                </label>
-                <label class="pg-chip pg-chip--wide">
-                    <input id="pgNoAmb" type="checkbox">
-                    <span class="pg-chip-box" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
-                    <span>Exclude Ambiguous (0/O, 1/l/I)</span>
-                </label>
-            </div>
-            <div class="pg-actions">
-                <button id="pgGenerate" type="button">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
-                    <span>Generate</span>
-                </button>
-            </div>
+        <div class="pg-checks" role="group" aria-label="Character sets">
+            <label class="pg-chip is-checked">
+                <input id="pgLower" type="checkbox" checked>
+                <span class="pg-chip-box" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <span>Lowercase (a-z)</span>
+            </label>
+            <label class="pg-chip is-checked">
+                <input id="pgUpper" type="checkbox" checked>
+                <span class="pg-chip-box" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <span>Uppercase (A-Z)</span>
+            </label>
+            <label class="pg-chip is-checked">
+                <input id="pgNum" type="checkbox" checked>
+                <span class="pg-chip-box" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <span>Numbers (0-9)</span>
+            </label>
+            <label class="pg-chip is-checked">
+                <input id="pgSym" type="checkbox" checked>
+                <span class="pg-chip-box" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <span>Symbols (!@#$...)</span>
+            </label>
+            <label class="pg-chip pg-chip--wide">
+                <input id="pgNoAmb" type="checkbox">
+                <span class="pg-chip-box" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <span>Exclude Ambiguous (0/O, 1/l/I)</span>
+            </label>
         </div>
 
         <div class="pg-strength-wrap">
@@ -558,9 +490,14 @@
             </div>
             <div class="pg-out-box">
                 <textarea id="pgOut" class="pg-output" readonly spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" placeholder="Generated passwords appear here"></textarea>
-                <button id="pgCopy" type="button" aria-label="Copy password" title="Copy password">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                </button>
+                <div class="pg-out-tools">
+                    <button id="pgGenerate" class="pg-icon-btn" type="button" aria-label="Regenerate password" title="Regenerate password">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                    </button>
+                    <button id="pgCopy" class="pg-icon-btn" type="button" aria-label="Copy password" title="Copy password">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    </button>
+                </div>
             </div>
         </div>
     </section>
