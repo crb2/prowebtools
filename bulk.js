@@ -355,17 +355,24 @@ if (downloadTagsBtn) {
     });
 }
 
+function syncClearBtnVisibility() {
+    if (!clearTagsBtn) return;
+    clearTagsBtn.hidden = !videoUrlInput.value.length;
+}
+
 if (clearTagsBtn) {
     clearTagsBtn.addEventListener("click", () => {
         const clearedId = extractVideoId(videoUrlInput.value);
         if (clearedId) lastAutoPastedId = clearedId;
         videoUrlInput.value = "";
+        syncClearBtnVisibility();
         lastFetchedVideoId = "";
         clearTags();
         setTagsStatus("");
         videoUrlInput.focus();
     });
 }
+syncClearBtnVisibility();
 
 let lastAutoPastedId = "";
 let clipboardCheckInFlight = false;
@@ -397,6 +404,7 @@ async function tryAutoPasteFromClipboard(allowPrompt = false) {
 
         lastAutoPastedId = videoId;
         videoUrlInput.value = raw;
+        syncClearBtnVisibility();
         await fetchTagsForCurrentInput(false);
     } catch (_) {
         // Silently ignore if browser blocks clipboard access
@@ -422,6 +430,7 @@ if (copyTagsBtn) copyTagsBtn.disabled = true;
 if (downloadTagsBtn) downloadTagsBtn.disabled = true;
 
 videoUrlInput.addEventListener("input", () => {
+    syncClearBtnVisibility();
     clearTimeout(autoFetchTimer);
     autoFetchTimer = setTimeout(() => {
         fetchTagsForCurrentInput(false);
@@ -430,6 +439,7 @@ videoUrlInput.addEventListener("input", () => {
 
 videoUrlInput.addEventListener("paste", () => {
     setTimeout(() => {
+        syncClearBtnVisibility();
         fetchTagsForCurrentInput(false);
     }, 0);
 });

@@ -39,6 +39,7 @@
 
 
 
+
 <style id="yt-tags-modern-style">
     #tagsForm.card {
         display: flex !important;
@@ -224,6 +225,9 @@
         background: #FEF2F2 !important;
         background-color: #FEF2F2 !important;
         color: #DC2626 !important;
+    }
+    html body main.app #tagsForm #clearTagsBtn[hidden] {
+        display: none !important;
     }
     html body main.app #tagsForm button.yt-btn-icon svg {
         width: 17px !important;
@@ -489,7 +493,7 @@
                         autocomplete="off"
                         required
                     >
-                    <button id="clearTagsBtn" type="button" class="yt-btn yt-btn-icon yt-btn-ghost" aria-label="Clear URL and tags" title="Clear">
+                    <button id="clearTagsBtn" type="button" class="yt-btn yt-btn-icon yt-btn-ghost" aria-label="Clear URL and tags" title="Clear" hidden>
                         <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
                     </button>
                     <button type="submit" class="yt-btn yt-btn-icon yt-btn-submit" aria-label="Find tags" title="Find tags">
@@ -585,7 +589,7 @@
 
     <script src="tools-menu.js?v=45"></script>
     <script src="theme.js?v=2"></script>
-    <script src="bulk.js?v=4"></script>
+    <script src="bulk.js?v=5"></script>
 </body>
 </html>
 
