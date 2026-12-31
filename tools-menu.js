@@ -1667,10 +1667,16 @@ function ensureMobileOrderAndFaqCss() {
                 height: auto !important;
                 min-height: 0 !important;
             }
-            /* Mobile-only order: Header -> Tool -> FAQ -> Heading -> Subtitle -> Extra About */
-            body:not(.home-page) main.app {
-                display: flex !important;
-                flex-direction: column !important;
+            /* Mobile-only uniform 10px frame on all 4 sides (top, left, right, bottom) across ALL tools, Home & legal pages */
+            html body main.app {
+                width: 100% !important;
+                max-width: 100% !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                padding-bottom: 10px !important;
+                box-sizing: border-box !important;
+            }
+            html body:has(> .pwt-mobile-footer) > main.app {
                 padding-bottom: 10px !important;
             }
             body:not(.home-page) main.app > .headline-bar {
@@ -1679,14 +1685,27 @@ function ensureMobileOrderAndFaqCss() {
             html body .headline-bar,
             html body main.app > .headline-bar,
             html body.home-page .headline-bar {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin-left: 0 !important;
+                margin-right: 0 !important;
                 margin-bottom: 0 !important;
             }
+            html body:not(.home-page) main.app > :not(.headline-bar):not(.site-footer):not(.tools-footer-legal-global):not(.tools-footer-nav):not(.nav-drawer):not(.nav-drawer-overlay):not(.floating-scroll-btn):not(h1):not(.subtitle):not(.pwt-mobile-footer):not(script):not(style) {
+                width: calc(100% - 20px) !important;
+                max-width: calc(100% - 20px) !important;
+                margin-left: 10px !important;
+                margin-right: 10px !important;
+                box-sizing: border-box !important;
+            }
             html body:not(.home-page) main.app > section.card:first-of-type,
-            html body:not(.home-page) main.app > .card:first-of-type {
+            html body:not(.home-page) main.app > .card:first-of-type,
+            html body:not(.home-page) main.app > .legal-shell:first-of-type {
                 margin-top: 10px !important;
             }
-            html body.home-page .hero-card {
+            html body:not(.home-page) main.app > .faq-section.faq-section--collapsible {
                 margin-top: 10px !important;
+                margin-bottom: 10px !important;
             }
             body:not(.home-page) main.app > *:not(.headline-bar):not(.faq-section):not(h1):not(.subtitle):not(.abb-mobile-about):not(.pwt-mobile-about) {
                 order: 2 !important;
@@ -1698,9 +1717,9 @@ function ensureMobileOrderAndFaqCss() {
                 order: 4 !important;
                 width: 100% !important;
                 max-width: 100% !important;
-                margin: 14px 0 4px 0 !important;
-                padding-left: 15px !important;
-                padding-right: 15px !important;
+                margin: 4px 0 4px 0 !important;
+                padding-left: 24px !important;
+                padding-right: 24px !important;
                 font-size: 1.25rem !important;
                 line-height: 1.25 !important;
                 box-sizing: border-box !important;
@@ -1709,9 +1728,9 @@ function ensureMobileOrderAndFaqCss() {
                 order: 5 !important;
                 width: 100% !important;
                 max-width: 100% !important;
-                margin: 0 0 12px 0 !important;
-                padding-left: 15px !important;
-                padding-right: 15px !important;
+                margin: 0 0 10px 0 !important;
+                padding-left: 24px !important;
+                padding-right: 24px !important;
                 font-size: 0.84rem !important;
                 line-height: 1.45 !important;
                 box-sizing: border-box !important;
@@ -1722,35 +1741,33 @@ function ensureMobileOrderAndFaqCss() {
                 max-width: 100% !important;
                 margin-left: 0 !important;
                 margin-right: 0 !important;
-                padding-left: 21px !important;
-                padding-right: 21px !important;
+                padding-left: 24px !important;
+                padding-right: 24px !important;
                 box-sizing: border-box !important;
             }
             body:not(.home-page) main.app > .abb-mobile-about,
             body:not(.home-page) main.app > .pwt-mobile-about {
                 order: 6 !important;
             }
-            body:not(.home-page) main.app > .pwt-mobile-about {
+            html body:not(.home-page) main.app > .pwt-mobile-about,
+            html body:not(.home-page)[data-pwt-custom-layout] main.app > .pwt-mobile-about,
+            html body:not(.home-page) main.app > section#abbMobileAbout.abb-mobile-about {
                 display: block !important;
-                width: 100% !important;
-                max-width: 100% !important;
-                margin: 0 0 4px 0 !important;
+                width: calc(100% - 20px) !important;
+                max-width: calc(100% - 20px) !important;
+                margin: 0 10px 0 10px !important;
                 padding: 15px 14px !important;
                 border-radius: 14px !important;
                 font-size: 0.82rem !important;
                 line-height: 1.55 !important;
                 box-sizing: border-box !important;
             }
-            body:not(.home-page)[data-pwt-custom-layout] main.app > .pwt-mobile-about {
-                width: calc(100% - clamp(32px, 7vw, 96px)) !important;
-                max-width: calc(100% - clamp(32px, 7vw, 96px)) !important;
-                margin: 0 auto 4px auto !important;
+            html body:not(.home-page) main.app > .legal-shell {
+                margin-bottom: 0 !important;
+                border-radius: 14px !important;
             }
-            html body:not(.home-page) main.app > section#abbMobileAbout.abb-mobile-about {
-                margin: 0 auto 4px auto !important;
-                padding: 15px 14px !important;
-                font-size: 0.82rem !important;
-                line-height: 1.55 !important;
+            html body.home-page main.app > .hero-card {
+                margin-top: 10px !important;
             }
             body:not(.home-page) main.app > .pwt-mobile-about h2,
             body:not(.home-page) main.app > .abb-mobile-about h2 {

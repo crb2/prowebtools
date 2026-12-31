@@ -719,14 +719,13 @@
                 display: none;
                 align-items: center;
                 gap: 8px;
-                width: 100% !important;
-                max-width: 100% !important;
-                margin: 10px 0 0 0 !important;
+                width: calc(100% - 20px) !important;
+                max-width: calc(100% - 20px) !important;
+                margin: 10px 10px 0 10px !important;
                 padding: 8px 12px !important;
                 box-sizing: border-box !important;
                 background: #0F0F0F;
-                border-top: 1px solid #262626;
-                border-bottom: 1px solid #262626;
+                border: 1px solid #262626;
                 border-radius: 12px;
                 position: relative;
             }
@@ -820,10 +819,10 @@
                 background: rgba(0, 0, 0, 0.06) !important;
             }
             html body.home-page main.app > :not(.headline-bar):not(.site-footer):not(.tools-footer-legal-global):not(.tools-footer-nav):not(.nav-drawer):not(.nav-drawer-overlay):not(.floating-scroll-btn) {
-                width: 100% !important;
-                max-width: 100% !important;
-                margin-left: 0 !important;
-                margin-right: 0 !important;
+                width: calc(100% - 20px) !important;
+                max-width: calc(100% - 20px) !important;
+                margin-left: 10px !important;
+                margin-right: 10px !important;
                 box-sizing: border-box !important;
             }
             html body.home-page main.app > .section-list > .tool-section {
@@ -839,7 +838,7 @@
             html body.home-page main.app > .section-list {
                 order: 3 !important;
                 margin-top: 10px !important;
-                gap: 12px !important;
+                gap: 10px !important;
             }
             html body.home-page main.app > .home-empty {
                 order: 4 !important;
@@ -851,7 +850,8 @@
             html body.home-page main.app > .hero-card {
                 order: 5 !important;
                 border-radius: 14px !important;
-                margin-top: 12px !important;
+                margin-top: 10px !important;
+                margin-bottom: 0 !important;
                 padding: 18px 16px !important;
             }
             html body.home-page main.app > .hero-card .search-row {
@@ -865,7 +865,7 @@
                 justify-content: center !important;
                 gap: 6px !important;
                 width: 100% !important;
-                margin: 16px 0 0 0 !important;
+                margin: 10px 0 0 0 !important;
                 padding: 12px 16px 14px !important;
                 box-sizing: border-box !important;
                 background: #181818 !important;
