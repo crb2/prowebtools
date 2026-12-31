@@ -50,7 +50,10 @@ let pickerMode = "day";
 let activeMode = "age"; // "age" | "compare"
 const YEAR_MIN = 1800;
 const YEAR_MAX = 2026;
+const YEAR_DEFAULT_TOP = 1980;
 const STORAGE_KEY = "pwt_birthdate_calc_v1";
+const YEAR_SCROLL_KEY = "pwt_birthdate_year_scroll_v1";
+let isRestoringYearScroll = false;
 const MILESTONE_AGES = [18, 21, 25, 30, 50];
 const MONTH_NAMES_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const CHINESE_ZODIAC = ["Rat", "Ox", "Tiger", "Rabbit", "Dragon", "Snake", "Horse", "Goat", "Monkey", "Rooster", "Dog", "Pig"];
@@ -825,13 +828,45 @@ function renderPicker() {
 
     if (activeDateInput) placePicker(activeDateInput);
 
-    if (pickerMode === "year" && selected) {
-        const selectedBtn = bdPickerCells.querySelector(`[data-year="${selected.getFullYear()}"]`);
-        if (selectedBtn) selectedBtn.scrollIntoView({ block: "center" });
+    if (pickerMode === "year") {
+        isRestoringYearScroll = true;
+        let savedScroll = null;
+        try {
+            const raw = localStorage.getItem(YEAR_SCROLL_KEY);
+            if (raw !== null && raw !== "") {
+                const n = Number(raw);
+                if (Number.isFinite(n) && n >= 0) savedScroll = n;
+            }
+        } catch (_) {}
+
+        const applyYearScroll = () => {
+            if (savedScroll !== null) {
+                bdPickerCells.scrollTop = savedScroll;
+            } else {
+                const anchorBtn = bdPickerCells.querySelector(`[data-year="${YEAR_DEFAULT_TOP}"]`);
+                if (anchorBtn) {
+                    bdPickerCells.scrollTop = Math.max(0, anchorBtn.offsetTop - 2);
+                }
+            }
+            requestAnimationFrame(() => { isRestoringYearScroll = false; });
+        };
+        applyYearScroll();
     }
 }
 
+function saveYearScroll() {
+    if (pickerMode !== "year" || isRestoringYearScroll || !bdPickerCells) return;
+    try {
+        localStorage.setItem(YEAR_SCROLL_KEY, String(Math.round(bdPickerCells.scrollTop)));
+    } catch (_) {}
+}
+
+if (bdPickerCells) {
+    bdPickerCells.addEventListener("scroll", saveYearScroll, { passive: true });
+}
+
 function closePicker() {
+    saveYearScroll();
     bdPicker.hidden = true;
     bdPicker.style.visibility = "";
     document.querySelectorAll("[data-date-wrap].is-open").forEach((el) => el.classList.remove("is-open"));
