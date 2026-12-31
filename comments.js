@@ -43,6 +43,7 @@
 html[data-theme="dark"] body #pwtCommentsSection,
 body #pwtCommentsSection {
     width: 100%;
+    max-width: 100%;
     box-sizing: border-box;
     margin: 18px 0 0;
     padding: 20px 22px;
@@ -286,6 +287,10 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-btn:hover {
     align-items: flex-start;
     gap: 12px;
     margin-bottom: 20px;
+}
+.pwt-c-composer[hidden],
+.pwt-c-signin-bar[hidden] {
+    display: none !important;
 }
 .pwt-c-avatar {
     width: 38px;
