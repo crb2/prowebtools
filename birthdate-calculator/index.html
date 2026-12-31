@@ -687,6 +687,267 @@
                 grid-template-columns: repeat(3, minmax(0, 1fr));
             }
         }
+    
+        #bdCard .bd-mode-tabs {
+            display: inline-flex;
+            align-self: flex-start;
+            gap: 4px;
+            padding: 4px;
+            border: 1px solid #262626;
+            border-radius: 10px;
+            background: #0A0A0A;
+        }
+
+        #bdCard .bd-mode-tab {
+            height: 32px !important;
+            min-height: 32px !important;
+            margin: 0 !important;
+            padding: 0 14px !important;
+            border: 0 !important;
+            border-radius: 7px !important;
+            background: transparent !important;
+            background-image: none !important;
+            color: #9A9A9A !important;
+            font-size: 0.84rem !important;
+            font-weight: 600 !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+            cursor: pointer !important;
+            white-space: nowrap !important;
+            transition: background-color 0.14s ease, color 0.14s ease !important;
+        }
+
+        #bdCard .bd-mode-tab:hover {
+            color: #F1F1F1 !important;
+        }
+
+        #bdCard .bd-mode-tab.is-active {
+            background: #242424 !important;
+            color: #FFFFFF !important;
+        }
+
+        #bdCard .bd-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        #bdCard .bd-panel[hidden] {
+            display: none !important;
+        }
+
+        #bdCard .bd-stat-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        #bdCard .bd-copy-btn {
+            width: 28px !important;
+            height: 28px !important;
+            min-width: 28px !important;
+            min-height: 28px !important;
+            margin: -4px -4px -4px 0 !important;
+            padding: 0 !important;
+            border: 1px solid transparent !important;
+            border-radius: 7px !important;
+            background: transparent !important;
+            background-image: none !important;
+            color: #9A9A9A !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-shadow: none !important;
+            cursor: pointer !important;
+            transition: background-color 0.14s ease, color 0.14s ease, opacity 0.14s ease !important;
+        }
+
+        #bdCard .bd-copy-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.08) !important;
+            color: #FFFFFF !important;
+        }
+
+        #bdCard .bd-copy-btn:disabled {
+            opacity: 0.35 !important;
+            cursor: not-allowed !important;
+        }
+
+        #bdCard .bd-copy-btn.is-copied {
+            color: #22C55E !important;
+        }
+
+        #bdCard .bd-live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: #22C55E;
+            text-transform: uppercase;
+        }
+
+        #bdCard .bd-live-badge[hidden] {
+            display: none !important;
+        }
+
+        #bdCard .bd-live-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #22C55E;
+            animation: bdPulse 1.4s ease-in-out infinite;
+        }
+
+        @keyframes bdPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.35; }
+        }
+
+        #bdCard .bd-age-ms-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        #bdCard .bd-custom-age-tile {
+            grid-column: span 1;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding: 13px 15px;
+            border: 1px solid #242424;
+            border-radius: 12px;
+            background: #141414;
+            box-shadow: none !important;
+        }
+
+        #bdCard .bd-custom-age-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #bdCard .bd-custom-age-row input {
+            width: 72px !important;
+            height: 30px !important;
+            min-height: 30px !important;
+            margin: 0 !important;
+            padding: 0 8px !important;
+            border: 1px solid #2E2E2E !important;
+            border-radius: 7px !important;
+            background: #0A0A0A !important;
+            color: #F1F1F1 !important;
+            font-size: 0.88rem !important;
+            font-weight: 600 !important;
+            font-variant-numeric: tabular-nums;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+
+        #bdCard .bd-custom-age-row input:focus {
+            border-color: #666666 !important;
+        }
+
+        #bdCard .bd-custom-age-out {
+            margin: 0;
+            font-size: 0.86rem;
+            font-weight: 600;
+            line-height: 1.35;
+            color: #E5E5E5;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #bdCard #bdCmpStatus {
+            margin: 0 !important;
+            padding: 0 !important;
+            min-height: 0 !important;
+            font-size: 0.84rem !important;
+            font-weight: 600 !important;
+            line-height: 1.4;
+        }
+
+        #bdCard #bdCmpStatus:empty {
+            display: none !important;
+        }
+
+        [data-theme="light"] #bdCard .bd-mode-tabs {
+            background: #F4F4F4;
+            border-color: #E0E0E0;
+        }
+
+        [data-theme="light"] #bdCard .bd-mode-tab {
+            color: #595959 !important;
+        }
+
+        [data-theme="light"] #bdCard .bd-mode-tab:hover {
+            color: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #bdCard .bd-mode-tab.is-active {
+            background: #FFFFFF !important;
+            color: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #bdCard .bd-copy-btn {
+            color: #595959 !important;
+        }
+
+        [data-theme="light"] #bdCard .bd-copy-btn:hover:not(:disabled) {
+            background: rgba(0, 0, 0, 0.06) !important;
+            color: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #bdCard .bd-custom-age-tile {
+            background: #F7F7F7;
+            border-color: #E4E4E4;
+        }
+
+        [data-theme="light"] #bdCard .bd-custom-age-row input {
+            background: #FFFFFF !important;
+            border-color: #D0D0D0 !important;
+            color: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #bdCard .bd-custom-age-row input:focus {
+            border-color: #0F0F0F !important;
+        }
+
+        [data-theme="light"] #bdCard .bd-custom-age-out {
+            color: #1A1A1A;
+        }
+
+        @media (max-width: 780px) {
+            #bdCard .bd-age-ms-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 640px) {
+            #bdCard .bd-mode-tabs {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                width: 100%;
+                box-sizing: border-box;
+            }
+
+            #bdCard .bd-mode-tab {
+                width: 100% !important;
+                text-align: center;
+                padding: 0 10px !important;
+            }
+
+            #bdCard .bd-panel {
+                gap: 14px;
+            }
+
+            #bdCard .bd-age-ms-grid {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+        }
+
     </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I calculate my exact age from my birthdate?","acceptedAnswer":{"@type":"Answer","text":"Select your date of birth (and optionally a custom target/as-of date). The calculator instantly displays your exact age broken down into years, months, days, along with total months, total weeks, total days, and a countdown to your next birthday."}},{"@type":"Question","name":"Does the birthdate calculator account for leap years?","acceptedAnswer":{"@type":"Answer","text":"Yes. Calendar math properly accounts for 28-, 29-, 30-, and 31-day months as well as February 29 leap-year birthdays so your day count stays accurate."}},{"@type":"Question","name":"Can I calculate age on a past or future date?","acceptedAnswer":{"@type":"Answer","text":"Yes. Change the reference/target date field to find how old someone was on a historical date, how old they will be at retirement or a future event, or the exact age difference between two milestones."}},{"@type":"Question","name":"How accurate is this tool for official forms, exams, and job applications?","acceptedAnswer":{"@type":"Answer","text":"It computes standard Gregorian calendar elapsed age using the exact month lengths of your date range. Always double-check whether an official form counts age inclusively or strictly as completed years."}},{"@type":"Question","name":"What happens if someone is born on February 29 (Leap Day)?","acceptedAnswer":{"@type":"Answer","text":"Leap-year birthdays are handled accurately when counting total days. In non-leap years, next-birthday countdowns align with standard February/March rollovers."}},{"@type":"Question","name":"Is my date of birth stored or sent anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Every calculation happens locally inside your browser, your birthdate is never transmitted to a server or saved online."}},{"@type":"Question","name":"Can I use the Birthdate Calculator on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. It works smoothly on Android and iOS browsers using your phone's native date picker for quick input."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
@@ -723,27 +984,148 @@
         <p class="subtitle">Calculate exact age, total days, and next birthday in real time.</p>
 
         <section class="card" id="bdCard">
-            <div class="bd-grid">
-                <div class="bd-field">
-                    <label for="bdBirth" class="bd-label">Birth Date</label>
-                    <div class="bd-date-wrap" data-date-wrap>
-                        <input id="bdBirth" type="text" inputmode="text" placeholder="DD-MM-YYYY">
-                        <button type="button" class="bd-date-btn" data-date-open aria-label="Open birth date calendar"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></button>
+            <div class="bd-mode-tabs" role="tablist" aria-label="Calculator mode">
+                <button type="button" id="bdModeAge" class="bd-mode-tab is-active" role="tab" aria-selected="true" aria-controls="bdAgePanel">Age Calculator</button>
+                <button type="button" id="bdModeCompare" class="bd-mode-tab" role="tab" aria-selected="false" aria-controls="bdComparePanel">Compare Dates</button>
+            </div>
+
+            <div id="bdAgePanel" class="bd-panel" role="tabpanel" aria-labelledby="bdModeAge">
+                <div class="bd-grid">
+                    <div class="bd-field">
+                        <label for="bdBirth" class="bd-label">Birth Date</label>
+                        <div class="bd-date-wrap" data-date-wrap>
+                            <input id="bdBirth" type="text" inputmode="text" placeholder="DD-MM-YYYY">
+                            <button type="button" class="bd-date-btn" data-date-open aria-label="Open birth date calendar"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></button>
+                        </div>
+                        <p class="bd-hint">Type 01-12-2000 or 01/12/2000, or use calendar</p>
                     </div>
-                    <p class="bd-hint">Type 01-12-2000 or 01/12/2000, or use calendar</p>
+                    <div class="bd-field">
+                        <label for="bdAsOf" class="bd-label">Calculate As Of</label>
+                        <div class="bd-date-wrap bd-date-wrap--asof" data-date-wrap>
+                            <input id="bdAsOf" type="text" inputmode="text" placeholder="DD-MM-YYYY">
+                            <div class="bd-date-tools">
+                                <button id="bdTodayBtn" type="button" class="bd-today-inline">Use Today</button>
+                                <button type="button" class="bd-date-btn" data-date-open aria-label="Open calculation date calendar"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></button>
+                            </div>
+                        </div>
+                        <p class="bd-hint">Type with - or /, or pick with calendar</p>
+                    </div>
                 </div>
-                <div class="bd-field">
-                    <label for="bdAsOf" class="bd-label">Calculate As Of</label>
-                    <div class="bd-date-wrap bd-date-wrap--asof" data-date-wrap>
-                        <input id="bdAsOf" type="text" inputmode="text" placeholder="DD-MM-YYYY">
-                        <div class="bd-date-tools">
-                            <button id="bdTodayBtn" type="button" class="bd-today-inline">Use Today</button>
-                            <button type="button" class="bd-date-btn" data-date-open aria-label="Open calculation date calendar"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></button>
+
+                <p id="bdStatus" class="status" aria-live="polite"></p>
+
+                <div class="bd-stats">
+                    <div class="bd-stat bd-stat--primary">
+                        <div class="bd-stat-head">
+                            <p class="bd-key">Exact Age</p>
+                            <button type="button" id="bdCopyBtn" class="bd-copy-btn" aria-label="Copy summary" title="Copy summary" disabled>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                            </button>
+                        </div>
+                        <p id="bdAge" class="bd-value">--</p>
+                    </div>
+                    <div class="bd-stat"><p class="bd-key">Born On</p><p id="bdWeekday" class="bd-value">--</p></div>
+                    <div class="bd-stat"><p class="bd-key">Next Birthday</p><p id="bdNext" class="bd-value">--</p></div>
+                </div>
+
+                <div class="bd-breakdown-wrap" aria-live="polite">
+                    <div>
+                        <p class="bd-section-label">Age in Other Units</p>
+                        <div id="bdBreakdownGrid" class="bd-bk-grid">
+                            <div class="bd-bk-tile"><p class="bd-key">Months</p><p class="bd-bk-val" data-bk="months">--</p></div>
+                            <div class="bd-bk-tile"><p class="bd-key">Weeks</p><p class="bd-bk-val" data-bk="weeks">--</p></div>
+                            <div class="bd-bk-tile"><p class="bd-key">Days</p><p class="bd-bk-val" data-bk="days">--</p></div>
+                            <div class="bd-bk-tile"><p class="bd-key">Hours</p><p class="bd-bk-val" data-bk="hours">--</p></div>
+                            <div class="bd-bk-tile"><p class="bd-key">Minutes</p><p class="bd-bk-val" data-bk="minutes">--</p></div>
+                            <div class="bd-bk-tile">
+                                <div class="bd-stat-head">
+                                    <p class="bd-key">Seconds</p>
+                                    <span id="bdLiveBadge" class="bd-live-badge" hidden><span class="bd-live-dot" aria-hidden="true"></span>Live</span>
+                                </div>
+                                <p class="bd-bk-val" data-bk="seconds">--</p>
+                            </div>
                         </div>
                     </div>
-                    <p class="bd-hint">Type with - or /, or pick with calendar</p>
+
+                    <div>
+                        <p class="bd-section-label">Profile</p>
+                        <div class="bd-milestones">
+                            <div class="bd-bk-tile"><p class="bd-key">Generation</p><p id="bdGeneration" class="bd-bk-val">--</p></div>
+                            <div class="bd-bk-tile"><p class="bd-key">Western Zodiac</p><p id="bdZodiac" class="bd-bk-val">--</p></div>
+                            <div class="bd-bk-tile"><p class="bd-key">Chinese Zodiac</p><p id="bdChineseZodiac" class="bd-bk-val">--</p></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="bd-section-label">Milestones</p>
+                        <div class="bd-milestones">
+                            <div class="bd-bk-tile"><p class="bd-key">Leap Years</p><p id="bdLeapYears" class="bd-bk-val">--</p></div>
+                            <div class="bd-bk-tile"><p class="bd-key">10,000th Day</p><p id="bdDay10k" class="bd-bk-val">--</p></div>
+                            <div class="bd-bk-tile"><p class="bd-key">1 Billionth Second</p><p id="bdSec1b" class="bd-bk-val">--</p></div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <p class="bd-section-label">Upcoming Birthdays</p>
+                        <div id="bdAgeMilestones" class="bd-age-ms-grid">
+                            <div class="bd-bk-tile"><p class="bd-key">18th Birthday</p><p class="bd-bk-val" data-ms-age="18">--</p></div>
+                            <div class="bd-bk-tile"><p class="bd-key">21st Birthday</p><p class="bd-bk-val" data-ms-age="21">--</p></div>
+                            <div class="bd-bk-tile"><p class="bd-key">25th Birthday</p><p class="bd-bk-val" data-ms-age="25">--</p></div>
+                            <div class="bd-bk-tile"><p class="bd-key">30th Birthday</p><p class="bd-bk-val" data-ms-age="30">--</p></div>
+                            <div class="bd-bk-tile"><p class="bd-key">50th Birthday</p><p class="bd-bk-val" data-ms-age="50">--</p></div>
+                            <div class="bd-custom-age-tile">
+                                <div class="bd-custom-age-row">
+                                    <label for="bdCustomAge" class="bd-key">Turn Age</label>
+                                    <input id="bdCustomAge" type="number" min="0" max="200" step="1" inputmode="numeric" placeholder="e.g. 35">
+                                </div>
+                                <p id="bdCustomAgeOut" class="bd-custom-age-out">Enter an age above to see the date.</p>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
+
+            <div id="bdComparePanel" class="bd-panel" role="tabpanel" aria-labelledby="bdModeCompare" hidden>
+                <div class="bd-grid">
+                    <div class="bd-field">
+                        <label for="bdCmpDateA" class="bd-label">First Date</label>
+                        <div class="bd-date-wrap" data-date-wrap>
+                            <input id="bdCmpDateA" type="text" inputmode="text" placeholder="DD-MM-YYYY">
+                            <button type="button" class="bd-date-btn" data-date-open aria-label="Open first date calendar"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></button>
+                        </div>
+                        <p class="bd-hint">Type 01-12-2000 or 01/12/2000, or use calendar</p>
+                    </div>
+                    <div class="bd-field">
+                        <label for="bdCmpDateB" class="bd-label">Second Date</label>
+                        <div class="bd-date-wrap" data-date-wrap>
+                            <input id="bdCmpDateB" type="text" inputmode="text" placeholder="DD-MM-YYYY">
+                            <button type="button" class="bd-date-btn" data-date-open aria-label="Open second date calendar"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg></button>
+                        </div>
+                        <p class="bd-hint">Type with - or /, or pick with calendar</p>
+                    </div>
+                </div>
+
+                <p id="bdCmpStatus" class="status" aria-live="polite"></p>
+
+                <div class="bd-stats">
+                    <div class="bd-stat bd-stat--primary"><p class="bd-key">Difference</p><p id="bdCmpDiff" class="bd-value">--</p></div>
+                    <div class="bd-stat"><p class="bd-key">Order</p><p id="bdCmpOrder" class="bd-value">--</p></div>
+                    <div class="bd-stat"><p class="bd-key">Total Days</p><p id="bdCmpDays" class="bd-value">--</p></div>
+                </div>
+
+                <div>
+                    <p class="bd-section-label">Difference in Other Units</p>
+                    <div id="bdCmpGrid" class="bd-bk-grid">
+                        <div class="bd-bk-tile"><p class="bd-key">Months</p><p class="bd-bk-val" data-cmp="months">--</p></div>
+                        <div class="bd-bk-tile"><p class="bd-key">Weeks</p><p class="bd-bk-val" data-cmp="weeks">--</p></div>
+                        <div class="bd-bk-tile"><p class="bd-key">Days</p><p class="bd-bk-val" data-cmp="days">--</p></div>
+                        <div class="bd-bk-tile"><p class="bd-key">Hours</p><p class="bd-bk-val" data-cmp="hours">--</p></div>
+                        <div class="bd-bk-tile"><p class="bd-key">Minutes</p><p class="bd-bk-val" data-cmp="minutes">--</p></div>
+                        <div class="bd-bk-tile"><p class="bd-key">Seconds</p><p class="bd-bk-val" data-cmp="seconds">--</p></div>
+                    </div>
+                </div>
+            </div>
+
             <div id="bdPicker" class="bd-picker" hidden>
                 <div class="bd-picker-head">
                     <button type="button" class="bd-picker-nav" id="bdPrevMonth" aria-label="Previous month">&#8249;</button>
@@ -762,37 +1144,6 @@
                 <div class="bd-picker-foot">
                     <button type="button" class="bd-picker-link" id="bdClearDate">Clear</button>
                     <button type="button" class="bd-picker-link" id="bdPickToday">Today</button>
-                </div>
-            </div>
-
-            <p id="bdStatus" class="status" aria-live="polite"></p>
-
-            <div class="bd-stats">
-                <div class="bd-stat bd-stat--primary"><p class="bd-key">Exact Age</p><p id="bdAge" class="bd-value">--</p></div>
-                <div class="bd-stat"><p class="bd-key">Born On</p><p id="bdWeekday" class="bd-value">--</p></div>
-                <div class="bd-stat"><p class="bd-key">Next Birthday</p><p id="bdNext" class="bd-value">--</p></div>
-            </div>
-
-            <div class="bd-breakdown-wrap" aria-live="polite">
-                <div>
-                    <p class="bd-section-label">Age in Other Units</p>
-                    <div id="bdBreakdownGrid" class="bd-bk-grid">
-                        <div class="bd-bk-tile"><p class="bd-key">Months</p><p class="bd-bk-val" data-bk="months">--</p></div>
-                        <div class="bd-bk-tile"><p class="bd-key">Weeks</p><p class="bd-bk-val" data-bk="weeks">--</p></div>
-                        <div class="bd-bk-tile"><p class="bd-key">Days</p><p class="bd-bk-val" data-bk="days">--</p></div>
-                        <div class="bd-bk-tile"><p class="bd-key">Hours</p><p class="bd-bk-val" data-bk="hours">--</p></div>
-                        <div class="bd-bk-tile"><p class="bd-key">Minutes</p><p class="bd-bk-val" data-bk="minutes">--</p></div>
-                        <div class="bd-bk-tile"><p class="bd-key">Seconds</p><p class="bd-bk-val" data-bk="seconds">--</p></div>
-                    </div>
-                </div>
-
-                <div>
-                    <p class="bd-section-label">Milestones</p>
-                    <div class="bd-milestones">
-                        <div class="bd-bk-tile"><p class="bd-key">Leap Years</p><p id="bdLeapYears" class="bd-bk-val">--</p></div>
-                        <div class="bd-bk-tile"><p class="bd-key">10,000th Day</p><p id="bdDay10k" class="bd-bk-val">--</p></div>
-                        <div class="bd-bk-tile"><p class="bd-key">1 Billionth Second</p><p id="bdSec1b" class="bd-bk-val">--</p></div>
-                    </div>
                 </div>
             </div>
         </section>
@@ -858,7 +1209,7 @@
 
     <script src="../tools-menu.js?v=24"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../birthdate-calculator.js?v=12"></script>
+    <script src="../birthdate-calculator.js?v=13"></script>
 </body>
 </html>
 
