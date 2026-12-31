@@ -16,133 +16,472 @@
     <title>Password Generator Online Free | Pro Web Tools</title>
     <meta name="description" content="Generate secure passwords with custom length, character sets, and instant strength score.">
     <link rel="icon" type="image/svg+xml" href="../favicon-password-generator.svg?v=2">
-    <link rel="stylesheet" href="../style-win7.css?v=32">
+    <link rel="stylesheet" href="../style-win7.css?v=54">
     <style>
-        
-        
-        
-        html{scrollbar-width:thin;scrollbar-color:#2A2A2A #DCD7D5}
-        *::-webkit-scrollbar{width:10px;height:10px}
-        *::-webkit-scrollbar-track{background:linear-gradient(180deg,#000000 0%,#DCD7D5 100%)}
-        *::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#2A2A2A 0%,#2A2A2A 100%);border-radius:999px;border:2px solid #DCD7D5}
-        .pg-grid{display:grid;grid-template-columns:9fr 1fr;gap:12px}
-        .pg-range-row{
-            display:flex;
-            align-items:center;
-            gap:10px;
+        #pgCard {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
         }
-        .pg-range-row input[type="range"]{
-            flex:1;
-            accent-color:#2A2A2A;
-            padding:0;
+        #pgCard .pg-controls-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 156px;
+            gap: 16px;
+            align-items: end;
+        }
+        #pgCard .pg-field-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+        #pgCard .pg-field-head label,
+        #pgCard .pg-count-wrap > label,
+        #pgCard .pg-out-head label {
+            margin: 0 !important;
+            font-size: 0.9rem;
+            font-weight: 600;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        #pgCard .pg-range-val {
+            min-width: 40px;
+            text-align: center;
+            font-size: 0.85rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            padding: 3px 9px;
+            border-radius: 999px;
+            border: 1px solid #2E2E2E;
+            background: #141414;
+            color: #F1F1F1;
+        }
+        [data-theme="light"] #pgCard .pg-range-val {
+            background: #F4F4F4;
+            border-color: #D4D4D4;
+            color: #0F0F0F;
+        }
+        #pgCard .pg-range-box {
+            height: 42px;
+            display: flex;
+            align-items: center;
+        }
+        #pgCard #pgLength {
+            width: 100%;
+            height: 18px;
+            margin: 0;
+            padding: 0;
+            border: 0 !important;
+            background: transparent !important;
             box-shadow: none !important;
-            border:0;
-            background:transparent;
-            min-height:auto;
+            --pwt-s-fill: #F1F1F1 !important;
+            --pwt-s-rest: #2A2A2A !important;
+            --pwt-s-border: transparent !important;
+            --pwt-s-thumb: #F1F1F1 !important;
+            --pwt-s-thumb-border: #141414 !important;
+            -webkit-appearance: none;
+            appearance: none;
+            cursor: pointer;
         }
-        .pg-range-val{
-            min-width:44px;
-            text-align:center;
-            font-weight:800;
-            color:#DCD7D5;
-            border:1px solid #2A2A2A;
-            border-radius:999px;
-            padding:4px 8px;
-            background:linear-gradient(180deg,#2A2A2A 0%,#2A2A2A 100%);
+        [data-theme="light"] #pgCard #pgLength {
+            --pwt-s-fill: #0F0F0F !important;
+            --pwt-s-rest: #D4D4D4 !important;
+            --pwt-s-thumb: #0F0F0F !important;
+            --pwt-s-thumb-border: #FFFFFF !important;
+        }
+        #pgCard #pgLength::-webkit-slider-runnable-track {
+            height: 6px;
+            border-radius: 999px;
+            background-color: var(--pwt-s-rest);
+            background-image: linear-gradient(var(--pwt-s-fill), var(--pwt-s-fill));
+            background-repeat: no-repeat;
+            background-size: var(--progress, 12.9%) 100%;
+            border: 0;
+        }
+        #pgCard #pgLength::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            margin-top: -6px;
+            border-radius: 50%;
+            background: var(--pwt-s-thumb);
+            border: 2px solid var(--pwt-s-thumb-border);
+            box-shadow: none;
+        }
+        #pgCard #pgLength::-moz-range-track {
+            height: 6px;
+            border-radius: 999px;
+            background-color: var(--pwt-s-rest);
+            background-image: linear-gradient(var(--pwt-s-fill), var(--pwt-s-fill));
+            background-repeat: no-repeat;
+            background-size: var(--progress, 12.9%) 100%;
+            border: 0;
+        }
+        #pgCard #pgLength::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--pwt-s-thumb);
+            border: 2px solid var(--pwt-s-thumb-border);
+        }
+        #pgCard .pg-count-wrap > label {
+            display: block;
+            margin-bottom: 8px !important;
+        }
+        #pgCard .pg-stepper {
+            display: flex;
+            align-items: stretch;
+            height: 42px;
+            border-radius: 10px;
+            border: 1px solid #2A2A2A;
+            background: #000000;
+            overflow: hidden;
+        }
+        [data-theme="light"] #pgCard .pg-stepper {
+            background: #FFFFFF;
+            border-color: #CFCFCF;
+        }
+        #pgCard .pg-stepper input[type="number"] {
+            flex: 1 1 0%;
+            width: 0;
+            min-width: 0;
+            height: 100% !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 6px !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            color: #F1F1F1 !important;
+            text-align: center;
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
             box-shadow: none !important;
+            -moz-appearance: textfield;
+            appearance: textfield;
         }
-        .pg-stepper{position:relative}
-        .pg-stepper input{
-            padding-right:40px;
-            border:1px solid #2A2A2A;
-            border-radius:12px;
-            background:linear-gradient(180deg,rgba(255,255,255.95) 0%,rgba(241, 241, 241.9) 100%);
-            color:#F1F1F1;
-            font-weight:800;
+        [data-theme="light"] #pgCard .pg-stepper input[type="number"] {
+            color: #0F0F0F !important;
+        }
+        #pgCard .pg-stepper input[type="number"]::-webkit-outer-spin-button,
+        #pgCard .pg-stepper input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        #pgCard .pg-step-btn {
+            flex: 0 0 38px;
+            width: 38px !important;
+            min-width: 38px !important;
+            height: 100% !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: #141414 !important;
+            background-image: none !important;
+            color: #E5E5E5 !important;
+            font-size: 1.05rem !important;
+            font-weight: 600 !important;
             box-shadow: none !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
         }
-        .pg-stepper input:focus{
+        #pgCard .pg-step-btn--minus { border-right: 1px solid #262626 !important; }
+        #pgCard .pg-step-btn--plus { border-left: 1px solid #262626 !important; }
+        #pgCard .pg-step-btn:hover { background: #222222 !important; color: #FFFFFF !important; }
+        [data-theme="light"] #pgCard .pg-step-btn {
+            background: #F4F4F4 !important;
+            color: #0F0F0F !important;
+        }
+        [data-theme="light"] #pgCard .pg-step-btn--minus { border-right-color: #DCDCDC !important; }
+        [data-theme="light"] #pgCard .pg-step-btn--plus { border-left-color: #DCDCDC !important; }
+        [data-theme="light"] #pgCard .pg-step-btn:hover { background: #E6E6E6 !important; }
+
+        #pgCard .pg-checks {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        #pgCard .pg-chip {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 38px;
+            padding: 0 12px;
+            margin: 0;
+            border-radius: 10px;
+            border: 1px solid #2A2A2A;
+            background: #0F0F0F;
+            color: #B3B3B3;
+            font-size: 0.86rem;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            -webkit-user-select: none;
+            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+        }
+        #pgCard .pg-chip:hover {
+            border-color: #444444;
+            color: #F1F1F1;
+        }
+        #pgCard .pg-chip input[type="checkbox"] {
+            position: absolute;
+            opacity: 0;
+            width: 1px;
+            height: 1px;
+            pointer-events: none;
+        }
+        #pgCard .pg-chip-box {
+            width: 16px;
+            height: 16px;
+            flex: 0 0 16px;
+            border-radius: 5px;
+            border: 1.5px solid #525252;
+            background: transparent;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.14s ease, border-color 0.14s ease;
+        }
+        #pgCard .pg-chip-box svg {
+            opacity: 0;
+            transform: scale(0.7);
+            transition: opacity 0.12s ease, transform 0.12s ease;
+            color: #0F0F0F;
+        }
+        #pgCard .pg-chip.is-checked {
+            background: #1A1A1A;
+            border-color: #525252;
+            color: #F1F1F1;
+        }
+        #pgCard .pg-chip.is-checked .pg-chip-box {
+            background: #F1F1F1;
+            border-color: #F1F1F1;
+        }
+        #pgCard .pg-chip.is-checked .pg-chip-box svg {
+            opacity: 1;
+            transform: scale(1);
+        }
+        [data-theme="light"] #pgCard .pg-chip {
+            background: #FFFFFF;
+            border-color: #D4D4D4;
+            color: #525252;
+        }
+        [data-theme="light"] #pgCard .pg-chip:hover {
+            border-color: #A3A3A3;
+            color: #0F0F0F;
+        }
+        [data-theme="light"] #pgCard .pg-chip-box {
+            border-color: #A3A3A3;
+        }
+        [data-theme="light"] #pgCard .pg-chip.is-checked {
+            background: #F2F2F2;
+            border-color: #8A8A8A;
+            color: #0F0F0F;
+        }
+        [data-theme="light"] #pgCard .pg-chip.is-checked .pg-chip-box {
+            background: #0F0F0F;
+            border-color: #0F0F0F;
+        }
+        [data-theme="light"] #pgCard .pg-chip.is-checked .pg-chip-box svg {
+            color: #FFFFFF;
+        }
+
+        #pgCard .pg-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        #pgCard #pgGenerate,
+        #pgCard #pgCopy {
+            width: auto !important;
+            height: 40px !important;
+            min-height: 40px !important;
+            margin: 0 !important;
+            padding: 0 16px !important;
+            border-radius: 10px !important;
+            font-size: 0.9rem !important;
+            font-weight: 600 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 7px !important;
             box-shadow: none !important;
+            white-space: nowrap !important;
+            cursor: pointer;
         }
-        .pg-stepper input[type="number"]{
-            -moz-appearance:textfield;
-            appearance:textfield;
+        #pgCard #pgGenerate {
+            background: #F1F1F1 !important;
+            background-image: none !important;
+            border: 1px solid #F1F1F1 !important;
+            color: #0F0F0F !important;
         }
-        .pg-stepper input[type="number"]::-webkit-outer-spin-button.pg-stepper input[type="number"]::-webkit-inner-spin-button{
-            -webkit-appearance:none;
-            margin:0;
+        #pgCard #pgGenerate:hover {
+            background: #DCDCDC !important;
+            border-color: #DCDCDC !important;
         }
-        .pg-spin{
-            position:absolute;
-            top:50%;
-            right:8px;
-            transform:translateY(-50%);
-            width:28px;
-            height:28px;
-            border:1px solid #2A2A2A;
-            border-radius:10px;
-            background:linear-gradient(180deg,#2A2A2A 0%,#2A2A2A 100%);
-            box-shadow: none !important;
-            display:flex;
-            flex-direction:column;
-            overflow:hidden;
+        #pgCard #pgCopy {
+            background: #1A1A1A !important;
+            background-image: none !important;
+            border: 1px solid #333333 !important;
+            color: #F1F1F1 !important;
         }
-        .pg-spin button{
-            width:100%;
-            flex:1;
-            border:0;
-            margin:0;
-            padding:0;
-            color:#DCD7D5;
-            background:transparent;
-            text-shadow: none !important;
-            font-size:11px;
-            line-height:1;
-            border-radius:0;
-            box-shadow: none !important;
-            display:flex;
-            align-items:center;
-            justify-content:center;
+        #pgCard #pgCopy:hover {
+            background: #262626 !important;
+            border-color: #4A4A4A !important;
         }
-        .pg-spin button + button{border-top:1px solid rgba(255,255,255.25)}
-        .pg-spin button:hover{filter:brightness(1.08)}
-        .pg-checks{
-            margin-top:10px;
-            display:flex;
-            flex-wrap:wrap;
-            gap:14px;
-            overflow:visible;
-            white-space:normal;
+        #pgCard #pgCopy.is-copied {
+            border-color: #22C55E !important;
+            color: #22C55E !important;
         }
-        .pg-checks label{
-            display:inline-flex;
-            align-items:center;
-            gap:6px;
-            margin:0;
-            white-space:nowrap;
+        [data-theme="light"] #pgCard #pgGenerate {
+            background: #0F0F0F !important;
+            border-color: #0F0F0F !important;
+            color: #FFFFFF !important;
         }
-        [data-theme="dark"] .pg-spin{
-            border-color:#2A2A2A;
-            background:linear-gradient(180deg,#2A2A2A 0%,#2A2A2A 100%);
+        [data-theme="light"] #pgCard #pgGenerate:hover {
+            background: #262626 !important;
+            border-color: #262626 !important;
         }
-        [data-theme="dark"] .pg-stepper input{
-            border-color:#2A2A2A;
-            background:linear-gradient(180deg,rgba(27, 27, 27.92) 0%,rgba(15, 15, 15.92) 100%);
-            color:#DCD7D5;
-            box-shadow: none !important;
+        [data-theme="light"] #pgCard #pgCopy {
+            background: #FFFFFF !important;
+            border-color: #CFCFCF !important;
+            color: #0F0F0F !important;
         }
-        [data-theme="dark"] .pg-stepper input:focus{
-            box-shadow: none !important;
+        [data-theme="light"] #pgCard #pgCopy:hover {
+            background: #F2F2F2 !important;
+            border-color: #A8A8A8 !important;
         }
-        [data-theme="dark"]{scrollbar-color:#2A2A2A #2A2A2A}
-        [data-theme="dark"] *::-webkit-scrollbar-track{background:linear-gradient(180deg,#2A2A2A 0%,#2A2A2A 100%)}
-        [data-theme="dark"] *::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#2A2A2A 0%,#2A2A2A 100%);border-color:#2A2A2A}
-        .pg-output{min-height:180px;resize:vertical}
-        .meter{height:10px;border:1px solid #2A2A2A;border-radius:999px;overflow:hidden;background:#2A2A2A}
-        .meter>span{display:block;height:100%;width:0;background:#ef4444;transition:width .2s ease}
-        @media (max-width:760px){.pg-grid{grid-template-columns:1fr}}
+        [data-theme="light"] #pgCard #pgCopy.is-copied {
+            border-color: #16A34A !important;
+            color: #16A34A !important;
+        }
+        #pgCard #pgStatus {
+            margin: 0 0 0 auto !important;
+            min-height: 0 !important;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        #pgCard #pgStatus:empty { display: none; }
+
+        #pgCard .pg-strength-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid #242424;
+            background: #0A0A0A;
+        }
+        [data-theme="light"] #pgCard .pg-strength-wrap {
+            background: #F8F8F8;
+            border-color: #DCDCDC;
+        }
+        #pgCard .pg-strength-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+        }
+        #pgCard #pgMeta {
+            margin: 0 !important;
+            font-size: 0.86rem;
+            font-weight: 700;
+        }
+        #pgCard #pgEntropy {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #9A9A9A;
+            font-variant-numeric: tabular-nums;
+        }
+        [data-theme="light"] #pgCard #pgEntropy { color: #595959; }
+        #pgCard .meter {
+            height: 7px;
+            border: 0;
+            border-radius: 999px;
+            overflow: hidden;
+            background: #242424;
+        }
+        [data-theme="light"] #pgCard .meter { background: #E2E2E2; }
+        #pgCard .meter > span {
+            display: block;
+            height: 100%;
+            width: 0;
+            border-radius: 999px;
+            background: #ef4444;
+            transition: width 0.2s ease, background-color 0.2s ease;
+        }
+
+        #pgCard .pg-out-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        #pgCard .pg-output {
+            min-height: 120px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.94rem;
+            line-height: 1.55;
+            resize: vertical;
+            box-sizing: border-box;
+            margin: 0 !important;
+        }
+
+        @media (max-width: 640px) {
+            #pgCard { gap: 14px; }
+            #pgCard .pg-controls-row {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 12px;
+            }
+            #pgCard .pg-checks {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+            #pgCard .pg-chip {
+                width: 100%;
+                box-sizing: border-box;
+                padding: 0 10px;
+                font-size: 0.8rem;
+            }
+            #pgCard .pg-chip--wide {
+                grid-column: 1 / -1;
+            }
+            #pgCard .pg-actions {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 8px;
+            }
+            #pgCard #pgGenerate,
+            #pgCard #pgCopy {
+                width: 100% !important;
+                padding: 0 10px !important;
+                font-size: 0.86rem !important;
+            }
+            #pgCard #pgStatus {
+                grid-column: 1 / -1;
+                margin: 2px 0 0 0 !important;
+                font-size: 0.82rem;
+            }
+            #pgCard .pg-output {
+                min-height: 92px;
+                font-size: 0.88rem;
+            }
+        }
     </style>
-    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I generate a strong random password online?","acceptedAnswer":{"@type":"Answer","text":"Pick your desired length (16+ characters recommended), check which character sets to include (uppercase, lowercase, numbers, symbols), copy the generated password, and check the instant strength indicator."}},{"@type":"Question","name":"What makes a password truly strong and hard to crack?","acceptedAnswer":{"@type":"Answer","text":"Length and randomness matter most. A unique 16–24 character random password combining letters, numbers, and symbols creates astronomically more combinations than a short word with swapped characters like P@ssw0rd1 ."}},{"@type":"Question","name":"Are generated passwords stored, logged, or sent over the internet?","acceptedAnswer":{"@type":"Answer","text":"No. Passwords are generated 100% locally inside your browser using cryptographically strong randomness ( crypto.getRandomValues ). Nothing is transmitted, logged, or saved on any server."}},{"@type":"Question","name":"Why should every account have a unique password?","acceptedAnswer":{"@type":"Answer","text":"If one website suffers a data breach, attackers automatically test those leaked credentials against email, banking, and social accounts (credential stuffing). Unique passwords stop a single leak from spreading."}},{"@type":"Question","name":"Should I avoid ambiguous characters like O, 0, l, and 1?","acceptedAnswer":{"@type":"Answer","text":"If you need to type a password manually (such as a Wi-Fi key or server login), excluding look-alike characters prevents typos. For password managers with auto-fill, keep all character sets enabled for maximum entropy."}},{"@type":"Question","name":"What password length is best for email, banking, and admin logins?","acceptedAnswer":{"@type":"Answer","text":"Use at least 16–20 characters for critical accounts (email, banking, cloud storage, domain registrars) and pair them with two-factor authentication (2FA) or passkeys whenever available."}},{"@type":"Question","name":"Can I use Password Generator on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. Generate and copy strong passwords directly from your phone browser with one tap, no app install needed."}}]}</script>
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I generate a strong random password online?","acceptedAnswer":{"@type":"Answer","text":"Pick your desired length (16+ characters recommended), check which character sets to include (uppercase, lowercase, numbers, symbols), copy the generated password, and check the instant strength indicator."}},{"@type":"Question","name":"What makes a password truly strong and hard to crack?","acceptedAnswer":{"@type":"Answer","text":"Length and randomness matter most. A unique 16–24 character random password combining letters, numbers, and symbols creates astronomically more combinations than a short word with swapped characters like P@ssw0rd1."}},{"@type":"Question","name":"Are generated passwords stored, logged, or sent over the internet?","acceptedAnswer":{"@type":"Answer","text":"No. Passwords are generated 100% locally inside your browser using cryptographically strong randomness (crypto.getRandomValues). Nothing is transmitted, logged, or saved on any server."}},{"@type":"Question","name":"Why should every account have a unique password?","acceptedAnswer":{"@type":"Answer","text":"If one website suffers a data breach, attackers automatically test those leaked credentials against email, banking, and social accounts (credential stuffing). Unique passwords stop a single leak from spreading."}},{"@type":"Question","name":"Should I avoid ambiguous characters like O, 0, l, and 1?","acceptedAnswer":{"@type":"Answer","text":"If you need to type a password manually (such as a Wi-Fi key or server login), excluding look-alike characters prevents typos. For password managers with auto-fill, keep all character sets enabled for maximum entropy."}},{"@type":"Question","name":"What password length is best for email, banking, and admin logins?","acceptedAnswer":{"@type":"Answer","text":"Use at least 16–20 characters for critical accounts (email, banking, cloud storage, domain registrars) and pair them with two-factor authentication (2FA) or passkeys whenever available."}},{"@type":"Question","name":"Can I use Password Generator on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. Generate and copy strong passwords directly from your phone browser with one tap, no app install needed."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://prowebtools.in/password-generator/">
     <meta property="og:type" content="website">
@@ -159,50 +498,88 @@
 <body>
 <main class="app">
     <div class="headline-bar">
-        
         <div class="tools-group">
             <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span><span class="theme-icon moon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button>
             <details class="tools-menu"><summary class="tools-menu-trigger">All Tools</summary><div class="tools-menu-panel"></div></details>
         </div>
     </div>
-<h1>Password Generator</h1>
+    <h1>Password Generator</h1>
     <p class="subtitle">Create strong random passwords with secure browser randomness.</p>
-    <section class="card">
-        <div class="pg-grid">
+    <section id="pgCard" class="card">
+        <div class="pg-controls-row">
             <div>
-                <label for="pgLength">Length</label>
-                <div class="pg-range-row">
-                    <input id="pgLength" type="range" min="4" max="128" value="20">
+                <div class="pg-field-head">
+                    <label for="pgLength">Length</label>
                     <span id="pgLengthVal" class="pg-range-val">20</span>
                 </div>
+                <div class="pg-range-box">
+                    <input id="pgLength" type="range" min="4" max="128" value="20">
+                </div>
             </div>
-            <div>
+            <div class="pg-count-wrap">
                 <label for="pgCount">How Many</label>
                 <div class="pg-stepper">
+                    <button type="button" class="pg-step-btn pg-step-btn--minus" data-step-target="pgCount" data-step-dir="down" aria-label="Decrease count">&minus;</button>
                     <input id="pgCount" type="number" min="1" max="50" value="1">
-                    <div class="pg-spin">
-                        <button type="button" data-step-target="pgCount" data-step-dir="up" aria-label="Increase count">&#9650;</button>
-                        <button type="button" data-step-target="pgCount" data-step-dir="down" aria-label="Decrease count">&#9660;</button>
-                    </div>
+                    <button type="button" class="pg-step-btn pg-step-btn--plus" data-step-target="pgCount" data-step-dir="up" aria-label="Increase count">+</button>
                 </div>
             </div>
         </div>
-        <div class="pg-checks">
-            <label><input id="pgLower" type="checkbox" checked> Lowercase (a-z)</label>
-            <label><input id="pgUpper" type="checkbox" checked> Uppercase (A-Z)</label>
-            <label><input id="pgNum" type="checkbox" checked> Numbers (0-9)</label>
-            <label><input id="pgSym" type="checkbox" checked> Symbols (!@#$...)</label>
-            <label><input id="pgNoAmb" type="checkbox"> Exclude Ambiguous (0/O, 1/l/I)</label>
+
+        <div class="pg-checks" role="group" aria-label="Character sets">
+            <label class="pg-chip is-checked">
+                <input id="pgLower" type="checkbox" checked>
+                <span class="pg-chip-box" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <span>Lowercase (a-z)</span>
+            </label>
+            <label class="pg-chip is-checked">
+                <input id="pgUpper" type="checkbox" checked>
+                <span class="pg-chip-box" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <span>Uppercase (A-Z)</span>
+            </label>
+            <label class="pg-chip is-checked">
+                <input id="pgNum" type="checkbox" checked>
+                <span class="pg-chip-box" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <span>Numbers (0-9)</span>
+            </label>
+            <label class="pg-chip is-checked">
+                <input id="pgSym" type="checkbox" checked>
+                <span class="pg-chip-box" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <span>Symbols (!@#$...)</span>
+            </label>
+            <label class="pg-chip pg-chip--wide">
+                <input id="pgNoAmb" type="checkbox">
+                <span class="pg-chip-box" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+                <span>Exclude Ambiguous (0/O, 1/l/I)</span>
+            </label>
         </div>
-        <div class="convert-actions" style="margin-top:12px;">
-            <button id="pgGenerate" type="button">Generate Passwords</button>
-            <button id="pgCopy" type="button" class="download-btn">Copy All</button>
+
+        <div class="pg-actions">
+            <button id="pgGenerate" type="button">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                <span>Generate</span>
+            </button>
+            <button id="pgCopy" type="button">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                <span>Copy</span>
+            </button>
+            <p id="pgStatus" class="status" aria-live="polite"></p>
         </div>
-        <p id="pgStatus" class="status" aria-live="polite"></p>
-        <div class="meter"><span id="pgMeter"></span></div>
-        <p id="pgMeta" class="note">Strength: --</p>
-        <label for="pgOut" style="margin-top:10px;">Output</label>
-        <textarea id="pgOut" class="pg-output" readonly placeholder="Generated passwords appear here"></textarea>
+
+        <div class="pg-strength-wrap">
+            <div class="pg-strength-head">
+                <p id="pgMeta">Strength: --</p>
+                <span id="pgEntropy"></span>
+            </div>
+            <div class="meter"><span id="pgMeter"></span></div>
+        </div>
+
+        <div class="pg-out-wrap">
+            <div class="pg-out-head">
+                <label for="pgOut">Output</label>
+            </div>
+            <textarea id="pgOut" class="pg-output" readonly placeholder="Generated passwords appear here"></textarea>
+        </div>
     </section>
 
     <section class="faq-section faq-section--collapsible" data-static-faq="1">
@@ -246,7 +623,7 @@
 
     <section class="pwt-mobile-about" aria-label="About Strong Password Generator">
         <h2>About Strong Password Generator</h2>
-        <p>Create strong, unique passwords that are nearly impossible for others to guess, in one click and for free. Reusing simple passwords like birthdays or pet names puts your email, banking, and social accounts at risk. This tool builds fresh, secure passwords tailored to any website’s rules.</p>
+        <p>Create strong, unique passwords that are nearly impossible for others to guess, in one click and for free. Reusing simple passwords like birthdays or pet names puts your email, banking, and social accounts at risk. This tool builds fresh, secure passwords tailored to any website's rules.</p>
         <h3>Why Strong Passwords Matter</h3>
         <ul>
             <li><strong>Stops Easy Guessing:</strong> Mixes uppercase letters, lowercase letters, numbers, and symbols randomly so no one can figure out your login.</li>
@@ -265,7 +642,6 @@
 </main>
 <script src="../tools-menu.js?v=19"></script>
 <script src="../theme.js"></script>
-<script src="../password-generator.js"></script>
+<script src="../password-generator.js?v=2"></script>
 </body>
 </html>
-
