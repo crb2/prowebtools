@@ -338,9 +338,8 @@
             }
             drawLogoOnCanvas(canvas, opts.color.light, payload, opts);
             canvas.classList.remove("hidden");
-            if (placeholderEl) placeholderEl.classList.remove("hidden");
-            const hardErr = validateActiveTab();
             if (placeholderEl) placeholderEl.classList.add("hidden");
+            const hardErr = validateActiveTab();
             setActionsDisabled(Boolean(hardErr));
             if (!hardErr && statusEl && statusEl.style.color === "rgb(239, 68, 68)") setStatus("");
         });
