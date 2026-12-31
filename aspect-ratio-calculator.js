@@ -749,7 +749,8 @@ arSwap.addEventListener("click", () => {
     setStatus("Sides swapped.", "success");
 });
 
-arReset.addEventListener("click", () => {
+if (arReset) {
+    arReset.addEventListener("click", () => {
     isInternalUpdate = true;
     FIELDS.forEach((input) => {
         input.value = "";
