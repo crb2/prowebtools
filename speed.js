@@ -45,7 +45,7 @@ function renderSparkline(series, lineEl, areaEl, dotEl, scaleEl, smoothMaxOverri
     if (!lineEl || !areaEl) return;
     const W = 300;
     const H = 76;
-    const padTop = 10;
+    const padTop = 18;
     const padBot = 6;
     const usableH = H - padTop - padBot;
 
