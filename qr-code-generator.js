@@ -168,7 +168,14 @@
     }
 
     function syncMarginLabel() {
-        if (marginVal && marginInput) marginVal.textContent = marginInput.value;
+        if (marginVal && marginInput) {
+            marginVal.textContent = marginInput.value;
+            const min = Number(marginInput.min || 0);
+            const max = Number(marginInput.max || 8);
+            const val = Number(marginInput.value || 0);
+            const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+            marginInput.style.setProperty("--progress", `${pct}%`);
+        }
     }
 
     function renderQr() {
@@ -482,4 +489,5 @@
     loadSettings();
     syncWifiPassVisibility();
     setActiveTab(activeTab);
+    renderQr();
 })();

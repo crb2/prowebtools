@@ -42,10 +42,10 @@
         gap: 6px;
         margin-bottom: 14px;
       }
-      html main.app .qr-tab-btn {
+      #qrCard .qr-tab-btn {
         height: 34px !important;
         min-height: 34px !important;
-        padding: 0 12px !important;
+        padding: 0 13px !important;
         border-radius: 999px !important;
         font-size: 0.84rem !important;
         font-weight: 600 !important;
@@ -54,21 +54,21 @@
         color: #D4D4D4 !important;
         border: 1px solid #2E2E2E !important;
         box-shadow: none !important;
+        width: auto !important;
       }
-      html main.app .qr-tab-btn:hover { background: #252525 !important; border-color: #444444 !important; }
-      html main.app .qr-tab-btn.is-active {
+      #qrCard .qr-tab-btn:hover { background: #252525 !important; border-color: #444444 !important; color: #FFFFFF !important; }
+      #qrCard .qr-tab-btn.is-active {
         background: #F1F1F1 !important;
         color: #0F0F0F !important;
         border-color: #F1F1F1 !important;
       }
-      html[data-theme="light"] main.app .qr-tab-btn,
-      body[data-theme="light"] main.app .qr-tab-btn {
+      [data-theme="light"] #qrCard .qr-tab-btn {
         background: #F5F5F5 !important;
         color: #262626 !important;
         border-color: #D4D4D4 !important;
       }
-      html[data-theme="light"] main.app .qr-tab-btn.is-active,
-      body[data-theme="light"] main.app .qr-tab-btn.is-active {
+      [data-theme="light"] #qrCard .qr-tab-btn:hover { background: #EAEAEA !important; border-color: #B5B5B5 !important; }
+      [data-theme="light"] #qrCard .qr-tab-btn.is-active {
         background: #0F0F0F !important;
         color: #FFFFFF !important;
         border-color: #0F0F0F !important;
@@ -213,10 +213,43 @@
         background: #141414;
       }
       [data-theme="light"] .qr-preview-panel { background: #F5F5F5; border-color: #D4D4D4; }
-      .qr-canvas-box {
+      #qrCard #qrMargin {
         width: 100%;
-        max-width: 280px;
-        aspect-ratio: 1 / 1;
+        height: 18px;
+        background: transparent !important;
+        accent-color: #F1F1F1 !important;
+        --pwt-s-fill: #F1F1F1 !important;
+        --pwt-s-rest: #2E2E2E !important;
+        --pwt-s-border: transparent !important;
+        --pwt-s-thumb: #F1F1F1 !important;
+        --pwt-s-thumb-border: #181818 !important;
+      }
+      [data-theme="light"] #qrCard #qrMargin {
+        accent-color: #0F0F0F !important;
+        --pwt-s-fill: #0F0F0F !important;
+        --pwt-s-rest: #D4D4D4 !important;
+        --pwt-s-thumb: #0F0F0F !important;
+        --pwt-s-thumb-border: #FFFFFF !important;
+      }
+      #qrCard #qrMargin::-webkit-slider-runnable-track {
+        height: 6px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--pwt-s-fill) 0%, var(--pwt-s-fill) var(--progress, 25%), var(--pwt-s-rest) var(--progress, 25%), var(--pwt-s-rest) 100%);
+      }
+      #qrCard #qrMargin::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 16px;
+        height: 16px;
+        margin-top: -5px;
+        border-radius: 50%;
+        background: var(--pwt-s-thumb);
+        border: 2px solid var(--pwt-s-thumb-border);
+        cursor: pointer;
+      }
+      .qr-canvas-box {
+        width: 268px;
+        height: 268px;
+        max-width: 100%;
         border-radius: 12px;
         overflow: hidden;
         display: flex;
@@ -224,6 +257,7 @@
         justify-content: center;
         background: #1C1C1C;
         border: 1px dashed #333333;
+        flex-shrink: 0;
       }
       [data-theme="light"] .qr-canvas-box { background: #FFFFFF; border-color: #CCCCCC; }
       #qrCanvas {
@@ -299,7 +333,7 @@
         <h1>QR Code Generator</h1>
         <p class="subtitle">Create custom QR codes for links, text, Wi-Fi, email, phone, SMS, or contacts and download as PNG or SVG.</p>
 
-        <section class="card">
+        <section id="qrCard" class="card">
             <div class="qr-layout">
                 <div>
                     <div class="qr-tabs" role="tablist" aria-label="QR code type">
@@ -519,6 +553,6 @@
     <script src="tools-menu.js?v=6"></script>
     <script src="theme.js"></script>
     <script src="vendor/qrcode/qrcode.min.js?v=1"></script>
-    <script src="qr-code-generator.js?v=1"></script>
+    <script src="qr-code-generator.js?v=2"></script>
 </body>
 </html>
