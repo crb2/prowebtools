@@ -1668,6 +1668,10 @@ function ensureMobileOrderAndFaqCss() {
                 min-height: 0 !important;
             }
             /* Mobile-only uniform 10px frame on all 4 sides (top, left, right, bottom) across ALL tools, Home & legal pages */
+            body:not(.home-page) main.app {
+                display: flex !important;
+                flex-direction: column !important;
+            }
             html body main.app {
                 width: 100% !important;
                 max-width: 100% !important;
