@@ -18,7 +18,7 @@ const arSampleSize = document.getElementById("arSampleSize");
 const arFitImage = document.getElementById("arFitImage");
 const arFitToggle = document.getElementById("arFitToggle");
 const arActions = document.querySelector(".ar-side .convert-actions");
-const arUploadZone = document.getElementById("arUploadZone");
+const arUploadZone = document.getElementById("arUploadZone") || document.getElementById("arPreviewStage");
 const arImageInput = document.getElementById("arImageInput");
 const arStatus = document.getElementById("arStatus");
 const arResult = document.getElementById("arResult");
@@ -456,13 +456,11 @@ function updateExampleBoxSize(pair) {
         maxW = Math.max(120, window.innerWidth - pad);
         maxH = Math.max(120, window.innerHeight - pad);
     } else {
-        const maxPreviewW = 460;
-        const maxPreviewH = 260;
-        const card = arExampleBox.closest(".card");
-        const cardWidth = card ? card.clientWidth - 32 : maxPreviewW;
-        const viewportWidth = window.innerWidth - 36;
-        maxW = Math.max(140, Math.min(maxPreviewW, cardWidth, viewportWidth));
-        maxH = maxPreviewH;
+        const stage = arExampleBox.closest(".ar-preview-stage");
+        const stageW = stage ? Math.max(140, stage.clientWidth - 22) : 440;
+        const stageH = stage ? Math.max(140, stage.clientHeight - 22) : 248;
+        maxW = stageW;
+        maxH = stageH;
     }
 
     // Fit preview inside available box in both dimensions (contain behavior).

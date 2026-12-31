@@ -540,10 +540,46 @@
         }
 
         /* Preview area */
+        #arCard .ar-preview-stage {
+            position: relative;
+            width: 100%;
+            height: 270px;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #242424;
+            border-radius: 12px;
+            background: #0A0A0A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        #arCard .ar-preview-stage:hover,
+        #arCard .ar-preview-stage.is-dragover {
+            border-color: #4A4A4A;
+        }
+
+        [data-theme="light"] #arCard .ar-preview-stage {
+            background: #F2F2F2;
+            border-color: #DCDCDC;
+        }
+
+        [data-theme="light"] #arCard .ar-preview-stage:hover,
+        [data-theme="light"] #arCard .ar-preview-stage.is-dragover {
+            border-color: #999999;
+        }
+
         #arCard .ar-example-wrap {
             position: relative;
             width: fit-content;
             max-width: 100%;
+            max-height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         #arCard .ar-example-wrap:fullscreen,
@@ -560,15 +596,16 @@
         }
 
         #arCard .ar-example {
-            width: 460px;
+            width: 440px;
             aspect-ratio: 16 / 9;
             max-width: 100%;
-            padding: 12px;
+            max-height: 248px;
+            padding: 0;
             box-sizing: border-box;
             text-align: center;
-            border: 1px dashed #383838;
-            border-radius: 12px;
-            background: #0A0A0A;
+            border: 0;
+            border-radius: 8px;
+            background: #141414;
             color: #B3B3B3;
             font-size: 0.92rem;
             font-weight: 600;
@@ -577,7 +614,7 @@
             overflow: hidden;
             cursor: pointer;
             box-shadow: none !important;
-            transition: width 0.18s ease, height 0.18s ease, border-color 0.15s ease, background-color 0.15s ease;
+            transition: width 0.16s ease, aspect-ratio 0.16s ease;
         }
 
         #arCard .ar-example:hover,
@@ -653,10 +690,46 @@
             color: #666666;
         }
 
+        #arCard .ar-preview-stage {
+            position: relative;
+            width: 100%;
+            height: 270px;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 1px solid #242424;
+            border-radius: 12px;
+            background: #0A0A0A;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease;
+        }
+
+        #arCard .ar-preview-stage:hover,
+        #arCard .ar-preview-stage.is-dragover {
+            border-color: #4A4A4A;
+        }
+
+        [data-theme="light"] #arCard .ar-preview-stage {
+            background: #F2F2F2;
+            border-color: #DCDCDC;
+        }
+
+        [data-theme="light"] #arCard .ar-preview-stage:hover,
+        [data-theme="light"] #arCard .ar-preview-stage.is-dragover {
+            border-color: #999999;
+        }
+
         #arCard .ar-example-wrap {
             position: relative;
             width: fit-content;
             max-width: 100%;
+            max-height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         #arCard #arShowSample {
@@ -1200,7 +1273,11 @@
 
             <div class="ar-side">
             <input id="arFitImage" type="checkbox" hidden>
-            <div>
+            <div id="arPreviewStage" class="ar-preview-stage">
+                <span class="ar-drop-badge" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>Drop or click to upload</span>
+                <button id="arFitToggle" type="button" aria-pressed="false" aria-label="Stretch to aspect ratio: OFF (click to Stretch)" title="Stretch to aspect ratio: OFF (click to Stretch)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 8 4 4-4 4"/><path d="M2 12h20"/><path d="m6 8-4 4 4 4"/></svg>
+                </button>
                 <div class="ar-example-wrap">
                     <div id="arExampleBox" class="ar-example is-showing-sample" role="button" tabindex="0" aria-label="Drag and drop image here or click to choose image">
                         <div id="arPlaceholder" class="ar-placeholder" hidden>
@@ -1209,10 +1286,6 @@
                             <span class="ar-placeholder-sub">Drag and drop image here, or click to choose</span>
                         </div>
                         <div id="arSample" class="ar-sample">
-                            <span class="ar-drop-badge" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>Drop or click to upload</span>
-                            <button id="arFitToggle" type="button" aria-pressed="false" aria-label="Stretch to aspect ratio: OFF (click to Stretch)" title="Stretch to aspect ratio: OFF (click to Stretch)">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 8 4 4-4 4"/><path d="M2 12h20"/><path d="m6 8-4 4 4 4"/></svg>
-                            </button>
                             <img
                                 class="ar-sample-image"
                                 src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=2400&q=100"
@@ -1307,7 +1380,7 @@
 
     <script src="../tools-menu.js?v=24"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../aspect-ratio-calculator.js?v=8"></script>
+    <script src="../aspect-ratio-calculator.js?v=9"></script>
 </body>
 </html>
 
