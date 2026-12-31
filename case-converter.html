@@ -345,32 +345,33 @@
             color: #525252;
         }
         #ccCard .cc-stat strong {
-            color: #F1F1F1;
-            font-weight: 700;
+            color: #F1F1F1 !important;
+            font-weight: 700 !important;
             margin-left: 2px;
         }
-        [data-theme="light"] #ccCard .cc-stat strong { color: #0F0F0F; }
+        [data-theme="light"] #ccCard .cc-stat strong { color: #0F0F0F !important; }
 
-        /* 22 Case & Cleanup Buttons Grid */
+        /* 22 Case & Cleanup Buttons */
         #ccCard .cc-actions {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            display: flex;
+            flex-wrap: wrap;
             gap: 8px;
         }
         #ccCard .cc-case-btn {
+            flex: 1 1 138px;
             min-height: 40px !important;
             height: auto !important;
-            padding: 8px 10px !important;
+            padding: 8px 12px !important;
             margin: 0 !important;
             border-radius: 9px !important;
             border: 1px solid #2E2E2E !important;
             background: #181818 !important;
             color: #F1F1F1 !important;
-            font-size: 0.83rem !important;
+            font-size: 0.82rem !important;
             font-weight: 600 !important;
             line-height: 1.2 !important;
             text-align: center !important;
-            word-break: break-word;
+            white-space: nowrap;
             box-shadow: none !important;
             text-shadow: none !important;
             cursor: pointer !important;
@@ -473,7 +474,8 @@
 
         @media (max-width: 680px) {
             #ccLangPicker #ccLangTrigger { min-width: 120px; max-width: 165px; padding: 0 9px !important; font-size: 0.78rem !important; }
-            #ccCard .cc-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            #ccCard .cc-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            #ccCard .cc-case-btn { white-space: normal; word-break: break-word; font-size: 0.8rem !important; }
             #ccCard #ccInput { height: 220px; font-size: 15px; }
         }
         @media (max-width: 520px) {
