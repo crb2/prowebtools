@@ -22,69 +22,72 @@ function ensureYtToast() {
         st.id = "pwt-yt-toast-style";
         st.textContent = `
 #pwtYtToast {
-    position: fixed;
-    left: 50%;
-    bottom: max(20px, calc(env(safe-area-inset-bottom, 0px) + 16px));
-    transform: translate(-50%, 10px);
-    z-index: 20000;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    max-width: calc(100vw - 32px);
-    padding: 9px 16px;
-    border-radius: 999px;
-    border: 1px solid #303030;
-    background: #141414;
-    color: #F1F1F1;
+    display: inline-block;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none !important;
     font-family: inherit;
-    font-size: 0.84rem;
+    font-size: 0.78rem;
     font-weight: 600;
     line-height: 1.2;
-    box-shadow: none !important;
-    pointer-events: none;
+    color: #22C55E;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 240px;
     opacity: 0;
-    transition: opacity 0.18s ease, transform 0.18s ease;
-    box-sizing: border-box;
+    transition: opacity 0.16s ease;
+    pointer-events: none;
+}
+#pwtYtToast:empty {
+    display: none;
 }
 #pwtYtToast.is-open {
     opacity: 1;
-    transform: translate(-50%, 0);
 }
-#pwtYtToast.is-success svg {
-    color: #22C55E;
-}
-#pwtYtToast.is-error svg {
+#pwtYtToast.is-error {
     color: #EF4444;
-}
-#pwtYtToast span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 html[data-theme="light"] #pwtYtToast,
 [data-theme="light"] #pwtYtToast {
-    background: #FFFFFF;
-    border-color: #D4D4D4;
-    color: #0F0F0F;
-}
-html[data-theme="light"] #pwtYtToast.is-success svg,
-[data-theme="light"] #pwtYtToast.is-success svg {
     color: #16A34A;
 }
-html[data-theme="light"] #pwtYtToast.is-error svg,
-[data-theme="light"] #pwtYtToast.is-error svg {
+html[data-theme="light"] #pwtYtToast.is-error,
+[data-theme="light"] #pwtYtToast.is-error {
     color: #DC2626;
+}
+@media (max-width: 640px) {
+    #pwtYtToast {
+        order: 5;
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        margin-top: -4px;
+        text-align: center;
+    }
+    #pwtYtToast:empty {
+        display: none;
+    }
 }
 `;
         document.head.appendChild(st);
     }
     let toast = document.getElementById("pwtYtToast");
     if (!toast) {
-        toast = document.createElement("div");
+        toast = document.createElement("span");
         toast.id = "pwtYtToast";
         toast.setAttribute("role", "status");
         toast.setAttribute("aria-live", "polite");
-        document.body.appendChild(toast);
+    }
+    const isMobile = window.matchMedia && window.matchMedia("(max-width: 640px)").matches;
+    if (isMobile) {
+        if (toast.parentElement !== tagsResult) tagsResult.appendChild(toast);
+    } else {
+        const meta = tagsResult.querySelector(".yt-res-meta");
+        if (meta && toast.parentElement !== meta) meta.appendChild(toast);
+        else if (!meta && toast.parentElement !== tagsResult) tagsResult.appendChild(toast);
     }
     return toast;
 }
@@ -96,17 +99,16 @@ function showYtToast(message, isError = false) {
         clearTimeout(toastTimer);
         toastTimer = null;
     }
-    const iconSvg = isError
-        ? '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>'
-        : '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
-    toast.innerHTML = iconSvg + "<span></span>";
-    toast.querySelector("span").textContent = message;
+    toast.textContent = message;
     toast.className = isError ? "is-error" : "is-success";
     void toast.offsetWidth;
     toast.classList.add("is-open");
     toastTimer = setTimeout(() => {
         toast.classList.remove("is-open");
-        toastTimer = null;
+        toastTimer = setTimeout(() => {
+            if (!toast.classList.contains("is-open")) toast.textContent = "";
+            toastTimer = null;
+        }, 180);
     }, 2400);
 }
 
