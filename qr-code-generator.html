@@ -112,7 +112,7 @@
         align-items: center;
         gap: 8px;
       }
-      .qr-color-box {
+      #qrCard .qr-color-box {
         flex: 1 1 0;
         min-width: 0;
         height: 40px !important;
@@ -456,7 +456,7 @@
         flex-shrink: 0;
       }
       [data-theme="light"] .qr-canvas-box { background: #FFFFFF; border-color: #CCCCCC; }
-      #qrCard #qrCanvas {
+      #qrCard #qrCanvas:not(.hidden) {
         display: block !important;
         width: 100% !important;
         height: 100% !important;
@@ -465,7 +465,7 @@
         aspect-ratio: 1 / 1 !important;
         object-fit: contain !important;
       }
-      #qrCanvas.hidden, #qrPlaceholder.hidden { display: none !important; }
+      #qrCard #qrCanvas.hidden, #qrCard #qrPlaceholder.hidden { display: none !important; }
       #qrPlaceholder {
         padding: 16px;
         text-align: center;
