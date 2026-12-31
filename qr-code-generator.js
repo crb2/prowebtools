@@ -284,7 +284,7 @@
             }
             case "phone": {
                 const num = buildFullPhone(phoneNum?.value || "");
-                return num ? `tel:${num}` : "";
+                return num || "";
             }
             case "sms": {
                 const num = buildFullPhone(smsNum?.value || "");
