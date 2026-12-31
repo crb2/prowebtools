@@ -2,9 +2,10 @@ const fileInput = document.getElementById("tvpFileInput");
 const logoInput = document.getElementById("tvpLogoInput");
 const logoUploadBtn = document.getElementById("tvpLogoUploadBtn");
 const logoPreview = document.getElementById("tvpLogoPreview");
+const clearNameBtn = document.getElementById("tvpClearNameBtn");
+const clearLogoBtn = document.getElementById("tvpClearLogoBtn");
 const viewYoutubeBtn = document.getElementById("tvpViewYoutube");
 const viewSizeBtn = document.getElementById("tvpViewSize");
-const rememberToggle = document.getElementById("tvpRememberProfile");
 const layoutButtons = Array.from(document.querySelectorAll(".tvp-layout-toggle button[data-layout]"));
 const shuffleBtn = document.getElementById("tvpShuffleBtn");
 const resetBtn = document.getElementById("tvpResetBtn");
@@ -169,7 +170,6 @@ const state = {
     dark: true,
     feedFilter: "all",
     feedShuffleOrder: [],
-    rememberProfile: false,
     title: DEFAULT_TITLE,
     channel: DEFAULT_CHANNEL,
     profileLogo: defaultPrimaryLogo,
@@ -258,18 +258,29 @@ function getPrimaryLogo() {
     return state.profileLogo || defaultPrimaryLogo;
 }
 
+function hasCustomLogo() {
+    return Boolean(state.profileLogo && state.profileLogo !== defaultPrimaryLogo);
+}
+
+function syncProfileClearButtons() {
+    if (clearNameBtn) {
+        const hasName = Boolean(channelNameInput && channelNameInput.value.trim());
+        clearNameBtn.hidden = !hasName;
+    }
+    if (clearLogoBtn) {
+        clearLogoBtn.hidden = !hasCustomLogo();
+    }
+}
+
 function loadStoredProfile() {
     try {
         const raw = window.localStorage.getItem(STORAGE_KEY);
         if (!raw) return;
         const parsed = JSON.parse(raw);
-        const shouldRemember = Boolean(parsed?.remember);
-        state.rememberProfile = shouldRemember;
-        if (!shouldRemember) return;
-        if (typeof parsed.channel === "string" && parsed.channel.trim()) {
+        if (typeof parsed?.channel === "string" && parsed.channel.trim()) {
             state.channel = normalizeChannelName(parsed.channel);
         }
-        if (typeof parsed.profileLogo === "string" && parsed.profileLogo.trim()) {
+        if (typeof parsed?.profileLogo === "string" && parsed.profileLogo.trim()) {
             state.profileLogo = parsed.profileLogo;
         }
     } catch (error) {
@@ -278,14 +289,18 @@ function loadStoredProfile() {
 }
 
 function persistProfile() {
-    if (!state.rememberProfile) return;
     try {
+        const customChannel = state.channel && state.channel !== DEFAULT_CHANNEL ? state.channel : "";
+        const customLogo = hasCustomLogo() ? state.profileLogo : "";
+        if (!customChannel && !customLogo) {
+            window.localStorage.removeItem(STORAGE_KEY);
+            return;
+        }
         window.localStorage.setItem(
             STORAGE_KEY,
             JSON.stringify({
-                remember: true,
-                channel: state.channel,
-                profileLogo: state.profileLogo
+                channel: customChannel,
+                profileLogo: customLogo
             })
         );
     } catch (error) {
@@ -299,22 +314,6 @@ function clearStoredProfile() {
     } catch (error) {
         setStatus("Could not clear saved profile.", true);
     }
-}
-
-function setRememberProfile(shouldRemember) {
-    state.rememberProfile = Boolean(shouldRemember);
-    if (rememberToggle) rememberToggle.checked = state.rememberProfile;
-
-    if (state.rememberProfile) {
-        persistProfile();
-        setStatus("Channel name and logo will be remembered.");
-        return;
-    }
-
-    clearStoredProfile();
-    state.profileLogo = defaultPrimaryLogo;
-    renderCanvas();
-    setStatus("Remember is off. Default profile logo is active.");
 }
 
 function createObjectUrl(file) {
@@ -435,6 +434,7 @@ async function updateProfileLogoFromFile(file) {
     if (!dataUrl) return;
     state.profileLogo = dataUrl;
     persistProfile();
+    syncProfileClearButtons();
     renderCanvas();
 }
 
@@ -1194,23 +1194,32 @@ function bindEvents() {
 
     logoUploadBtn?.addEventListener("click", () => logoInput?.click());
 
-    rememberToggle?.addEventListener("change", () => {
-        setRememberProfile(Boolean(rememberToggle.checked));
+    clearNameBtn?.addEventListener("click", () => {
+        if (channelNameInput) channelNameInput.value = "";
+        state.channel = DEFAULT_CHANNEL;
+        persistProfile();
+        syncProfileClearButtons();
+        renderCanvas();
+        channelNameInput?.focus();
+    });
+
+    clearLogoBtn?.addEventListener("click", () => {
+        state.profileLogo = defaultPrimaryLogo;
+        persistProfile();
+        if (logoPreview) {
+            logoPreview.src = getPrimaryLogo();
+            logoPreview.classList.remove("is-empty");
+        }
+        syncProfileClearButtons();
+        renderCanvas();
     });
 
     logoInput?.addEventListener("change", async () => {
         const file = (logoInput.files || [])[0];
         if (!file) return;
-        if (!state.rememberProfile) {
-            state.profileLogo = defaultPrimaryLogo;
-            renderCanvas();
-            setStatus("Enable 'Remember channel name and logo' to use a custom profile logo.");
-            logoInput.value = "";
-            return;
-        }
         try {
             await updateProfileLogoFromFile(file);
-            setStatus("Profile logo updated and saved for future visits.");
+            setStatus("Channel logo saved.");
         } catch (error) {
             setStatus("Could not update channel logo.", true);
         }
@@ -1260,10 +1269,11 @@ function bindEvents() {
         state.creatorItems = buildCreatorItems();
 
         if (videoTitleInput) videoTitleInput.value = state.title;
-        if (channelNameInput) channelNameInput.value = state.channel;
+        if (channelNameInput) channelNameInput.value = "";
 
         applyViewButtons();
         applyLayoutButtons();
+        syncProfileClearButtons();
         renderCanvas();
         setStatus("Preview reset to default profile and layout.");
     });
@@ -1282,9 +1292,10 @@ function bindEvents() {
     });
 
     channelNameInput?.addEventListener("input", () => {
-        state.channel = normalizeChannelName(channelNameInput.value || "");
-        channelNameInput.value = state.channel === DEFAULT_CHANNEL ? "" : state.channel;
+        const raw = channelNameInput.value || "";
+        state.channel = normalizeChannelName(raw);
         persistProfile();
+        syncProfileClearButtons();
         renderCanvas();
     });
 
@@ -1313,13 +1324,13 @@ function bindEvents() {
 function init() {
     loadStoredProfile();
     seedInitial();
-    if (rememberToggle) rememberToggle.checked = state.rememberProfile;
     if (videoTitleInput) videoTitleInput.value = state.title;
-    if (channelNameInput) channelNameInput.value = state.channel;
+    if (channelNameInput) channelNameInput.value = state.channel === DEFAULT_CHANNEL ? "" : state.channel;
     if (logoPreview) {
         logoPreview.src = getPrimaryLogo();
         logoPreview.classList.remove("is-empty");
     }
+    syncProfileClearButtons();
     applyViewButtons();
     applyLayoutButtons();
     syncCounts();
