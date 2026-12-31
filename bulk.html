@@ -44,6 +44,7 @@
 
 
 
+
 <style id="yt-tags-modern-style">
     #tagsForm.card {
         display: flex !important;
@@ -470,11 +471,22 @@
             flex: 1 1 auto;
             min-width: 0;
         }
+        #tagsResult .yt-res-head {
+            display: contents;
+        }
         #tagsResult .yt-res-meta {
+            order: 1;
             width: 100%;
             justify-content: space-between;
         }
+        #tagsResult .tags-list {
+            order: 2;
+        }
+        #tagsResult .yt-raw-wrap {
+            order: 3;
+        }
         #tagsResult .yt-res-actions {
+            order: 4;
             width: 100%;
             display: grid;
             grid-template-columns: 1fr 1fr;
