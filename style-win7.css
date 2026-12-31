@@ -8949,6 +8949,26 @@ textarea[readonly]:focus {
     #ipCard .ip-device-item strong { font-size: 0.90rem; text-align: right; }
 }
 @media (max-width: 640px) {
+    #ipCard .ip-card-head {
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 10px;
+    }
+    #ipCard .ip-head-left {
+        flex: 1 1 auto;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+    }
+    #ipCard #refreshIpBtn {
+        flex: 0 0 36px;
+        width: 36px !important;
+        min-width: 36px !important;
+        padding: 0 !important;
+    }
+    #ipCard #refreshIpBtn span {
+        display: none;
+    }
     #ipCard .ip-details-list .ip-desk-loc { display: none; }
     #ipCard .ip-details-list .ip-mob-loc { display: flex; }
 }
