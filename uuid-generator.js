@@ -124,7 +124,7 @@
         if (!hasItems) {
             const empty = document.createElement("div");
             empty.className = "uuid-empty";
-            empty.textContent = "Click Generate to create fresh UUID v4 values.";
+            empty.textContent = "Enter a quantity above to generate UUID v4 values.";
             outputList.appendChild(empty);
             return;
         }
@@ -302,7 +302,7 @@
     optBraces.addEventListener("click", () => toggleOpt("braces"));
 
     // Wire actions
-    generateBtn.addEventListener("click", () => generateBatch(true));
+    if (generateBtn) generateBtn.addEventListener("click", () => generateBatch(true));
     copyAllBtn.addEventListener("click", async () => {
         if (!outEl.value.trim()) {
             setStatus("Nothing to copy.", "error");
