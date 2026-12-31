@@ -583,7 +583,7 @@ function calculateCompare() {
     if (bdCmpDays) {
         const dayA = dA.toLocaleDateString(undefined, { weekday: "long" });
         const dayB = dB.toLocaleDateString(undefined, { weekday: "long" });
-        bdCmpDays.textContent = dayA === dayB ? `${dayA} (both)` : `${dayA} & ${dayB}`;
+        bdCmpDays.innerHTML = `<span class="bd-born-line"><span class="bd-born-tag">1st:</span> ${dayA}</span><span class="bd-born-line"><span class="bd-born-tag">2nd:</span> ${dayB}</span>`;
     }
     if (bdCmpGrid) {
         const map = {

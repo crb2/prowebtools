@@ -657,7 +657,23 @@
             }
 
             #bdCard #bdStatus,
-            #bdCard #bdCmpStatus {
+            #bdCard .bd-born-line {
+            display: block;
+            font-size: 0.96rem;
+            line-height: 1.4;
+        }
+
+        #bdCard .bd-born-tag {
+            color: #8E8E8E;
+            font-weight: 600;
+            margin-right: 4px;
+        }
+
+        [data-theme="light"] #bdCard .bd-born-tag {
+            color: #666666;
+        }
+
+        #bdCard #bdCmpStatus {
                 text-align: left;
             }
 
@@ -868,6 +884,22 @@
             line-height: 1.35;
             color: #E5E5E5;
             font-variant-numeric: tabular-nums;
+        }
+
+        #bdCard .bd-born-line {
+            display: block;
+            font-size: 0.96rem;
+            line-height: 1.4;
+        }
+
+        #bdCard .bd-born-tag {
+            color: #8E8E8E;
+            font-weight: 600;
+            margin-right: 4px;
+        }
+
+        [data-theme="light"] #bdCard .bd-born-tag {
+            color: #666666;
         }
 
         #bdCard #bdCmpStatus {
@@ -1220,6 +1252,6 @@
 
     <script src="tools-menu.js?v=24"></script>
     <script src="theme.js?v=2"></script>
-    <script src="birthdate-calculator.js?v=18"></script>
+    <script src="birthdate-calculator.js?v=19"></script>
 </body>
 </html>
