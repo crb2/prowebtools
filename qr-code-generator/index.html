@@ -586,14 +586,16 @@
       }
       @container (max-width: 360px) {
         .qr-actions {
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+          display: flex;
+          flex-wrap: nowrap;
+          gap: 6px;
         }
-        .qr-actions #qrDownloadPngBtn { grid-column: 1 / -1; }
         .qr-actions button {
-          width: 100% !important;
-          padding: 0 10px !important;
-          font-size: 0.85rem !important;
+          flex: 1 1 auto;
+          padding: 0 8px !important;
+          font-size: 0.78rem !important;
+          height: 38px !important;
+          min-height: 38px !important;
         }
       }
       html main.app #qrDownloadSvgBtn,
