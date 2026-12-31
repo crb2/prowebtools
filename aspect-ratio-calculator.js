@@ -26,24 +26,33 @@ const arSimple = document.getElementById("arSimple");
 
 const DEFAULT_PAIR = { w: 1920, h: 1080 };
 const PRESET_OPTIONS = [
-    { value: "1920x1080", label: "1920 x 1080 (HD TV, iPhone 6 plus)" },
+    { value: "1280x720", label: "1280 x 720 (720p HD, YouTube Thumbnail)" },
+    { value: "1920x1080", label: "1920 x 1080 (Full HD 1080p, 16:9)" },
+    { value: "2560x1440", label: "2560 x 1440 (2K QHD, 16:9)" },
+    { value: "3840x2160", label: "3840 x 2160 (4K UHDTV, 16:9)" },
+    { value: "5120x2880", label: "5120 x 2880 (5K, iMac Retina)" },
     { value: "7680x4320", label: "7680 x 4320 (8K UHDTV)" },
-    { value: "5120x2880", label: "5120 x 2880 (5K, iMac with retina screen)" },
-    { value: "3840x2160", label: "3840 x 2160 (4K UHDTV)" },
-    { value: "2048x1536", label: "2048 x 1536 (iPad with retina screen)" },
-    { value: "1920x1200", label: "1920 x 1200 (WUXGA)" },
+    { value: "1920x1200", label: "1920 x 1200 (WUXGA, 16:10)" },
+    { value: "3440x1440", label: "3440 x 1440 (Ultrawide, 21:9)" },
+    { value: "1500x1000", label: "1500 x 1000 (Classic Photo / DSLR, 3:2)" },
+    { value: "1080x1920", label: "1080 x 1920 (Reels, TikTok, Shorts, 9:16)" },
+    { value: "1080x1350", label: "1080 x 1350 (Instagram Portrait, 4:5)" },
+    { value: "1080x1080", label: "1080 x 1080 (Square Post / Avatar, 1:1)" },
+    { value: "1080x1440", label: "1080 x 1440 (Portrait Photo, 3:4)" },
+    { value: "1200x630", label: "1200 x 630 (Facebook / OG Share Link)" },
+    { value: "1500x500", label: "1500 x 500 (X / Twitter Header, 3:1)" },
+    { value: "2048x1536", label: "2048 x 1536 (iPad Retina, 4:3)" },
+    { value: "1024x768", label: "1024 x 768 (iPad, 4:3)" },
     { value: "1334x750", label: "1334 x 750 (iPhone 6)" },
-    { value: "1200x630", label: "1200 x 630 (Facebook)" },
-    { value: "1136x640", label: "1136 x 640 (iPhone 5 screen)" },
-    { value: "1024x768", label: "1024 x 768 (iPad)" },
-    { value: "1024x512", label: "1024 x 512 (Twitter)" },
-    { value: "960x640", label: "960 x 640 (iPhone 4 screen)" },
-    { value: "800x600", label: "800 x 600" },
-    { value: "728x90", label: "728 x 90 (Common web banner ad size)" },
-    { value: "720x576", label: "720 x 576 (PAL)" },
-    { value: "640x480", label: "640 x 480 (VGA)" },
-    { value: "576x486", label: "576 x 486 (NTSC)" },
-    { value: "320x480", label: "320 x 480 (HVGA)" }
+    { value: "1136x640", label: "1136 x 640 (iPhone 5)" },
+    { value: "960x640", label: "960 x 640 (iPhone 4)" },
+    { value: "320x480", label: "320 x 480 (HVGA, 2:3)" },
+    { value: "1024x512", label: "1024 x 512 (Twitter Card, 2:1)" },
+    { value: "728x90", label: "728 x 90 (Leaderboard Web Banner)" },
+    { value: "800x600", label: "800 x 600 (SVGA, 4:3)" },
+    { value: "720x576", label: "720 x 576 (PAL, 5:4)" },
+    { value: "640x480", label: "640 x 480 (VGA, 4:3)" },
+    { value: "576x486", label: "576 x 486 (NTSC)" }
 ];
 const STORAGE_KEY = "ar_calculator_state_v1";
 const FIELDS = [arW1, arH1, arW2, arH2];
@@ -103,19 +112,32 @@ function syncPresetButtonStates() {
 const PRESET_GROUPS = [
     {
         label: "Video & Displays",
-        values: ["1920x1080", "3840x2160", "5120x2880", "7680x4320", "1920x1200"]
+        values: [
+            "1280x720", "1920x1080", "2560x1440",
+            "3840x2160", "5120x2880", "7680x4320",
+            "1920x1200", "3440x1440", "1500x1000"
+        ]
+    },
+    {
+        label: "Social & Vertical",
+        values: [
+            "1080x1920", "1080x1350", "1080x1080",
+            "1080x1440", "1200x630", "1500x500"
+        ]
     },
     {
         label: "Phones & Tablets",
-        values: ["2048x1536", "1024x768", "1334x750", "1136x640", "960x640"]
+        values: [
+            "2048x1536", "1024x768", "1334x750",
+            "1136x640", "960x640", "320x480"
+        ]
     },
     {
-        label: "Web & Social",
-        values: ["1200x630", "1024x512", "728x90"]
-    },
-    {
-        label: "Classic & Broadcast",
-        values: ["800x600", "720x576", "640x480", "576x486", "320x480"]
+        label: "Web & Classic",
+        values: [
+            "1024x512", "728x90", "800x600",
+            "720x576", "640x480", "576x486"
+        ]
     }
 ];
 
@@ -123,24 +145,33 @@ function formatPresetChip(opt) {
     const [w, h] = opt.value.split("x");
     const dim = `${w}×${h}`;
     const tagMap = {
+        "1280x720": "720p",
         "1920x1080": "HD",
-        "7680x4320": "8K",
-        "5120x2880": "5K",
+        "2560x1440": "2K",
         "3840x2160": "4K",
-        "2048x1536": "iPad",
-        "1920x1200": "WUXGA",
-        "1334x750": "iPhone 6",
+        "5120x2880": "5K",
+        "7680x4320": "8K",
+        "1920x1200": "16:10",
+        "3440x1440": "21:9",
+        "1500x1000": "3:2",
+        "1080x1920": "9:16",
+        "1080x1350": "4:5",
+        "1080x1080": "1:1",
+        "1080x1440": "3:4",
         "1200x630": "FB",
-        "1136x640": "iPhone 5",
+        "1500x500": "3:1",
+        "2048x1536": "iPad",
         "1024x768": "4:3",
-        "1024x512": "2:1",
+        "1334x750": "iPhone 6",
+        "1136x640": "iPhone 5",
         "960x640": "iPhone 4",
-        "800x600": "SVGA",
+        "320x480": "HVGA",
+        "1024x512": "2:1",
         "728x90": "Banner",
+        "800x600": "SVGA",
         "720x576": "PAL",
         "640x480": "VGA",
-        "576x486": "NTSC",
-        "320x480": "HVGA"
+        "576x486": "NTSC"
     };
     const tag = tagMap[opt.value] || "";
     return tag ? `<span>${dim}</span><small>${tag}</small>` : `<span>${dim}</span>`;
