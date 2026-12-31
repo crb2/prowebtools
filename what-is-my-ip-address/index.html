@@ -13,11 +13,11 @@
 </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>What Is My IP Address (IPv4 & IPv6) | Pro Web Tools</title>
+    <title>What Is My IP Address (IPv4 &amp; IPv6) | Pro Web Tools</title>
     <meta name="description" content="See your public IP address online. Check IPv4 and IPv6 instantly with a clean tool.">
     <link rel="icon" type="image/svg+xml" href="../favicon-ip.svg?v=2">
-    <link rel="stylesheet" href="../style-win7.css?v=45">
-    
+    <link rel="stylesheet" href="../style-win7.css?v=46">
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is my public IP address and how do I check it?","acceptedAnswer":{"@type":"Answer","text":"Simply open this page and your public IPv4 and/or IPv6 address displays automatically, along with clean copy controls, so you can quickly share or verify your active network connection."}},{"@type":"Question","name":"What is the difference between IPv4 and IPv6?","acceptedAnswer":{"@type":"Answer","text":"IPv4 uses four dot-separated numbers (like 203.0.113.42) and has ~4.3 billion addresses globally. IPv6 uses longer colon-separated hexadecimal blocks (like 2001:db8::1) to support practically unlimited internet-connected devices."}},{"@type":"Question","name":"What is the difference between a public IP and a private/local IP?","acceptedAnswer":{"@type":"Answer","text":"Your public IP is assigned by your ISP and visible to websites you visit. Your private IP (like 192.168.1.x or 10.0.0.x) is only used inside your home Wi-Fi or office router network."}},{"@type":"Question","name":"Can someone find my exact street address from my IP address?","acceptedAnswer":{"@type":"Answer","text":"No. A public IP generally reveals only your ISP and approximate city or region, not your exact home address, name, or phone number."}},{"@type":"Question","name":"Why does my IP address change when I restart my router or switch to mobile data?","acceptedAnswer":{"@type":"Answer","text":"Most home broadband and mobile carriers assign dynamic IPs that rotate periodically or whenever you reconnect. Switching from Wi-Fi to 4G/5G immediately gives you a different carrier IP address."}},{"@type":"Question","name":"How do I verify my VPN or proxy is working?","acceptedAnswer":{"@type":"Answer","text":"Check your IP address before turning on your VPN, connect to your VPN server, and refresh this page. If the displayed IP changes to your VPN's region/address, your traffic is routing properly."}},{"@type":"Question","name":"Why is only IPv4 or only IPv6 showing?","acceptedAnswer":{"@type":"Answer","text":"Some ISPs, Wi-Fi routers, or VPNs support only IPv4 or prefer IPv6. Seeing just one address simply means your current network connection is only exposing that protocol publicly."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://prowebtools.in/what-is-my-ip-address/">
     <meta property="og:type" content="website">
@@ -46,54 +46,110 @@
                 </details>
             </div>
         </div>
-        <h1>What Is My IP Address - See Your Public Address - IPv4 & IPv6</h1>
+        <h1>What Is My IP Address - See Your Public Address - IPv4 &amp; IPv6</h1>
         <p class="subtitle">Instantly check your public IP in a clean and simple view.</p>
 
-        <section class="card">
-            <div class="convert-grid">
+        <section id="ipCard" class="card">
+            <div class="ip-card-head">
+                <p id="ipStatus" class="status" aria-live="polite"></p>
+                <button id="refreshIpBtn" type="button">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+                    <span>Refresh IP</span>
+                </button>
+            </div>
+            <div class="ip-fields-grid">
                 <div>
                     <label for="ipv4Value">Public IPv4</label>
-                    <input id="ipv4Value" type="text" readonly placeholder="Checking IPv4...">
+                    <div class="ip-input-row">
+                        <input id="ipv4Value" type="text" readonly placeholder="Checking IPv4...">
+                        <button id="copyIpv4Btn" type="button" class="ip-copy-btn" title="Copy IPv4" aria-label="Copy IPv4" disabled>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                        </button>
+                    </div>
                 </div>
                 <div>
                     <label for="ipv6Value">Public IPv6</label>
-                    <input id="ipv6Value" type="text" readonly placeholder="Checking IPv6...">
+                    <div class="ip-input-row">
+                        <input id="ipv6Value" type="text" readonly placeholder="Checking IPv6...">
+                        <button id="copyIpv6Btn" type="button" class="ip-copy-btn" title="Copy IPv6" aria-label="Copy IPv6" disabled>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                        </button>
+                    </div>
                 </div>
                 <div class="full-row">
                     <label for="ipTypeValue">Detected Connection Type</label>
-                    <input id="ipTypeValue" type="text" readonly placeholder="Checking...">
+                    <div class="ip-input-row">
+                        <input id="ipTypeValue" type="text" readonly placeholder="Checking...">
+                        <button id="copyIpTypeBtn" type="button" class="ip-copy-btn" title="Copy connection type" aria-label="Copy connection type" disabled>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                        </button>
+                    </div>
                 </div>
             </div>
-            <div class="convert-actions">
-                <button id="refreshIpBtn" type="button">Refresh IP</button>
-                <button id="copyIpv4Btn" type="button" class="download-btn">Copy IPv4</button>
-                <button id="copyIpv6Btn" type="button" class="download-btn">Copy IPv6</button>
-            </div>
-            <p id="ipStatus" class="status" aria-live="polite"></p>
         </section>
 
-        <section class="faq-section">
-            <h2>FAQ - Public IP Checker</h2>
-            <div class="faq-list">
+        <section class="faq-section faq-section--collapsible" data-static-faq="1">
+            <details class="faq-accordion">
+                <summary class="faq-accordion-summary">
+                    <span>FAQ</span>
+                    <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </summary>
+                <div class="faq-list">
                 <details class="faq-item">
-                    <summary>What is shown here?</summary>
-                    <p>This tool shows your current public IPv4 and IPv6 address if available on your network.</p>
+                    <summary><span>What is my public IP address and how do I check it?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                    <p>Simply open this page and your public IPv4 and/or IPv6 address displays automatically, along with clean copy controls, so you can quickly share or verify your active network connection.</p>
                 </details>
                 <details class="faq-item">
-                    <summary>Why is IPv6 unavailable sometimes?</summary>
-                    <p>Many internet providers and routers do not enable IPv6. In that case, IPv6 is shown as unavailable.</p>
+                    <summary><span>What is the difference between IPv4 and IPv6?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                    <p><strong>IPv4</strong> uses four dot-separated numbers (like <code>203.0.113.42</code>) and has ~4.3 billion addresses globally. <strong>IPv6</strong> uses longer colon-separated hexadecimal blocks (like <code>2001:db8::1</code>) to support practically unlimited internet-connected devices.</p>
                 </details>
                 <details class="faq-item">
-                    <summary>How often should I refresh?</summary>
-                    <p>Refresh any time you change network, use VPN, or reconnect internet to see updated addresses.</p>
+                    <summary><span>What is the difference between a public IP and a private/local IP?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                    <p>Your <strong>public IP</strong> is assigned by your ISP and visible to websites you visit. Your <strong>private IP</strong> (like <code>192.168.1.x</code> or <code>10.0.0.x</code>) is only used inside your home Wi-Fi or office router network.</p>
                 </details>
-            </div>
+                <details class="faq-item">
+                    <summary><span>Can someone find my exact street address from my IP address?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                    <p>No. A public IP generally reveals only your ISP and approximate city or region, not your exact home address, name, or phone number.</p>
+                </details>
+                <details class="faq-item">
+                    <summary><span>Why does my IP address change when I restart my router or switch to mobile data?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                    <p>Most home broadband and mobile carriers assign <strong>dynamic IPs</strong> that rotate periodically or whenever you reconnect. Switching from Wi-Fi to 4G/5G immediately gives you a different carrier IP address.</p>
+                </details>
+                <details class="faq-item">
+                    <summary><span>How do I verify my VPN or proxy is working?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                    <p>Check your IP address before turning on your VPN, connect to your VPN server, and refresh this page. If the displayed IP changes to your VPN's region/address, your traffic is routing properly.</p>
+                </details>
+                <details class="faq-item">
+                    <summary><span>Why is only IPv4 or only IPv6 showing?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                    <p>Some ISPs, Wi-Fi routers, or VPNs support only IPv4 or prefer IPv6. Seeing just one address simply means your current network connection is only exposing that protocol publicly.</p>
+                </details>
+                </div>
+            </details>
+        </section>
+
+        <section class="pwt-mobile-about" aria-label="About What Is My IP Address">
+            <h2>About What Is My IP Address</h2>
+            <p>Check your public IP address (IPv4 and IPv6) immediately in a clean, distraction-free view. An IP address works like a temporary mailing address for your internet connection, websites use it to send pages and videos back to your phone, tablet, or computer.</p>
+            <h3>When Checking Your IP Helps</h3>
+            <ul>
+                <li><strong>Confirm Your VPN or Proxy Works:</strong> Open this page before and after connecting a VPN to quickly confirm your visible public IP has changed.</li>
+                <li><strong>Troubleshoot Wi-Fi or Network Issues:</strong> Easily grab your current public IPv4 or IPv6 address when setting up home networks, remote access, or talking to customer support.</li>
+                <li><strong>One-Click Copy:</strong> Copy your IPv4 address, IPv6 address, or detected connection type accurately with the inline copy button next to each field.</li>
+                <li><strong>Dual Stack Detection:</strong> See right away whether your active connection supports IPv4 Only, IPv6 Only, or Dual Stack (IPv4 + IPv6).</li>
+                <li><strong>Clear &amp; Simple Layout:</strong> No cluttered ads or confusing technical tables, just the public address you need on any phone, tablet, or computer.</li>
+            </ul>
+            <h3>How to Use It</h3>
+            <ol>
+                <li>Open this page on the Wi-Fi or mobile data connection you want to check.</li>
+                <li>Your active public IPv4, IPv6, and detected connection type load automatically right away.</li>
+                <li>Tap the copy icon beside any field to copy it, or tap Refresh IP at the top after switching networks or turning on a VPN.</li>
+            </ol>
+            <p><strong>Helpful Tip &amp; Privacy:</strong> Your public IP is provided by your internet carrier or VPN and is different from your home router's private address (like 192.168.1.1). We never log, track, or store your IP addresses on our servers.</p>
         </section>
     </main>
 
     <script src="../tools-menu.js?v=14"></script>
     <script src="../theme.js"></script>
-    <script src="../ip.js"></script>
+    <script src="../ip.js?v=2"></script>
 </body>
 </html>
-
