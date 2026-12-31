@@ -1203,6 +1203,11 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
         gap: 12px;
         padding: 16px 14px;
     }
+    .pwt-c-signin-text {
+        font-size: 0.83rem;
+        line-height: 1.4;
+        text-wrap: balance;
+    }
     .pwt-c-gsi-mount {
         width: 100%;
         padding: 0;
