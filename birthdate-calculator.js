@@ -239,7 +239,7 @@ function renderBreakdown(age, totalDays, birth, asOf) {
 
 function resetResults() {
     bdAge.textContent = "--";
-    bdDays.textContent = "--";
+    if (bdDays) bdDays.textContent = "--";
     bdWeekday.textContent = "--";
     bdNext.textContent = "--";
     renderBreakdown(null, -1, null, null);
@@ -340,7 +340,7 @@ function calculateAge() {
     const daysUntilBirthday = Math.round((utcNext - utcAsOf) / 86400000);
 
     bdAge.textContent = `${age.years} ${plural(age.years, "year")}, ${age.months} ${plural(age.months, "month")}, ${age.days} ${plural(age.days, "day")}`;
-    bdDays.textContent = totalDays.toLocaleString();
+    if (bdDays) bdDays.textContent = totalDays.toLocaleString();
     bdWeekday.textContent = birth.toLocaleDateString(undefined, { weekday: "long" });
 
     const birthdaySuffix = daysUntilBirthday === 0 ? "Today" : `in ${daysUntilBirthday} day${daysUntilBirthday === 1 ? "" : "s"}`;
