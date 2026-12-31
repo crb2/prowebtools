@@ -94,21 +94,17 @@ function loadUserState() {
 }
 
 function isSampleVisible() {
-    return arShowSample.getAttribute("aria-pressed") === "true";
+    return true;
 }
 
-function setSampleVisibility(on) {
-    arShowSample.setAttribute("aria-pressed", on ? "true" : "false");
-    arShowSample.setAttribute("aria-label", on ? "Hide sample image" : "Show sample image");
-    arSample.hidden = !on;
+function setSampleVisibility() {
+    if (arSample) arSample.hidden = false;
     const placeholder = document.getElementById("arPlaceholder");
-    if (placeholder) placeholder.hidden = on;
-    else if (arExampleText) arExampleText.hidden = on;
-    if (arExampleBox) arExampleBox.classList.toggle("is-showing-sample", on);
-    if (on) {
-        const pair = getAspectPair() || DEFAULT_PAIR;
-        arSample.style.aspectRatio = `${pair.w} / ${pair.h}`;
-    }
+    if (placeholder) placeholder.hidden = true;
+    else if (arExampleText) arExampleText.hidden = true;
+    if (arExampleBox) arExampleBox.classList.add("is-showing-sample");
+    const pair = getAspectPair() || DEFAULT_PAIR;
+    if (arSample) arSample.style.aspectRatio = `${pair.w} / ${pair.h}`;
 }
 
 function updateSampleFitMode() {
@@ -784,10 +780,12 @@ arRound.addEventListener("change", () => {
     else updateResultText();
 });
 
-arShowSample.addEventListener("click", () => {
-    setSampleVisibility(!isSampleVisible());
-    updateAspectText();
-});
+if (arShowSample) {
+    arShowSample.addEventListener("click", () => {
+        setSampleVisibility(!isSampleVisible());
+        updateAspectText();
+    });
+}
 
 arFitImage.addEventListener("change", updateSampleFitMode);
 arFitImage.addEventListener("change", saveUserState);
@@ -841,7 +839,7 @@ document.addEventListener("keydown", (event) => {
     handleValueShortcut(event);
 });
 loadUserState();
-setSampleVisibility(false);
+setSampleVisibility(true);
 updateSampleFitMode();
 updateResultText();
 updateAspectText();
