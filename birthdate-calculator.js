@@ -531,7 +531,7 @@ if (bdCalcBtn) {
     });
 }
 bdTodayBtn.addEventListener("click", () => {
-    restoreState();
+    setTodayAsOf(true);
     if (hasBothDates()) calculateAge();
 });
 
