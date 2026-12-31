@@ -338,16 +338,22 @@ html body #pwtCommentsSection [hidden] {
     flex: 1 1 auto;
     min-width: 0;
 }
-.pwt-c-input {
+html[data-theme="dark"] body #pwtCommentsSection textarea.pwt-c-input,
+body #pwtCommentsSection textarea.pwt-c-input {
     width: 100% !important;
-    min-height: 34px !important;
+    min-height: 36px !important;
     max-height: 180px !important;
     margin: 0 !important;
-    padding: 6px 0 8px !important;
+    padding: 8px 0 8px !important;
     border: 0 !important;
+    border-top: 0 !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
     border-bottom: 1px solid #303030 !important;
     border-radius: 0 !important;
     background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
     color: #F5F5F5 !important;
     font-family: inherit !important;
     font-size: 0.92rem !important;
@@ -357,19 +363,37 @@ html body #pwtCommentsSection [hidden] {
     box-shadow: none !important;
     transition: border-color 0.16s ease;
     box-sizing: border-box !important;
+    -webkit-appearance: none !important;
+    appearance: none !important;
 }
-.pwt-c-input::placeholder {
+html[data-theme="dark"] body #pwtCommentsSection textarea.pwt-c-input::placeholder,
+body #pwtCommentsSection textarea.pwt-c-input::placeholder {
     color: #7D7D7D !important;
 }
-.pwt-c-input:focus {
-    border-bottom-color: #F1F1F1 !important;
+html[data-theme="dark"] body #pwtCommentsSection textarea.pwt-c-input:focus,
+body #pwtCommentsSection textarea.pwt-c-input:focus {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-color: transparent !important;
+    border-bottom: 1.5px solid #F1F1F1 !important;
+    box-shadow: none !important;
+    outline: none !important;
 }
-[data-theme="light"] .pwt-c-input {
+html[data-theme="light"] body #pwtCommentsSection textarea.pwt-c-input {
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
     color: #0F0F0F !important;
-    border-bottom-color: #D0D0D0 !important;
+    border: 0 !important;
+    border-bottom: 1px solid #D0D0D0 !important;
 }
-[data-theme="light"] .pwt-c-input:focus {
-    border-bottom-color: #0F0F0F !important;
+html[data-theme="light"] body #pwtCommentsSection textarea.pwt-c-input:focus {
+    background: transparent !important;
+    background-color: transparent !important;
+    border-color: transparent !important;
+    border-bottom: 1.5px solid #0F0F0F !important;
+    box-shadow: none !important;
+    outline: none !important;
 }
 .pwt-c-composer-actions {
     display: none;
