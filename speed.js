@@ -8,6 +8,95 @@ const dlLive = document.getElementById("dlLive");
 const ulLive = document.getElementById("ulLive");
 const dlNeedle = document.getElementById("dlNeedle");
 const ulNeedle = document.getElementById("ulNeedle");
+const dlChartLine = document.getElementById("dlChartLine");
+const dlChartArea = document.getElementById("dlChartArea");
+const dlChartDot = document.getElementById("dlChartDot");
+const dlChartScale = document.getElementById("dlChartScale");
+const ulChartLine = document.getElementById("ulChartLine");
+const ulChartArea = document.getElementById("ulChartArea");
+const ulChartDot = document.getElementById("ulChartDot");
+const ulChartScale = document.getElementById("ulChartScale");
+
+const dlSeries = [];
+const ulSeries = [];
+const MAX_CHART_POINTS = 48;
+
+function niceCeil(val) {
+    if (val <= 10) return 10;
+    if (val <= 25) return 25;
+    if (val <= 50) return 50;
+    if (val <= 100) return 100;
+    if (val <= 250) return 250;
+    if (val <= 500) return 500;
+    if (val <= 1000) return 1000;
+    return Math.ceil(val / 250) * 250;
+}
+
+function renderSparkline(series, lineEl, areaEl, dotEl, scaleEl) {
+    if (!lineEl || !areaEl) return;
+    const W = 300;
+    const H = 76;
+    const padTop = 10;
+    const padBot = 6;
+    const usableH = H - padTop - padBot;
+
+    if (!series.length) {
+        lineEl.setAttribute("d", "");
+        areaEl.setAttribute("d", "");
+        if (dotEl) { dotEl.setAttribute("cx", "0"); dotEl.setAttribute("cy", String(H - padBot)); }
+        if (scaleEl) scaleEl.textContent = "0 Mbps";
+        return;
+    }
+
+    const peak = Math.max(...series, 1);
+    const maxVal = niceCeil(peak * 1.15);
+    if (scaleEl) scaleEl.textContent = `${maxVal} Mbps`;
+
+    const pts = series.map((v, idx) => {
+        const x = series.length === 1 ? W : (idx / (series.length - 1)) * W;
+        const y = padTop + usableH * (1 - Math.max(0, Math.min(1, v / maxVal)));
+        return [x, y];
+    });
+
+    // Smooth quadratic curve through midpoints
+    let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
+    if (pts.length === 2) {
+        d += ` L ${pts[1][0].toFixed(1)} ${pts[1][1].toFixed(1)}`;
+    } else {
+        for (let i = 1; i < pts.length - 1; i += 1) {
+            const xc = (pts[i][0] + pts[i + 1][0]) / 2;
+            const yc = (pts[i][1] + pts[i + 1][1]) / 2;
+            d += ` Q ${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)} ${xc.toFixed(1)} ${yc.toFixed(1)}`;
+        }
+        const last = pts[pts.length - 1];
+        d += ` L ${last[0].toFixed(1)} ${last[1].toFixed(1)}`;
+    }
+
+    const lastPt = pts[pts.length - 1];
+    const areaD = `${d} L ${lastPt[0].toFixed(1)} ${H} L ${pts[0][0].toFixed(1)} ${H} Z`;
+    lineEl.setAttribute("d", d);
+    areaEl.setAttribute("d", areaD);
+    if (dotEl) {
+        dotEl.setAttribute("cx", lastPt[0].toFixed(1));
+        dotEl.setAttribute("cy", lastPt[1].toFixed(1));
+    }
+}
+
+function pushChartPoint(kind, mbps) {
+    const safe = Number.isFinite(mbps) ? Math.max(0, mbps) : 0;
+    const arr = kind === "dl" ? dlSeries : ulSeries;
+    arr.push(safe);
+    if (arr.length > MAX_CHART_POINTS) arr.shift();
+    if (kind === "dl") renderSparkline(arr, dlChartLine, dlChartArea, dlChartDot, dlChartScale);
+    else renderSparkline(arr, ulChartLine, ulChartArea, ulChartDot, ulChartScale);
+}
+
+function resetCharts() {
+    dlSeries.length = 0;
+    ulSeries.length = 0;
+    renderSparkline(dlSeries, dlChartLine, dlChartArea, dlChartDot, dlChartScale);
+    renderSparkline(ulSeries, ulChartLine, ulChartArea, ulChartDot, ulChartScale);
+}
 const pingResult = document.getElementById("pingResult");
 const jitterResult = document.getElementById("jitterResult");
 const downloadResult = document.getElementById("downloadResult");
@@ -88,7 +177,7 @@ function speedToPct(mbps) {
     return Math.max(0, Math.min(100, (Math.log10(safe + 1) / Math.log10(501)) * 100));
 }
 
-function updateSplitMeter(kind, mbps) {
+function updateSplitMeter(kind, mbps, recordPoint = false) {
     const safe = Number.isFinite(mbps) ? Math.max(0, mbps) : 0;
     const pct = speedToPct(safe);
     if (kind === "dl") {
@@ -100,6 +189,7 @@ function updateSplitMeter(kind, mbps) {
         if (ulNeedle) ulNeedle.style.width = `${pct.toFixed(1)}%`;
         if (uploadResult) uploadResult.value = safe > 0 ? `${safe.toFixed(2)} Mbps` : "-- Mbps";
     }
+    if (recordPoint) pushChartPoint(kind, safe);
 }
 
 function setPanelState(panel, state) {
@@ -562,13 +652,13 @@ async function runDownloadTest(profile, usage, signal, phaseDeadline) {
                 `${DOWN_URL}?bytes=${sizes[i]}&n=${Date.now()}_${i + 1}`,
                 signal,
                 phaseDeadline,
-                (liveMbps) => updateSplitMeter("dl", liveMbps)
+                (liveMbps) => updateSplitMeter("dl", liveMbps, true)
             );
             if (bytes > 0) {
                 const mbps = toMbps(bytes, seconds);
                 usage.downloadBytes += bytes;
                 readings.push(mbps);
-                updateSplitMeter("dl", mbps);
+                updateSplitMeter("dl", mbps, true);
             }
             if (partial) break;
         }
@@ -601,14 +691,14 @@ async function runUploadTest(profile, usage, signal, phaseDeadline) {
                 payload,
                 signal,
                 phaseDeadline,
-                (liveMbps) => updateSplitMeter("ul", liveMbps)
+                (liveMbps) => updateSplitMeter("ul", liveMbps, true)
             );
             if (result.bytes > 0) {
                 const mbps = toMbps(result.bytes, result.seconds);
                 usage.uploadBytes += result.bytes;
                 usage.downloadBytes += result.responseBytes || 0;
                 readings.push({ mbps, bytes: result.bytes, seconds: result.seconds });
-                updateSplitMeter("ul", mbps);
+                updateSplitMeter("ul", mbps, true);
             }
             if (result.partial) break;
         }
@@ -645,8 +735,9 @@ async function runSpeedTest() {
     if (speedCard) speedCard.classList.add("has-split");
     setPanelState(dlPanel, "idle");
     setPanelState(ulPanel, "idle");
-    updateSplitMeter("dl", 0);
-    updateSplitMeter("ul", 0);
+    resetCharts();
+    updateSplitMeter("dl", 0, false);
+    updateSplitMeter("ul", 0, false);
     animateOrb(true);
     pingResult.value = "-- ms";
     jitterResult.value = "-- ms";
