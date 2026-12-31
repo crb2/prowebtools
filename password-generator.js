@@ -375,17 +375,79 @@ if (lengthEl) {
     });
 }
 
+function syncLengthValDisplay(val) {
+    if (!lengthValEl || lengthValEl.classList.contains("is-editing")) return;
+    lengthValEl.textContent = String(val);
+    lengthValEl.setAttribute("aria-valuenow", String(val));
+}
+
 if (lengthEl && lengthValEl) {
     const restoredLen = getStoredNumber(STORAGE_KEYS.length, 4, 128, Number(lengthEl.value) || 20);
     lengthEl.value = String(restoredLen);
-    lengthValEl.textContent = lengthEl.value;
+    syncLengthValDisplay(lengthEl.value);
     syncRangeProgress();
+
     lengthEl.addEventListener("input", () => {
-        lengthValEl.textContent = lengthEl.value;
+        syncLengthValDisplay(lengthEl.value);
         syncRangeProgress();
         saveSetting(STORAGE_KEYS.length, lengthEl.value);
         runGenerate({ silent: true });
     });
+
+    const openLengthEditor = () => {
+        if (lengthValEl.classList.contains("is-editing")) return;
+        const min = Number(lengthEl.min || 4);
+        const max = Number(lengthEl.max || 128);
+        const prev = Number(lengthEl.value) || 20;
+        const input = document.createElement("input");
+        input.type = "text";
+        input.inputMode = "numeric";
+        input.maxLength = 3;
+        input.value = String(prev);
+        input.className = "pg-range-input";
+        input.setAttribute("aria-label", `Character count (${min} to ${max})`);
+
+        lengthValEl.classList.add("is-editing");
+        lengthValEl.textContent = "";
+        lengthValEl.appendChild(input);
+        input.focus();
+        input.select();
+
+        let done = false;
+        const finish = (apply) => {
+            if (done) return;
+            done = true;
+            const parsed = Number(input.value.trim());
+            const next = apply && Number.isFinite(parsed) && input.value.trim() !== ""
+                ? Math.max(min, Math.min(max, Math.round(parsed)))
+                : prev;
+            lengthValEl.classList.remove("is-editing");
+            lengthEl.value = String(next);
+            syncLengthValDisplay(next);
+            syncRangeProgress();
+            if (next !== prev || apply) {
+                saveSetting(STORAGE_KEYS.length, next);
+                runGenerate({ silent: true });
+            }
+        };
+
+        input.addEventListener("input", () => {
+            const digits = input.value.replace(/[^0-9]/g, "");
+            if (input.value !== digits) input.value = digits;
+        });
+        input.addEventListener("keydown", (event) => {
+            if (event.key === "Enter") {
+                event.preventDefault();
+                finish(true);
+            } else if (event.key === "Escape") {
+                event.preventDefault();
+                finish(false);
+            }
+        });
+        input.addEventListener("blur", () => finish(true));
+    };
+
+    lengthValEl.addEventListener("dblclick", openLengthEditor);
 }
 
 restoreBool(STORAGE_KEYS.lower, lowerEl);
