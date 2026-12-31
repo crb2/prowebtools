@@ -921,7 +921,7 @@ async function runSpeedTest() {
     const hardDeadline = testStart + TEST_MAX_MS;
     activeTestController = controller;
     startSpeedBtn.disabled = true;
-    copySpeedBtn.disabled = true;
+    if (copySpeedBtn) copySpeedBtn.disabled = true;
     if (speedCard) speedCard.classList.add("has-split");
     setPanelState(dlPanel, "idle");
     setPanelState(ulPanel, "idle");
@@ -954,7 +954,7 @@ async function runSpeedTest() {
         renderFinal(ping, jitter, down, up);
         updateDataUsedLine(usage.downloadBytes, usage.uploadBytes);
         setSpeedStatus("Speed test completed.", "success");
-        copySpeedBtn.disabled = false;
+        if (copySpeedBtn) copySpeedBtn.disabled = false;
     } catch (error) {
         setPanelState(dlPanel, "idle");
         setPanelState(ulPanel, "idle");
@@ -1000,7 +1000,7 @@ async function copyResults() {
 }
 
 startSpeedBtn.addEventListener("click", runSpeedTest);
-copySpeedBtn.addEventListener("click", copyResults);
+if (copySpeedBtn) copySpeedBtn.addEventListener("click", copyResults);
 if (speedModeButtons.length) {
     speedModeButtons.forEach((btn) => {
         btn.addEventListener("click", () => {
