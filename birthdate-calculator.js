@@ -580,7 +580,11 @@ function calculateCompare() {
         else if (utcA < utcB) bdCmpOrder.textContent = "First person is older";
         else bdCmpOrder.textContent = "Second person is older";
     }
-    if (bdCmpDays) bdCmpDays.textContent = `${totalDays.toLocaleString()} ${plural(totalDays, "day")}`;
+    if (bdCmpDays) {
+        const dayA = dA.toLocaleDateString(undefined, { weekday: "long" });
+        const dayB = dB.toLocaleDateString(undefined, { weekday: "long" });
+        bdCmpDays.textContent = dayA === dayB ? `${dayA} (both)` : `${dayA} & ${dayB}`;
+    }
     if (bdCmpGrid) {
         const map = {
             months: `${totalMonths.toLocaleString()} ${plural(totalMonths, "month")}, ${diff.days} ${plural(diff.days, "day")}`,
