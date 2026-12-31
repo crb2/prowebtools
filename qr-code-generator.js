@@ -21,6 +21,84 @@
     const smsMsg = document.getElementById("qrSmsMsg");
     const vcardName = document.getElementById("qrVcardName");
     const vcardPhone = document.getElementById("qrVcardPhone");
+    const ccTriggers = Array.from(document.querySelectorAll("[data-cc-trigger]"));
+
+    const COUNTRIES = [
+        ["AF", "Afghanistan", "+93"], ["AL", "Albania", "+355"], ["DZ", "Algeria", "+213"],
+        ["AR", "Argentina", "+54"], ["AM", "Armenia", "+374"], ["AU", "Australia", "+61"],
+        ["AT", "Austria", "+43"], ["AZ", "Azerbaijan", "+994"], ["BH", "Bahrain", "+973"],
+        ["BD", "Bangladesh", "+880"], ["BY", "Belarus", "+375"], ["BE", "Belgium", "+32"],
+        ["BO", "Bolivia", "+591"], ["BA", "Bosnia & Herzegovina", "+387"], ["BR", "Brazil", "+55"],
+        ["BG", "Bulgaria", "+359"], ["KH", "Cambodia", "+855"], ["CM", "Cameroon", "+237"],
+        ["CA", "Canada", "+1"], ["CL", "Chile", "+56"], ["CN", "China", "+86"],
+        ["CO", "Colombia", "+57"], ["CR", "Costa Rica", "+506"], ["HR", "Croatia", "+385"],
+        ["CY", "Cyprus", "+357"], ["CZ", "Czechia", "+420"], ["DK", "Denmark", "+45"],
+        ["DO", "Dominican Republic", "+1"], ["EC", "Ecuador", "+593"], ["EG", "Egypt", "+20"],
+        ["SV", "El Salvador", "+503"], ["EE", "Estonia", "+372"], ["ET", "Ethiopia", "+251"],
+        ["FI", "Finland", "+358"], ["FR", "France", "+33"], ["GE", "Georgia", "+995"],
+        ["DE", "Germany", "+49"], ["GH", "Ghana", "+233"], ["GR", "Greece", "+30"],
+        ["GT", "Guatemala", "+502"], ["HK", "Hong Kong", "+852"], ["HU", "Hungary", "+36"],
+        ["IS", "Iceland", "+354"], ["IN", "India", "+91"], ["ID", "Indonesia", "+62"],
+        ["IR", "Iran", "+98"], ["IQ", "Iraq", "+964"], ["IE", "Ireland", "+353"],
+        ["IL", "Israel", "+972"], ["IT", "Italy", "+39"], ["JM", "Jamaica", "+1"],
+        ["JP", "Japan", "+81"], ["JO", "Jordan", "+962"], ["KZ", "Kazakhstan", "+7"],
+        ["KE", "Kenya", "+254"], ["KW", "Kuwait", "+965"], ["KG", "Kyrgyzstan", "+996"],
+        ["LA", "Laos", "+856"], ["LV", "Latvia", "+371"], ["LB", "Lebanon", "+961"],
+        ["LY", "Libya", "+218"], ["LT", "Lithuania", "+370"], ["LU", "Luxembourg", "+352"],
+        ["MO", "Macao", "+853"], ["MY", "Malaysia", "+60"], ["MV", "Maldives", "+960"],
+        ["MT", "Malta", "+356"], ["MX", "Mexico", "+52"], ["MD", "Moldova", "+373"],
+        ["MC", "Monaco", "+377"], ["MN", "Mongolia", "+976"], ["MA", "Morocco", "+212"],
+        ["MM", "Myanmar", "+95"], ["NP", "Nepal", "+977"], ["NL", "Netherlands", "+31"],
+        ["NZ", "New Zealand", "+64"], ["NG", "Nigeria", "+234"], ["NO", "Norway", "+47"],
+        ["OM", "Oman", "+968"], ["PK", "Pakistan", "+92"], ["PS", "Palestine", "+970"],
+        ["PA", "Panama", "+507"], ["PY", "Paraguay", "+595"], ["PE", "Peru", "+51"],
+        ["PH", "Philippines", "+63"], ["PL", "Poland", "+48"], ["PT", "Portugal", "+351"],
+        ["QA", "Qatar", "+974"], ["RO", "Romania", "+40"], ["RU", "Russia", "+7"],
+        ["SA", "Saudi Arabia", "+966"], ["RS", "Serbia", "+381"], ["SG", "Singapore", "+65"],
+        ["SK", "Slovakia", "+421"], ["SI", "Slovenia", "+386"], ["ZA", "South Africa", "+27"],
+        ["KR", "South Korea", "+82"], ["ES", "Spain", "+34"], ["LK", "Sri Lanka", "+94"],
+        ["SE", "Sweden", "+46"], ["CH", "Switzerland", "+41"], ["TW", "Taiwan", "+886"],
+        ["TH", "Thailand", "+66"], ["TN", "Tunisia", "+216"], ["TR", "Turkey", "+90"],
+        ["AE", "United Arab Emirates", "+971"], ["UA", "Ukraine", "+380"], ["GB", "United Kingdom", "+44"],
+        ["US", "United States", "+1"], ["UY", "Uruguay", "+598"], ["UZ", "Uzbekistan", "+998"],
+        ["VE", "Venezuela", "+58"], ["VN", "Vietnam", "+84"], ["YE", "Yemen", "+967"],
+        ["ZM", "Zambia", "+260"], ["ZW", "Zimbabwe", "+263"]
+    ];
+
+    function detectDefaultCountryIso() {
+        try {
+            const loc = (navigator.language || "").toUpperCase();
+            const part = loc.includes("-") ? loc.split("-")[1] : "";
+            if (part && COUNTRIES.some(([iso]) => iso === part)) return part;
+        } catch (_) {}
+        return "US";
+    }
+
+    function getCountryByIso(iso) {
+        const up = String(iso || "").toUpperCase();
+        return COUNTRIES.find(([code]) => code === up) || COUNTRIES.find(([code]) => code === "US") || COUNTRIES[0];
+    }
+
+    let phoneCountryIso = detectDefaultCountryIso();
+
+    function syncCountryTriggers() {
+        const [iso, name, dial] = getCountryByIso(phoneCountryIso);
+        ccTriggers.forEach((btn) => {
+            const isoEl = btn.querySelector(".qr-cc-iso");
+            const dialEl = btn.querySelector(".qr-cc-dial");
+            if (isoEl) isoEl.textContent = iso;
+            if (dialEl) dialEl.textContent = dial;
+            btn.title = `${name} (${dial})`;
+        });
+    }
+
+    function buildFullPhone(rawVal) {
+        const cleaned = String(rawVal || "").trim().replace(/\s+/g, "");
+        if (!cleaned) return "";
+        if (cleaned.startsWith("+")) return cleaned;
+        const [, , dial] = getCountryByIso(phoneCountryIso);
+        return `${dial}${cleaned}`;
+    }
     const vcardEmail = document.getElementById("qrVcardEmail");
     const vcardOrg = document.getElementById("qrVcardOrg");
     const vcardUrl = document.getElementById("qrVcardUrl");
@@ -200,18 +278,18 @@
                 return `mailto:${to}${params.length ? `?${params.join("&")}` : ""}`;
             }
             case "phone": {
-                const num = (phoneNum?.value || "").trim().replace(/\s+/g, "");
+                const num = buildFullPhone(phoneNum?.value || "");
                 return num ? `tel:${num}` : "";
             }
             case "sms": {
-                const num = (smsNum?.value || "").trim().replace(/\s+/g, "");
+                const num = buildFullPhone(smsNum?.value || "");
                 if (!num) return "";
                 const msg = (smsMsg?.value || "").trim();
                 return msg ? `SMSTO:${num}:${msg}` : `SMSTO:${num}`;
             }
             case "vcard": {
                 const fn = (vcardName?.value || "").trim();
-                const ph = (vcardPhone?.value || "").trim().replace(/\s+/g, "");
+                const ph = buildFullPhone(vcardPhone?.value || "");
                 const em = (vcardEmail?.value || "").trim().replace(/\s+/g, "");
                 const org = (vcardOrg?.value || "").trim();
                 const url = (vcardUrl?.value || "").trim().replace(/\s+/g, "");
@@ -404,6 +482,7 @@
                 phoneNum: phoneNum?.value || "",
                 smsNum: smsNum?.value || "",
                 smsMsg: smsMsg?.value || "",
+                phoneCountryIso,
                 vcardName: vcardName?.value || "",
                 vcardPhone: vcardPhone?.value || "",
                 vcardEmail: vcardEmail?.value || "",
@@ -488,6 +567,9 @@
             if (phoneNum && typeof s.phoneNum === "string") phoneNum.value = s.phoneNum.trim();
             if (smsNum && typeof s.smsNum === "string") smsNum.value = s.smsNum.trim();
             if (smsMsg && typeof s.smsMsg === "string") smsMsg.value = s.smsMsg.trim();
+            if (typeof s.phoneCountryIso === "string" && COUNTRIES.some(([iso]) => iso === s.phoneCountryIso.toUpperCase())) {
+                phoneCountryIso = s.phoneCountryIso.toUpperCase();
+            }
             if (vcardName && typeof s.vcardName === "string") vcardName.value = s.vcardName.trim();
             if (vcardPhone && typeof s.vcardPhone === "string") vcardPhone.value = s.vcardPhone.trim();
             if (vcardEmail && typeof s.vcardEmail === "string") vcardEmail.value = s.vcardEmail.replace(/\s+/g, "");
@@ -1294,7 +1376,7 @@
 
     function setFieldFeedback(input, message, level = "error") {
         if (!input) return;
-        const anchor = input.closest(".qr-pass-wrap") || input;
+        const anchor = input.closest(".qr-pass-wrap, .qr-phone-row") || input;
         let msgEl = anchor.nextElementSibling;
         if (!msgEl || !msgEl.classList.contains("qr-field-msg")) {
             msgEl = document.createElement("p");
@@ -1509,8 +1591,116 @@
         wifiEnc.addEventListener("change", () => validateField(wifiPass));
     }
 
+    // Searchable Country Code Popover
+    (function initCountryPicker() {
+        if (!ccTriggers.length) return;
+        const pop = document.createElement("div");
+        pop.id = "qrCountryPopover";
+        pop.hidden = true;
+        pop.setAttribute("role", "dialog");
+        pop.setAttribute("aria-label", "Select country code");
+        pop.innerHTML = `
+            <input id="qrCountrySearch" type="text" placeholder="Search country or code..." autocomplete="off" spellcheck="false">
+            <div class="qr-cc-list" role="listbox"></div>
+        `;
+        document.body.appendChild(pop);
+
+        const searchEl = pop.querySelector("#qrCountrySearch");
+        const listEl = pop.querySelector(".qr-cc-list");
+        let activeBtn = null;
+
+        function renderList(filter = "") {
+            const q = filter.trim().toLowerCase();
+            const matches = q
+                ? COUNTRIES.filter(([iso, name, dial]) =>
+                    name.toLowerCase().includes(q) ||
+                    iso.toLowerCase().includes(q) ||
+                    dial.includes(q) ||
+                    dial.slice(1).includes(q))
+                : COUNTRIES;
+            if (!matches.length) {
+                listEl.innerHTML = `<div class="qr-cc-empty">No country found</div>`;
+                return;
+            }
+            listEl.innerHTML = matches.map(([iso, name, dial]) => `
+                <button type="button" class="qr-cc-opt${iso === phoneCountryIso ? " is-active" : ""}" data-iso="${iso}" role="option" aria-selected="${iso === phoneCountryIso ? "true" : "false"}">
+                    <span class="qr-cc-opt-left"><span class="qr-cc-iso">${iso}</span><span class="qr-cc-opt-name">${name}</span></span>
+                    <span class="qr-cc-opt-dial">${dial}</span>
+                </button>
+            `).join("");
+            listEl.querySelectorAll(".qr-cc-opt").forEach((opt) => {
+                opt.addEventListener("click", () => {
+                    phoneCountryIso = opt.dataset.iso || "US";
+                    syncCountryTriggers();
+                    closePop();
+                    saveSettings();
+                    scheduleRender();
+                });
+            });
+        }
+
+        function positionPop() {
+            if (!activeBtn || pop.hidden) return;
+            const r = activeBtn.getBoundingClientRect();
+            const pw = pop.offsetWidth || 280;
+            const ph = pop.offsetHeight || 300;
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+            let left = r.left;
+            if (left + pw > vw - 8) left = vw - pw - 8;
+            if (left < 8) left = 8;
+            const spaceBelow = vh - r.bottom - 8;
+            const top = spaceBelow >= Math.min(ph, 220) || spaceBelow >= r.top - 8
+                ? r.bottom + 6
+                : Math.max(8, r.top - ph - 6);
+            pop.style.left = `${Math.round(left)}px`;
+            pop.style.top = `${Math.round(top)}px`;
+        }
+
+        function closePop() {
+            pop.hidden = true;
+            if (activeBtn) activeBtn.setAttribute("aria-expanded", "false");
+            activeBtn = null;
+        }
+
+        function openPop(btn) {
+            if (!pop.hidden && activeBtn === btn) {
+                closePop();
+                return;
+            }
+            if (activeBtn) activeBtn.setAttribute("aria-expanded", "false");
+            activeBtn = btn;
+            btn.setAttribute("aria-expanded", "true");
+            searchEl.value = "";
+            renderList("");
+            pop.hidden = false;
+            positionPop();
+            const curOpt = listEl.querySelector(".qr-cc-opt.is-active");
+            if (curOpt) curOpt.scrollIntoView({ block: "center" });
+            setTimeout(() => searchEl.focus(), 10);
+        }
+
+        searchEl.addEventListener("input", () => renderList(searchEl.value));
+        ccTriggers.forEach((btn) => btn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            openPop(btn);
+        }));
+        document.addEventListener("pointerdown", (e) => {
+            if (pop.hidden) return;
+            if (pop.contains(e.target)) return;
+            if (ccTriggers.some((b) => b.contains(e.target))) return;
+            closePop();
+        }, true);
+        document.addEventListener("keydown", (e) => {
+            if (e.key === "Escape" && !pop.hidden) closePop();
+        });
+        window.addEventListener("resize", positionPop);
+        window.addEventListener("scroll", positionPop, true);
+    })();
+
     isRestoring = true;
     const saved = loadSettings();
+    syncCountryTriggers();
     syncColorTriggers();
     syncWifiPassVisibility();
     setActiveTab(activeTab);
