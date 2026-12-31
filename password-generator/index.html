@@ -24,10 +24,7 @@
             gap: 16px;
         }
         #pgCard .pg-controls-row {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 156px;
-            gap: 16px;
-            align-items: end;
+            display: block;
         }
         #pgCard .pg-field-head {
             display: flex;
@@ -37,7 +34,6 @@
             margin-bottom: 8px;
         }
         #pgCard .pg-field-head label,
-        #pgCard .pg-count-wrap > label,
         #pgCard .pg-out-head label {
             margin: 0 !important;
             font-size: 0.9rem;
@@ -125,85 +121,6 @@
             background: var(--pwt-s-thumb);
             border: 2px solid var(--pwt-s-thumb-border);
         }
-        #pgCard .pg-count-wrap > label {
-            display: block;
-            margin-bottom: 8px !important;
-        }
-        #pgCard .pg-stepper {
-            display: flex;
-            align-items: stretch;
-            height: 42px;
-            border-radius: 10px;
-            border: 1px solid #2A2A2A;
-            background: #000000;
-            overflow: hidden;
-        }
-        [data-theme="light"] #pgCard .pg-stepper {
-            background: #FFFFFF;
-            border-color: #CFCFCF;
-        }
-        #pgCard .pg-stepper input[type="number"] {
-            flex: 1 1 0%;
-            width: 0;
-            min-width: 0;
-            height: 100% !important;
-            min-height: 0 !important;
-            margin: 0 !important;
-            padding: 0 6px !important;
-            border: 0 !important;
-            border-radius: 0 !important;
-            background: transparent !important;
-            color: #F1F1F1 !important;
-            text-align: center;
-            font-size: 0.95rem;
-            font-weight: 700;
-            font-variant-numeric: tabular-nums;
-            box-shadow: none !important;
-            -moz-appearance: textfield;
-            appearance: textfield;
-        }
-        [data-theme="light"] #pgCard .pg-stepper input[type="number"] {
-            color: #0F0F0F !important;
-        }
-        #pgCard .pg-stepper input[type="number"]::-webkit-outer-spin-button,
-        #pgCard .pg-stepper input[type="number"]::-webkit-inner-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        #pgCard .pg-step-btn {
-            flex: 0 0 38px;
-            width: 38px !important;
-            min-width: 38px !important;
-            height: 100% !important;
-            min-height: 0 !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            border: 0 !important;
-            border-radius: 0 !important;
-            background: #141414 !important;
-            background-image: none !important;
-            color: #E5E5E5 !important;
-            font-size: 1.05rem !important;
-            font-weight: 600 !important;
-            box-shadow: none !important;
-            display: inline-flex !important;
-            align-items: center !important;
-            justify-content: center !important;
-            cursor: pointer;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-        #pgCard .pg-step-btn--minus { border-right: 1px solid #262626 !important; }
-        #pgCard .pg-step-btn--plus { border-left: 1px solid #262626 !important; }
-        #pgCard .pg-step-btn:hover { background: #222222 !important; color: #FFFFFF !important; }
-        [data-theme="light"] #pgCard .pg-step-btn {
-            background: #F4F4F4 !important;
-            color: #0F0F0F !important;
-        }
-        [data-theme="light"] #pgCard .pg-step-btn--minus { border-right-color: #DCDCDC !important; }
-        [data-theme="light"] #pgCard .pg-step-btn--plus { border-left-color: #DCDCDC !important; }
-        [data-theme="light"] #pgCard .pg-step-btn:hover { background: #E6E6E6 !important; }
-
         #pgCard .pg-checks {
             display: flex;
             flex-wrap: wrap;
@@ -530,14 +447,6 @@
                     <input id="pgLength" type="range" min="4" max="128" value="20">
                 </div>
             </div>
-            <div class="pg-count-wrap">
-                <label for="pgCount">How Many</label>
-                <div class="pg-stepper">
-                    <button type="button" class="pg-step-btn pg-step-btn--minus" data-step-target="pgCount" data-step-dir="down" aria-label="Decrease count">&minus;</button>
-                    <input id="pgCount" type="number" min="1" max="50" value="1">
-                    <button type="button" class="pg-step-btn pg-step-btn--plus" data-step-target="pgCount" data-step-dir="up" aria-label="Increase count">+</button>
-                </div>
-            </div>
         </div>
 
         <div class="pg-checks" role="group" aria-label="Character sets">
@@ -656,6 +565,6 @@
 </main>
 <script src="../tools-menu.js?v=19"></script>
 <script src="../theme.js"></script>
-<script src="../password-generator.js?v=5"></script>
+<script src="../password-generator.js?v=6"></script>
 </body>
 </html>

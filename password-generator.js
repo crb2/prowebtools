@@ -1,6 +1,5 @@
 ﻿const lengthEl = document.getElementById("pgLength");
 const lengthValEl = document.getElementById("pgLengthVal");
-const countEl = document.getElementById("pgCount");
 const lowerEl = document.getElementById("pgLower");
 const upperEl = document.getElementById("pgUpper");
 const numEl = document.getElementById("pgNum");
@@ -16,16 +15,8 @@ const copyBtn = document.getElementById("pgCopy");
 const COPY_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>`;
 const CHECK_ICON_SVG = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`;
 
-function updateCopyLabel(count) {
-    if (!copyBtn || copyBtn.classList.contains("is-copied")) return;
-    const label = Number(count) > 1 ? "Copy all passwords" : "Copy password";
-    copyBtn.setAttribute("aria-label", label);
-    copyBtn.setAttribute("title", label);
-}
-
 const STORAGE_KEYS = {
     length: "pg_length",
-    count: "pg_count",
     lower: "pg_lower",
     upper: "pg_upper",
     num: "pg_num",
@@ -41,8 +32,6 @@ const SETS = {
 };
 
 let copyResetTimer = null;
-let holdDelayTimer = null;
-let holdRepeatTimer = null;
 let hasGenerated = false;
 
 function setStatus(message, mode = "neutral") {
@@ -264,9 +253,7 @@ function clampInputValue(input) {
 function runGenerate({ silent = false } = {}) {
     const { chars, activeSets } = getCharsetInfo();
     const rawLen = Number(lengthEl.value);
-    const rawCount = Number(countEl.value);
     const len = Math.max(4, Math.min(128, Number.isFinite(rawLen) ? Math.round(rawLen) : 20));
-    const count = Math.max(1, Math.min(50, Number.isFinite(rawCount) ? Math.round(rawCount) : 1));
 
     if (!chars.length) {
         outEl.value = "";
@@ -279,13 +266,10 @@ function runGenerate({ silent = false } = {}) {
         return false;
     }
 
-    let lines;
+    let password;
     try {
         getSecureCrypto();
-        lines = [];
-        for (let i = 0; i < count; i += 1) {
-            lines.push(generateOne(len, chars, activeSets));
-        }
+        password = generateOne(len, chars, activeSets);
     } catch (err) {
         outEl.value = "";
         meterEl.style.width = "0%";
@@ -297,7 +281,7 @@ function runGenerate({ silent = false } = {}) {
         return false;
     }
 
-    outEl.value = lines.join("\n");
+    outEl.value = password;
     const entropy = calculateEntropyBits(len, chars.length, activeSets);
     const s = strengthFromEntropy(entropy);
     meterEl.style.width = `${s.pct}%`;
@@ -307,49 +291,8 @@ function runGenerate({ silent = false } = {}) {
         metaEl.style.color = s.color;
     }
     hasGenerated = true;
-    if (!silent) setStatus(count > 1 ? `Generated ${count} passwords.` : "Password generated.", "success");
+    if (!silent) setStatus("Password generated.", "success");
     return true;
-}
-
-function stepInputValue(targetId, direction) {
-    const input = document.getElementById(targetId);
-    if (!(input instanceof HTMLInputElement)) return;
-    const min = Number(input.min || 0);
-    const max = Number(input.max || Number.MAX_SAFE_INTEGER);
-    const step = Number(input.step || 1) || 1;
-    const current = Number(input.value) || Number(input.defaultValue || min || 0);
-    const delta = direction === "up" ? step : -step;
-    const next = Math.max(min, Math.min(max, current + delta));
-    input.value = String(next);
-    if (input === lengthEl && lengthValEl) {
-        lengthValEl.textContent = input.value;
-        syncRangeProgress();
-        saveSetting(STORAGE_KEYS.length, input.value);
-    }
-    if (input === countEl) {
-        saveSetting(STORAGE_KEYS.count, input.value);
-    }
-    runGenerate({ silent: true });
-}
-
-function clearStepHold() {
-    if (holdDelayTimer) {
-        clearTimeout(holdDelayTimer);
-        holdDelayTimer = null;
-    }
-    if (holdRepeatTimer) {
-        clearInterval(holdRepeatTimer);
-        holdRepeatTimer = null;
-    }
-}
-
-function startStepHold(targetId, direction) {
-    stepInputValue(targetId, direction);
-    holdDelayTimer = setTimeout(() => {
-        holdRepeatTimer = setInterval(() => {
-            stepInputValue(targetId, direction);
-        }, 70);
-    }, 320);
 }
 
 if (generateBtn) {
@@ -359,13 +302,12 @@ if (generateBtn) {
 if (copyBtn) {
     copyBtn.addEventListener("click", async () => {
         if (!outEl.value.trim()) {
-            setStatus("Generate passwords first.", "error");
+            setStatus("Generate a password first.", "error");
             return;
         }
         try {
             await navigator.clipboard.writeText(outEl.value);
-            const count = Number(countEl.value) || 1;
-            setStatus(count > 1 ? "Copied all passwords." : "Copied password.", "success");
+            setStatus("Copied password.", "success");
             if (copyResetTimer) clearTimeout(copyResetTimer);
             copyBtn.classList.add("is-copied");
             copyBtn.innerHTML = CHECK_ICON_SVG;
@@ -374,7 +316,8 @@ if (copyBtn) {
             copyResetTimer = setTimeout(() => {
                 copyBtn.classList.remove("is-copied");
                 copyBtn.innerHTML = COPY_ICON_SVG;
-                updateCopyLabel(countEl ? countEl.value : count);
+                copyBtn.setAttribute("aria-label", "Copy password");
+                copyBtn.setAttribute("title", "Copy password");
             }, 1500);
         } catch {
             outEl.focus();
@@ -384,41 +327,13 @@ if (copyBtn) {
     });
 }
 
-document.querySelectorAll("[data-step-target][data-step-dir]").forEach((btn) => {
-    btn.addEventListener("pointerdown", (event) => {
-        event.preventDefault();
-        const targetId = btn.getAttribute("data-step-target");
-        const direction = btn.getAttribute("data-step-dir");
-        if (!targetId || !direction) return;
-        clearStepHold();
-        startStepHold(targetId, direction);
-    });
-    btn.addEventListener("pointerup", clearStepHold);
-    btn.addEventListener("pointercancel", clearStepHold);
-    btn.addEventListener("pointerleave", clearStepHold);
-    btn.addEventListener("keydown", (event) => {
-        if (event.key !== "Enter" && event.key !== " ") return;
-        event.preventDefault();
-        const targetId = btn.getAttribute("data-step-target");
-        const direction = btn.getAttribute("data-step-dir");
-        if (!targetId || !direction) return;
-        stepInputValue(targetId, direction);
-    });
-});
-document.addEventListener("pointerup", clearStepHold);
-
-[lengthEl, countEl].forEach((input) => {
-    if (!input) return;
-    input.addEventListener("blur", () => {
-        clampInputValue(input);
-        if (input === lengthEl) saveSetting(STORAGE_KEYS.length, input.value);
-        if (input === countEl) {
-            saveSetting(STORAGE_KEYS.count, input.value);
-            updateCopyLabel(input.value);
-        }
+if (lengthEl) {
+    lengthEl.addEventListener("blur", () => {
+        clampInputValue(lengthEl);
+        saveSetting(STORAGE_KEYS.length, lengthEl.value);
         if (hasGenerated) runGenerate({ silent: true });
     });
-});
+}
 
 if (lengthEl && lengthValEl) {
     const restoredLen = getStoredNumber(STORAGE_KEYS.length, 4, 128, Number(lengthEl.value) || 20);
@@ -429,17 +344,6 @@ if (lengthEl && lengthValEl) {
         lengthValEl.textContent = lengthEl.value;
         syncRangeProgress();
         saveSetting(STORAGE_KEYS.length, lengthEl.value);
-        runGenerate({ silent: true });
-    });
-}
-
-if (countEl) {
-    const restoredCount = getStoredNumber(STORAGE_KEYS.count, 1, 50, Number(countEl.value) || 1);
-    countEl.value = String(restoredCount);
-    updateCopyLabel(restoredCount);
-    countEl.addEventListener("input", () => {
-        saveSetting(STORAGE_KEYS.count, countEl.value);
-        updateCopyLabel(countEl.value);
         runGenerate({ silent: true });
     });
 }
