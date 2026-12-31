@@ -76,14 +76,12 @@
       }
       .qr-pane { display: flex; flex-direction: column; gap: 10px; }
       .qr-pane.hidden { display: none !important; }
-      .qr-pane textarea { min-height: 112px; resize: vertical; }
-      @media (max-width: 640px) {
-        .qr-pane textarea {
-          min-height: 68px !important;
-          line-height: 1.4;
-          padding-top: 10px;
-          padding-bottom: 10px;
-        }
+      .qr-pane textarea {
+        min-height: 68px !important;
+        line-height: 1.4;
+        padding-top: 10px;
+        padding-bottom: 10px;
+        resize: vertical;
       }
       .qr-two-col {
         display: grid;

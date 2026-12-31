@@ -3321,7 +3321,12 @@ function initPersistentResizeHandles() {
         const computedResize = (window.getComputedStyle(ta).resize || "").toLowerCase();
         const isTextTool = /base64|case-converter|favicon-generator|find-replace|json-formatter|password-generator|regex-tester|uuid-generator/i.test(pageKey);
         if (computedResize === "vertical" || computedResize === "both" || isTextTool) {
-            attachHandle(ta, { mode: "height", minHeight: 100, fallbackKey: `textarea_${idx}` });
+            const cssMin = parseFloat(getComputedStyle(ta).minHeight) || 0;
+            const attrMin = parseFloat(ta.getAttribute("data-resize-min") || "") || 0;
+            const taMinH = attrMin > 0
+                ? attrMin
+                : (cssMin > 0 ? Math.max(48, Math.min(100, Math.round(cssMin))) : 68);
+            attachHandle(ta, { mode: "height", minHeight: taMinH, fallbackKey: `textarea_${idx}` });
         }
     });
 }
