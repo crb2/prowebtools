@@ -9,7 +9,6 @@ const noAmbEl = document.getElementById("pgNoAmb");
 const outEl = document.getElementById("pgOut");
 const statusEl = document.getElementById("pgStatus");
 const metaEl = document.getElementById("pgMeta");
-const entropyEl = document.getElementById("pgEntropy");
 const meterEl = document.getElementById("pgMeter");
 const generateBtn = document.getElementById("pgGenerate");
 const copyBtn = document.getElementById("pgCopy");
@@ -267,7 +266,6 @@ function runGenerate({ silent = false } = {}) {
             metaEl.textContent = "Strength: --";
             metaEl.style.color = "";
         }
-        if (entropyEl) entropyEl.textContent = "";
         if (!silent) setStatus("Select at least one character set.", "error");
         return false;
     }
@@ -286,7 +284,6 @@ function runGenerate({ silent = false } = {}) {
             metaEl.textContent = "Strength: --";
             metaEl.style.color = "";
         }
-        if (entropyEl) entropyEl.textContent = "";
         setStatus(err instanceof Error ? err.message : "Secure random generation failed.", "error");
         return false;
     }
@@ -299,9 +296,6 @@ function runGenerate({ silent = false } = {}) {
     if (metaEl) {
         metaEl.textContent = `Strength: ${s.label}`;
         metaEl.style.color = s.color;
-    }
-    if (entropyEl) {
-        entropyEl.textContent = `${entropy.toFixed(1)} bits · ${chars.length} chars`;
     }
     hasGenerated = true;
     if (!silent) setStatus(count > 1 ? `Generated ${count} passwords.` : "Password generated.", "success");
