@@ -18,10 +18,486 @@
     <link rel="icon" type="image/svg+xml" href="../favicon-uuid-generator.svg?v=2">
     <link rel="stylesheet" href="../style-win7.css?v=32">
     <style>
-        
-        
-        
-        .uuid-out{min-height:220px;resize:vertical}
+        #uuidCard {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding: 20px 22px;
+            border: 1px solid #262626;
+            border-radius: 14px;
+            background: #0F0F0F;
+            box-shadow: none !important;
+        }
+        [data-theme="light"] #uuidCard {
+            background: #FFFFFF;
+            border-color: #D4D4D4;
+        }
+
+        #uuidCard .uuid-controls {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px 18px;
+        }
+        #uuidCard .uuid-field-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+        #uuidCard .uuid-label {
+            margin: 0 !important;
+            font-size: 0.72rem !important;
+            font-weight: 700 !important;
+            letter-spacing: 0.06em !important;
+            text-transform: uppercase !important;
+            color: #9A9A9A !important;
+        }
+        [data-theme="light"] #uuidCard .uuid-label {
+            color: #666666 !important;
+        }
+        #uuidCard .uuid-qty-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        #uuidCard .uuid-stepper {
+            display: inline-flex;
+            align-items: center;
+            height: 36px;
+            border: 1px solid #2E2E2E;
+            border-radius: 10px;
+            background: #0A0A0A;
+            overflow: hidden;
+        }
+        [data-theme="light"] #uuidCard .uuid-stepper {
+            background: #F7F7F7;
+            border-color: #D4D4D4;
+        }
+        #uuidCard .uuid-step-btn {
+            width: 34px !important;
+            height: 100% !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            background-image: none !important;
+            color: #CFCFCF !important;
+            font-size: 1rem !important;
+            font-weight: 600 !important;
+            box-shadow: none !important;
+            cursor: pointer !important;
+        }
+        #uuidCard .uuid-step-btn:hover {
+            background: #1E1E1E !important;
+            color: #FFFFFF !important;
+        }
+        [data-theme="light"] #uuidCard .uuid-step-btn {
+            color: #333333 !important;
+        }
+        [data-theme="light"] #uuidCard .uuid-step-btn:hover {
+            background: #E8E8E8 !important;
+            color: #0F0F0F !important;
+        }
+        #uuidCard #uuidCount {
+            width: 58px !important;
+            height: 100% !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 4px !important;
+            border: 0 !important;
+            border-left: 1px solid #262626 !important;
+            border-right: 1px solid #262626 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            color: #F5F5F5 !important;
+            font-size: 0.9rem !important;
+            font-weight: 700 !important;
+            text-align: center !important;
+            font-variant-numeric: tabular-nums;
+            box-shadow: none !important;
+            outline: none !important;
+            -moz-appearance: textfield;
+        }
+        #uuidCard #uuidCount::-webkit-outer-spin-button,
+        #uuidCard #uuidCount::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        [data-theme="light"] #uuidCard #uuidCount {
+            border-left-color: #DCDCDC !important;
+            border-right-color: #DCDCDC !important;
+            color: #0F0F0F !important;
+        }
+
+        #uuidCard .uuid-pills {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        #uuidCard .uuid-pill {
+            height: 36px !important;
+            min-height: 36px !important;
+            margin: 0 !important;
+            padding: 0 12px !important;
+            border: 1px solid #2A2A2A !important;
+            border-radius: 10px !important;
+            background: #141414 !important;
+            background-image: none !important;
+            color: #B0B0B0 !important;
+            font-size: 0.8rem !important;
+            font-weight: 600 !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+            cursor: pointer !important;
+            white-space: nowrap !important;
+            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+        }
+        #uuidCard .uuid-pill:hover {
+            background: #1F1F1F !important;
+            border-color: #444444 !important;
+            color: #FFFFFF !important;
+        }
+        #uuidCard .uuid-pill.is-active {
+            background: #F1F1F1 !important;
+            border-color: #F1F1F1 !important;
+            color: #0F0F0F !important;
+        }
+        [data-theme="light"] #uuidCard .uuid-pill {
+            background: #F7F7F7 !important;
+            border-color: #D4D4D4 !important;
+            color: #4A4A4A !important;
+        }
+        [data-theme="light"] #uuidCard .uuid-pill:hover {
+            background: #ECECEC !important;
+            border-color: #999999 !important;
+            color: #0F0F0F !important;
+        }
+        [data-theme="light"] #uuidCard .uuid-pill.is-active {
+            background: #0F0F0F !important;
+            border-color: #0F0F0F !important;
+            color: #FFFFFF !important;
+        }
+
+        #uuidCard .uuid-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        #uuidCard .uuid-btn {
+            height: 36px !important;
+            min-height: 36px !important;
+            margin: 0 !important;
+            padding: 0 14px !important;
+            border-radius: 10px !important;
+            font-size: 0.84rem !important;
+            font-weight: 600 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 7px !important;
+            background-image: none !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+            cursor: pointer !important;
+            white-space: nowrap !important;
+            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, opacity 0.14s ease !important;
+        }
+        #uuidCard .uuid-btn:disabled {
+            opacity: 0.4 !important;
+            cursor: not-allowed !important;
+        }
+        #uuidCard .uuid-btn-primary {
+            background: #F1F1F1 !important;
+            border: 1px solid #F1F1F1 !important;
+            color: #0F0F0F !important;
+        }
+        #uuidCard .uuid-btn-primary:hover:not(:disabled) {
+            background: #FFFFFF !important;
+            border-color: #FFFFFF !important;
+            color: #0F0F0F !important;
+        }
+        [data-theme="light"] #uuidCard .uuid-btn-primary {
+            background: #0F0F0F !important;
+            border-color: #0F0F0F !important;
+            color: #FFFFFF !important;
+        }
+        [data-theme="light"] #uuidCard .uuid-btn-primary:hover:not(:disabled) {
+            background: #262626 !important;
+            border-color: #262626 !important;
+        }
+        #uuidCard .uuid-btn-outline {
+            background: transparent !important;
+            border: 1px solid #2E2E2E !important;
+            color: #E5E5E5 !important;
+        }
+        #uuidCard .uuid-btn-outline:hover:not(:disabled) {
+            background: #1E1E1E !important;
+            border-color: #4A4A4A !important;
+            color: #FFFFFF !important;
+        }
+        [data-theme="light"] #uuidCard .uuid-btn-outline {
+            background: transparent !important;
+            border-color: #D4D4D4 !important;
+            color: #1F1F1F !important;
+        }
+        [data-theme="light"] #uuidCard .uuid-btn-outline:hover:not(:disabled) {
+            background: #F2F2F2 !important;
+            border-color: #999999 !important;
+        }
+        #uuidCard .uuid-btn-ghost {
+            background: transparent !important;
+            border: 1px solid transparent !important;
+            color: #9A9A9A !important;
+        }
+        #uuidCard .uuid-btn-ghost:hover:not(:disabled) {
+            background: rgba(239, 68, 68, 0.14) !important;
+            color: #FCA5A5 !important;
+        }
+        [data-theme="light"] #uuidCard .uuid-btn-ghost {
+            color: #666666 !important;
+        }
+        [data-theme="light"] #uuidCard .uuid-btn-ghost:hover:not(:disabled) {
+            background: #FEF2F2 !important;
+            color: #DC2626 !important;
+        }
+        #uuidCard .uuid-out-count {
+            margin-left: auto;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: #8E8E8E;
+            font-variant-numeric: tabular-nums;
+        }
+
+        #uuidCard .uuid-status {
+            margin: -6px 0 0 !important;
+            font-size: 0.8rem !important;
+            font-weight: 600 !important;
+            color: #9A9A9A;
+            min-height: 0;
+        }
+        #uuidCard .uuid-status:empty {
+            display: none;
+        }
+        #uuidCard .uuid-status.is-success { color: #22C55E; }
+        #uuidCard .uuid-status.is-error { color: #EF4444; }
+        [data-theme="light"] #uuidCard .uuid-status.is-success { color: #16A34A; }
+        [data-theme="light"] #uuidCard .uuid-status.is-error { color: #DC2626; }
+
+        #uuidCard .uuid-list-wrap {
+            border: 1px solid #242424;
+            border-radius: 12px;
+            background: #0A0A0A;
+            overflow: hidden;
+        }
+        [data-theme="light"] #uuidCard .uuid-list-wrap {
+            background: #F7F7F7;
+            border-color: #DCDCDC;
+        }
+        #uuidCard .uuid-list {
+            max-height: 320px;
+            overflow-y: auto;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+        #uuidCard .uuid-list::-webkit-scrollbar {
+            display: none;
+            width: 0;
+            height: 0;
+        }
+        #uuidCard .uuid-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 9px 12px 9px 14px;
+            border-bottom: 1px solid #1C1C1C;
+            transition: background-color 0.1s ease;
+        }
+        #uuidCard .uuid-row:last-child {
+            border-bottom: 0;
+        }
+        #uuidCard .uuid-row:hover {
+            background: #141414;
+        }
+        [data-theme="light"] #uuidCard .uuid-row {
+            border-bottom-color: #E5E5E5;
+        }
+        [data-theme="light"] #uuidCard .uuid-row:hover {
+            background: #EFEFEF;
+        }
+        #uuidCard .uuid-num {
+            min-width: 24px;
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #666666;
+            font-variant-numeric: tabular-nums;
+            user-select: none;
+        }
+        #uuidCard .uuid-val {
+            flex: 1 1 auto;
+            min-width: 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+            font-size: 0.88rem;
+            color: #F1F1F1;
+            overflow-wrap: anywhere;
+            user-select: all;
+        }
+        [data-theme="light"] #uuidCard .uuid-val {
+            color: #0F0F0F;
+        }
+        #uuidCard .uuid-row-copy {
+            width: 30px !important;
+            height: 30px !important;
+            min-width: 30px !important;
+            min-height: 30px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            border-radius: 8px !important;
+            background: transparent !important;
+            background-image: none !important;
+            color: #8E8E8E !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-shadow: none !important;
+            cursor: pointer !important;
+            flex: 0 0 30px;
+            transition: background-color 0.12s ease, color 0.12s ease !important;
+        }
+        #uuidCard .uuid-row-copy:hover {
+            background: #222222 !important;
+            color: #FFFFFF !important;
+        }
+        #uuidCard .uuid-row-copy.is-copied {
+            color: #22C55E !important;
+        }
+        [data-theme="light"] #uuidCard .uuid-row-copy:hover {
+            background: #E2E2E2 !important;
+            color: #0F0F0F !important;
+        }
+        [data-theme="light"] #uuidCard .uuid-row-copy.is-copied {
+            color: #16A34A !important;
+        }
+        #uuidCard .uuid-empty {
+            padding: 36px 16px;
+            text-align: center;
+            font-size: 0.86rem;
+            color: #7D7D7D;
+        }
+
+        #uuidCard .uuid-validator {
+            padding-top: 14px;
+            border-top: 1px solid #222222;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        [data-theme="light"] #uuidCard .uuid-validator {
+            border-top-color: #E5E5E5;
+        }
+        #uuidCard .uuid-val-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        #uuidCard .uuid-val-badge {
+            font-size: 0.76rem;
+            font-weight: 700;
+            padding: 2px 9px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+        }
+        #uuidCard .uuid-val-badge:empty {
+            display: none;
+        }
+        #uuidCard .uuid-val-badge.is-valid {
+            background: rgba(34, 197, 94, 0.14);
+            border-color: rgba(34, 197, 94, 0.4);
+            color: #22C55E;
+        }
+        #uuidCard .uuid-val-badge.is-invalid {
+            background: rgba(239, 68, 68, 0.14);
+            border-color: rgba(239, 68, 68, 0.4);
+            color: #FCA5A5;
+        }
+        #uuidCard .uuid-val-badge.is-neutral {
+            background: rgba(148, 163, 184, 0.14);
+            border-color: rgba(148, 163, 184, 0.35);
+            color: #CBD5E1;
+        }
+        [data-theme="light"] #uuidCard .uuid-val-badge.is-valid {
+            color: #16A34A;
+        }
+        [data-theme="light"] #uuidCard .uuid-val-badge.is-invalid {
+            background: #FEF2F2;
+            border-color: #FCA5A5;
+            color: #DC2626;
+        }
+        [data-theme="light"] #uuidCard .uuid-val-badge.is-neutral {
+            color: #475569;
+        }
+        #uuidCard .uuid-val-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        #uuidCard #uuidValidate {
+            flex: 1 1 auto;
+            min-width: 0;
+            height: 38px !important;
+            margin: 0 !important;
+            padding: 0 12px !important;
+            border: 1px solid #2E2E2E !important;
+            border-radius: 10px !important;
+            background: #0A0A0A !important;
+            color: #F5F5F5 !important;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace !important;
+            font-size: 0.86rem !important;
+            box-shadow: none !important;
+            outline: none !important;
+        }
+        #uuidCard #uuidValidate:focus {
+            border-color: #525252 !important;
+        }
+        [data-theme="light"] #uuidCard #uuidValidate {
+            background: #F7F7F7 !important;
+            border-color: #D4D4D4 !important;
+            color: #0F0F0F !important;
+        }
+        [data-theme="light"] #uuidCard #uuidValidate:focus {
+            border-color: #888888 !important;
+        }
+
+        @media (max-width: 640px) {
+            #uuidCard {
+                padding: 14px !important;
+                gap: 14px !important;
+            }
+            #uuidCard .uuid-actions {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+            }
+            #uuidCard .uuid-out-count {
+                grid-column: 1 / -1;
+                margin-left: 0;
+                text-align: right;
+            }
+            #uuidCard .uuid-val-row {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            #uuidCard .uuid-val {
+                font-size: 0.8rem;
+            }
+        }
     </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a UUID v4 and how do I generate one?","acceptedAnswer":{"@type":"Answer","text":"A UUID v4 (Universally Unique Identifier) is a standardized 128-bit random ID formatted like 550e8400-e29b-41d4-a716-446655440000 . Generate one or bulk batches instantly, toggle formatting options if available, and copy them with one click."}},{"@type":"Question","name":"Can two generated UUID v4 values ever collide?","acceptedAnswer":{"@type":"Answer","text":"Practically never. UUID v4 contains 122 random bits (over 5.3 × 10³⁶ possible values). You would need to generate trillions of IDs per second for years to reach even a tiny chance of a duplicate."}},{"@type":"Question","name":"Are generated UUIDs cryptographically random and private?","acceptedAnswer":{"@type":"Answer","text":"Yes. UUIDs are generated directly inside your browser using strong built-in browser randomness with zero server calls or logging."}},{"@type":"Question","name":"How do I validate an existing UUID?","acceptedAnswer":{"@type":"Answer","text":"Paste any ID into the validator field to check whether it follows the canonical 8-4-4-4-12 hexadecimal structure and valid version/variant bits."}},{"@type":"Question","name":"When should developers use UUIDs instead of auto-increment integer IDs?","acceptedAnswer":{"@type":"Answer","text":"UUIDs shine in distributed microservices, client-generated IDs, offline-first apps, merged databases, and public URLs where you don't want to expose sequential record counts or risk ID collisions across servers."}},{"@type":"Question","name":"Can I generate UUIDs in bulk for database seeding or testing?","acceptedAnswer":{"@type":"Answer","text":"Yes. Set your desired batch count to produce dozens or hundreds of unique IDs instantly for SQL inserts, JSON mock fixtures, CSV imports, and unit tests."}},{"@type":"Question","name":"Are UUIDs case-sensitive?","acceptedAnswer":{"@type":"Answer","text":"Standard UUID strings use lowercase hexadecimal characters ( 0-9, a-f ), though parsers treat uppercase and lowercase identically per RFC 4122/9562."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
@@ -40,28 +516,80 @@
 <body>
 <main class="app">
     <div class="headline-bar">
-        
         <div class="tools-group">
             <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span><span class="theme-icon moon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button>
             <details class="tools-menu"><summary class="tools-menu-trigger">All Tools</summary><div class="tools-menu-panel"></div></details>
         </div>
     </div>
-<h1>UUID Generator</h1>
+    <h1>UUID Generator</h1>
     <p class="subtitle">Generate UUID v4 values with batch mode and quick validation.</p>
-    <section class="card">
-        <div class="convert-grid fixed-two-col">
-            <div><label for="uuidCount">How Many</label><input id="uuidCount" type="number" min="1" max="500" value="10"></div>
-            <div><label for="uuidValidate">Validate UUID</label><input id="uuidValidate" type="text" placeholder="Paste UUID to validate"></div>
+
+    <section id="uuidCard" class="card">
+        <div class="uuid-controls">
+            <div class="uuid-field-group">
+                <label class="uuid-label" for="uuidCount">Quantity</label>
+                <div class="uuid-qty-row">
+                    <div class="uuid-stepper">
+                        <button id="uuidCountMinus" type="button" class="uuid-step-btn" aria-label="Decrease quantity">-</button>
+                        <input id="uuidCount" type="number" min="1" max="500" value="10" inputmode="numeric">
+                        <button id="uuidCountPlus" type="button" class="uuid-step-btn" aria-label="Increase quantity">+</button>
+                    </div>
+                    <div class="uuid-pills" role="group" aria-label="Quick quantities">
+                        <button type="button" class="uuid-pill" data-uuid-preset="1">1</button>
+                        <button type="button" class="uuid-pill" data-uuid-preset="5">5</button>
+                        <button type="button" class="uuid-pill is-active" data-uuid-preset="10">10</button>
+                        <button type="button" class="uuid-pill" data-uuid-preset="25">25</button>
+                        <button type="button" class="uuid-pill" data-uuid-preset="50">50</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="uuid-field-group">
+                <span class="uuid-label">Format</span>
+                <div class="uuid-pills" role="group" aria-label="UUID format options">
+                    <button id="uuidOptUpper" type="button" class="uuid-pill" aria-pressed="false">Uppercase</button>
+                    <button id="uuidOptNoDash" type="button" class="uuid-pill" aria-pressed="false">No Hyphens</button>
+                    <button id="uuidOptBraces" type="button" class="uuid-pill" aria-pressed="false">{Braces}</button>
+                </div>
+            </div>
         </div>
-        <div class="convert-actions" style="margin-top:10px;">
-            <button id="uuidGenerate" type="button">Generate</button>
-            <button id="uuidCopy" type="button" class="download-btn">Copy All</button>
-            <button id="uuidDownload" type="button" class="download-btn">Download TXT</button>
-            <button id="uuidCheck" type="button" class="download-btn">Validate</button>
+
+        <div class="uuid-actions">
+            <button id="uuidGenerate" type="button" class="uuid-btn uuid-btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                <span>Generate</span>
+            </button>
+            <button id="uuidCopy" type="button" class="uuid-btn uuid-btn-outline">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                <span>Copy All</span>
+            </button>
+            <button id="uuidDownload" type="button" class="uuid-btn uuid-btn-outline">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                <span>Download TXT</span>
+            </button>
+            <button id="uuidClear" type="button" class="uuid-btn uuid-btn-ghost">Clear</button>
+            <span id="uuidOutCount" class="uuid-out-count">0 UUIDs</span>
         </div>
-        <p id="uuidStatus" class="status" aria-live="polite"></p>
-        <textarea id="uuidOut" class="uuid-out" readonly placeholder="UUID output"></textarea>
+
+        <p id="uuidStatus" class="uuid-status" aria-live="polite"></p>
+
+        <div class="uuid-list-wrap">
+            <div id="uuidList" class="uuid-list" role="region" aria-label="Generated UUIDs"></div>
+        </div>
+        <textarea id="uuidOut" hidden readonly aria-hidden="true"></textarea>
+
+        <div class="uuid-validator">
+            <div class="uuid-val-head">
+                <label class="uuid-label" for="uuidValidate">Validate UUID</label>
+                <span id="uuidValidateResult" class="uuid-val-badge" aria-live="polite"></span>
+            </div>
+            <div class="uuid-val-row">
+                <input id="uuidValidate" type="text" placeholder="Paste any UUID to validate (e.g. 550e8400-e29b-41d4-a716-446655440000)">
+                <button id="uuidCheck" type="button" class="uuid-btn uuid-btn-outline">Validate</button>
+            </div>
+        </div>
     </section>
+
     <section class="faq-section faq-section--collapsible" data-static-faq="1">
         <details class="faq-accordion">
             <summary class="faq-accordion-summary">
@@ -122,7 +650,6 @@
 </main>
 <script src="../tools-menu.js?v=43"></script>
 <script src="../theme.js?v=2"></script>
-<script src="../uuid-generator.js"></script>
+<script src="../uuid-generator.js?v=2"></script>
 </body>
 </html>
-
