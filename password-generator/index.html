@@ -266,18 +266,20 @@
             border-color: #262626 !important;
         }
         #pgCard #pgStatus {
-            margin: 0 0 0 auto !important;
+            flex: 0 0 auto;
+            margin: 0 !important;
             min-height: 0 !important;
-            font-size: 0.82rem;
+            font-size: 0.8rem;
             font-weight: 600;
+            white-space: nowrap;
         }
         #pgCard #pgStatus:empty { display: none; }
 
         #pgCard .pg-strength-wrap {
             display: flex;
-            flex-direction: column;
-            gap: 6px;
-            padding: 12px 14px;
+            align-items: center;
+            gap: 12px 14px;
+            padding: 10px 14px;
             border-radius: 12px;
             border: 1px solid #242424;
             background: #0A0A0A;
@@ -286,20 +288,17 @@
             background: #F8F8F8;
             border-color: #DCDCDC;
         }
-        #pgCard .pg-strength-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 6px 12px;
-        }
         #pgCard #pgMeta {
+            flex: 0 0 auto;
             margin: 0 !important;
             font-size: 0.86rem;
             font-weight: 700;
+            white-space: nowrap;
         }
         #pgCard .meter {
-            height: 7px;
+            flex: 1 1 auto;
+            min-width: 80px;
+            height: 8px;
             border: 0;
             border-radius: 999px;
             overflow: hidden;
@@ -416,8 +415,18 @@
                 padding: 0 12px !important;
                 font-size: 0.88rem !important;
             }
+            #pgCard .pg-strength-wrap {
+                flex-wrap: wrap;
+                gap: 6px 10px;
+                padding: 10px 12px;
+            }
+            #pgCard #pgMeta {
+                font-size: 0.8rem;
+            }
             #pgCard #pgStatus {
-                margin: 0 0 0 auto !important;
+                width: 100%;
+                order: 3;
+                margin: 0 !important;
                 font-size: 0.78rem;
             }
             #pgCard .pg-output {
@@ -500,11 +509,9 @@
         </div>
 
         <div class="pg-strength-wrap">
-            <div class="pg-strength-head">
-                <p id="pgMeta">Strength: --</p>
-                <p id="pgStatus" class="status" aria-live="polite"></p>
-            </div>
+            <p id="pgMeta">Strength: --</p>
             <div class="meter"><span id="pgMeter"></span></div>
+            <p id="pgStatus" class="status" aria-live="polite"></p>
         </div>
 
         <div class="pg-out-wrap">
