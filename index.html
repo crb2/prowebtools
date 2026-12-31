@@ -728,6 +728,7 @@
                 border-top: 1px solid #262626;
                 border-bottom: 1px solid #262626;
                 border-radius: 12px;
+                position: relative;
             }
             html body.home-page main.app > #mobileHomeSearchBar.is-open {
                 display: flex !important;
@@ -746,7 +747,7 @@
                 height: 38px !important;
                 min-height: 38px !important;
                 margin: 0 !important;
-                padding: 0 12px !important;
+                padding: 0 42px 0 12px !important;
                 border-radius: 10px !important;
                 border: 1px solid #2E2E2E !important;
                 background: #000000 !important;
@@ -773,30 +774,50 @@
                 color: #666666 !important;
             }
             html body.home-page main.app > #mobileHomeSearchBar #mobileHomeSearchClose {
-                flex: 0 0 36px !important;
-                width: 36px !important;
-                height: 36px !important;
-                min-width: 36px !important;
-                min-height: 36px !important;
+                position: absolute !important;
+                top: 50% !important;
+                right: 16px !important;
+                transform: translateY(-50%) !important;
+                z-index: 2 !important;
+                width: 32px !important;
+                height: 32px !important;
+                min-width: 32px !important;
+                min-height: 32px !important;
                 padding: 0 !important;
                 margin: 0 !important;
-                border-radius: 9px !important;
-                border: 1px solid #2E2E2E !important;
-                background: #1A1A1A !important;
+                border-radius: 8px !important;
+                border: 0 !important;
+                background: transparent !important;
+                background-color: transparent !important;
                 background-image: none !important;
-                color: #D4D4D4 !important;
+                color: #A3A3A3 !important;
                 display: inline-flex !important;
                 align-items: center !important;
                 justify-content: center !important;
                 box-shadow: none !important;
                 cursor: pointer !important;
             }
+            html body.home-page main.app > #mobileHomeSearchBar #mobileHomeSearchClose:hover,
+            html body.home-page main.app > #mobileHomeSearchBar #mobileHomeSearchClose:active {
+                color: #FFFFFF !important;
+                background: rgba(255, 255, 255, 0.08) !important;
+            }
             [data-theme="light"] body.home-page main.app > #mobileHomeSearchBar #mobileHomeSearchClose,
             html[data-theme="light"] body.home-page main.app > #mobileHomeSearchBar #mobileHomeSearchClose,
             body.home-page[data-theme="light"] main.app > #mobileHomeSearchBar #mobileHomeSearchClose {
-                background: #F0F0F0 !important;
-                border-color: #CCCCCC !important;
-                color: #1F1F1F !important;
+                background: transparent !important;
+                background-color: transparent !important;
+                border: 0 !important;
+                color: #595959 !important;
+            }
+            [data-theme="light"] body.home-page main.app > #mobileHomeSearchBar #mobileHomeSearchClose:hover,
+            [data-theme="light"] body.home-page main.app > #mobileHomeSearchBar #mobileHomeSearchClose:active,
+            html[data-theme="light"] body.home-page main.app > #mobileHomeSearchBar #mobileHomeSearchClose:hover,
+            html[data-theme="light"] body.home-page main.app > #mobileHomeSearchBar #mobileHomeSearchClose:active,
+            body.home-page[data-theme="light"] main.app > #mobileHomeSearchBar #mobileHomeSearchClose:hover,
+            body.home-page[data-theme="light"] main.app > #mobileHomeSearchBar #mobileHomeSearchClose:active {
+                color: #0F0F0F !important;
+                background: rgba(0, 0, 0, 0.06) !important;
             }
             html body.home-page main.app > :not(.headline-bar):not(.site-footer):not(.tools-footer-legal-global):not(.tools-footer-nav):not(.nav-drawer):not(.nav-drawer-overlay):not(.floating-scroll-btn) {
                 width: 100% !important;
