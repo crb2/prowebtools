@@ -199,12 +199,13 @@ function getImageOverflow(pairOverride = null) {
     return { ox: 0, oy: 0 };
 }
 
-function applyImagePan() {
+function applyImagePan(pairOverride = null) {
     if (!(arSampleImage instanceof HTMLImageElement)) return;
     panX = Math.max(0, Math.min(100, panX));
     panY = Math.max(0, Math.min(100, panY));
     arSampleImage.style.objectPosition = `${panX}% ${panY}%`;
-    const { ox, oy } = getImageOverflow();
+    const activePair = pairOverride || getAspectPair() || DEFAULT_PAIR;
+    const { ox, oy } = getImageOverflow(activePair);
     arSampleImage.classList.toggle("is-pannable", ox > 1 || oy > 1);
 }
 
@@ -228,7 +229,10 @@ function setPreviewImageSource(src, srcset = "") {
 function initImagePan() {
     if (!(arSampleImage instanceof HTMLImageElement)) return;
     arSampleImage.setAttribute("draggable", "false");
-    arSampleImage.addEventListener("load", applyImagePan);
+    arSampleImage.addEventListener("load", () => applyImagePan());
+    if (arExampleBox) {
+        arExampleBox.addEventListener("transitionend", () => applyImagePan());
+    }
 
     let dragging = false;
     let moved = false;
