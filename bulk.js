@@ -167,6 +167,34 @@ async function fetchTextFromAnySource(url) {
     }));
 }
 
+function parseTagsFromHtml(html) {
+    const tags = [];
+    const keywordArrayMatch = html.match(/"keywords":(\[[^\]]*\])/) || html.match(/\\"keywords\\":(\[[^\]]*\])/);
+    if (keywordArrayMatch?.[1]) {
+        try {
+            const parsed = JSON.parse(keywordArrayMatch[1].replace(/\\"/g, "\""));
+            if (Array.isArray(parsed)) {
+                parsed.forEach((item) => {
+                    if (typeof item === "string" && item.trim()) tags.push(item.trim());
+                });
+            }
+        } catch {}
+    }
+    if (!tags.length) {
+        const metaMatch = html.match(/<meta\s+name=["']keywords["']\s+content=["']([^"']*)["']/i);
+        if (metaMatch?.[1]) {
+            metaMatch[1].split(",").map((item) => item.trim()).filter(Boolean).forEach((item) => tags.push(item));
+        }
+    }
+    if (!tags.length) {
+        const jsonLdStringMatch = html.match(/"keywords":"([^"]+)"/i);
+        if (jsonLdStringMatch?.[1]) {
+            jsonLdStringMatch[1].split(",").map((item) => item.trim()).filter(Boolean).forEach((item) => tags.push(item));
+        }
+    }
+    return Array.from(new Set(tags));
+}
+
 function renderTags(tags) {
     tagsList.innerHTML = "";
     tags.forEach((tag) => {
