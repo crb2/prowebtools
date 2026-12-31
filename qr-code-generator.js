@@ -10,6 +10,7 @@
     const textInput = document.getElementById("qrText");
     const wifiSsid = document.getElementById("qrWifiSsid");
     const wifiPass = document.getElementById("qrWifiPass");
+    const wifiPassToggle = document.getElementById("qrWifiPassToggle");
     const wifiEnc = document.getElementById("qrWifiEnc");
     const wifiHidden = document.getElementById("qrWifiHidden");
     const emailTo = document.getElementById("qrEmailTo");
@@ -312,7 +313,22 @@
         if (!wifiPass || !wifiEnc) return;
         const isOpen = wifiEnc.value === "nopass";
         wifiPass.disabled = isOpen;
+        if (wifiPassToggle) wifiPassToggle.disabled = isOpen;
         wifiPass.placeholder = isOpen ? "No password required" : "Enter Wi-Fi password";
+    }
+
+    if (wifiPassToggle && wifiPass) {
+        wifiPassToggle.addEventListener("click", () => {
+            const show = wifiPass.type === "password";
+            wifiPass.type = show ? "text" : "password";
+            wifiPassToggle.setAttribute("aria-pressed", show ? "true" : "false");
+            wifiPassToggle.title = show ? "Hide password" : "Show password";
+            wifiPassToggle.setAttribute("aria-label", show ? "Hide password" : "Show password");
+            const eyeShow = wifiPassToggle.querySelector(".qr-eye-show");
+            const eyeHide = wifiPassToggle.querySelector(".qr-eye-hide");
+            if (eyeShow) eyeShow.style.display = show ? "none" : "";
+            if (eyeHide) eyeHide.style.display = show ? "" : "none";
+        });
     }
 
     function saveSettings() {
