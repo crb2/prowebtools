@@ -81,6 +81,7 @@
   let abbQueue = []; // [{ id, name, type, size, file }]
   let abbActiveIndex = -1;
   let abbPendingRestoreTime = 0;
+  let abbSuppressRestoreTonearmSeekEl = null;
   let abbLastSavedTime = 0;
   let abbOutBlob = null;
   let abbPreviewUrl = "";
@@ -279,6 +280,7 @@
     if (next === tonearmIsPlaying) return;
     tonearmIsPlaying = next;
     tonearmTargetOverride = null;
+    if (next) abbSuppressRestoreTonearmSeekEl = null;
     const arm = document.querySelector(".abb-tonearm-arm");
     if (!arm) return;
     const reduceMotion = Boolean(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -2010,6 +2012,7 @@
     abbActiveIndex = idx;
     abbSelectedFile = item.file;
     abbPendingRestoreTime = restoreTime > 0 ? restoreTime : 0;
+    abbSuppressRestoreTonearmSeekEl = null;
     abbOutBlob = null;
     abbOutputExt = abbFormat ? abbFormat.value : "mp3";
     resetExportButtonState();
@@ -2704,7 +2707,8 @@
         const startAt = abbPendingRestoreTime > 0 && abbPendingRestoreTime < dur - 0.5 ? abbPendingRestoreTime : 0;
         abbPendingRestoreTime = 0;
         if (startAt > 0) {
-          try { el.currentTime = startAt; } catch {}
+          if (!tonearmIsPlaying && el.paused) abbSuppressRestoreTonearmSeekEl = el;
+          try { el.currentTime = startAt; } catch { abbSuppressRestoreTonearmSeekEl = null; }
         }
         abbSeek.value = String(startAt);
         setRangeProgress(abbSeek);
@@ -2784,6 +2788,10 @@
 
     el.addEventListener("seeked", () => {
       if (el !== abbPreviewAudio) return;
+      if (abbSuppressRestoreTonearmSeekEl === el) {
+        abbSuppressRestoreTonearmSeekEl = null;
+        if (!tonearmIsPlaying) return;
+      }
       syncTonearmToSeek();
     });
 
@@ -2890,6 +2898,7 @@
       }
 
       if (abbPreviewAudio) {
+        abbSuppressRestoreTonearmSeekEl = null;
         cancelActiveCrossfade();
         abbPreviewAudio.currentTime = next;
         const maxVal = Number(abbSeek.max) || abbPreviewAudio.duration || 0;
