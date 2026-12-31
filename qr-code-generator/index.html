@@ -32,12 +32,12 @@
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are QR codes created here permanent and free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every QR code is a static QR code that encodes your text or link directly with no expiration date, no scan limits, and no account required."}},{"@type":"Question","name":"Is my data uploaded to any server?","acceptedAnswer":{"@type":"Answer","text":"No. QR codes are generated 100% locally inside your browser, Wi-Fi passwords, phone numbers, and contact cards never leave your device."}},{"@type":"Question","name":"Should I download PNG or SVG?","acceptedAnswer":{"@type":"Answer","text":"Use PNG for websites, documents, and social media (up to 2048px). Use SVG for printing on posters, business cards, or banners because it scales infinitely without blurring."}},{"@type":"Question","name":"Will my QR code still scan with a logo in the center?","acceptedAnswer":{"@type":"Answer","text":"Yes. When you add a center logo, error correction automatically locks to High (H / 30% recovery) so phones can still scan the code reliably. Always test-scan before printing."}},{"@type":"Question","name":"What QR code types are supported?","acceptedAnswer":{"@type":"Answer","text":"You can generate QR codes for URLs or plain text, Wi-Fi networks, email drafts, phone numbers, SMS messages, and vCard contact details."}}]}</script>
     <style>
       @media (min-width: 641px) {
-        main.app > h1,
-        main.app > .subtitle,
-        #qrCard,
-        main.app > .faq-section,
-        main.app > .pwt-mobile-about {
-          width: 100%;
+        html body:not(.home-page) main.app > h1,
+        html body:not(.home-page) main.app > .subtitle,
+        html body:not(.home-page) main.app > #qrCard,
+        html body:not(.home-page) main.app > .faq-section,
+        html body:not(.home-page) main.app > .pwt-mobile-about {
+          width: min(1200px, calc(100% - clamp(32px, 7vw, 96px))) !important;
           max-width: 1200px !important;
           margin-left: auto !important;
           margin-right: auto !important;
