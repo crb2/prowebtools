@@ -5195,8 +5195,8 @@ function initToolComments() {
     if (excluded.has(rawPath)) return;
     const menuScript = Array.from(document.scripts).find((s) => s.src && /tools-menu\.js(\?|$)/.test(s.src));
     const scriptUrl = menuScript
-        ? new URL('comments.js?v=24', menuScript.src).href
-        : 'comments.js?v=24';
+        ? new URL('comments.js?v=25', menuScript.src).href
+        : 'comments.js?v=25';
     const script = document.createElement('script');
     script.id = 'pwt-comments-script';
     script.src = scriptUrl;

@@ -282,7 +282,7 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-btn:hover {
     flex-wrap: wrap;
     gap: 12px;
     padding: 14px 16px;
-    margin-bottom: 18px;
+    margin-bottom: 10px;
     border: 1px solid #262626;
     border-radius: 12px;
     background: #141414;
@@ -694,9 +694,9 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-item:hover {
     gap: 18px;
 }
 .pwt-c-empty {
-    padding: 20px 12px;
+    padding: 8px 8px 2px;
     text-align: center;
-    font-size: 0.88rem;
+    font-size: 0.86rem;
     color: #8A8A8A;
 }
 .pwt-c-item {
