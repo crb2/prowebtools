@@ -42,14 +42,14 @@
         style.textContent = `
 html[data-theme="dark"] body #pwtCommentsSection,
 body #pwtCommentsSection {
-    width: 100%;
-    max-width: 100%;
+    width: calc(100% - clamp(32px, 7vw, 96px));
+    max-width: calc(100% - clamp(32px, 7vw, 96px));
     box-sizing: border-box;
-    margin: 18px 0 0;
-    padding: 20px 22px;
+    margin: 16px auto 0;
+    padding: 20px 24px;
     border: 1px solid #262626;
     border-radius: 14px;
-    background: #141414;
+    background: #0F0F0F;
     color: #F1F1F1;
     box-shadow: none !important;
     font-family: inherit;
@@ -58,7 +58,7 @@ body #pwtCommentsSection {
 html[data-theme="light"] body #pwtCommentsSection,
 [data-theme="light"] #pwtCommentsSection {
     background: #FFFFFF;
-    border-color: #E2E2E2;
+    border-color: #D4D4D4;
     color: #0F0F0F;
 }
 .pwt-c-head {
@@ -268,9 +268,9 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-btn:hover {
     margin-bottom: 18px;
     border: 1px solid #262626;
     border-radius: 12px;
-    background: #0F0F0F;
+    background: #141414;
 }
-[data-theme="light"] .pwt-c-signin-bar {
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-signin-bar {
     background: #F7F7F7;
     border-color: #E2E2E2;
 }
