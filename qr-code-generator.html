@@ -331,13 +331,15 @@
       }
       #qrColorPopover .qr-cp-dot:hover { transform: scale(1.08); }
       [data-theme="light"] #qrColorPopover .qr-cp-dot { border-color: rgba(0, 0, 0, 0.16) !important; }
-      html main.app #qrSwapColorsBtn {
+      #qrCard #qrSwapColorsBtn,
+      #qrCard #qrResetColorsBtn {
         width: 36px !important;
         height: 36px !important;
         min-width: 36px !important;
         min-height: 36px !important;
         padding: 0 !important;
         border-radius: 50% !important;
+        flex: 0 0 36px;
         display: inline-flex !important;
         align-items: center !important;
         justify-content: center !important;
@@ -347,11 +349,25 @@
         color: #F1F1F1 !important;
         box-shadow: none !important;
       }
-      html[data-theme="light"] main.app #qrSwapColorsBtn,
-      body[data-theme="light"] main.app #qrSwapColorsBtn {
+      #qrCard #qrSwapColorsBtn:hover,
+      #qrCard #qrResetColorsBtn:hover:not(:disabled) {
+        background: #2C2C2C !important;
+        border-color: #4A4A4A !important;
+      }
+      #qrCard #qrResetColorsBtn:disabled {
+        opacity: 0.4 !important;
+        cursor: default !important;
+      }
+      [data-theme="light"] #qrCard #qrSwapColorsBtn,
+      [data-theme="light"] #qrCard #qrResetColorsBtn {
         background: #FFFFFF !important;
         border-color: #CFCFCF !important;
         color: #0F0F0F !important;
+      }
+      [data-theme="light"] #qrCard #qrSwapColorsBtn:hover,
+      [data-theme="light"] #qrCard #qrResetColorsBtn:hover:not(:disabled) {
+        background: #EAEAEA !important;
+        border-color: #B5B5B5 !important;
       }
       .qr-logo-row {
         display: flex;
@@ -648,6 +664,9 @@
                                 <span id="qrBgSwatch" class="qr-color-swatch" style="background:#FFFFFF;"></span>
                                 <span class="qr-color-meta"><span>Background</span><span id="qrBgHexText" class="qr-color-hex-label">#FFFFFF</span></span>
                             </button>
+                            <button id="qrResetColorsBtn" type="button" title="Reset colors" aria-label="Reset colors" disabled>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                            </button>
                         </div>
 
                         <div class="qr-options-grid">
@@ -754,6 +773,6 @@
     <script src="tools-menu.js?v=6"></script>
     <script src="theme.js"></script>
     <script src="vendor/qrcode/qrcode.min.js?v=1"></script>
-    <script src="qr-code-generator.js?v=4"></script>
+    <script src="qr-code-generator.js?v=5"></script>
 </body>
 </html>

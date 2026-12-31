@@ -33,6 +33,7 @@
     const fgHexText = document.getElementById("qrFgHexText");
     const bgHexText = document.getElementById("qrBgHexText");
     const swapColorsBtn = document.getElementById("qrSwapColorsBtn");
+    const resetColorsBtn = document.getElementById("qrResetColorsBtn");
     const sizeSelect = document.getElementById("qrSize");
     const ecSelect = document.getElementById("qrEc");
     const marginInput = document.getElementById("qrMargin");
@@ -486,6 +487,15 @@
         });
     }
 
+    if (resetColorsBtn && fgColor && bgColor) {
+        resetColorsBtn.addEventListener("click", () => {
+            fgColor.value = "#000000";
+            bgColor.value = "#ffffff";
+            syncColorTriggers();
+            scheduleRender();
+        });
+    }
+
     function normalizeHex(val, fallback = "#000000") {
         let s = String(val || "").trim();
         if (!s.startsWith("#")) s = `#${s}`;
@@ -502,6 +512,7 @@
         if (bgSwatch) bgSwatch.style.backgroundColor = bg;
         if (fgHexText) fgHexText.textContent = fg;
         if (bgHexText) bgHexText.textContent = bg;
+        if (resetColorsBtn) resetColorsBtn.disabled = fg === "#000000" && bg === "#FFFFFF";
     }
 
     function hexToHsv(hex) {
