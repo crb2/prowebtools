@@ -1131,8 +1131,61 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
     let currentUser = null;
     let sortMode = "top";
     let allComments = [];
+    const repliesByParent = new Map();
+    const loadingReplies = new Set();
     const openReplies = new Set();
     let statusTimer = null;
+
+    function getPageTitle() {
+        const h1 = document.querySelector("h1");
+        if (h1 && h1.textContent.trim()) return h1.textContent.trim().slice(0, 120);
+        return (document.title || PAGE_KEY).split(/[|\-–—]/)[0].trim().slice(0, 120) || PAGE_KEY;
+    }
+
+    function makeReadableId(name) {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, "0");
+        const datePart = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}-${pad(d.getMinutes())}`;
+        const safeName = String(name || "User").trim().replace(/[^a-zA-Z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 18) || "User";
+        const rand = Math.random().toString(36).slice(2, 6);
+        return `${datePart}_${safeName}_${rand}`;
+    }
+
+    function getCommentDocRef(item) {
+        if (item.parentId) {
+            return fb.doc(fb.db, "pages", PAGE_KEY, "comments", item.parentId, "replies", item.id);
+        }
+        return fb.doc(fb.db, "pages", PAGE_KEY, "comments", item.id);
+    }
+
+    async function ensurePageDoc() {
+        if (!fb) return;
+        await fb.setDoc(fb.doc(fb.db, "pages", PAGE_KEY), {
+            page: PAGE_KEY,
+            title: getPageTitle(),
+            updatedAt: fb.serverTimestamp()
+        }, { merge: true });
+    }
+
+    async function loadReplies(parentId, force = false) {
+        if (!fb || !parentId) return;
+        if (!force && repliesByParent.has(parentId)) return;
+        loadingReplies.add(parentId);
+        renderList();
+        try {
+            const snap = await fb.getDocs(fb.collection(fb.db, "pages", PAGE_KEY, "comments", parentId, "replies"));
+            const getMs = (c) => (c.createdAt && typeof c.createdAt.toMillis === "function" ? c.createdAt.toMillis() : 0);
+            const list = snap.docs.map((d) => ({ id: d.id, parentId, ...d.data() })).sort((a, b) => getMs(a) - getMs(b));
+            repliesByParent.set(parentId, list);
+            const parent = allComments.find((c) => c.id === parentId);
+            if (parent) parent.replyCount = list.length;
+        } catch (err) {
+            setStatus(err.message || "Could not load replies.", "error");
+        } finally {
+            loadingReplies.delete(parentId);
+            renderList();
+        }
+    }
 
     function setStatus(msg, mode = "") {
         if (statusTimer) { clearTimeout(statusTimer); statusTimer = null; }
@@ -1703,13 +1756,14 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
         renderList();
 
         try {
-            await fb.updateDoc(fb.doc(fb.db, "comments", item.id), {
+            await fb.updateDoc(getCommentDocRef(item), {
                 likedBy: nextLiked,
                 dislikedBy: nextDisliked
             });
         } catch (err) {
             setStatus(err.message || "Could not update reaction.", "error");
-            await loadComments();
+            if (item.parentId) await loadReplies(item.parentId, true);
+            else await loadComments();
         }
     }
 
@@ -1811,9 +1865,9 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
                     closeAllEmojiPickers();
                     post.disabled = true;
                     try {
-                        await fb.addDoc(fb.collection(fb.db, "comments"), {
-                            page: PAGE_KEY,
-                            parentId: item.id,
+                        await ensurePageDoc();
+                        const replyId = makeReadableId(currentUser.displayName);
+                        await fb.setDoc(fb.doc(fb.db, "pages", PAGE_KEY, "comments", item.id, "replies", replyId), {
                             uid: currentUser.uid,
                             name: (currentUser.displayName || "User").slice(0, 80),
                             photoURL: currentUser.photoURL || "",
@@ -1823,9 +1877,13 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
                             createdAt: fb.serverTimestamp(),
                             updatedAt: null
                         });
+                        await fb.updateDoc(fb.doc(fb.db, "pages", PAGE_KEY, "comments", item.id), {
+                            replyCount: fb.increment(1)
+                        });
+                        item.replyCount = (Number(item.replyCount) || 0) + 1;
                         openReplies.add(item.id);
                         setStatus("Reply posted.", "success");
-                        await loadComments();
+                        await loadReplies(item.id, true);
                     } catch (err) {
                         setStatus(err.message || "Could not post reply.", "error");
                         post.disabled = false;
@@ -1887,12 +1945,13 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
                     closeAllEmojiPickers();
                     save.disabled = true;
                     try {
-                        await fb.updateDoc(fb.doc(fb.db, "comments", item.id), {
+                        await fb.updateDoc(getCommentDocRef(item), {
                             text: nextText,
                             updatedAt: fb.serverTimestamp()
                         });
                         setStatus("Comment updated.", "success");
-                        await loadComments();
+                        if (item.parentId) await loadReplies(item.parentId, true);
+                        else await loadComments();
                     } catch (err) {
                         setStatus(err.message || "Could not update comment.", "error");
                         save.disabled = false;
@@ -1915,11 +1974,21 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
             delBtn.className = "pwt-c-act is-danger";
             delBtn.textContent = "Delete";
             delBtn.addEventListener("click", async () => {
-                if (!fb || !window.confirm("Delete this comment?")) return;
+                if (!fb || !window.confirm(isReply ? "Delete this reply?" : "Delete this comment?")) return;
                 try {
-                    await fb.deleteDoc(fb.doc(fb.db, "comments", item.id));
-                    setStatus("Comment deleted.", "success");
-                    await loadComments();
+                    await fb.deleteDoc(getCommentDocRef(item));
+                    if (isReply && item.parentId) {
+                        await fb.updateDoc(fb.doc(fb.db, "pages", PAGE_KEY, "comments", item.parentId), {
+                            replyCount: fb.increment(-1)
+                        }).catch(() => {});
+                        setStatus("Reply deleted.", "success");
+                        await loadReplies(item.parentId, true);
+                    } else {
+                        repliesByParent.delete(item.id);
+                        openReplies.delete(item.id);
+                        setStatus("Comment deleted.", "success");
+                        await loadComments();
+                    }
                 } catch (err) {
                     setStatus(err.message || "Could not delete comment.", "error");
                 }
@@ -1930,24 +1999,37 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
         main.appendChild(actions);
 
         if (!isReply) {
-            const kids = repliesMap.get(item.id) || [];
-            if (kids.length) {
+            const loadedKids = repliesByParent.get(item.id);
+            const replyTotal = Array.isArray(loadedKids) ? loadedKids.length : Math.max(0, Number(item.replyCount) || 0);
+            if (replyTotal > 0) {
                 const isOpen = openReplies.has(item.id);
                 const tBtn = document.createElement("button");
                 tBtn.type = "button";
                 tBtn.className = "pwt-c-replies-toggle";
-                tBtn.innerHTML = svgIcon(isOpen ? '<path d="m18 15-6-6-6 6"/>' : '<path d="m6 9 6 6 6-6"/>') + `<span>${kids.length} ${kids.length === 1 ? "reply" : "replies"}</span>`;
-                tBtn.addEventListener("click", () => {
-                    if (openReplies.has(item.id)) openReplies.delete(item.id);
-                    else openReplies.add(item.id);
-                    renderList();
+                tBtn.innerHTML = svgIcon(isOpen ? '<path d="m18 15-6-6-6 6"/>' : '<path d="m6 9 6 6 6-6"/>') + `<span>${replyTotal} ${replyTotal === 1 ? "reply" : "replies"}</span>`;
+                tBtn.addEventListener("click", async () => {
+                    if (openReplies.has(item.id)) {
+                        openReplies.delete(item.id);
+                        renderList();
+                    } else {
+                        openReplies.add(item.id);
+                        if (!repliesByParent.has(item.id)) await loadReplies(item.id);
+                        else renderList();
+                    }
                 });
                 main.appendChild(tBtn);
 
                 if (isOpen) {
                     const rWrap = document.createElement("div");
                     rWrap.className = "pwt-c-replies";
-                    kids.forEach((r) => rWrap.appendChild(buildCommentEl(r, true, repliesMap)));
+                    if (loadingReplies.has(item.id)) {
+                        const ld = document.createElement("div");
+                        ld.className = "pwt-c-time";
+                        ld.textContent = "Loading replies...";
+                        rWrap.appendChild(ld);
+                    } else if (Array.isArray(loadedKids)) {
+                        loadedKids.forEach((r) => rWrap.appendChild(buildCommentEl(r, true)));
+                    }
                     main.appendChild(rWrap);
                 }
             }
@@ -1958,10 +2040,14 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
     }
 
     function renderList() {
-        const total = allComments.length;
+        const replySum = allComments.reduce((sum, c) => {
+            const loaded = repliesByParent.get(c.id);
+            return sum + (Array.isArray(loaded) ? loaded.length : Math.max(0, Number(c.replyCount) || 0));
+        }, 0);
+        const total = allComments.length + replySum;
         els.count.textContent = total === 1 ? "1 Comment" : `${total} Comments`;
         els.list.innerHTML = "";
-        if (!total) {
+        if (!allComments.length) {
             const empty = document.createElement("div");
             empty.className = "pwt-c-empty";
             empty.textContent = "No comments yet. Be the first to share feedback.";
@@ -1969,38 +2055,25 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
             return;
         }
 
-        const top = [];
-        const repliesMap = new Map();
         const getMs = (c) => (c.createdAt && typeof c.createdAt.toMillis === "function" ? c.createdAt.toMillis() : 0);
         const getScore = (c) => (Array.isArray(c.likedBy) ? c.likedBy.length : 0) - (Array.isArray(c.dislikedBy) ? c.dislikedBy.length : 0);
 
-        allComments.forEach((c) => {
-            if (c.parentId) {
-                if (!repliesMap.has(c.parentId)) repliesMap.set(c.parentId, []);
-                repliesMap.get(c.parentId).push(c);
-            } else {
-                top.push(c);
-            }
-        });
-
-        repliesMap.forEach((arr) => arr.sort((a, b) => getMs(a) - getMs(b)));
-        top.sort((a, b) => {
+        const top = allComments.slice().sort((a, b) => {
             if (sortMode === "newest") return getMs(b) - getMs(a);
             const diff = getScore(b) - getScore(a);
             return diff !== 0 ? diff : (getMs(b) - getMs(a));
         });
 
         const frag = document.createDocumentFragment();
-        top.forEach((item) => frag.appendChild(buildCommentEl(item, false, repliesMap)));
+        top.forEach((item) => frag.appendChild(buildCommentEl(item, false)));
         els.list.appendChild(frag);
     }
 
     async function loadComments() {
         if (!fb) return;
         try {
-            const q = fb.query(fb.collection(fb.db, "comments"), fb.where("page", "==", PAGE_KEY));
-            const snap = await fb.getDocs(q);
-            allComments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            const snap = await fb.getDocs(fb.collection(fb.db, "pages", PAGE_KEY, "comments"));
+            allComments = snap.docs.map((d) => ({ id: d.id, parentId: null, ...d.data() }));
             renderList();
         } catch (err) {
             els.list.innerHTML = `<div class="pwt-c-empty">Could not load comments right now.</div>`;
@@ -2035,10 +2108,11 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
                 query: fsMod.query,
                 where: fsMod.where,
                 getDocs: fsMod.getDocs,
-                addDoc: fsMod.addDoc,
+                setDoc: fsMod.setDoc,
                 updateDoc: fsMod.updateDoc,
                 deleteDoc: fsMod.deleteDoc,
                 doc: fsMod.doc,
+                increment: fsMod.increment,
                 serverTimestamp: fsMod.serverTimestamp
             };
             authMod.onAuthStateChanged(auth, (user) => {
@@ -2112,15 +2186,16 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
         closeAllEmojiPickers();
         els.submitBtn.disabled = true;
         try {
-            await fb.addDoc(fb.collection(fb.db, "comments"), {
-                page: PAGE_KEY,
-                parentId: null,
+            await ensurePageDoc();
+            const commentId = makeReadableId(currentUser.displayName);
+            await fb.setDoc(fb.doc(fb.db, "pages", PAGE_KEY, "comments", commentId), {
                 uid: currentUser.uid,
                 name: (currentUser.displayName || "User").slice(0, 80),
                 photoURL: currentUser.photoURL || "",
                 text,
                 likedBy: [],
                 dislikedBy: [],
+                replyCount: 0,
                 createdAt: fb.serverTimestamp(),
                 updatedAt: null
             });
