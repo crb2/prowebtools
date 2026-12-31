@@ -8,9 +8,6 @@ const bdDays = document.getElementById("bdDays");
 const bdWeekday = document.getElementById("bdWeekday");
 const bdNext = document.getElementById("bdNext");
 const bdBreakdownGrid = document.getElementById("bdBreakdownGrid");
-const bdProgressLabel = document.getElementById("bdProgressLabel");
-const bdProgressPct = document.getElementById("bdProgressPct");
-const bdProgressFill = document.getElementById("bdProgressFill");
 const bdLeapYears = document.getElementById("bdLeapYears");
 const bdDay10k = document.getElementById("bdDay10k");
 const bdSec1b = document.getElementById("bdSec1b");
@@ -147,9 +144,6 @@ function renderBreakdown(age, totalDays, birth, asOf) {
     if (!bdBreakdownGrid) return;
     if (!age || !Number.isFinite(totalDays) || totalDays < 0 || !birth || !asOf) {
         bdBreakdownGrid.querySelectorAll("[data-bk]").forEach((el) => { el.textContent = "--"; });
-        if (bdProgressLabel) bdProgressLabel.textContent = "Birthday Progress";
-        if (bdProgressPct) bdProgressPct.textContent = "--";
-        if (bdProgressFill) bdProgressFill.style.width = "0%";
         if (bdLeapYears) bdLeapYears.textContent = "--";
         if (bdDay10k) bdDay10k.textContent = "--";
         if (bdSec1b) bdSec1b.textContent = "--";
@@ -175,24 +169,8 @@ function renderBreakdown(age, totalDays, birth, asOf) {
         if (el) el.textContent = val;
     });
 
-    // Birthday year progress
     const utcBirth = Date.UTC(birth.getFullYear(), birth.getMonth(), birth.getDate());
     const utcAsOf = Date.UTC(asOf.getFullYear(), asOf.getMonth(), asOf.getDate());
-    const nextBday = getNextBirthday(birth, asOf);
-    const utcNext = Date.UTC(nextBday.getFullYear(), nextBday.getMonth(), nextBday.getDate());
-    const prevBdayYear = utcNext === utcAsOf ? asOf.getFullYear() : nextBday.getFullYear() - 1;
-    const utcPrev = Date.UTC(prevBdayYear, birth.getMonth(), birth.getDate());
-    const span = Math.max(86400000, utcNext - utcPrev);
-    const daysLeft = Math.round((utcNext - utcAsOf) / 86400000);
-    const pct = utcNext === utcAsOf ? 100 : Math.max(0, Math.min(100, ((utcAsOf - utcPrev) / span) * 100));
-
-    if (bdProgressLabel) {
-        bdProgressLabel.textContent = daysLeft === 0
-            ? `Happy Birthday! Turning ${age.years}`
-            : `Progress through age ${age.years} (${daysLeft.toLocaleString()} ${plural(daysLeft, "day")} to ${age.years + 1})`;
-    }
-    if (bdProgressPct) bdProgressPct.textContent = `${pct.toFixed(1)}%`;
-    if (bdProgressFill) bdProgressFill.style.width = `${pct.toFixed(1)}%`;
 
     // Milestones
     const leapCount = countLeapDaysBetween(birth, asOf);

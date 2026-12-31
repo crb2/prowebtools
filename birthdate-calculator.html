@@ -286,54 +286,6 @@
             overflow-wrap: anywhere;
         }
 
-        #bdCard .bd-progress-box {
-            padding: 14px 16px;
-            border: 1px solid #242424;
-            border-radius: 12px;
-            background: #141414;
-            box-shadow: none !important;
-        }
-
-        #bdCard .bd-progress-head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            margin-bottom: 10px;
-            flex-wrap: wrap;
-        }
-
-        #bdCard .bd-progress-label {
-            margin: 0;
-            font-size: 0.84rem;
-            font-weight: 600;
-            color: #D4D4D4;
-        }
-
-        #bdCard .bd-progress-pct {
-            margin: 0;
-            font-size: 0.86rem;
-            font-weight: 700;
-            color: #F5F5F5;
-            font-variant-numeric: tabular-nums;
-        }
-
-        #bdCard .bd-progress-track {
-            width: 100%;
-            height: 6px;
-            border-radius: 999px;
-            background: #242424;
-            overflow: hidden;
-        }
-
-        #bdCard .bd-progress-fill {
-            width: 0%;
-            height: 100%;
-            border-radius: 999px;
-            background: #F1F1F1;
-            transition: width 0.25s ease;
-        }
-
         #bdCard .bd-milestones {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -415,8 +367,7 @@
             color: #666666;
         }
 
-        [data-theme="light"] #bdCard .bd-bk-tile,
-        [data-theme="light"] #bdCard .bd-progress-box {
+        [data-theme="light"] #bdCard .bd-bk-tile {
             background: #F7F7F7;
             border-color: #E4E4E4;
         }
@@ -425,21 +376,8 @@
             border-color: #CCCCCC;
         }
 
-        [data-theme="light"] #bdCard .bd-bk-val,
-        [data-theme="light"] #bdCard .bd-progress-pct {
+        [data-theme="light"] #bdCard .bd-bk-val {
             color: #0F0F0F;
-        }
-
-        [data-theme="light"] #bdCard .bd-progress-label {
-            color: #2A2A2A;
-        }
-
-        [data-theme="light"] #bdCard .bd-progress-track {
-            background: #E2E2E2;
-        }
-
-        [data-theme="light"] #bdCard .bd-progress-fill {
-            background: #0F0F0F;
         }
 
         /* Calendar Picker Popup */
@@ -837,16 +775,6 @@
             </div>
 
             <div class="bd-breakdown-wrap" aria-live="polite">
-                <div class="bd-progress-box">
-                    <div class="bd-progress-head">
-                        <p id="bdProgressLabel" class="bd-progress-label">Birthday Progress</p>
-                        <p id="bdProgressPct" class="bd-progress-pct">--</p>
-                    </div>
-                    <div class="bd-progress-track" aria-hidden="true">
-                        <div id="bdProgressFill" class="bd-progress-fill"></div>
-                    </div>
-                </div>
-
                 <div>
                     <p class="bd-section-label">Age in Other Units</p>
                     <div id="bdBreakdownGrid" class="bd-bk-grid">
@@ -931,6 +859,6 @@
 
     <script src="tools-menu.js?v=24"></script>
     <script src="theme.js?v=2"></script>
-    <script src="birthdate-calculator.js?v=8"></script>
+    <script src="birthdate-calculator.js?v=9"></script>
 </body>
 </html>
