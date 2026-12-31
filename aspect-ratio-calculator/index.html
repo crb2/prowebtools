@@ -281,7 +281,7 @@
 
         #arCard .ar-preset-chevron {
             position: absolute;
-            top: 50%;
+            top: 22px;
             right: 13px;
             transform: translateY(-50%);
             color: #8E8E8E;
@@ -310,20 +310,25 @@
             display: none !important;
         }
 
-        #arCard .ar-preset-item {
-            padding: 9px 12px;
-            border-radius: 8px;
-            color: #D4D4D4;
+        #arCard .ar-preset-list .ar-preset-item {
+            padding: 9px 12px !important;
+            margin: 0 !important;
+            border: 0 !important;
+            border-radius: 8px !important;
+            background: transparent !important;
+            background-image: none !important;
+            color: #D4D4D4 !important;
             font-size: 0.88rem;
             font-weight: 500;
+            box-shadow: none !important;
             cursor: pointer;
             transition: background-color 0.12s ease, color 0.12s ease;
         }
 
-        #arCard .ar-preset-item:hover,
-        #arCard .ar-preset-item.is-active {
-            background: #262626;
-            color: #FFFFFF;
+        #arCard .ar-preset-list .ar-preset-item:hover,
+        #arCard .ar-preset-list .ar-preset-item.is-active {
+            background: #262626 !important;
+            color: #FFFFFF !important;
         }
 
         /* Custom monochrome checkboxes */
@@ -714,14 +719,16 @@
             scrollbar-color: #BDBDBD transparent;
         }
 
-        [data-theme="light"] #arCard .ar-preset-item {
-            color: #2A2A2A;
+        [data-theme="light"] #arCard .ar-preset-list .ar-preset-item {
+            background: transparent !important;
+            border: 0 !important;
+            color: #2A2A2A !important;
         }
 
-        [data-theme="light"] #arCard .ar-preset-item:hover,
-        [data-theme="light"] #arCard .ar-preset-item.is-active {
-            background: #F0F0F0;
-            color: #000000;
+        [data-theme="light"] #arCard .ar-preset-list .ar-preset-item:hover,
+        [data-theme="light"] #arCard .ar-preset-list .ar-preset-item.is-active {
+            background: #EFEFEF !important;
+            color: #000000 !important;
         }
 
         [data-theme="light"] #arCard .ar-checkbox-row input[type="checkbox"] {
