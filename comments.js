@@ -26,6 +26,7 @@
     }
 
     const PAGE_KEY = getPageKey();
+    const GOOGLE_CLIENT_ID = window.PWT_GOOGLE_CLIENT_ID || "881046476803-vjgm2tnmchg2msvnrblts4a3tjkcaa56.apps.googleusercontent.com";
     const FIREBASE_CONFIG = window.PWT_FIREBASE_CONFIG || {
         apiKey: "AIzaSyCMwbfiSDe9_w1X05mkfofoPVvzohLvXM4",
         authDomain: "prowebtools-comments.firebaseapp.com",
@@ -580,7 +581,8 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-replies-toggle {
         </div>
         <div id="pwtCSignInBar" class="pwt-c-signin-bar">
             <span class="pwt-c-signin-text">Sign in with Google to comment, reply, and like.</span>
-            <button id="pwtCSignInBtn" type="button" class="pwt-c-btn-primary">
+            <div id="pwtCGsiMount" class="pwt-c-gsi-mount" style="min-height:40px;display:inline-flex;align-items:center;"></div>
+            <button id="pwtCSignInBtn" type="button" class="pwt-c-btn-primary" hidden>
                 <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.35 11.1h-9.18v2.73h5.51c-.24 1.27-.96 2.34-2.04 3.06v2.54h3.3c1.93-1.78 3.04-4.4 3.04-7.5 0-.55-.05-1.08-.13-1.6z"/><path d="M12.17 22c2.75 0 5.06-.91 6.75-2.47l-3.3-2.54c-.91.61-2.08.98-3.45.98-2.65 0-4.9-1.79-5.7-4.2H3.06v2.62C4.74 19.72 8.19 22 12.17 22z"/><path d="M6.47 13.77c-.2-.61-.32-1.26-.32-1.93s.12-1.32.32-1.93V7.29H3.06C2.38 8.65 2 10.2 2 11.84s.38 3.19 1.06 4.55l3.41-2.62z"/><path d="M12.17 5.71c1.5 0 2.84.52 3.9 1.53l2.92-2.92C17.22 2.68 14.92 1.68 12.17 1.68c-3.98 0-7.43 2.28-9.11 5.61l3.41 2.62c.8-2.41 3.05-4.2 5.7-4.2z"/></svg>
                 <span>Sign in with Google</span>
             </button>
@@ -612,6 +614,7 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-replies-toggle {
         count: section.querySelector("#pwtCCount"),
         authHeader: section.querySelector("#pwtCAuthHeader"),
         signInBar: section.querySelector("#pwtCSignInBar"),
+        gsiMount: section.querySelector("#pwtCGsiMount"),
         signInBtn: section.querySelector("#pwtCSignInBtn"),
         composer: section.querySelector("#pwtCComposer"),
         myAvatar: section.querySelector("#pwtCMyAvatar"),
@@ -626,6 +629,8 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-replies-toggle {
     };
 
     let fb = null;
+    let gsiReady = false;
+    let gsiInitialized = false;
     let currentUser = null;
     let sortMode = "top";
     let allComments = [];
@@ -702,13 +707,88 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-replies-toggle {
             outBtn.textContent = "Sign out";
             outBtn.addEventListener("click", async () => {
                 if (!fb) return;
-                try { await fb.signOut(fb.auth); } catch (e) { setStatus(e.message || "Sign out failed.", "error"); }
+                try {
+                    await fb.signOut(fb.auth);
+                    if (window.google && window.google.accounts && window.google.accounts.id) {
+                        window.google.accounts.id.disableAutoSelect();
+                    }
+                } catch (e) { setStatus(e.message || "Sign out failed.", "error"); }
             });
             els.authHeader.appendChild(userSpan);
             els.authHeader.appendChild(outBtn);
         } else {
             els.signInBar.hidden = false;
             els.composer.hidden = true;
+            if (gsiReady) renderGsiButton();
+        }
+    }
+
+    function isLightTheme() {
+        return document.documentElement.getAttribute("data-theme") === "light" ||
+               document.body.getAttribute("data-theme") === "light";
+    }
+
+    function renderGsiButton() {
+        if (!els.gsiMount || !gsiReady || !window.google?.accounts?.id) return;
+        els.gsiMount.innerHTML = "";
+        els.signInBtn.hidden = true;
+        window.google.accounts.id.renderButton(els.gsiMount, {
+            theme: isLightTheme() ? "outline" : "filled_black",
+            size: "large",
+            shape: "pill",
+            text: "signin_with",
+            logo_alignment: "left"
+        });
+    }
+
+    function loadGsiScript() {
+        return new Promise((resolve, reject) => {
+            if (window.google?.accounts?.id) { resolve(); return; }
+            let script = document.getElementById("pwt-gsi-client");
+            if (!script) {
+                script = document.createElement("script");
+                script.id = "pwt-gsi-client";
+                script.src = "https://accounts.google.com/gsi/client";
+                script.async = true;
+                script.defer = true;
+                script.onload = () => resolve();
+                script.onerror = () => reject(new Error("Could not load Google Sign-In."));
+                document.head.appendChild(script);
+            } else {
+                script.addEventListener("load", () => resolve(), { once: true });
+                script.addEventListener("error", () => reject(new Error("Could not load Google Sign-In.")), { once: true });
+            }
+        });
+    }
+
+    async function initDirectGoogleSignIn() {
+        if (!GOOGLE_CLIENT_ID || !fb) return;
+        try {
+            await loadGsiScript();
+            if (!window.google?.accounts?.id) throw new Error("Google Identity Services unavailable.");
+            if (!gsiInitialized) {
+                gsiInitialized = true;
+                window.google.accounts.id.initialize({
+                    client_id: GOOGLE_CLIENT_ID,
+                    use_fedcm_for_prompt: false,
+                    callback: async (response) => {
+                        if (!response || !response.credential || !fb) return;
+                        try {
+                            const cred = fb.GoogleAuthProvider.credential(response.credential);
+                            await fb.signInWithCredential(fb.auth, cred);
+                            setStatus("Signed in with Google.", "success");
+                        } catch (err) {
+                            setStatus(err.message || "Google sign-in failed.", "error");
+                        }
+                    }
+                });
+            }
+            gsiReady = true;
+            if (!currentUser) renderGsiButton();
+        } catch (_) {
+            // Fallback button only if Google Identity Services is blocked by browser/extension
+            gsiReady = false;
+            if (!currentUser) els.signInBtn.hidden = false;
         }
     }
 
@@ -1057,6 +1137,7 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-replies-toggle {
                 auth,
                 db,
                 GoogleAuthProvider: authMod.GoogleAuthProvider,
+                signInWithCredential: authMod.signInWithCredential,
                 signInWithPopup: authMod.signInWithPopup,
                 signOut: authMod.signOut,
                 collection: fsMod.collection,
@@ -1074,11 +1155,25 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-replies-toggle {
                 renderAuthUI();
                 renderList();
             });
+            initDirectGoogleSignIn();
             await loadComments();
         } catch (err) {
             els.list.innerHTML = `<div class="pwt-c-empty">Could not connect to comments service.</div>`;
             setStatus(err.message || "Firebase failed to load.", "error");
         }
+    }
+
+    // Re-render Google Sign-In button when light/dark theme toggles
+    if ("MutationObserver" in window) {
+        let lastLight = isLightTheme();
+        const themeMo = new MutationObserver(() => {
+            const nowLight = isLightTheme();
+            if (nowLight !== lastLight) {
+                lastLight = nowLight;
+                if (gsiReady && !currentUser) renderGsiButton();
+            }
+        });
+        themeMo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     }
 
     // Wire UI events
