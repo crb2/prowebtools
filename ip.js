@@ -13,6 +13,7 @@ const copyTimers = new WeakMap();
 const PANEL_FIELDS = {
     v4: {
         isp: document.getElementById("ip4IspValue"),
+        loc: document.getElementById("ip4LocValue"),
         city: document.getElementById("ip4CityValue"),
         region: document.getElementById("ip4RegionValue"),
         country: document.getElementById("ip4CountryValue"),
@@ -22,6 +23,7 @@ const PANEL_FIELDS = {
     },
     v6: {
         isp: document.getElementById("ip6IspValue"),
+        loc: document.getElementById("ip6LocValue"),
         city: document.getElementById("ip6CityValue"),
         region: document.getElementById("ip6RegionValue"),
         country: document.getElementById("ip6CountryValue"),
@@ -48,6 +50,31 @@ function setText(el, text) {
     if (!el) return;
     if (el.tagName === "INPUT") el.value = text;
     else el.textContent = text;
+}
+
+function setCombinedLocation(el, city, region, countryName, countryCode) {
+    if (!el) return;
+    const parts = [city, region, countryName].map((v) => String(v || "").trim()).filter(Boolean);
+    const code = String(countryCode || "").trim().toLowerCase();
+    el.textContent = "";
+    if (!parts.length) {
+        el.textContent = "Unavailable";
+        return;
+    }
+    if (/^[a-z]{2}$/.test(code)) {
+        const img = document.createElement("img");
+        img.className = "ip-country-flag";
+        img.src = `https://flagcdn.com/w20/${code}.png`;
+        img.srcset = `https://flagcdn.com/w40/${code}.png 2x`;
+        img.width = 20;
+        img.height = 14;
+        img.alt = code.toUpperCase();
+        img.onerror = () => { img.remove(); };
+        el.appendChild(img);
+    }
+    const span = document.createElement("span");
+    span.textContent = parts.join(", ");
+    el.appendChild(span);
 }
 
 function setCountry(el, countryName, countryCode) {
@@ -208,6 +235,7 @@ function applyPanelDetails(fields, details) {
         return;
     }
     setText(fields.isp, formatIspName(details.isp) || "Unavailable");
+    setCombinedLocation(fields.loc, details.city, details.region, details.country, details.countryCode);
     setText(fields.city, details.city || "Unavailable");
     setText(fields.region, details.region || "Unavailable");
     setCountry(fields.country, details.country, details.countryCode);
