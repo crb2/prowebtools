@@ -711,6 +711,7 @@
         }
 
         #speedCard .speed-split-panel {
+            position: relative;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -723,6 +724,67 @@
             min-width: 0;
             box-shadow: none;
             transition: border-color 0.18s ease;
+        }
+
+        #speedCard .speed-panel-start {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            width: 30px !important;
+            height: 30px !important;
+            min-width: 30px !important;
+            min-height: 30px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 1px solid #2A2A2A !important;
+            border-radius: 9px !important;
+            background: #171717 !important;
+            background-color: #171717 !important;
+            background-image: none !important;
+            color: #B3B3B3 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+            box-shadow: none !important;
+            text-shadow: none !important;
+            transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, opacity 0.14s ease !important;
+        }
+
+        #speedCard #dlPanel .speed-panel-start:hover:not(:disabled) {
+            background: rgba(34, 197, 94, 0.14) !important;
+            border-color: rgba(34, 197, 94, 0.5) !important;
+            color: #22C55E !important;
+        }
+
+        #speedCard #ulPanel .speed-panel-start:hover:not(:disabled) {
+            background: rgba(59, 130, 246, 0.14) !important;
+            border-color: rgba(59, 130, 246, 0.5) !important;
+            color: #3B82F6 !important;
+        }
+
+        #speedCard .speed-panel-start:disabled {
+            opacity: 0.4 !important;
+            cursor: not-allowed !important;
+        }
+
+        [data-theme="light"] #speedCard .speed-panel-start {
+            background: #F4F4F4 !important;
+            background-color: #F4F4F4 !important;
+            border-color: #D8D8D8 !important;
+            color: #4A4A4A !important;
+        }
+
+        [data-theme="light"] #speedCard #dlPanel .speed-panel-start:hover:not(:disabled) {
+            background: rgba(22, 163, 74, 0.1) !important;
+            border-color: rgba(22, 163, 74, 0.45) !important;
+            color: #16A34A !important;
+        }
+
+        [data-theme="light"] #speedCard #ulPanel .speed-panel-start:hover:not(:disabled) {
+            background: rgba(37, 99, 235, 0.1) !important;
+            border-color: rgba(37, 99, 235, 0.45) !important;
+            color: #2563EB !important;
         }
 
         #speedCard .speed-split-panel.is-active {
@@ -1429,6 +1491,9 @@
 
                 <div class="speed-split" aria-live="polite">
                     <div id="dlPanel" class="speed-split-panel">
+                        <button id="dlStartBtn" type="button" class="speed-panel-start" aria-label="Run download test only" title="Run download test only">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                        </button>
                         <div class="speed-split-head">
                             <svg class="speed-split-arrow" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
                             <svg class="speed-split-check" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
@@ -1460,6 +1525,9 @@
                     </div>
 
                     <div id="ulPanel" class="speed-split-panel">
+                        <button id="ulStartBtn" type="button" class="speed-panel-start" aria-label="Run upload test only" title="Run upload test only">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+                        </button>
                         <div class="speed-split-head">
                             <svg class="speed-split-arrow" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
                             <svg class="speed-split-check" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
@@ -1569,6 +1637,6 @@
 
     <script src="../tools-menu.js?v=40"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../speed.js?v=13"></script>
+    <script src="../speed.js?v=14"></script>
 </body>
 </html>

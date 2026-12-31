@@ -277,29 +277,32 @@ function feedLiveSample(kind, rawMbps) {
     ensureSmoothLoop();
 }
 
+function resetSingleChart(kind) {
+    const arr = kind === "dl" ? dlSeries : ulSeries;
+    const times = kind === "dl" ? dlTimes : ulTimes;
+    const fullArr = kind === "dl" ? dlFullSeries : ulFullSeries;
+    const fullTimes = kind === "dl" ? dlFullTimes : ulFullTimes;
+    arr.length = 0;
+    times.length = 0;
+    fullArr.length = 0;
+    fullTimes.length = 0;
+    const m = meterState[kind];
+    m.target = 0;
+    m.display = 0;
+    m.hasTarget = false;
+    m.chartMax = 25;
+    m.lastMax = 25;
+    m.running = false;
+    m.lastSampleAt = 0;
+    const chartEl = document.getElementById(kind === "dl" ? "dlChart" : "ulChart");
+    if (chartEl) chartEl.classList.remove("is-hovering");
+    if (kind === "dl") renderSparkline(dlSeries, dlChartLine, dlChartArea, dlChartDot, dlChartScale);
+    else renderSparkline(ulSeries, ulChartLine, ulChartArea, ulChartDot, ulChartScale);
+}
+
 function resetCharts() {
-    dlSeries.length = 0;
-    ulSeries.length = 0;
-    dlTimes.length = 0;
-    ulTimes.length = 0;
-    dlFullSeries.length = 0;
-    ulFullSeries.length = 0;
-    dlFullTimes.length = 0;
-    ulFullTimes.length = 0;
-    for (const kind of ["dl", "ul"]) {
-        const m = meterState[kind];
-        m.target = 0;
-        m.display = 0;
-        m.hasTarget = false;
-        m.chartMax = 25;
-        m.lastMax = 25;
-        m.running = false;
-        m.lastSampleAt = 0;
-        const chartEl = document.getElementById(kind === "dl" ? "dlChart" : "ulChart");
-        if (chartEl) chartEl.classList.remove("is-hovering");
-    }
-    renderSparkline(dlSeries, dlChartLine, dlChartArea, dlChartDot, dlChartScale);
-    renderSparkline(ulSeries, ulChartLine, ulChartArea, ulChartDot, ulChartScale);
+    resetSingleChart("dl");
+    resetSingleChart("ul");
 }
 const pingResult = document.getElementById("pingResult");
 const jitterResult = document.getElementById("jitterResult");
@@ -309,7 +312,15 @@ const speedStatus = document.getElementById("speedStatus");
 const speedDataUsed = document.getElementById("speedDataUsed");
 const speedContext = document.getElementById("speedContext");
 const startSpeedBtn = document.getElementById("startSpeedBtn");
+const dlStartBtn = document.getElementById("dlStartBtn");
+const ulStartBtn = document.getElementById("ulStartBtn");
 const copySpeedBtn = document.getElementById("copySpeedBtn");
+
+function setTestButtonsDisabled(disabled) {
+    if (startSpeedBtn) startSpeedBtn.disabled = disabled;
+    if (dlStartBtn) dlStartBtn.disabled = disabled;
+    if (ulStartBtn) ulStartBtn.disabled = disabled;
+}
 const speedModeButtons = Array.from(document.querySelectorAll(".mode-btn"));
 const speedModeEta = document.getElementById("speedModeEta");
 const speedModeDetail = document.getElementById("speedModeDetail");
@@ -967,7 +978,7 @@ async function runSpeedTest() {
     const testStart = performance.now();
     const hardDeadline = testStart + TEST_MAX_MS;
     activeTestController = controller;
-    startSpeedBtn.disabled = true;
+    setTestButtonsDisabled(true);
     if (copySpeedBtn) copySpeedBtn.disabled = true;
     if (speedCard) speedCard.classList.add("has-split");
     setPanelState(dlPanel, "idle");
@@ -1019,7 +1030,51 @@ async function runSpeedTest() {
             activeTestController = null;
         }
         animateOrb(false);
-        startSpeedBtn.disabled = false;
+        setTestButtonsDisabled(false);
+    }
+}
+
+async function runSingleSpeedTest(kind) {
+    const isDl = kind === "dl";
+    const profile = getSelectedProfile();
+    const usage = { downloadBytes: 0, uploadBytes: 0 };
+    const controller = new AbortController();
+    const signal = controller.signal;
+    const panel = isDl ? dlPanel : ulPanel;
+    const deadline = performance.now() + PARALLEL_MAX_MS;
+
+    activeTestController = controller;
+    setTestButtonsDisabled(true);
+    if (speedCard) speedCard.classList.add("has-split");
+    resetSingleChart(kind);
+    updateSplitMeter(kind, 0, false);
+    if (isDl) downloadResult.value = "-- Mbps";
+    else uploadResult.value = "-- Mbps";
+    animateOrb(true);
+    parallelPhaseStartAt = performance.now();
+    setSpeedStatus(isDl ? "Testing download speed..." : "Testing upload speed...");
+
+    try {
+        const resultMbps = isDl
+            ? await runDownloadTest(profile, usage, signal, deadline)
+            : await runUploadTest(profile, usage, signal, deadline);
+        updateSplitMeter(kind, resultMbps);
+        renderFullCompletedGraph(kind);
+        setPanelState(panel, "done");
+        setSpeedStatus(isDl ? "Download test completed." : "Upload test completed.", "success");
+    } catch (error) {
+        setPanelState(panel, "idle");
+        if (error && error.name === "AbortError") {
+            setSpeedStatus(isDl ? "Download test stopped." : "Upload test stopped.", "error");
+            return;
+        }
+        setSpeedStatus(`${isDl ? "Download" : "Upload"} test failed: ${error.message || "Unknown error"}`, "error");
+    } finally {
+        if (activeTestController === controller) {
+            activeTestController = null;
+        }
+        animateOrb(false);
+        setTestButtonsDisabled(false);
     }
 }
 
@@ -1047,6 +1102,8 @@ async function copyResults() {
 }
 
 startSpeedBtn.addEventListener("click", runSpeedTest);
+if (dlStartBtn) dlStartBtn.addEventListener("click", () => runSingleSpeedTest("dl"));
+if (ulStartBtn) ulStartBtn.addEventListener("click", () => runSingleSpeedTest("ul"));
 if (copySpeedBtn) copySpeedBtn.addEventListener("click", copyResults);
 if (speedModeButtons.length) {
     speedModeButtons.forEach((btn) => {
