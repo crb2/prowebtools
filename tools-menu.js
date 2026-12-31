@@ -1622,17 +1622,27 @@ function ensureMobileOrderAndFaqCss() {
             }
             body:not(.home-page) main.app > h1 {
                 order: 4 !important;
-                margin: 14px auto 4px auto !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 14px 0 4px 0 !important;
+                padding: 0 15px !important;
                 font-size: 1.25rem !important;
                 line-height: 1.25 !important;
                 box-sizing: border-box !important;
             }
             body:not(.home-page) main.app > .subtitle {
                 order: 5 !important;
-                margin: 0 auto 12px auto !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 0 12px 0 !important;
+                padding: 0 15px !important;
                 font-size: 0.84rem !important;
                 line-height: 1.45 !important;
                 box-sizing: border-box !important;
+            }
+            body:not(.home-page)[data-pwt-custom-layout] main.app > h1,
+            body:not(.home-page)[data-pwt-custom-layout] main.app > .subtitle {
+                padding: 0 21px !important;
             }
             body:not(.home-page) main.app > .abb-mobile-about,
             body:not(.home-page) main.app > .pwt-mobile-about {
