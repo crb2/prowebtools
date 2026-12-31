@@ -1833,10 +1833,20 @@
         }
 
         searchEl.addEventListener("input", () => renderList(searchEl.value));
-        ccTriggers.forEach((btn) => btn.addEventListener("click", (e) => {
-            e.stopPropagation();
-            openPop(btn);
-        }));
+        ccTriggers.forEach((btn) => {
+            const flagEl = btn.querySelector(".qr-cc-flag");
+            const isoEl = btn.querySelector(".qr-cc-iso");
+            if (flagEl && isoEl) {
+                flagEl.addEventListener("error", () => {
+                    flagEl.hidden = true;
+                    isoEl.hidden = false;
+                });
+            }
+            btn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                openPop(btn);
+            });
+        });
         document.addEventListener("pointerdown", (e) => {
             if (pop.hidden) return;
             if (pop.contains(e.target)) return;
