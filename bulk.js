@@ -1,6 +1,5 @@
 const tagsForm = document.getElementById("tagsForm");
 const videoUrlInput = document.getElementById("videoUrl");
-const youtubeApiKeyInput = document.getElementById("youtubeApiKey");
 const copyTagsBtn = document.getElementById("copyTagsBtn");
 const tagsStatus = document.getElementById("tagsStatus");
 const tagsResult = document.getElementById("tagsResult");
@@ -11,27 +10,10 @@ let currentTags = [];
 let autoFetchTimer;
 let lastFetchedVideoId = "";
 let statusTimer = null;
-const YT_API_KEY_STORE = "pwt_yt_api_key_v1";
 const clearTagsBtn = document.getElementById("clearTagsBtn");
 const downloadTagsBtn = document.getElementById("downloadTagsBtn");
 const tagsCharCount = document.getElementById("tagsCharCount");
 const tagsRawBox = document.getElementById("tagsRawBox");
-
-try {
-    const savedKey = localStorage.getItem(YT_API_KEY_STORE);
-    if (savedKey && youtubeApiKeyInput && !youtubeApiKeyInput.value) {
-        youtubeApiKeyInput.value = savedKey;
-    }
-} catch (_) {}
-if (youtubeApiKeyInput) {
-    youtubeApiKeyInput.addEventListener("input", () => {
-        try {
-            const v = youtubeApiKeyInput.value.trim();
-            if (v) localStorage.setItem(YT_API_KEY_STORE, v);
-            else localStorage.removeItem(YT_API_KEY_STORE);
-        } catch (_) {}
-    });
-}
 
 function setTagsStatus(message, isError = false, isSuccess = false) {
     if (statusTimer) {
@@ -236,19 +218,6 @@ async function fetchTagsFromApi(videoId) {
     return [];
 }
 
-function looksLikeYouTubeApiKey(value) {
-    return /^AIza[0-9A-Za-z_-]{20,}$/.test(value.trim());
-}
-
-async function fetchTagsFromOfficialApi(videoId, apiKey) {
-    const endpoint = `https://www.googleapis.com/youtube/v3/videos?part=snippet&id=${encodeURIComponent(videoId)}&key=${encodeURIComponent(apiKey)}`;
-    const data = await fetchJsonFromAnySource(endpoint);
-    const tags = (data?.items?.[0]?.snippet?.tags || [])
-        .map((item) => (typeof item === "string" ? item.trim() : ""))
-        .filter(Boolean);
-    return Array.from(new Set(tags));
-}
-
 function renderTags(tags) {
     tagsList.innerHTML = "";
     tags.forEach((tag) => {
@@ -315,15 +284,6 @@ async function fetchTagsForCurrentInput(showInvalidError = false) {
     setTagsStatus("Fetching tags...");
     try {
         let tags = [];
-
-        const apiKey = youtubeApiKeyInput ? youtubeApiKeyInput.value.trim() : "";
-        if (apiKey && looksLikeYouTubeApiKey(apiKey)) {
-            try {
-                tags = await fetchTagsFromOfficialApi(videoId, apiKey);
-            } catch {
-                tags = [];
-            }
-        }
 
         if (!tags.length) {
             try {
