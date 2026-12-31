@@ -1150,6 +1150,19 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
     color: #DC2626 !important;
 }
 @media (max-width: 640px) {
+    html body .headline-bar .tools-group {
+        position: relative !important;
+    }
+    html body .headline-bar .tools-group > #pwtHeaderAccount,
+    #pwtHeaderAccount {
+        position: static !important;
+    }
+    #pwtHeaderAccount .pwt-ha-menu {
+        top: calc(100% + 8px) !important;
+        right: 0 !important;
+        left: auto !important;
+        max-width: calc(100vw - 20px) !important;
+    }
     html[data-theme="dark"] body #pwtHeaderAccount .pwt-ha-trigger,
     html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-trigger,
     body #pwtHeaderAccount .pwt-ha-trigger {
