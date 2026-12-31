@@ -10,22 +10,121 @@ let currentTags = [];
 let autoFetchTimer;
 let lastFetchedVideoId = "";
 let statusTimer = null;
+let toastTimer = null;
 const clearTagsBtn = document.getElementById("clearTagsBtn");
 const downloadTagsBtn = document.getElementById("downloadTagsBtn");
 const tagsCharCount = document.getElementById("tagsCharCount");
 const tagsRawBox = document.getElementById("tagsRawBox");
+
+function ensureYtToast() {
+    if (!document.getElementById("pwt-yt-toast-style")) {
+        const st = document.createElement("style");
+        st.id = "pwt-yt-toast-style";
+        st.textContent = `
+#pwtYtToast {
+    position: fixed;
+    left: 50%;
+    bottom: max(20px, calc(env(safe-area-inset-bottom, 0px) + 16px));
+    transform: translate(-50%, 10px);
+    z-index: 9999;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: calc(100vw - 32px);
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid #303030;
+    background: #141414;
+    color: #F1F1F1;
+    font-family: inherit;
+    font-size: 0.84rem;
+    font-weight: 600;
+    line-height: 1.2;
+    box-shadow: none !important;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+    box-sizing: border-box;
+}
+#pwtYtToast.is-open {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+#pwtYtToast.is-success svg {
+    color: #22C55E;
+}
+#pwtYtToast.is-error svg {
+    color: #EF4444;
+}
+#pwtYtToast span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+html[data-theme="light"] #pwtYtToast,
+[data-theme="light"] #pwtYtToast {
+    background: #FFFFFF;
+    border-color: #D4D4D4;
+    color: #0F0F0F;
+}
+html[data-theme="light"] #pwtYtToast.is-success svg,
+[data-theme="light"] #pwtYtToast.is-success svg {
+    color: #16A34A;
+}
+html[data-theme="light"] #pwtYtToast.is-error svg,
+[data-theme="light"] #pwtYtToast.is-error svg {
+    color: #DC2626;
+}
+`;
+        document.head.appendChild(st);
+    }
+    let toast = document.getElementById("pwtYtToast");
+    if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "pwtYtToast";
+        toast.setAttribute("role", "status");
+        toast.setAttribute("aria-live", "polite");
+        document.body.appendChild(toast);
+    }
+    return toast;
+}
+
+function showYtToast(message, isError = false) {
+    if (!message) return;
+    const toast = ensureYtToast();
+    if (toastTimer) {
+        clearTimeout(toastTimer);
+        toastTimer = null;
+    }
+    const iconSvg = isError
+        ? '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>'
+        : '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+    toast.innerHTML = iconSvg + "<span></span>";
+    toast.querySelector("span").textContent = message;
+    toast.className = isError ? "is-error" : "is-success";
+    void toast.offsetWidth;
+    toast.classList.add("is-open");
+    toastTimer = setTimeout(() => {
+        toast.classList.remove("is-open");
+        toastTimer = null;
+    }, 2400);
+}
 
 function setTagsStatus(message, isError = false, isSuccess = false) {
     if (statusTimer) {
         clearTimeout(statusTimer);
         statusTimer = null;
     }
+    if (message && isSuccess) {
+        tagsStatus.textContent = "";
+        tagsStatus.style.color = "";
+        tagsStatus.className = "yt-tags-status";
+        showYtToast(message, false);
+        return;
+    }
     tagsStatus.textContent = message || "";
     tagsStatus.style.color = "";
-    tagsStatus.className = "yt-tags-status" + (isError ? " is-error" : (isSuccess ? " is-success" : ""));
-    if (message && isSuccess) {
-        statusTimer = setTimeout(() => setTagsStatus(""), 2800);
-    }
+    tagsStatus.className = "yt-tags-status" + (isError ? " is-error" : "");
 }
 
 function extractVideoId(input) {
@@ -207,10 +306,10 @@ function renderTags(tags) {
             try {
                 await navigator.clipboard.writeText(tag);
                 chip.classList.add("is-copied");
-                setTagsStatus(`Copied "${tag}".`, false, true);
+                showYtToast(`Copied "${tag}".`, false);
                 setTimeout(() => chip.classList.remove("is-copied"), 1100);
             } catch (_) {
-                setTagsStatus("Clipboard copy blocked.", true);
+                showYtToast("Clipboard copy blocked.", true);
             }
         });
         tagsList.appendChild(chip);
@@ -309,9 +408,9 @@ copyTagsBtn.addEventListener("click", async () => {
     const text = currentTags.join(", ");
     try {
         await navigator.clipboard.writeText(text);
-        setTagsStatus(`Copied ${currentTags.length} tags to clipboard.`, false, true);
+        showYtToast(`Copied ${currentTags.length} tags to clipboard.`, false);
     } catch {
-        setTagsStatus("Clipboard copy blocked. Copy manually from tags list.", true);
+        showYtToast("Clipboard copy blocked. Copy manually from tags list.", true);
     }
 });
 
@@ -329,7 +428,7 @@ if (downloadTagsBtn) {
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-        setTagsStatus("Tags downloaded as TXT.", false, true);
+        showYtToast("Tags downloaded as TXT.", false);
     });
 }
 
