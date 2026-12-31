@@ -816,11 +816,51 @@ function renderDesktopShell(items, compact = false) {
 
     const topAvatar = top.querySelector(".tvp-yt-avatar-top");
     const topProfileName = top.querySelector(".tvp-yt-profile-name");
+    const topProfileWrap = top.querySelector(".tvp-yt-profile-top");
+    if (topProfileWrap) {
+        if (topAvatar && hasCustomLogo()) {
+            const xLogo = document.createElement("button");
+            xLogo.type = "button";
+            xLogo.className = "tvp-top-clear-btn tvp-top-clear-logo";
+            xLogo.setAttribute("aria-label", "Remove channel logo");
+            xLogo.title = "Remove channel logo";
+            xLogo.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+            xLogo.addEventListener("click", (ev) => {
+                ev.stopPropagation();
+                state.profileLogo = defaultPrimaryLogo;
+                persistProfile();
+                if (logoPreview) {
+                    logoPreview.src = getPrimaryLogo();
+                    logoPreview.classList.remove("is-empty");
+                }
+                syncProfileClearButtons();
+                renderCanvas();
+            });
+            topAvatar.appendChild(xLogo);
+        }
+    }
     if (topProfileName) {
         topProfileName.textContent = state.channel || DEFAULT_CHANNEL;
         topProfileName.title = state.channel || DEFAULT_CHANNEL;
         topProfileName.style.cursor = "text";
         topProfileName.addEventListener("dblclick", () => startInlineChannelEdit(topProfileName));
+        if (topProfileWrap && state.channel && state.channel !== DEFAULT_CHANNEL) {
+            const xName = document.createElement("button");
+            xName.type = "button";
+            xName.className = "tvp-top-clear-btn tvp-top-clear-name";
+            xName.setAttribute("aria-label", "Remove channel name");
+            xName.title = "Clear channel name";
+            xName.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
+            xName.addEventListener("click", (ev) => {
+                ev.stopPropagation();
+                if (channelNameInput) channelNameInput.value = "";
+                state.channel = DEFAULT_CHANNEL;
+                persistProfile();
+                syncProfileClearButtons();
+                renderCanvas();
+            });
+            topProfileWrap.appendChild(xName);
+        }
     }
     if (topAvatar) {
         topAvatar.style.cursor = "pointer";
