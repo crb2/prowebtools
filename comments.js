@@ -757,7 +757,7 @@ body #pwtCommentsSection .pwt-c-act {
     background-image: none !important;
     color: #9E9E9E !important;
     font-size: 0.78rem !important;
-    font-weight: 600 !important;
+    font-weight: 400 !important;
     display: inline-flex !important;
     align-items: center !important;
     gap: 5px !important;
