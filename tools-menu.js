@@ -4549,6 +4549,7 @@ function initCookieConsentBanner() {
                 font-weight: 600;
                 text-decoration: underline;
                 text-underline-offset: 2px;
+                white-space: nowrap;
             }
             [data-theme="light"] #pwtCookieBanner .pwt-cb-link { color: #0F0F0F !important; }
             #pwtCookieBanner .pwt-cb-actions {
@@ -4564,7 +4565,7 @@ function initCookieConsentBanner() {
                 margin: 0 !important;
                 border-radius: 9px !important;
                 font-size: 0.84rem !important;
-                font-weight: 700 !important;
+                font-weight: 600 !important;
                 line-height: 1 !important;
                 display: inline-flex !important;
                 align-items: center !important;
@@ -4573,43 +4574,45 @@ function initCookieConsentBanner() {
                 box-shadow: none !important;
                 text-shadow: none !important;
                 background-image: none !important;
-                transition: background-color 0.14s ease, border-color 0.14s ease !important;
+                transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
             }
             #pwtCookieBanner #pwtCookieDecline {
-                border: 1px solid #363636 !important;
+                border: 1px solid #333333 !important;
                 background: #1C1C1C !important;
-                color: #F1F1F1 !important;
+                color: #D4D4D4 !important;
             }
             #pwtCookieBanner #pwtCookieDecline:hover {
-                background: #272727 !important;
-                border-color: #4D4D4D !important;
+                background: #262626 !important;
+                border-color: #4A4A4A !important;
+                color: #F1F1F1 !important;
             }
             [data-theme="light"] #pwtCookieBanner #pwtCookieDecline {
-                border-color: #CFCFCF !important;
+                border-color: #D4D4D4 !important;
                 background: #FFFFFF !important;
-                color: #0F0F0F !important;
+                color: #262626 !important;
             }
             [data-theme="light"] #pwtCookieBanner #pwtCookieDecline:hover {
                 background: #F2F2F2 !important;
-                border-color: #A3A3A3 !important;
-            }
-            #pwtCookieBanner #pwtCookieAccept {
-                border: 1px solid #F1F1F1 !important;
-                background: #F1F1F1 !important;
+                border-color: #B0B0B0 !important;
                 color: #0F0F0F !important;
             }
+            #pwtCookieBanner #pwtCookieAccept {
+                border: 1px solid #4A4A4A !important;
+                background: #2C2C2C !important;
+                color: #F1F1F1 !important;
+            }
             #pwtCookieBanner #pwtCookieAccept:hover {
-                background: #DCDCDC !important;
-                border-color: #DCDCDC !important;
+                background: #3A3A3A !important;
+                border-color: #606060 !important;
             }
             [data-theme="light"] #pwtCookieBanner #pwtCookieAccept {
-                border-color: #0F0F0F !important;
-                background: #0F0F0F !important;
-                color: #FFFFFF !important;
+                border-color: #C4C4C4 !important;
+                background: #EAEAEA !important;
+                color: #0F0F0F !important;
             }
             [data-theme="light"] #pwtCookieBanner #pwtCookieAccept:hover {
-                background: #2A2A2A !important;
-                border-color: #2A2A2A !important;
+                background: #DFDFDF !important;
+                border-color: #A3A3A3 !important;
             }
             .floating-scroll-btn {
                 transition: bottom 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, transform 0.2s ease, background-color 0.15s ease, border-color 0.15s ease;
