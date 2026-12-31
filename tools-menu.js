@@ -1611,10 +1611,12 @@ function ensureMobileOrderAndFaqCss() {
                 flex-direction: column !important;
                 padding-bottom: 10px !important;
             }
+            body:not(.home-page) main.app > .headline-bar {
+                order: 1 !important;
+            }
             html body .headline-bar,
             html body main.app > .headline-bar,
             html body.home-page .headline-bar {
-                order: 1 !important;
                 margin-bottom: 0 !important;
             }
             html body:not(.home-page) main.app > section.card:first-of-type,
