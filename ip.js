@@ -217,22 +217,41 @@ function detectBrowser() {
 }
 
 function applyDeviceInfo() {
+    const isMobileView = Boolean((navigator.userAgentData && navigator.userAgentData.mobile) || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || ""));
     setText(ipOsValue, detectOs());
-    setText(ipBrowserValue, detectBrowser());
+    const initialBrowser = detectBrowser();
+    setText(ipBrowserValue, initialBrowser);
     if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
-        navigator.userAgentData.getHighEntropyValues(["platformVersion", "platform"]).then((vals) => {
-            if (!vals || !vals.platformVersion) return;
-            const parts = String(vals.platformVersion).split(".");
-            const major = parseInt(parts[0], 10);
-            if (vals.platform === "Windows") {
-                if (major >= 13) setText(ipOsValue, "Windows 11");
-                else if (major > 0) setText(ipOsValue, "Windows 10");
-            } else if (vals.platform === "Android" && major > 0) {
-                const minor = parseInt(parts[1] || "0", 10);
-                setText(ipOsValue, minor > 0 ? `Android ${major}.${minor}` : `Android ${major}`);
-            } else if (vals.platform === "macOS" && major > 0) {
-                const minor = parseInt(parts[1] || "0", 10);
-                setText(ipOsValue, minor > 0 ? `macOS ${major}.${minor}` : `macOS ${major}`);
+        navigator.userAgentData.getHighEntropyValues(["platformVersion", "platform", "fullVersionList", "bitness"]).then((vals) => {
+            if (!vals) return;
+            if (vals.platformVersion) {
+                const parts = String(vals.platformVersion).split(".");
+                const major = parseInt(parts[0], 10);
+                if (vals.platform === "Windows") {
+                    if (major >= 13) setText(ipOsValue, "Windows 11");
+                    else if (major > 0) setText(ipOsValue, "Windows 10");
+                } else if (vals.platform === "Android" && major > 0) {
+                    const minor = parseInt(parts[1] || "0", 10);
+                    setText(ipOsValue, minor > 0 ? `Android ${major}.${minor}` : `Android ${major}`);
+                } else if (vals.platform === "macOS" && major > 0) {
+                    const minor = parseInt(parts[1] || "0", 10);
+                    setText(ipOsValue, minor > 0 ? `macOS ${major}.${minor}` : `macOS ${major}`);
+                }
+            }
+            if (!isMobileView && Array.isArray(vals.fullVersionList)) {
+                const preferred = ["Brave", "Microsoft Edge", "Opera", "Samsung Internet", "Google Chrome", "Chromium"];
+                let pick = null;
+                for (const name of preferred) {
+                    const hit = vals.fullVersionList.find((b) => b && b.brand === name && b.version);
+                    if (hit) { pick = hit; break; }
+                }
+                if (pick) {
+                    const displayName = pick.brand === "Google Chrome"
+                        ? "Chrome"
+                        : (pick.brand === "Microsoft Edge" ? "Edge" : pick.brand);
+                    const bits = vals.bitness === "64" || vals.bitness === "32" ? ` (${vals.bitness}-bit)` : "";
+                    setText(ipBrowserValue, `${displayName} ${pick.version}${bits}`);
+                }
             }
         }).catch(() => {});
     }
