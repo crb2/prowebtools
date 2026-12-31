@@ -191,6 +191,7 @@ function loadImageFile(file) {
         arH2.classList.remove("is-computed");
         selectedPresetValue = "";
         if (arPresetTrigger) arPresetTrigger.textContent = "Select a ratio preset";
+        syncPresetButtonStates();
         isInternalUpdate = false;
 
         setSampleVisibility(true);
@@ -267,6 +268,7 @@ function parseRatioValue(value) {
 }
 
 function openPresetList() {
+    if (!arPresetList || !arPresetTrigger) return;
     arPresetList.hidden = false;
     arPresetTrigger.setAttribute("aria-expanded", "true");
     const selectedIndex = PRESET_OPTIONS.findIndex((item) => item.value === selectedPresetValue);
@@ -275,6 +277,7 @@ function openPresetList() {
 }
 
 function closePresetList() {
+    if (!arPresetList || !arPresetTrigger) return;
     arPresetList.hidden = true;
     arPresetTrigger.setAttribute("aria-expanded", "false");
     setPresetHoverIndex(-1, false);
@@ -327,6 +330,7 @@ function togglePreviewFullscreen() {
 }
 
 function getPresetItems() {
+    if (!arPresetList) return [];
     return Array.from(arPresetList.querySelectorAll(".ar-preset-item"));
 }
 
@@ -818,7 +822,8 @@ if (arReset) {
         input.classList.remove("is-computed");
     });
     selectedPresetValue = "";
-    arPresetTrigger.textContent = "Select a ratio preset";
+    if (arPresetTrigger) arPresetTrigger.textContent = "Select a ratio preset";
+    syncPresetButtonStates();
     arRound.checked = true;
     arFitImage.checked = false;
     if (uploadedImageUrl) {
