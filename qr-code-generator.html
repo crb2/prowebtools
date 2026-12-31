@@ -615,8 +615,16 @@
         color: #0F0F0F !important;
       }
       @media (max-width: 960px) {
-        .qr-layout { grid-template-columns: minmax(0, 1fr); }
-        .qr-preview-panel { order: -1; }
+        .qr-layout {
+          display: flex;
+          flex-direction: column;
+          gap: 14px;
+        }
+        .qr-layout > div:first-child { display: contents; }
+        .qr-tabs { order: 1; margin-bottom: 0; }
+        .qr-pane { order: 2; }
+        .qr-preview-panel { order: 3; width: 100%; box-sizing: border-box; }
+        .qr-options { order: 4; margin-top: 0; }
       }
       .qr-pass-wrap {
         position: relative;
