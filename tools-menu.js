@@ -2526,6 +2526,7 @@ function initNavDrawer() {
             <a href="${new URL("./about-us/", baseUrl).href}">About Us</a>
             <a href="${new URL("./privacy-policy/", baseUrl).href}">Privacy Policy</a>
             <a href="${new URL("./terms-and-conditions/", baseUrl).href}">Terms and Conditions</a>
+            <button type="button" class="pwt-cookie-settings-link" onclick="window.pwtOpenCookieSettings && window.pwtOpenCookieSettings()">Cookie Settings</button>
         </div>
         <p class="footer-note" style="margin-top:10px;font-size:0.78rem;">&copy; ${drawerYear} ProwebTools. All rights reserved.</p>
     `;
@@ -4475,15 +4476,69 @@ function initCookieConsentBanner() {
                 min-height: 0 !important;
                 height: auto !important;
                 box-shadow: none !important;
-                color: inherit !important;
-                font: inherit !important;
-                opacity: 0.85;
+                text-shadow: none !important;
+                color: #B3B3B3 !important;
+                font-family: inherit !important;
+                font-size: 0.78rem !important;
+                font-weight: 600 !important;
+                line-height: 1.3 !important;
                 cursor: pointer !important;
                 text-decoration: none;
             }
             .pwt-cookie-settings-link:hover {
-                opacity: 1;
-                text-decoration: underline;
+                color: #F1F1F1 !important;
+                text-decoration: underline !important;
+            }
+            [data-theme="light"] .pwt-cookie-settings-link {
+                color: #19191A !important;
+            }
+            [data-theme="light"] .pwt-cookie-settings-link:hover {
+                color: #000000 !important;
+            }
+            .footer-links .pwt-cookie-settings-pill {
+                appearance: none !important;
+                display: inline-flex !important;
+                align-items: center !important;
+                justify-content: center !important;
+                margin: 0 !important;
+                min-height: 0 !important;
+                height: auto !important;
+                padding: 7px 12px !important;
+                border-radius: 999px !important;
+                border: 1px solid #262626 !important;
+                background: #0F0F0F !important;
+                background-image: none !important;
+                color: #F1F1F1 !important;
+                font-family: inherit !important;
+                font-size: 0.84rem !important;
+                font-weight: 600 !important;
+                line-height: normal !important;
+                cursor: pointer !important;
+                box-shadow: none !important;
+                text-shadow: none !important;
+            }
+            .footer-links .pwt-cookie-settings-pill:hover {
+                background: #1B1B1B !important;
+                border-color: #3A3A3A !important;
+            }
+            [data-theme="light"] .footer-links .pwt-cookie-settings-pill {
+                background: #FFFFFF !important;
+                border-color: #2A2A2A !important;
+                color: #0F0F0F !important;
+            }
+            [data-theme="light"] .footer-links .pwt-cookie-settings-pill:hover {
+                background: #F2F2F2 !important;
+                border-color: #B5B5B5 !important;
+            }
+            @media (max-width: 640px) {
+                .nav-drawer-legal-links .pwt-cookie-settings-link {
+                    font-size: 0.74rem !important;
+                    white-space: nowrap !important;
+                }
+                body.legal-page .footer-links .pwt-cookie-settings-pill {
+                    padding: 6px 11px !important;
+                    font-size: 0.78rem !important;
+                }
             }
             #pwtCookieBanner {
                 position: fixed;
@@ -4691,6 +4746,11 @@ function initCookieConsentBanner() {
     }
 
     function showBanner() {
+        const openDrawer = document.querySelector(".nav-drawer.is-open");
+        if (openDrawer) {
+            const closeBtn = openDrawer.querySelector(".nav-drawer-close");
+            if (closeBtn) closeBtn.click();
+        }
         const banner = createBanner();
         banner.hidden = false;
         if (typeof banner.__syncScrollBtnOffset === "function") banner.__syncScrollBtnOffset();
@@ -4706,6 +4766,17 @@ function initCookieConsentBanner() {
 
     // Ensure footer Cookie Settings link has clean styles even when banner stays hidden
     injectStyles();
+
+    // Also add Cookie Settings pill button to static .footer-links footers (home, legal pages)
+    document.querySelectorAll(".footer-links").forEach((wrap) => {
+        if (wrap.querySelector(".pwt-cookie-settings-pill")) return;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "pwt-cookie-settings-pill";
+        btn.textContent = "Cookie Settings";
+        btn.addEventListener("click", showBanner);
+        wrap.appendChild(btn);
+    });
 
     const existing = readConsent();
     if (existing) {
