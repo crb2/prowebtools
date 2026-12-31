@@ -216,7 +216,7 @@ function renderTags(tags) {
         tagsList.appendChild(chip);
     });
     const joined = tags.join(", ");
-    if (tagsRawBox) tagsRawBox.value = joined;
+    if (tagsRawBox) tagsRawBox.textContent = joined;
     if (tagsCharCount) {
         const len = joined.length;
         tagsCharCount.textContent = `${len} / 500 chars`;
@@ -230,7 +230,7 @@ function clearTags() {
     currentTags = [];
     tagsCount.textContent = "";
     tagsList.innerHTML = "";
-    if (tagsRawBox) tagsRawBox.value = "";
+    if (tagsRawBox) tagsRawBox.textContent = "";
     if (tagsCharCount) {
         tagsCharCount.textContent = "";
         tagsCharCount.className = "yt-tags-chars";
