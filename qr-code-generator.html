@@ -722,17 +722,17 @@
       #qrCountryPopover {
         position: fixed;
         z-index: 10070;
-        width: 280px;
+        width: 296px;
         max-width: calc(100vw - 16px);
-        max-height: 320px;
+        max-height: min(460px, calc(100vh - 100px));
         display: flex;
         flex-direction: column;
         border-radius: 12px;
         border: 1px solid #2E2E2E;
         background: #121212;
         box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
-        padding: 8px;
-        gap: 6px;
+        padding: 10px;
+        gap: 8px;
         box-sizing: border-box;
       }
       #qrCountryPopover[hidden] { display: none !important; }
@@ -743,18 +743,19 @@
       }
       #qrCountryPopover #qrCountrySearch {
         width: 100% !important;
-        height: 34px !important;
-        min-height: 34px !important;
-        padding: 0 10px !important;
+        height: 36px !important;
+        min-height: 36px !important;
+        padding: 0 11px !important;
         margin: 0 !important;
         border-radius: 8px !important;
         border: 1px solid #2E2E2E !important;
         background: #0A0A0A !important;
         color: #F1F1F1 !important;
-        font-size: 0.84rem !important;
+        font-size: 0.85rem !important;
         box-sizing: border-box !important;
         outline: none !important;
         box-shadow: none !important;
+        flex: 0 0 auto;
       }
       #qrCountryPopover #qrCountrySearch:focus { border-color: #4A4A4A !important; }
       [data-theme="light"] #qrCountryPopover #qrCountrySearch {
@@ -765,10 +766,11 @@
       #qrCountryPopover .qr-cc-list {
         overflow-y: auto;
         flex: 1 1 auto;
-        max-height: 256px;
+        max-height: min(396px, calc(100vh - 164px));
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 3px;
+        padding-right: 2px;
         scrollbar-width: thin;
         scrollbar-color: #3A3A3A transparent;
       }
@@ -776,9 +778,11 @@
         scrollbar-color: #BDBDBD transparent;
       }
       #qrCountryPopover .qr-cc-opt {
+        flex: 0 0 auto !important;
         width: 100% !important;
-        min-height: 0 !important;
-        padding: 7px 9px !important;
+        min-height: 36px !important;
+        height: auto !important;
+        padding: 7px 10px !important;
         margin: 0 !important;
         border: 0 !important;
         border-radius: 8px !important;
@@ -788,12 +792,20 @@
         display: flex !important;
         align-items: center !important;
         justify-content: space-between !important;
-        gap: 8px !important;
+        gap: 10px !important;
         text-align: left !important;
-        font-size: 0.83rem !important;
+        font-size: 0.85rem !important;
         font-weight: 500 !important;
+        line-height: 1.25 !important;
         cursor: pointer !important;
         box-shadow: none !important;
+        box-sizing: border-box !important;
+      }
+      #qrCountryPopover .qr-cc-opt .qr-cc-iso {
+        min-width: 28px;
+        text-align: center;
+        flex: 0 0 auto;
+        padding: 2px 5px;
       }
       #qrCountryPopover .qr-cc-opt:hover { background: #222222 !important; }
       #qrCountryPopover .qr-cc-opt.is-active {
