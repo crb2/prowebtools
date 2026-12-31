@@ -26,15 +26,15 @@ const arSimple = document.getElementById("arSimple");
 
 const DEFAULT_PAIR = { w: 1920, h: 1080 };
 const PRESET_OPTIONS = [
-    { value: "1280x720", label: "1280 x 720 (720p HD, YouTube Thumbnail)" },
+    { value: "1280x720", label: "1280 x 720 (720p HD, YouTube Thumbnail, 16:9)" },
     { value: "1920x1080", label: "1920 x 1080 (Full HD 1080p, 16:9)" },
-    { value: "2560x1440", label: "2560 x 1440 (2K QHD, 16:9)" },
     { value: "3840x2160", label: "3840 x 2160 (4K UHDTV, 16:9)" },
-    { value: "5120x2880", label: "5120 x 2880 (5K, iMac Retina)" },
-    { value: "7680x4320", label: "7680 x 4320 (8K UHDTV)" },
     { value: "1920x1200", label: "1920 x 1200 (WUXGA, 16:10)" },
     { value: "3440x1440", label: "3440 x 1440 (Ultrawide, 21:9)" },
+    { value: "3840x1600", label: "3840 x 1600 (CinemaScope Widescreen, 2.4:1)" },
+    { value: "5120x1440", label: "5120 x 1440 (Super Ultrawide, 32:9)" },
     { value: "1500x1000", label: "1500 x 1000 (Classic Photo / DSLR, 3:2)" },
+    { value: "1280x1024", label: "1280 x 1024 (Classic Monitor, 5:4)" },
     { value: "1080x1920", label: "1080 x 1920 (Reels, TikTok, Shorts, 9:16)" },
     { value: "1080x1350", label: "1080 x 1350 (Instagram Portrait, 4:5)" },
     { value: "1080x1080", label: "1080 x 1080 (Square Post / Avatar, 1:1)" },
@@ -113,9 +113,9 @@ const PRESET_GROUPS = [
     {
         label: "Video & Displays",
         values: [
-            "1280x720", "1920x1080", "2560x1440",
-            "3840x2160", "5120x2880", "7680x4320",
-            "1920x1200", "3440x1440", "1500x1000"
+            "1280x720", "1920x1080", "3840x2160",
+            "1920x1200", "3440x1440", "3840x1600",
+            "5120x1440", "1500x1000", "1280x1024"
         ]
     },
     {
@@ -146,14 +146,14 @@ function formatPresetChip(opt) {
     const dim = `${w}×${h}`;
     const tagMap = {
         "1280x720": "720p",
-        "1920x1080": "HD",
-        "2560x1440": "2K",
+        "1920x1080": "1080p",
         "3840x2160": "4K",
-        "5120x2880": "5K",
-        "7680x4320": "8K",
         "1920x1200": "16:10",
         "3440x1440": "21:9",
+        "3840x1600": "2.4:1",
+        "5120x1440": "32:9",
         "1500x1000": "3:2",
+        "1280x1024": "5:4",
         "1080x1920": "9:16",
         "1080x1350": "4:5",
         "1080x1080": "1:1",
