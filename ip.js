@@ -178,6 +178,9 @@ function detectOs() {
         return m ? `${label} ${m[1].replace("_", ".")}` : label;
     }
     if (/Android/i.test(ua)) {
+        // Chrome 110+ and Brave freeze mobile Android UA to "Android 10; K" for privacy.
+        // Show "Android" initially and let userAgentData.getHighEntropyValues fill the real version when available.
+        if (/Android 10;\s*K\)/i.test(ua)) return "Android";
         const m = ua.match(/Android (\d+(?:\.\d+)?)/i);
         return m ? `Android ${m[1]}` : "Android";
     }
@@ -218,10 +221,18 @@ function applyDeviceInfo() {
     setText(ipBrowserValue, detectBrowser());
     if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
         navigator.userAgentData.getHighEntropyValues(["platformVersion", "platform"]).then((vals) => {
-            if (vals.platform === "Windows" && vals.platformVersion) {
-                const major = parseInt(String(vals.platformVersion).split(".")[0], 10);
+            if (!vals || !vals.platformVersion) return;
+            const parts = String(vals.platformVersion).split(".");
+            const major = parseInt(parts[0], 10);
+            if (vals.platform === "Windows") {
                 if (major >= 13) setText(ipOsValue, "Windows 11");
                 else if (major > 0) setText(ipOsValue, "Windows 10");
+            } else if (vals.platform === "Android" && major > 0) {
+                const minor = parseInt(parts[1] || "0", 10);
+                setText(ipOsValue, minor > 0 ? `Android ${major}.${minor}` : `Android ${major}`);
+            } else if (vals.platform === "macOS" && major > 0) {
+                const minor = parseInt(parts[1] || "0", 10);
+                setText(ipOsValue, minor > 0 ? `macOS ${major}.${minor}` : `macOS ${major}`);
             }
         }).catch(() => {});
     }
