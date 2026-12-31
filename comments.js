@@ -1,0 +1,1078 @@
+(function () {
+    "use strict";
+
+    // Skip home page and non-tool legal/info pages.
+    if (document.body.classList.contains("home-page")) return;
+    const rawPath = (location.pathname || "/").toLowerCase().replace(/index\.html$/, "").replace(/\/+$/, "") || "/";
+    const EXCLUDED_PATHS = new Set(["/", "/about-us", "/about-us.html", "/privacy-policy", "/privacy-policy.html", "/terms-and-conditions", "/terms-and-conditions.html"]);
+    if (EXCLUDED_PATHS.has(rawPath)) return;
+
+    const mainApp = document.querySelector("main.app");
+    if (!mainApp || document.getElementById("pwtCommentsSection")) return;
+
+    // Canonical per-tool page key so root mirror and subfolder mirror share the exact same thread.
+    function getPageKey() {
+        let slug = rawPath.replace(/^\/+/, "").replace(/\.html$/i, "");
+        const aliases = {
+            "speed": "internet-speed-test",
+            "ip": "what-is-my-ip-address",
+            "preview": "youtube-thumbnail-device-preview",
+            "avif-to-png": "avif-to-png-converter",
+            "image-to-ico": "image-to-ico-converter",
+            "compress-image-2mb": "compress-image-to-2mb",
+            "remove-audio-video": "remove-audio-from-video"
+        };
+        return (aliases[slug] || slug || "tool").slice(0, 100);
+    }
+
+    const PAGE_KEY = getPageKey();
+    const FIREBASE_CONFIG = window.PWT_FIREBASE_CONFIG || null;
+
+    const STYLE_ID = "pwt-comments-style";
+    if (!document.getElementById(STYLE_ID)) {
+        const style = document.createElement("style");
+        style.id = STYLE_ID;
+        style.textContent = `
+#pwtCommentsSection {
+    width: 100%;
+    box-sizing: border-box;
+    margin: 18px 0 0;
+    padding: 20px 22px;
+    border: 1px solid #262626;
+    border-radius: 14px;
+    background: #141414;
+    color: #F1F1F1;
+    box-shadow: none !important;
+    font-family: inherit;
+}
+[data-theme="light"] #pwtCommentsSection,
+html[data-theme="light"] #pwtCommentsSection {
+    background: #FFFFFF;
+    border-color: #E2E2E2;
+    color: #0F0F0F;
+}
+.pwt-c-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+.pwt-c-head-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+.pwt-c-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: inherit;
+    font-variant-numeric: tabular-nums;
+}
+.pwt-c-sort {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    border: 1px solid #2A2A2A;
+    border-radius: 9px;
+    background: #0A0A0A;
+}
+[data-theme="light"] .pwt-c-sort {
+    background: #F4F4F4;
+    border-color: #DFDFDF;
+}
+.pwt-c-sort button {
+    height: 28px !important;
+    min-height: 28px !important;
+    margin: 0 !important;
+    padding: 0 11px !important;
+    border: 0 !important;
+    border-radius: 7px !important;
+    background: transparent !important;
+    background-image: none !important;
+    color: #9A9A9A !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    cursor: pointer !important;
+    transition: background-color 0.14s ease, color 0.14s ease;
+}
+.pwt-c-sort button.is-active {
+    background: #242424 !important;
+    color: #FFFFFF !important;
+}
+[data-theme="light"] .pwt-c-sort button {
+    color: #666666 !important;
+}
+[data-theme="light"] .pwt-c-sort button.is-active {
+    background: #FFFFFF !important;
+    color: #0F0F0F !important;
+}
+.pwt-c-auth-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.pwt-c-auth-user {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #B8B8B8;
+}
+[data-theme="light"] .pwt-c-auth-user {
+    color: #4A4A4A;
+}
+.pwt-c-auth-user img {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    object-fit: cover;
+}
+.pwt-c-btn,
+.pwt-c-btn-primary,
+.pwt-c-btn-ghost {
+    height: 36px !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 14px !important;
+    border-radius: 999px !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease, opacity 0.14s ease;
+}
+.pwt-c-btn-primary {
+    background: #F1F1F1 !important;
+    border: 1px solid #F1F1F1 !important;
+    color: #0F0F0F !important;
+}
+.pwt-c-btn-primary:hover:not(:disabled) {
+    background: #FFFFFF !important;
+    border-color: #FFFFFF !important;
+}
+.pwt-c-btn-primary:disabled {
+    opacity: 0.4 !important;
+    cursor: not-allowed !important;
+}
+[data-theme="light"] .pwt-c-btn-primary {
+    background: #0F0F0F !important;
+    border-color: #0F0F0F !important;
+    color: #FFFFFF !important;
+}
+[data-theme="light"] .pwt-c-btn-primary:hover:not(:disabled) {
+    background: #262626 !important;
+}
+.pwt-c-btn-ghost {
+    background: transparent !important;
+    border: 1px solid transparent !important;
+    color: #C4C4C4 !important;
+}
+.pwt-c-btn-ghost:hover {
+    background: #222222 !important;
+    color: #FFFFFF !important;
+}
+[data-theme="light"] .pwt-c-btn-ghost {
+    color: #4A4A4A !important;
+}
+[data-theme="light"] .pwt-c-btn-ghost:hover {
+    background: #EFEFEF !important;
+    color: #0F0F0F !important;
+}
+.pwt-c-btn {
+    background: transparent !important;
+    border: 1px solid #303030 !important;
+    color: #E5E5E5 !important;
+}
+.pwt-c-btn:hover {
+    background: #1F1F1F !important;
+    border-color: #525252 !important;
+}
+[data-theme="light"] .pwt-c-btn {
+    border-color: #D4D4D4 !important;
+    color: #1F1F1F !important;
+}
+[data-theme="light"] .pwt-c-btn:hover {
+    background: #F4F4F4 !important;
+}
+.pwt-c-signin-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    border: 1px solid #262626;
+    border-radius: 12px;
+    background: #0F0F0F;
+}
+[data-theme="light"] .pwt-c-signin-bar {
+    background: #F7F7F7;
+    border-color: #E2E2E2;
+}
+.pwt-c-signin-text {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: #B8B8B8;
+}
+[data-theme="light"] .pwt-c-signin-text {
+    color: #4A4A4A;
+}
+.pwt-c-composer {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.pwt-c-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    object-fit: cover;
+    flex: 0 0 38px;
+    background: #242424;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: #D4D4D4;
+    font-size: 0.88rem;
+    font-weight: 700;
+}
+.pwt-c-avatar.is-small {
+    width: 28px;
+    height: 28px;
+    flex: 0 0 28px;
+    font-size: 0.72rem;
+}
+[data-theme="light"] .pwt-c-avatar {
+    background: #E5E5E5;
+    color: #262626;
+}
+.pwt-c-composer-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.pwt-c-input {
+    width: 100% !important;
+    min-height: 34px !important;
+    max-height: 180px !important;
+    margin: 0 !important;
+    padding: 6px 0 8px !important;
+    border: 0 !important;
+    border-bottom: 1px solid #303030 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #F5F5F5 !important;
+    font-family: inherit !important;
+    font-size: 0.92rem !important;
+    line-height: 1.45 !important;
+    resize: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    transition: border-color 0.16s ease;
+    box-sizing: border-box !important;
+}
+.pwt-c-input::placeholder {
+    color: #7D7D7D !important;
+}
+.pwt-c-input:focus {
+    border-bottom-color: #F1F1F1 !important;
+}
+[data-theme="light"] .pwt-c-input {
+    color: #0F0F0F !important;
+    border-bottom-color: #D0D0D0 !important;
+}
+[data-theme="light"] .pwt-c-input:focus {
+    border-bottom-color: #0F0F0F !important;
+}
+.pwt-c-composer-actions {
+    display: none;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 8px;
+}
+.pwt-c-composer-actions.is-open {
+    display: flex;
+}
+.pwt-c-char-count {
+    margin-right: auto;
+    font-size: 0.74rem;
+    color: #7D7D7D;
+    font-variant-numeric: tabular-nums;
+}
+.pwt-c-status {
+    margin: 0 0 12px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #9A9A9A;
+}
+.pwt-c-status.is-error {
+    color: #EF4444;
+}
+.pwt-c-status.is-success {
+    color: #22C55E;
+}
+.pwt-c-status:empty {
+    display: none;
+}
+.pwt-c-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+.pwt-c-empty {
+    padding: 20px 12px;
+    text-align: center;
+    font-size: 0.88rem;
+    color: #8A8A8A;
+}
+.pwt-c-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+}
+.pwt-c-main {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.pwt-c-meta {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 3px;
+}
+.pwt-c-author {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #F5F5F5;
+}
+[data-theme="light"] .pwt-c-author {
+    color: #0F0F0F;
+}
+.pwt-c-time {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #8A8A8A;
+}
+.pwt-c-text {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.48;
+    color: #E5E5E5;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+[data-theme="light"] .pwt-c-text {
+    color: #1F1F1F;
+}
+.pwt-c-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 6px;
+}
+.pwt-c-act {
+    height: 30px !important;
+    min-height: 30px !important;
+    margin: 0 !important;
+    padding: 0 9px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    background-image: none !important;
+    color: #9E9E9E !important;
+    font-size: 0.78rem !important;
+    font-weight: 600 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    cursor: pointer !important;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+.pwt-c-act:hover {
+    background: #222222 !important;
+    color: #FFFFFF !important;
+}
+.pwt-c-act.is-active {
+    color: #FFFFFF !important;
+}
+.pwt-c-act.is-danger:hover {
+    background: rgba(239, 68, 68, 0.14) !important;
+    color: #FCA5A5 !important;
+}
+[data-theme="light"] .pwt-c-act {
+    color: #555555 !important;
+}
+[data-theme="light"] .pwt-c-act:hover {
+    background: #EFEFEF !important;
+    color: #0F0F0F !important;
+}
+[data-theme="light"] .pwt-c-act.is-active {
+    color: #0F0F0F !important;
+}
+[data-theme="light"] .pwt-c-act.is-danger:hover {
+    background: #FEF2F2 !important;
+    color: #DC2626 !important;
+}
+.pwt-c-replies-toggle {
+    height: 30px !important;
+    min-height: 30px !important;
+    margin: 4px 0 0 !important;
+    padding: 0 10px !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    background-image: none !important;
+    color: #60A5FA !important;
+    font-size: 0.8rem !important;
+    font-weight: 700 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    box-shadow: none !important;
+    cursor: pointer !important;
+}
+.pwt-c-replies-toggle:hover {
+    background: rgba(59, 130, 246, 0.12) !important;
+}
+[data-theme="light"] .pwt-c-replies-toggle {
+    color: #2563EB !important;
+}
+.pwt-c-replies {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 10px;
+    padding-left: 2px;
+}
+.pwt-c-reply-box {
+    margin-top: 10px;
+}
+@media (max-width: 640px) {
+    #pwtCommentsSection {
+        margin-top: 14px;
+        padding: 14px;
+        border-radius: 14px;
+    }
+    .pwt-c-avatar {
+        width: 32px;
+        height: 32px;
+        flex: 0 0 32px;
+    }
+    .pwt-c-signin-bar {
+        padding: 12px;
+    }
+}
+`;
+        document.head.appendChild(style);
+    }
+
+    const section = document.createElement("section");
+    section.id = "pwtCommentsSection";
+    section.setAttribute("aria-label", "Comments");
+    section.innerHTML = `
+        <div class="pwt-c-head">
+            <div class="pwt-c-head-left">
+                <h2 id="pwtCCount" class="pwt-c-title">Comments</h2>
+                <div class="pwt-c-sort" role="group" aria-label="Sort comments">
+                    <button type="button" data-c-sort="top" class="is-active">Top</button>
+                    <button type="button" data-c-sort="newest">Newest</button>
+                </div>
+            </div>
+            <div id="pwtCAuthHeader" class="pwt-c-auth-pill"></div>
+        </div>
+        <div id="pwtCSignInBar" class="pwt-c-signin-bar">
+            <span class="pwt-c-signin-text">Sign in with Google to comment, reply, and like.</span>
+            <button id="pwtCSignInBtn" type="button" class="pwt-c-btn-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.35 11.1h-9.18v2.73h5.51c-.24 1.27-.96 2.34-2.04 3.06v2.54h3.3c1.93-1.78 3.04-4.4 3.04-7.5 0-.55-.05-1.08-.13-1.6z"/><path d="M12.17 22c2.75 0 5.06-.91 6.75-2.47l-3.3-2.54c-.91.61-2.08.98-3.45.98-2.65 0-4.9-1.79-5.7-4.2H3.06v2.62C4.74 19.72 8.19 22 12.17 22z"/><path d="M6.47 13.77c-.2-.61-.32-1.26-.32-1.93s.12-1.32.32-1.93V7.29H3.06C2.38 8.65 2 10.2 2 11.84s.38 3.19 1.06 4.55l3.41-2.62z"/><path d="M12.17 5.71c1.5 0 2.84.52 3.9 1.53l2.92-2.92C17.22 2.68 14.92 1.68 12.17 1.68c-3.98 0-7.43 2.28-9.11 5.61l3.41 2.62c.8-2.41 3.05-4.2 5.7-4.2z"/></svg>
+                <span>Sign in with Google</span>
+            </button>
+        </div>
+        <div id="pwtCComposer" class="pwt-c-composer" hidden>
+            <div id="pwtCMyAvatar" class="pwt-c-avatar"></div>
+            <div class="pwt-c-composer-body">
+                <textarea id="pwtCInput" class="pwt-c-input" rows="1" maxlength="1000" placeholder="Add a comment..."></textarea>
+                <div id="pwtCComposerActions" class="pwt-c-composer-actions">
+                    <span id="pwtCCharCount" class="pwt-c-char-count">0 / 1000</span>
+                    <button id="pwtCCancelBtn" type="button" class="pwt-c-btn-ghost">Cancel</button>
+                    <button id="pwtCSubmitBtn" type="button" class="pwt-c-btn-primary" disabled>Comment</button>
+                </div>
+            </div>
+        </div>
+        <p id="pwtCStatus" class="pwt-c-status" aria-live="polite"></p>
+        <div id="pwtCList" class="pwt-c-list"><div class="pwt-c-empty">Loading comments...</div></div>
+    `;
+
+    // Insert after FAQ / mobile-about, before footer
+    const footer = mainApp.querySelector(".tools-footer, footer");
+    if (footer && footer.parentElement === mainApp) {
+        mainApp.insertBefore(section, footer);
+    } else {
+        mainApp.appendChild(section);
+    }
+
+    const els = {
+        count: section.querySelector("#pwtCCount"),
+        authHeader: section.querySelector("#pwtCAuthHeader"),
+        signInBar: section.querySelector("#pwtCSignInBar"),
+        signInBtn: section.querySelector("#pwtCSignInBtn"),
+        composer: section.querySelector("#pwtCComposer"),
+        myAvatar: section.querySelector("#pwtCMyAvatar"),
+        input: section.querySelector("#pwtCInput"),
+        composerActions: section.querySelector("#pwtCComposerActions"),
+        charCount: section.querySelector("#pwtCCharCount"),
+        cancelBtn: section.querySelector("#pwtCCancelBtn"),
+        submitBtn: section.querySelector("#pwtCSubmitBtn"),
+        status: section.querySelector("#pwtCStatus"),
+        list: section.querySelector("#pwtCList"),
+        sortBtns: Array.from(section.querySelectorAll("[data-c-sort]"))
+    };
+
+    let fb = null;
+    let currentUser = null;
+    let sortMode = "top";
+    let allComments = [];
+    const openReplies = new Set();
+    let statusTimer = null;
+
+    function setStatus(msg, mode = "") {
+        if (statusTimer) { clearTimeout(statusTimer); statusTimer = null; }
+        els.status.textContent = msg || "";
+        els.status.className = "pwt-c-status" + (mode ? ` is-${mode}` : "");
+        if (msg && mode === "success") {
+            statusTimer = setTimeout(() => setStatus(""), 2800);
+        }
+    }
+
+    function autoResize(ta) {
+        ta.style.height = "auto";
+        ta.style.height = Math.min(180, ta.scrollHeight) + "px";
+    }
+
+    function timeAgo(ts) {
+        if (!ts) return "just now";
+        const ms = typeof ts.toMillis === "function" ? ts.toMillis() : (ts instanceof Date ? ts.getTime() : Number(ts) || Date.now());
+        const diff = Math.max(0, Math.floor((Date.now() - ms) / 1000));
+        if (diff < 45) return "just now";
+        if (diff < 3600) { const m = Math.floor(diff / 60); return `${m} ${m === 1 ? "minute" : "minutes"} ago`; }
+        if (diff < 86400) { const h = Math.floor(diff / 3600); return `${h} ${h === 1 ? "hour" : "hours"} ago`; }
+        if (diff < 2592000) { const d = Math.floor(diff / 86400); return `${d} ${d === 1 ? "day" : "days"} ago`; }
+        if (diff < 31536000) { const mo = Math.floor(diff / 2592000); return `${mo} ${mo === 1 ? "month" : "months"} ago`; }
+        const y = Math.floor(diff / 31536000);
+        return `${y} ${y === 1 ? "year" : "years"} ago`;
+    }
+
+    function makeAvatar(photoURL, name, small = false) {
+        const initial = String(name || "U").trim().charAt(0).toUpperCase() || "U";
+        if (photoURL && /^https:\/\//i.test(photoURL)) {
+            const img = document.createElement("img");
+            img.className = "pwt-c-avatar" + (small ? " is-small" : "");
+            img.src = photoURL;
+            img.alt = name || "User";
+            img.referrerPolicy = "no-referrer";
+            img.onerror = () => {
+                const div = document.createElement("div");
+                div.className = "pwt-c-avatar" + (small ? " is-small" : "");
+                div.textContent = initial;
+                img.replaceWith(div);
+            };
+            return img;
+        }
+        const div = document.createElement("div");
+        div.className = "pwt-c-avatar" + (small ? " is-small" : "");
+        div.textContent = initial;
+        return div;
+    }
+
+    function renderAuthUI() {
+        els.authHeader.innerHTML = "";
+        if (currentUser) {
+            els.signInBar.hidden = true;
+            els.composer.hidden = false;
+            els.myAvatar.replaceWith(makeAvatar(currentUser.photoURL, currentUser.displayName));
+            els.myAvatar = els.composer.querySelector(".pwt-c-avatar");
+
+            const userSpan = document.createElement("span");
+            userSpan.className = "pwt-c-auth-user";
+            userSpan.appendChild(makeAvatar(currentUser.photoURL, currentUser.displayName, true));
+            const nm = document.createElement("span");
+            nm.textContent = currentUser.displayName || "Account";
+            userSpan.appendChild(nm);
+
+            const outBtn = document.createElement("button");
+            outBtn.type = "button";
+            outBtn.className = "pwt-c-btn";
+            outBtn.textContent = "Sign out";
+            outBtn.addEventListener("click", async () => {
+                if (!fb) return;
+                try { await fb.signOut(fb.auth); } catch (e) { setStatus(e.message || "Sign out failed.", "error"); }
+            });
+            els.authHeader.appendChild(userSpan);
+            els.authHeader.appendChild(outBtn);
+        } else {
+            els.signInBar.hidden = false;
+            els.composer.hidden = true;
+        }
+    }
+
+    async function signIn() {
+        if (!fb) return;
+        try {
+            const provider = new fb.GoogleAuthProvider();
+            await fb.signInWithPopup(fb.auth, provider);
+        } catch (err) {
+            if (err && (err.code === "auth/popup-closed-by-user" || err.code === "auth/cancelled-popup-request")) return;
+            setStatus(err.message || "Google sign-in failed.", "error");
+        }
+    }
+
+    function svgIcon(pathD, filled = false) {
+        return `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pathD}</svg>`;
+    }
+
+    async function toggleReaction(item, kind) {
+        if (!currentUser) {
+            setStatus("Sign in with Google to like or dislike comments.", "error");
+            return;
+        }
+        if (!fb) return;
+        const uid = currentUser.uid;
+        const likedBy = new Set(Array.isArray(item.likedBy) ? item.likedBy : []);
+        const dislikedBy = new Set(Array.isArray(item.dislikedBy) ? item.dislikedBy : []);
+
+        if (kind === "like") {
+            if (likedBy.has(uid)) likedBy.delete(uid);
+            else { likedBy.add(uid); dislikedBy.delete(uid); }
+        } else {
+            if (dislikedBy.has(uid)) dislikedBy.delete(uid);
+            else { dislikedBy.add(uid); likedBy.delete(uid); }
+        }
+
+        const nextLiked = Array.from(likedBy);
+        const nextDisliked = Array.from(dislikedBy);
+        item.likedBy = nextLiked;
+        item.dislikedBy = nextDisliked;
+        renderList();
+
+        try {
+            await fb.updateDoc(fb.doc(fb.db, "comments", item.id), {
+                likedBy: nextLiked,
+                dislikedBy: nextDisliked
+            });
+        } catch (err) {
+            setStatus(err.message || "Could not update reaction.", "error");
+            await loadComments();
+        }
+    }
+
+    function buildCommentEl(item, isReply, repliesMap) {
+        const wrap = document.createElement("div");
+        wrap.className = "pwt-c-item";
+        wrap.appendChild(makeAvatar(item.photoURL, item.name, isReply));
+
+        const main = document.createElement("div");
+        main.className = "pwt-c-main";
+
+        const meta = document.createElement("div");
+        meta.className = "pwt-c-meta";
+        const author = document.createElement("span");
+        author.className = "pwt-c-author";
+        author.textContent = item.name || "User";
+        const time = document.createElement("span");
+        time.className = "pwt-c-time";
+        time.textContent = timeAgo(item.createdAt) + (item.updatedAt ? " (edited)" : "");
+        meta.appendChild(author);
+        meta.appendChild(time);
+        main.appendChild(meta);
+
+        const body = document.createElement("p");
+        body.className = "pwt-c-text";
+        body.textContent = item.text || "";
+        main.appendChild(body);
+
+        const actions = document.createElement("div");
+        actions.className = "pwt-c-actions";
+        const likedBy = Array.isArray(item.likedBy) ? item.likedBy : [];
+        const dislikedBy = Array.isArray(item.dislikedBy) ? item.dislikedBy : [];
+        const iLiked = Boolean(currentUser && likedBy.includes(currentUser.uid));
+        const iDisliked = Boolean(currentUser && dislikedBy.includes(currentUser.uid));
+
+        const likeBtn = document.createElement("button");
+        likeBtn.type = "button";
+        likeBtn.className = "pwt-c-act" + (iLiked ? " is-active" : "");
+        likeBtn.setAttribute("aria-label", "Like comment");
+        likeBtn.innerHTML = svgIcon('<path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/>', iLiked) + (likedBy.length ? `<span>${likedBy.length}</span>` : "");
+        likeBtn.addEventListener("click", () => toggleReaction(item, "like"));
+        actions.appendChild(likeBtn);
+
+        const dislikeBtn = document.createElement("button");
+        dislikeBtn.type = "button";
+        dislikeBtn.className = "pwt-c-act" + (iDisliked ? " is-active" : "");
+        dislikeBtn.setAttribute("aria-label", "Dislike comment");
+        dislikeBtn.innerHTML = svgIcon('<path d="M17 14V2"/><path d="M9 18.12 10 14H4.17a2 2 0 0 1-1.92-2.56l2.33-8A2 2 0 0 1 6.5 2H20a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2.76a2 2 0 0 0-1.79 1.11L12 22a3.13 3.13 0 0 1-3-3.88Z"/>', iDisliked);
+        dislikeBtn.addEventListener("click", () => toggleReaction(item, "dislike"));
+        actions.appendChild(dislikeBtn);
+
+        if (!isReply) {
+            const replyBtn = document.createElement("button");
+            replyBtn.type = "button";
+            replyBtn.className = "pwt-c-act";
+            replyBtn.textContent = "Reply";
+            replyBtn.addEventListener("click", () => {
+                if (!currentUser) {
+                    setStatus("Sign in with Google to reply.", "error");
+                    return;
+                }
+                const existing = main.querySelector(".pwt-c-reply-box");
+                if (existing) { existing.remove(); return; }
+                const box = document.createElement("div");
+                box.className = "pwt-c-composer pwt-c-reply-box";
+                box.appendChild(makeAvatar(currentUser.photoURL, currentUser.displayName, true));
+                const cb = document.createElement("div");
+                cb.className = "pwt-c-composer-body";
+                const ta = document.createElement("textarea");
+                ta.className = "pwt-c-input";
+                ta.rows = 1;
+                ta.maxLength = 1000;
+                ta.placeholder = `Reply to ${item.name || "user"}...`;
+                const ca = document.createElement("div");
+                ca.className = "pwt-c-composer-actions is-open";
+                const cancel = document.createElement("button");
+                cancel.type = "button";
+                cancel.className = "pwt-c-btn-ghost";
+                cancel.textContent = "Cancel";
+                const post = document.createElement("button");
+                post.type = "button";
+                post.className = "pwt-c-btn-primary";
+                post.textContent = "Reply";
+                post.disabled = true;
+                ta.addEventListener("input", () => {
+                    autoResize(ta);
+                    post.disabled = !ta.value.trim();
+                });
+                cancel.addEventListener("click", () => box.remove());
+                post.addEventListener("click", async () => {
+                    const text = ta.value.trim();
+                    if (!text || !fb || !currentUser) return;
+                    post.disabled = true;
+                    try {
+                        await fb.addDoc(fb.collection(fb.db, "comments"), {
+                            page: PAGE_KEY,
+                            parentId: item.id,
+                            uid: currentUser.uid,
+                            name: (currentUser.displayName || "User").slice(0, 80),
+                            photoURL: currentUser.photoURL || "",
+                            text,
+                            likedBy: [],
+                            dislikedBy: [],
+                            createdAt: fb.serverTimestamp(),
+                            updatedAt: null
+                        });
+                        openReplies.add(item.id);
+                        setStatus("Reply posted.", "success");
+                        await loadComments();
+                    } catch (err) {
+                        setStatus(err.message || "Could not post reply.", "error");
+                        post.disabled = false;
+                    }
+                });
+                ca.appendChild(cancel);
+                ca.appendChild(post);
+                cb.appendChild(ta);
+                cb.appendChild(ca);
+                box.appendChild(cb);
+                actions.insertAdjacentElement("afterend", box);
+                ta.focus();
+            });
+            actions.appendChild(replyBtn);
+        }
+
+        if (currentUser && item.uid === currentUser.uid) {
+            const editBtn = document.createElement("button");
+            editBtn.type = "button";
+            editBtn.className = "pwt-c-act";
+            editBtn.textContent = "Edit";
+            editBtn.addEventListener("click", () => {
+                if (main.querySelector(".pwt-c-edit-box")) return;
+                body.hidden = true;
+                const eb = document.createElement("div");
+                eb.className = "pwt-c-edit-box";
+                const ta = document.createElement("textarea");
+                ta.className = "pwt-c-input";
+                ta.rows = 1;
+                ta.maxLength = 1000;
+                ta.value = item.text || "";
+                const ca = document.createElement("div");
+                ca.className = "pwt-c-composer-actions is-open";
+                const cancel = document.createElement("button");
+                cancel.type = "button";
+                cancel.className = "pwt-c-btn-ghost";
+                cancel.textContent = "Cancel";
+                const save = document.createElement("button");
+                save.type = "button";
+                save.className = "pwt-c-btn-primary";
+                save.textContent = "Save";
+                ta.addEventListener("input", () => {
+                    autoResize(ta);
+                    save.disabled = !ta.value.trim();
+                });
+                cancel.addEventListener("click", () => { eb.remove(); body.hidden = false; });
+                save.addEventListener("click", async () => {
+                    const nextText = ta.value.trim();
+                    if (!nextText || !fb) return;
+                    save.disabled = true;
+                    try {
+                        await fb.updateDoc(fb.doc(fb.db, "comments", item.id), {
+                            text: nextText,
+                            updatedAt: fb.serverTimestamp()
+                        });
+                        setStatus("Comment updated.", "success");
+                        await loadComments();
+                    } catch (err) {
+                        setStatus(err.message || "Could not update comment.", "error");
+                        save.disabled = false;
+                    }
+                });
+                ca.appendChild(cancel);
+                ca.appendChild(save);
+                eb.appendChild(ta);
+                eb.appendChild(ca);
+                body.insertAdjacentElement("afterend", eb);
+                autoResize(ta);
+                ta.focus();
+            });
+            actions.appendChild(editBtn);
+
+            const delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "pwt-c-act is-danger";
+            delBtn.textContent = "Delete";
+            delBtn.addEventListener("click", async () => {
+                if (!fb || !window.confirm("Delete this comment?")) return;
+                try {
+                    await fb.deleteDoc(fb.doc(fb.db, "comments", item.id));
+                    setStatus("Comment deleted.", "success");
+                    await loadComments();
+                } catch (err) {
+                    setStatus(err.message || "Could not delete comment.", "error");
+                }
+            });
+            actions.appendChild(delBtn);
+        }
+
+        main.appendChild(actions);
+
+        if (!isReply) {
+            const kids = repliesMap.get(item.id) || [];
+            if (kids.length) {
+                const isOpen = openReplies.has(item.id);
+                const tBtn = document.createElement("button");
+                tBtn.type = "button";
+                tBtn.className = "pwt-c-replies-toggle";
+                tBtn.innerHTML = svgIcon(isOpen ? '<path d="m18 15-6-6-6 6"/>' : '<path d="m6 9 6 6 6-6"/>') + `<span>${kids.length} ${kids.length === 1 ? "reply" : "replies"}</span>`;
+                tBtn.addEventListener("click", () => {
+                    if (openReplies.has(item.id)) openReplies.delete(item.id);
+                    else openReplies.add(item.id);
+                    renderList();
+                });
+                main.appendChild(tBtn);
+
+                if (isOpen) {
+                    const rWrap = document.createElement("div");
+                    rWrap.className = "pwt-c-replies";
+                    kids.forEach((r) => rWrap.appendChild(buildCommentEl(r, true, repliesMap)));
+                    main.appendChild(rWrap);
+                }
+            }
+        }
+
+        wrap.appendChild(main);
+        return wrap;
+    }
+
+    function renderList() {
+        const total = allComments.length;
+        els.count.textContent = total === 1 ? "1 Comment" : `${total} Comments`;
+        els.list.innerHTML = "";
+        if (!total) {
+            const empty = document.createElement("div");
+            empty.className = "pwt-c-empty";
+            empty.textContent = "No comments yet. Be the first to share feedback.";
+            els.list.appendChild(empty);
+            return;
+        }
+
+        const top = [];
+        const repliesMap = new Map();
+        const getMs = (c) => (c.createdAt && typeof c.createdAt.toMillis === "function" ? c.createdAt.toMillis() : 0);
+        const getScore = (c) => (Array.isArray(c.likedBy) ? c.likedBy.length : 0) - (Array.isArray(c.dislikedBy) ? c.dislikedBy.length : 0);
+
+        allComments.forEach((c) => {
+            if (c.parentId) {
+                if (!repliesMap.has(c.parentId)) repliesMap.set(c.parentId, []);
+                repliesMap.get(c.parentId).push(c);
+            } else {
+                top.push(c);
+            }
+        });
+
+        repliesMap.forEach((arr) => arr.sort((a, b) => getMs(a) - getMs(b)));
+        top.sort((a, b) => {
+            if (sortMode === "newest") return getMs(b) - getMs(a);
+            const diff = getScore(b) - getScore(a);
+            return diff !== 0 ? diff : (getMs(b) - getMs(a));
+        });
+
+        const frag = document.createDocumentFragment();
+        top.forEach((item) => frag.appendChild(buildCommentEl(item, false, repliesMap)));
+        els.list.appendChild(frag);
+    }
+
+    async function loadComments() {
+        if (!fb) return;
+        try {
+            const q = fb.query(fb.collection(fb.db, "comments"), fb.where("page", "==", PAGE_KEY));
+            const snap = await fb.getDocs(q);
+            allComments = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+            renderList();
+        } catch (err) {
+            els.list.innerHTML = `<div class="pwt-c-empty">Could not load comments right now.</div>`;
+            setStatus(err.message || "Error loading comments.", "error");
+        }
+    }
+
+    async function initFirebase() {
+        if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId) {
+            els.list.innerHTML = `<div class="pwt-c-empty">Comments are being configured.</div>`;
+            els.signInBtn.disabled = true;
+            return;
+        }
+        try {
+            const [appMod, authMod, fsMod] = await Promise.all([
+                import("https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js"),
+                import("https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js"),
+                import("https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js")
+            ]);
+            const app = appMod.getApps().length ? appMod.getApp() : appMod.initializeApp(FIREBASE_CONFIG);
+            const auth = authMod.getAuth(app);
+            const db = fsMod.getFirestore(app);
+            fb = {
+                auth,
+                db,
+                GoogleAuthProvider: authMod.GoogleAuthProvider,
+                signInWithPopup: authMod.signInWithPopup,
+                signOut: authMod.signOut,
+                collection: fsMod.collection,
+                query: fsMod.query,
+                where: fsMod.where,
+                getDocs: fsMod.getDocs,
+                addDoc: fsMod.addDoc,
+                updateDoc: fsMod.updateDoc,
+                deleteDoc: fsMod.deleteDoc,
+                doc: fsMod.doc,
+                serverTimestamp: fsMod.serverTimestamp
+            };
+            authMod.onAuthStateChanged(auth, (user) => {
+                currentUser = user || null;
+                renderAuthUI();
+                renderList();
+            });
+            await loadComments();
+        } catch (err) {
+            els.list.innerHTML = `<div class="pwt-c-empty">Could not connect to comments service.</div>`;
+            setStatus(err.message || "Firebase failed to load.", "error");
+        }
+    }
+
+    // Wire UI events
+    els.signInBtn.addEventListener("click", signIn);
+    els.sortBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            sortMode = btn.getAttribute("data-c-sort") || "top";
+            els.sortBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+            renderList();
+        });
+    });
+
+    els.input.addEventListener("focus", () => {
+        els.composerActions.classList.add("is-open");
+    });
+    els.input.addEventListener("input", () => {
+        autoResize(els.input);
+        const len = els.input.value.length;
+        els.charCount.textContent = `${len} / 1000`;
+        els.submitBtn.disabled = !els.input.value.trim();
+    });
+    els.cancelBtn.addEventListener("click", () => {
+        els.input.value = "";
+        autoResize(els.input);
+        els.charCount.textContent = "0 / 1000";
+        els.submitBtn.disabled = true;
+        els.composerActions.classList.remove("is-open");
+    });
+    els.submitBtn.addEventListener("click", async () => {
+        const text = els.input.value.trim();
+        if (!text || !fb || !currentUser) return;
+        els.submitBtn.disabled = true;
+        try {
+            await fb.addDoc(fb.collection(fb.db, "comments"), {
+                page: PAGE_KEY,
+                parentId: null,
+                uid: currentUser.uid,
+                name: (currentUser.displayName || "User").slice(0, 80),
+                photoURL: currentUser.photoURL || "",
+                text,
+                likedBy: [],
+                dislikedBy: [],
+                createdAt: fb.serverTimestamp(),
+                updatedAt: null
+            });
+            els.input.value = "";
+            autoResize(els.input);
+            els.charCount.textContent = "0 / 1000";
+            els.composerActions.classList.remove("is-open");
+            setStatus("Comment posted.", "success");
+            await loadComments();
+        } catch (err) {
+            setStatus(err.message || "Could not post comment.", "error");
+            els.submitBtn.disabled = false;
+        }
+    });
+
+    // Lazy initialize when scrolled near view to keep page loads instant
+    if ("IntersectionObserver" in window) {
+        let started = false;
+        const io = new IntersectionObserver((entries) => {
+            if (started) return;
+            if (entries.some((e) => e.isIntersecting)) {
+                started = true;
+                io.disconnect();
+                initFirebase();
+            }
+        }, { rootMargin: "350px 0px" });
+        io.observe(section);
+    } else {
+        initFirebase();
+    }
+})();
