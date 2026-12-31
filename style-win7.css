@@ -8683,4 +8683,122 @@ textarea[readonly]:focus {
     outline: none !important;
 }
 
+/* What Is My IP Address: clean header refresh + equal-width fields + inline copy SVG */
+#ipCard .ip-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+}
+#ipCard .ip-card-head .status {
+    margin: 0 !important;
+    min-height: 0 !important;
+    font-size: 0.88rem;
+    font-weight: 600;
+    line-height: 1.35;
+}
+#ipCard #refreshIpBtn {
+    width: auto !important;
+    min-height: 36px !important;
+    height: 36px !important;
+    margin: 0 0 0 auto !important;
+    padding: 0 13px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 7px !important;
+    border-radius: 10px !important;
+    font-size: 0.86rem !important;
+    font-weight: 600 !important;
+    border: 1px solid #333333 !important;
+    background: #1B1B1B !important;
+    background-image: none !important;
+    color: #F1F1F1 !important;
+    box-shadow: none !important;
+    white-space: nowrap !important;
+}
+#ipCard #refreshIpBtn:hover:not(:disabled) {
+    background: #262626 !important;
+    border-color: #4A4A4A !important;
+}
+#ipCard #refreshIpBtn:disabled { opacity: 0.55; cursor: not-allowed; }
+#ipCard #refreshIpBtn.is-loading svg { animation: ipSpin 0.85s linear infinite; }
+@keyframes ipSpin { to { transform: rotate(360deg); } }
+[data-theme="light"] #ipCard #refreshIpBtn {
+    background: #FFFFFF !important;
+    border-color: #CFCFCF !important;
+    color: #0F0F0F !important;
+}
+[data-theme="light"] #ipCard #refreshIpBtn:hover:not(:disabled) {
+    background: #F2F2F2 !important;
+    border-color: #A8A8A8 !important;
+}
+#ipCard .ip-fields-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+#ipCard .ip-fields-grid .full-row { grid-column: 1 / -1; }
+#ipCard .ip-input-row {
+    display: flex;
+    align-items: stretch;
+    gap: 8px;
+}
+#ipCard .ip-input-row input {
+    flex: 1 1 0%;
+    width: 0;
+    min-width: 0;
+    margin: 0 !important;
+    font-variant-numeric: tabular-nums;
+}
+#ipCard .ip-copy-btn {
+    flex: 0 0 42px;
+    width: 42px !important;
+    min-width: 42px !important;
+    height: auto !important;
+    min-height: 42px !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 10px !important;
+    border: 1px solid #2E2E2E !important;
+    background: #141414 !important;
+    background-image: none !important;
+    color: #D4D4D4 !important;
+    box-shadow: none !important;
+    cursor: pointer;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+}
+#ipCard .ip-copy-btn:hover:not(:disabled) {
+    background: #242424 !important;
+    border-color: #4A4A4A !important;
+    color: #FFFFFF !important;
+}
+#ipCard .ip-copy-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+#ipCard .ip-copy-btn.is-copied {
+    border-color: #22C55E !important;
+    color: #22C55E !important;
+}
+[data-theme="light"] #ipCard .ip-copy-btn {
+    background: #FFFFFF !important;
+    border-color: #CFCFCF !important;
+    color: #262626 !important;
+}
+[data-theme="light"] #ipCard .ip-copy-btn:hover:not(:disabled) {
+    background: #F2F2F2 !important;
+    border-color: #A3A3A3 !important;
+    color: #0F0F0F !important;
+}
+[data-theme="light"] #ipCard .ip-copy-btn.is-copied {
+    border-color: #16A34A !important;
+    color: #16A34A !important;
+}
+@media (max-width: 680px) {
+    #ipCard .ip-fields-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 
