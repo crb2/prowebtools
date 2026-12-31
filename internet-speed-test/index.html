@@ -320,11 +320,11 @@
             line-height: 1.4 !important;
         }
 
-        /* 4 metric cards */
+        /* 2 metric cards (Ping & Jitter) */
         #speedCard .speed-results {
             display: grid !important;
-            grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-            gap: 10px !important;
+            grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+            gap: 12px !important;
             margin: 0 !important;
             padding: 0 !important;
         }
@@ -1403,21 +1403,9 @@
                 </div>
             </div>
 
+            <input id="downloadResult" type="hidden" value="-- Mbps">
+            <input id="uploadResult" type="hidden" value="-- Mbps">
             <div class="convert-grid speed-results">
-                <div class="speed-metric speed-metric--dl">
-                    <div class="speed-metric-head">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
-                        <label for="downloadResult">Download</label>
-                    </div>
-                    <input id="downloadResult" type="text" readonly placeholder="-- Mbps">
-                </div>
-                <div class="speed-metric speed-metric--ul">
-                    <div class="speed-metric-head">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
-                        <label for="uploadResult">Upload</label>
-                    </div>
-                    <input id="uploadResult" type="text" readonly placeholder="-- Mbps">
-                </div>
                 <div class="speed-metric">
                     <div class="speed-metric-head">
                         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
