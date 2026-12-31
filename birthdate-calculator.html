@@ -1016,16 +1016,42 @@
             }
 
             #bdCard .bd-born-pair {
-                gap: 4px 8px;
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr);
+                align-items: center;
+                gap: 0 14px;
+                width: 100%;
+                white-space: normal;
             }
 
             #bdCard .bd-born-line {
-                font-size: clamp(0.7rem, 3.05vw, 0.82rem);
-                gap: 4px;
+                display: flex;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 2px;
+                font-size: 1.06rem;
+                font-weight: 700;
+                line-height: 1.25;
+                white-space: nowrap;
+            }
+
+            #bdCard .bd-born-tag {
+                font-size: 0.72rem;
+                font-weight: 600;
+                letter-spacing: 0.02em;
             }
 
             #bdCard .bd-born-sep {
-                font-size: 0.82em;
+                width: 1px;
+                height: 30px;
+                background: #2A2A2A;
+                color: transparent;
+                font-size: 0;
+                overflow: hidden;
+            }
+
+            [data-theme="light"] #bdCard .bd-born-sep {
+                background: #DCDCDC;
             }
 
             #bdCard .bd-age-ms-grid {
