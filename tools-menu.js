@@ -1397,6 +1397,8 @@ function ensureMobileOrderAndFaqCss() {
         body:has(> .pwt-mobile-footer) > main.app {
             flex: 1 0 auto !important;
             width: 100% !important;
+            min-height: 0 !important;
+            padding-bottom: 16px !important;
         }
         @media (min-width: 641px) {
             footer.site-footer,
@@ -1410,7 +1412,7 @@ function ensureMobileOrderAndFaqCss() {
                 justify-content: space-between !important;
                 gap: 10px 16px !important;
                 width: 100% !important;
-                margin: 28px 0 0 0 !important;
+                margin: 0 !important;
                 padding: 18px clamp(16px, 3.5vw, 48px) !important;
                 padding-right: 78px !important;
                 box-sizing: border-box !important;
@@ -1513,7 +1515,7 @@ function ensureMobileOrderAndFaqCss() {
             display: block !important;
             width: calc(100% - clamp(32px, 7vw, 96px)) !important;
             max-width: calc(100% - clamp(32px, 7vw, 96px)) !important;
-            margin: 0 auto 24px auto !important;
+            margin: 0 auto !important;
             padding: 20px 24px !important;
             border: 1px solid #262626 !important;
             border-radius: 14px !important;
