@@ -4885,7 +4885,12 @@ function initCookieConsentBanner() {
                 showBanner();
             }
         });
-        wrap.appendChild(link);
+        const aboutLink = wrap.querySelector('a[href*="about-us"]');
+        if (aboutLink) {
+            wrap.insertBefore(link, aboutLink);
+        } else {
+            wrap.appendChild(link);
+        }
     });
 
     const existing = readConsent();
