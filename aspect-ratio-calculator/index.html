@@ -760,6 +760,28 @@
             border-color: rgba(255, 255, 255, 0.35);
         }
 
+        #arCard .ar-preview-stage .ar-drop-badge,
+        #arCard .ar-preview-stage #arFitToggle {
+            opacity: 1 !important;
+            transition: opacity 0.28s ease, background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+        }
+
+        #arCard .ar-preview-stage.is-controls-hidden .ar-drop-badge,
+        #arCard .ar-preview-stage.is-controls-hidden #arFitToggle {
+            opacity: 0 !important;
+            pointer-events: none !important;
+        }
+
+        #arCard .ar-preview-stage:hover .ar-drop-badge,
+        #arCard .ar-preview-stage:hover #arFitToggle,
+        #arCard .ar-preview-stage:focus-within .ar-drop-badge,
+        #arCard .ar-preview-stage:focus-within #arFitToggle,
+        #arCard .ar-preview-stage.is-dragover .ar-drop-badge,
+        #arCard .ar-preview-stage.is-dragover #arFitToggle {
+            opacity: 1 !important;
+            pointer-events: auto !important;
+        }
+
         #arCard #arFitToggle {
             position: absolute !important;
             top: 8px !important;
@@ -1357,7 +1379,7 @@
 
     <script src="../tools-menu.js?v=24"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../aspect-ratio-calculator.js?v=9"></script>
+    <script src="../aspect-ratio-calculator.js?v=10"></script>
 </body>
 </html>
 
