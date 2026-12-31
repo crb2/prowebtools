@@ -78,6 +78,79 @@ async function fetchWithTimeout(url, timeoutMs = 6500) {
     }
 }
 
+const LIVE_INSTANCES_CACHE_KEY = "pwt_yt_live_hosts_v1";
+const LIVE_INSTANCES_TTL_MS = 15 * 60 * 1000;
+const FALLBACK_API_HOSTS = [
+    "yt.chocolatemoo53.com",
+    "inv.nadeko.net",
+    "invidious.nerdvpn.de"
+];
+
+async function getLiveApiHosts() {
+    try {
+        const raw = sessionStorage.getItem(LIVE_INSTANCES_CACHE_KEY);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.hosts) && parsed.hosts.length && (Date.now() - parsed.ts) < LIVE_INSTANCES_TTL_MS) {
+                return parsed.hosts;
+            }
+        }
+    } catch (_) {}
+
+    try {
+        const res = await fetchWithTimeout("https://api.invidious.io/instances.json?sort_by=type,health", 3500);
+        if (res.ok) {
+            const arr = await res.json();
+            if (Array.isArray(arr)) {
+                const live = arr
+                    .filter((entry) => entry && typeof entry[0] === "string" && entry[1]?.api && entry[1]?.type === "https")
+                    .map((entry) => entry[0])
+                    .slice(0, 6);
+                const merged = Array.from(new Set([...live, ...FALLBACK_API_HOSTS]));
+                try {
+                    sessionStorage.setItem(LIVE_INSTANCES_CACHE_KEY, JSON.stringify({ ts: Date.now(), hosts: merged }));
+                } catch (_) {}
+                return merged;
+            }
+        }
+    } catch (_) {}
+
+    return FALLBACK_API_HOSTS.slice();
+}
+
+function extractTagsFromJson(data) {
+    const candidates = [];
+    if (Array.isArray(data?.items?.[0]?.snippet?.tags)) candidates.push(...data.items[0].snippet.tags);
+    if (Array.isArray(data?.tags)) candidates.push(...data.tags);
+    if (Array.isArray(data?.keywords)) candidates.push(...data.keywords);
+    if (typeof data?.keywords === "string") candidates.push(...data.keywords.split(","));
+    return Array.from(new Set(
+        candidates
+            .map((item) => (typeof item === "string" ? item.trim() : ""))
+            .filter(Boolean)
+    ));
+}
+
+async function fetchTagsFromSingleEndpoint(endpoint, timeoutMs = 5000) {
+    const response = await fetchWithTimeout(endpoint, timeoutMs);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const data = await response.json();
+    const tags = extractTagsFromJson(data);
+    if (!tags.length) throw new Error("No tags in response");
+    return tags;
+}
+
+async function fetchTagsFromApi(videoId) {
+    const hosts = await getLiveApiHosts();
+    const endpoints = hosts.map((host) => `https://${host}/api/v1/videos/${encodeURIComponent(videoId)}?fields=keywords,tags`);
+    // Race all live endpoints in parallel so the fastest valid response wins immediately
+    try {
+        return await Promise.any(endpoints.map((ep) => fetchTagsFromSingleEndpoint(ep, 5000)));
+    } catch {
+        return [];
+    }
+}
+
 async function fetchTextFromAnySource(url) {
     const cleaned = url.replace(/^https?:\/\//i, "");
     const sources = [
@@ -85,137 +158,13 @@ async function fetchTextFromAnySource(url) {
         `https://r.jina.ai/http://${cleaned}`,
         `https://corsproxy.io/?${encodeURIComponent(url)}`
     ];
-
-    let lastError;
-    for (const sourceUrl of sources) {
-        try {
-            const response = await fetchWithTimeout(sourceUrl);
-            if (!response.ok) {
-                throw new Error(`source ${response.status}`);
-            }
-            const text = await response.text();
-            if (!text || text.length < 30) {
-                throw new Error("empty response");
-            }
-            return text;
-        } catch (error) {
-            lastError = error;
-        }
-    }
-
-    throw lastError || new Error("all sources failed");
-}
-
-async function fetchJsonFromAnySource(url) {
-    const cleaned = url.replace(/^https?:\/\//i, "");
-    const sources = [
-        url,
-        `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
-        `https://corsproxy.io/?${encodeURIComponent(url)}`
-    ];
-
-    let lastError;
-    for (const sourceUrl of sources) {
-        try {
-            const response = await fetchWithTimeout(sourceUrl);
-            if (!response.ok) {
-                throw new Error(`source ${response.status}`);
-            }
-            const text = await response.text();
-            return JSON.parse(text);
-        } catch (error) {
-            lastError = error;
-        }
-    }
-
-    throw lastError || new Error("json fetch failed");
-}
-
-function parseTagsFromHtml(html) {
-    const tags = [];
-
-    const keywordArrayMatch = html.match(/"keywords":(\[[^\]]*\])/) || html.match(/\\"keywords\\":(\[[^\]]*\])/);
-    if (keywordArrayMatch?.[1]) {
-        try {
-            const jsonBlock = keywordArrayMatch[1].replace(/\\"/g, "\"");
-            const parsed = JSON.parse(jsonBlock);
-            if (Array.isArray(parsed)) {
-                parsed.forEach((item) => {
-                    if (typeof item === "string" && item.trim()) {
-                        tags.push(item.trim());
-                    }
-                });
-            }
-        } catch {}
-    }
-
-    if (!tags.length) {
-        const metaMatch = html.match(/<meta\s+name=["']keywords["']\s+content=["']([^"']*)["']/i);
-        if (metaMatch?.[1]) {
-            metaMatch[1]
-                .split(",")
-                .map((item) => item.trim())
-                .filter(Boolean)
-                .forEach((item) => tags.push(item));
-        }
-    }
-
-    if (!tags.length) {
-        const jsonLdStringMatch = html.match(/"keywords":"([^"]+)"/i);
-        if (jsonLdStringMatch?.[1]) {
-            jsonLdStringMatch[1]
-                .split(",")
-                .map((item) => item.trim())
-                .filter(Boolean)
-                .forEach((item) => tags.push(item));
-        }
-    }
-
-    return Array.from(new Set(tags));
-}
-
-async function fetchTagsFromApi(videoId) {
-    const endpoints = [
-        `https://yt.lemnoslife.com/noKey/videos?part=snippet&id=${encodeURIComponent(videoId)}`,
-        `https://piped.video/api/v1/videos/${encodeURIComponent(videoId)}`,
-        `https://inv.nadeko.net/api/v1/videos/${encodeURIComponent(videoId)}`,
-        `https://invidious.privacyredirect.com/api/v1/videos/${encodeURIComponent(videoId)}`
-    ];
-
-    const collected = new Set();
-
-    for (const endpoint of endpoints) {
-        try {
-            const data = await fetchJsonFromAnySource(endpoint);
-            const candidates = [];
-
-            if (Array.isArray(data?.items?.[0]?.snippet?.tags)) {
-                candidates.push(...data.items[0].snippet.tags);
-            }
-            if (Array.isArray(data?.tags)) {
-                candidates.push(...data.tags);
-            }
-            if (Array.isArray(data?.keywords)) {
-                candidates.push(...data.keywords);
-            }
-            if (typeof data?.keywords === "string") {
-                candidates.push(...data.keywords.split(","));
-            }
-
-            candidates
-                .map((item) => (typeof item === "string" ? item.trim() : ""))
-                .filter(Boolean)
-                .forEach((item) => collected.add(item));
-
-            if (collected.size) {
-                return Array.from(collected);
-            }
-        } catch {
-            continue;
-        }
-    }
-
-    return [];
+    return Promise.any(sources.map(async (sourceUrl) => {
+        const response = await fetchWithTimeout(sourceUrl, 4500);
+        if (!response.ok) throw new Error(`source ${response.status}`);
+        const text = await response.text();
+        if (!text || text.length < 30) throw new Error("empty response");
+        return text;
+    }));
 }
 
 function renderTags(tags) {
