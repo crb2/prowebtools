@@ -267,31 +267,146 @@ function saveTranslationCache() {
     }
 }
 
+const LANGUAGE_DISPLAY_NAMES = {
+    en: ["English", "English"],
+    af: ["Afrikaans", "Afrikaans"],
+    sq: ["Shqip", "Albanian"],
+    am: ["አማርኛ", "Amharic"],
+    ar: ["العربية", "Arabic"],
+    hy: ["Հայերեն", "Armenian"],
+    az: ["Azərbaycan", "Azerbaijani"],
+    eu: ["Euskara", "Basque"],
+    be: ["Беларуская", "Belarusian"],
+    bn: ["বাংলা", "Bengali"],
+    bs: ["Bosanski", "Bosnian"],
+    bg: ["Български", "Bulgarian"],
+    ca: ["Català", "Catalan"],
+    ceb: ["Cebuano", "Cebuano"],
+    ny: ["Chichewa", "Chichewa"],
+    zh: ["中文", "Chinese"],
+    co: ["Corsu", "Corsican"],
+    hr: ["Hrvatski", "Croatian"],
+    cs: ["Čeština", "Czech"],
+    da: ["Dansk", "Danish"],
+    nl: ["Nederlands", "Dutch"],
+    eo: ["Esperanto", "Esperanto"],
+    et: ["Eesti", "Estonian"],
+    tl: ["Tagalog", "Filipino"],
+    fi: ["Suomi", "Finnish"],
+    fr: ["Français", "French"],
+    fy: ["Frysk", "Western Frisian"],
+    gl: ["Galego", "Galician"],
+    ka: ["ქართული", "Georgian"],
+    de: ["Deutsch", "German"],
+    el: ["Ελληνικά", "Greek"],
+    gu: ["ગુજરાતી", "Gujarati"],
+    ht: ["Kreyòl Ayisyen", "Haitian Creole"],
+    ha: ["Hausa", "Hausa"],
+    haw: ["ʻŌlelo Hawaiʻi", "Hawaiian"],
+    he: ["עברית", "Hebrew"],
+    hi: ["हिन्दी", "Hindi"],
+    hmn: ["Hmoob", "Hmong"],
+    hu: ["Magyar", "Hungarian"],
+    is: ["Íslenska", "Icelandic"],
+    ig: ["Igbo", "Igbo"],
+    id: ["Bahasa Indonesia", "Indonesian"],
+    ga: ["Gaeilge", "Irish"],
+    it: ["Italiano", "Italian"],
+    ja: ["日本語", "Japanese"],
+    jv: ["Basa Jawa", "Javanese"],
+    kn: ["ಕನ್ನಡ", "Kannada"],
+    kk: ["Қазақша", "Kazakh"],
+    km: ["ខ្មែរ", "Khmer"],
+    ko: ["한국어", "Korean"],
+    ku: ["Kurdî", "Kurdish"],
+    ky: ["Кыргызча", "Kyrgyz"],
+    lo: ["ລາວ", "Lao"],
+    la: ["Latina", "Latin"],
+    lv: ["Latviešu", "Latvian"],
+    lt: ["Lietuvių", "Lithuanian"],
+    lb: ["Lëtzebuergesch", "Luxembourgish"],
+    mk: ["Македонски", "Macedonian"],
+    mg: ["Malagasy", "Malagasy"],
+    ms: ["Bahasa Melayu", "Malay"],
+    ml: ["മലയാളം", "Malayalam"],
+    mt: ["Malti", "Maltese"],
+    mi: ["Te Reo Māori", "Maori"],
+    mr: ["मराठी", "Marathi"],
+    mn: ["Монгол", "Mongolian"],
+    my: ["မြန်မာ", "Burmese"],
+    ne: ["नेपाली", "Nepali"],
+    no: ["Norsk", "Norwegian"],
+    or: ["ଓଡ଼ିଆ", "Odia"],
+    ps: ["پښتو", "Pashto"],
+    fa: ["فارسی", "Persian"],
+    pl: ["Polski", "Polish"],
+    pt: ["Português", "Portuguese"],
+    pa: ["ਪੰਜਾਬੀ", "Punjabi"],
+    ro: ["Română", "Romanian"],
+    ru: ["Русский", "Russian"],
+    sm: ["Gagana Sāmoa", "Samoan"],
+    gd: ["Gàidhlig", "Scottish Gaelic"],
+    sr: ["Српски", "Serbian"],
+    st: ["Sesotho", "Sesotho"],
+    sn: ["ChiShona", "Shona"],
+    sd: ["سنڌي", "Sindhi"],
+    si: ["සිංහල", "Sinhala"],
+    sk: ["Slovenčina", "Slovak"],
+    sl: ["Slovenščina", "Slovenian"],
+    so: ["Soomaali", "Somali"],
+    es: ["Español", "Spanish"],
+    su: ["Basa Sunda", "Sundanese"],
+    sw: ["Kiswahili", "Swahili"],
+    sv: ["Svenska", "Swedish"],
+    tg: ["Тоҷикӣ", "Tajik"],
+    ta: ["தமிழ்", "Tamil"],
+    te: ["తెలుగు", "Telugu"],
+    th: ["ไทย", "Thai"],
+    tr: ["Türkçe", "Turkish"],
+    uk: ["Українська", "Ukrainian"],
+    ur: ["اردو", "Urdu"],
+    uz: ["Oʻzbekcha", "Uzbek"],
+    vi: ["Tiếng Việt", "Vietnamese"],
+    cy: ["Cymraeg", "Welsh"],
+    xh: ["isiXhosa", "Xhosa"],
+    yi: ["ייִדיש", "Yiddish"],
+    yo: ["Yorùbá", "Yoruba"],
+    zu: ["isiZulu", "Zulu"]
+};
+
 function getLanguageName(code) {
     const normalized = (code || "").toLowerCase();
+    const mapped = LANGUAGE_DISPLAY_NAMES[normalized];
+    if (mapped && mapped[0]) return mapped[0];
     try {
         const nativeDisplay = new Intl.DisplayNames([normalized], { type: "language" });
         const nativeName = nativeDisplay.of(normalized);
-        if (nativeName) return nativeName;
+        if (nativeName && nativeName.toLowerCase() !== normalized) return nativeName;
     } catch (_) {
         // fallback
     }
     try {
         const englishDisplay = new Intl.DisplayNames([DEFAULT_LANGUAGE], { type: "language" });
-        return englishDisplay.of(normalized) || normalized;
+        const engName = englishDisplay.of(normalized);
+        if (engName && engName.toLowerCase() !== normalized) return engName;
     } catch (_) {
-        return normalized;
+        // fallback
     }
+    return normalized;
 }
 
 function getEnglishLanguageName(code) {
     const normalized = (code || "").toLowerCase();
+    const mapped = LANGUAGE_DISPLAY_NAMES[normalized];
+    if (mapped && mapped[1]) return mapped[1];
     try {
         const display = new Intl.DisplayNames([DEFAULT_LANGUAGE], { type: "language" });
-        return display.of(normalized) || normalized;
+        const engName = display.of(normalized);
+        if (engName && engName.toLowerCase() !== normalized) return engName;
     } catch (_) {
-        return normalized;
+        // fallback
     }
+    return normalized;
 }
 
 function getFlagFromRegion(region) {
