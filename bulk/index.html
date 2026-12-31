@@ -34,6 +34,7 @@
 
 
 
+
 <style id="yt-tags-modern-style">
     #tagsForm.card {
         display: flex !important;
@@ -152,6 +153,13 @@
         background-color: #F2F2F2 !important;
         border-color: #999999 !important;
         color: #0F0F0F !important;
+    }
+    html body main.app #tagsForm button.yt-btn-icon {
+        width: 40px !important;
+        min-width: 40px !important;
+        height: 40px !important;
+        min-height: 40px !important;
+        padding: 0 !important;
     }
     html body main.app #tagsResult button.yt-btn-sm {
         height: 34px !important;
@@ -366,13 +374,11 @@
             padding: 14px !important;
         }
         #tagsForm .yt-input-row {
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
         }
         #tagsForm #videoUrl {
-            flex: 1 1 100%;
-        }
-        #tagsForm .yt-btn-submit {
             flex: 1 1 auto;
+            min-width: 0;
         }
         #tagsResult .yt-res-actions {
             width: 100%;
@@ -413,11 +419,12 @@
                         autocomplete="off"
                         required
                     >
-                    <button type="submit" class="yt-btn yt-btn-submit">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-                        <span>Find Tags</span>
+                    <button type="submit" class="yt-btn yt-btn-icon yt-btn-submit" aria-label="Find tags" title="Find tags">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
                     </button>
-                    <button id="clearTagsBtn" type="button" class="yt-btn yt-btn-ghost">Clear</button>
+                    <button id="clearTagsBtn" type="button" class="yt-btn yt-btn-icon yt-btn-ghost" aria-label="Clear URL and tags" title="Clear">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
                 </div>
             </div>
 
