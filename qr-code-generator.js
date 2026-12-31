@@ -737,16 +737,28 @@
         scheduleRender();
     }
 
+    function blurActiveTextField() {
+        const ae = document.activeElement;
+        if (ae && (ae.tagName === "TEXTAREA" || (ae.tagName === "INPUT" && !/^(button|checkbox|radio|range|color|file|submit|reset)$/i.test(ae.type)))) {
+            ae.blur();
+        }
+    }
+
     if (swapColorsBtn && fgColor && bgColor) {
         swapColorsBtn.addEventListener("click", () => {
+            blurActiveTextField();
             applyColorPair(bgColor.value, fgColor.value, { recordHistory: true });
         });
     }
 
     const colorRowEl = document.querySelector("#qrCard .qr-color-row");
     if (colorRowEl) {
-        // Prevent rapid/double clicks on color buttons from triggering browser text selection on nearby labels
+        // Prevent rapid/double clicks on desktop from triggering text selection on nearby labels
+        // without blocking input blur on touch devices (which kept the mobile keyboard open)
         colorRowEl.addEventListener("mousedown", (ev) => {
+            const ae = document.activeElement;
+            const isTextFocused = Boolean(ae && (ae.tagName === "TEXTAREA" || (ae.tagName === "INPUT" && !/^(button|checkbox|radio|range|color|file|submit|reset)$/i.test(ae.type))));
+            if (isTextFocused || window.matchMedia?.("(pointer: coarse)").matches) return;
             if (ev.detail > 1 || ev.target.closest(".qr-color-tools, #qrSwapColorsBtn")) {
                 ev.preventDefault();
             }
@@ -755,6 +767,7 @@
 
     if (prevColorBtn && fgColor && bgColor) {
         prevColorBtn.addEventListener("click", () => {
+            blurActiveTextField();
             if (colorHistoryIdx <= 0) return;
             colorHistoryIdx -= 1;
             const entry = colorHistory[colorHistoryIdx];
@@ -765,6 +778,7 @@
 
     if (nextColorBtn && fgColor && bgColor) {
         nextColorBtn.addEventListener("click", () => {
+            blurActiveTextField();
             if (colorHistoryIdx >= colorHistory.length - 1) return;
             colorHistoryIdx += 1;
             const entry = colorHistory[colorHistoryIdx];
@@ -775,6 +789,7 @@
 
     if (randomColorsBtn && fgColor && bgColor) {
         randomColorsBtn.addEventListener("click", () => {
+            blurActiveTextField();
             const curFg = normalizeHex(fgColor.value, "#000000");
             const curBg = normalizeHex(bgColor.value, "#FFFFFF");
             const candidates = POPULAR_COLOR_COMBOS.filter(([f, b]) => f !== curFg || b !== curBg);
@@ -786,6 +801,7 @@
 
     if (resetColorsBtn && fgColor && bgColor) {
         resetColorsBtn.addEventListener("click", () => {
+            blurActiveTextField();
             applyColorPair("#000000", "#FFFFFF", { recordHistory: true });
         });
     }
