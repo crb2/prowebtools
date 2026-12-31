@@ -5,7 +5,6 @@ const ipStatus = document.getElementById("ipStatus");
 const refreshIpBtn = document.getElementById("refreshIpBtn");
 const copyIpv4Btn = document.getElementById("copyIpv4Btn");
 const copyIpv6Btn = document.getElementById("copyIpv6Btn");
-const copyIpTypeBtn = document.getElementById("copyIpTypeBtn");
 
 const COPY_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>';
 const CHECK_SVG = '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
@@ -22,6 +21,15 @@ function setIpStatus(message, mode = "loading") {
         return;
     }
     ipStatus.style.color = "";
+}
+
+function setTypeText(text) {
+    if (!ipTypeValue) return;
+    if (ipTypeValue.tagName === "INPUT") {
+        ipTypeValue.value = text;
+    } else {
+        ipTypeValue.textContent = text;
+    }
 }
 
 function isIpv4(value) {
@@ -43,34 +51,29 @@ async function fetchIp(url) {
 
 function updateDetectedType(ipv4, ipv6) {
     if (ipv4 && ipv6) {
-        ipTypeValue.value = "Dual Stack (IPv4 + IPv6)";
-        if (copyIpTypeBtn) copyIpTypeBtn.disabled = false;
+        setTypeText("Dual Stack (IPv4 + IPv6)");
         return;
     }
     if (ipv6) {
-        ipTypeValue.value = "IPv6 Only";
-        if (copyIpTypeBtn) copyIpTypeBtn.disabled = false;
+        setTypeText("IPv6 Only");
         return;
     }
     if (ipv4) {
-        ipTypeValue.value = "IPv4 Only";
-        if (copyIpTypeBtn) copyIpTypeBtn.disabled = false;
+        setTypeText("IPv4 Only");
         return;
     }
-    ipTypeValue.value = "Unavailable";
-    if (copyIpTypeBtn) copyIpTypeBtn.disabled = true;
+    setTypeText("Unavailable");
 }
 
 async function loadPublicIps() {
     setIpStatus("Checking your public IP addresses...");
     ipv4Value.value = "Checking...";
     ipv6Value.value = "Checking...";
-    ipTypeValue.value = "Checking...";
+    setTypeText("Checking...");
     refreshIpBtn.disabled = true;
     refreshIpBtn.classList.add("is-loading");
     copyIpv4Btn.disabled = true;
     copyIpv6Btn.disabled = true;
-    if (copyIpTypeBtn) copyIpTypeBtn.disabled = true;
 
     let ipv4 = "";
     let ipv6 = "";
@@ -108,7 +111,7 @@ async function loadPublicIps() {
     } catch (error) {
         ipv4Value.value = "Unavailable";
         ipv6Value.value = "Unavailable";
-        ipTypeValue.value = "Unavailable";
+        setTypeText("Unavailable");
         setIpStatus(`Failed to fetch IP data: ${error.message || "Unknown error"}`, "error");
     } finally {
         refreshIpBtn.disabled = false;
@@ -148,8 +151,5 @@ async function copyText(value, label, btn) {
 refreshIpBtn.addEventListener("click", loadPublicIps);
 copyIpv4Btn.addEventListener("click", () => copyText(ipv4Value.value, "IPv4", copyIpv4Btn));
 copyIpv6Btn.addEventListener("click", () => copyText(ipv6Value.value, "IPv6", copyIpv6Btn));
-if (copyIpTypeBtn) {
-    copyIpTypeBtn.addEventListener("click", () => copyText(ipTypeValue.value, "Connection type", copyIpTypeBtn));
-}
 
 loadPublicIps();

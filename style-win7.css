@@ -8797,6 +8797,18 @@ textarea[readonly]:focus {
     border-color: #16A34A !important;
     color: #16A34A !important;
 }
+#ipCard .ip-type-line {
+    margin: 14px 0 0 0;
+    font-size: 0.92rem;
+    color: #9A9A9A;
+    line-height: 1.4;
+}
+#ipCard .ip-type-line strong {
+    color: #F1F1F1;
+    font-weight: 600;
+}
+[data-theme="light"] #ipCard .ip-type-line { color: #525252; }
+[data-theme="light"] #ipCard .ip-type-line strong { color: #0F0F0F; }
 @media (max-width: 680px) {
     #ipCard .ip-fields-grid { grid-template-columns: minmax(0, 1fr); }
 }
