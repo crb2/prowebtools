@@ -4494,11 +4494,9 @@ function initCookieConsentBanner() {
                 padding: 14px 16px;
                 border-radius: 14px;
                 border: 1px solid #2E2E2E;
-                background: rgba(18, 18, 18, 0.96);
-                backdrop-filter: blur(12px);
-                -webkit-backdrop-filter: blur(12px);
+                background: #141414;
                 color: #E5E5E5;
-                box-shadow: 0 16px 48px rgba(0, 0, 0, 0.58);
+                box-shadow: 0 16px 48px rgba(0, 0, 0, 0.68);
                 display: flex;
                 flex-direction: column;
                 gap: 12px;
@@ -4513,10 +4511,10 @@ function initCookieConsentBanner() {
             }
             #pwtCookieBanner[hidden] { display: none !important; }
             [data-theme="light"] #pwtCookieBanner {
-                background: rgba(255, 255, 255, 0.96);
+                background: #FFFFFF;
                 border-color: #D4D4D4;
                 color: #262626;
-                box-shadow: 0 14px 40px rgba(0, 0, 0, 0.14);
+                box-shadow: 0 14px 40px rgba(0, 0, 0, 0.16);
             }
             #pwtCookieBanner .pwt-cb-head {
                 display: flex;
