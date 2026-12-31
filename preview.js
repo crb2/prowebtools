@@ -30,10 +30,27 @@ function normalizeChannelName(value) {
     return normalized.charAt(0).toUpperCase() + normalized.slice(1);
 }
 
+function makeThumb(headline, tag, c1, c2, pattern = "rings") {
+    const safeHead = String(headline || "SAMPLE").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const safeTag = String(tag || "HD PREVIEW").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    let deco = "";
+    if (pattern === "rings") {
+        deco = "<circle cx='1060' cy='180' r='220' fill='none' stroke='rgba(255,255,255,0.14)' stroke-width='44'/><circle cx='1060' cy='180' r='115' fill='rgba(255,255,255,0.08)'/><circle cx='180' cy='620' r='180' fill='rgba(255,255,255,0.06)'/>";
+    } else if (pattern === "bars") {
+        deco = "<rect x='860' y='440' width='48' height='220' rx='10' fill='rgba(255,255,255,0.14)'/><rect x='932' y='340' width='48' height='320' rx='10' fill='rgba(255,255,255,0.2)'/><rect x='1004' y='230' width='48' height='430' rx='10' fill='rgba(255,255,255,0.16)'/><rect x='1076' y='310' width='48' height='350' rx='10' fill='rgba(255,255,255,0.12)'/><rect x='1148' y='180' width='48' height='480' rx='10' fill='rgba(255,255,255,0.22)'/>";
+    } else if (pattern === "grid") {
+        deco = "<path d='M760 0v720M860 0v720M960 0v720M1060 0v720M1160 0v720M660 144h620M660 288h620M660 432h620M660 576h620' stroke='rgba(255,255,255,0.09)' stroke-width='2'/><rect x='860' y='220' width='260' height='260' rx='36' fill='rgba(255,255,255,0.1)' transform='rotate(14 990 350)'/>";
+    } else {
+        deco = "<path d='M0 540 C260 420 460 660 760 480 C980 348 1120 410 1280 320 L1280 720 L0 720 Z' fill='rgba(0,0,0,0.22)'/><path d='M0 600 C300 490 520 680 860 540 C1060 458 1160 480 1280 420 L1280 720 L0 720 Z' fill='rgba(255,255,255,0.09)'/>";
+    }
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1280' height='720' viewBox='0 0 1280 720'><defs><linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='${c1}'/><stop offset='100%' stop-color='${c2}'/></linearGradient></defs><rect width='1280' height='720' fill='url(#bg)'/>${deco}<rect x='76' y='88' width='220' height='48' rx='24' fill='rgba(255,255,255,0.18)'/><text x='186' y='121' text-anchor='middle' font-family='Arial, sans-serif' font-size='22' font-weight='700' letter-spacing='1.6' fill='#FFFFFF'>${safeTag}</text><text x='76' y='370' font-family='Arial, sans-serif' font-size='86' font-weight='800' fill='#FFFFFF'>${safeHead}</text><rect x='76' y='412' width='168' height='10' rx='5' fill='rgba(255,255,255,0.65)'/></svg>`;
+    return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
 const defaultThumbs = [
-    "./assets/dream-hardcore.jpg",
-    "https://picsum.photos/seed/tvp-custom-2/1280/720",
-    "https://picsum.photos/seed/tvp-custom-3/1280/720"
+    makeThumb("YOUR VIDEO", "16:9 SAMPLE", "#1F2937", "#0F172A", "rings"),
+    makeThumb("PREVIEW 02", "HD LAYOUT", "#1E3A5F", "#0B192C", "wave"),
+    makeThumb("PREVIEW 03", "THUMBNAIL", "#2D3748", "#111827", "grid")
 ];
 
 function makeLogo(label, bg, fg = "#ffffff") {
@@ -56,77 +73,77 @@ const defaultPrimaryLogo = makeLogo("DP", "#2A2A2A");
 
 const creatorSeed = [
     {
-        title: "$1 vs $100,000,000 Car!",
-        channel: "MrBeast",
-        stats: "128M views - 8 months ago",
-        avatar: "./assets/mr-beast-logo.jpg",
-        thumb: "./assets/mrbeast-car-thumbnail.jpg",
+        title: "24 Hours Building a Tiny Cabin in the Woods",
+        channel: "Trailhead Films",
+        stats: "4.8M views - 3 months ago",
+        avatar: makeLogo("TF", "#1E40AF"),
+        thumb: makeThumb("TINY CABIN", "DOCUMENTARY", "#1D4ED8", "#0F172A", "wave"),
         duration: "19:12"
     },
     {
-        title: "Luis Fonsi - Despacito ft. Daddy Yankee",
-        channel: "Luis Fonsi",
-        stats: "8.5B views - 7 years ago",
-        avatar: "./assets/luis-fonsi-logo.jpg",
-        thumb: "./assets/despacito-thumbnail.jpg",
+        title: "Midnight Lo-Fi Session | Acoustic Guitar & Synth",
+        channel: "Soundwave Studio",
+        stats: "2.1M views - 6 months ago",
+        avatar: makeLogo("SS", "#7C2D12"),
+        thumb: makeThumb("LO-FI LIVE", "AUDIO SESSION", "#9A3412", "#1C1917", "bars"),
         duration: "4:42",
         durationIcon: "music"
     },
     {
-        title: "Alan Walker - Faded",
-        channel: "Alan Walker",
-        stats: "3.6B views - 8 years ago",
-        avatar: "./assets/alan-walker-logo.jpg",
-        thumb: "./assets/faded-thumbnail.jpg",
+        title: "Ambient Soundscape for Deep Focus & Reading",
+        channel: "Quiet Signal",
+        stats: "980K views - 1 year ago",
+        avatar: makeLogo("QS", "#0F766E"),
+        thumb: makeThumb("DEEP FOCUS", "SOUND DESIGN", "#0F766E", "#042F2E", "rings"),
         duration: "3:32",
         durationIcon: "music"
     },
     {
-        title: "I Survived 100 Days in Hardcore",
-        channel: "Dream",
-        stats: "22M views - 5 days ago",
-        avatar: "./assets/dream-logo.jpg",
-        thumb: "./assets/dream-hardcore.jpg",
+        title: "Surviving 100 Days on a Remote Island Map",
+        channel: "Orbit Gaming",
+        stats: "3.2M views - 5 days ago",
+        avatar: makeLogo("OG", "#15803D"),
+        thumb: makeThumb("100 DAYS", "SURVIVAL RUN", "#15803D", "#052E16", "grid"),
         duration: "28:41"
     },
     {
-        title: "World's Fastest Football Challenge",
-        channel: "Dude Perfect",
-        stats: "14M views - 1 month ago",
-        avatar: "./assets/dude-perfect-logo.jpg",
-        thumb: "./assets/dude-perfect-football-thumbnail.jpg",
+        title: "Precision Trick Shots & Camera Breakdown",
+        channel: "Frame Lab",
+        stats: "1.9M views - 1 month ago",
+        avatar: makeLogo("FL", "#991B1B"),
+        thumb: makeThumb("TRICK SHOTS", "SLOW MOTION", "#B91C1C", "#1F1215", "rings"),
         duration: "16:24"
     },
     {
-        title: "24 Hour Family Challenge Compilation",
-        channel: "Vlad and Niki",
-        stats: "31M views - 3 months ago",
-        avatar: "./assets/vlad-niki-logo.jpg",
-        thumb: "./assets/vlad-niki-family-thumbnail.jpg",
+        title: "Weekend Road Trip Across Mountain Passes",
+        channel: "Field Notes",
+        stats: "740K views - 2 months ago",
+        avatar: makeLogo("FN", "#334155"),
+        thumb: makeThumb("ROAD TRIP", "TRAVEL LOG", "#334155", "#0B1120", "wave"),
         duration: "22:08"
     },
     {
-        title: "Wheels on the Bus | @CoComelon Nursery Rhymes & Kids Songs",
-        channel: "Cocomelon - Nursery Rhymes",
-        stats: "8.7B views - 7 years ago",
-        avatar: "https://yt3.ggpht.com/yiljI_XQcX8X0p_E2S0APGrUs7tHBMukf5_3dhVzhbH-z5uhzpt88tUopQa7ngVwO1nGAAnr6A=s176-c-k-c0x00ffffff-no-rj",
-        thumb: "https://i.ytimg.com/vi/e_04ZrNroTo/maxresdefault.jpg",
+        title: "Simple Shapes & Colors | Kids Learning Song",
+        channel: "Bright Beats",
+        stats: "5.4M views - 8 months ago",
+        avatar: makeLogo("BB", "#A16207"),
+        thumb: makeThumb("COLOR SONG", "LEARNING MIX", "#CA8A04", "#1C1917", "bars"),
         duration: "3:49"
     },
     {
-        title: "Why This Gadget Went Viral Overnight",
-        channel: "MKBHD",
-        stats: "9.1M views - 6 days ago",
-        avatar: "./assets/mkbhd-logo.jpg",
-        thumb: "./assets/mkbhd-gadget-thumbnail.jpg",
+        title: "Hands-On Review: Minimal Desk Setup Tour",
+        channel: "Tech Desk",
+        stats: "1.4M views - 6 days ago",
+        avatar: makeLogo("TD", "#3F3F46"),
+        thumb: makeThumb("DESK TOUR", "GEAR REVIEW", "#27272A", "#09090B", "grid"),
         duration: "12:31"
     },
     {
-        title: "Nastya and Dad open boxes with surprises to learn the alphabet",
-        channel: "Like Nastya",
-        stats: "883M views - 5 years ago",
-        avatar: "https://yt3.ggpht.com/ytc/AIdro_mVv_9v6t_6ni8YIQZWxmabSsNCVTyGQ48CHQ8-2W-OQtM=s176-c-k-c0x00ffffff-no-rj",
-        thumb: "https://i.ytimg.com/vi/WN1eYcw6fQ4/maxresdefault.jpg",
+        title: "Easy Homemade Ramen in Under 30 Minutes",
+        channel: "Daily Kitchen",
+        stats: "620K views - 4 weeks ago",
+        avatar: makeLogo("DK", "#6D28D9"),
+        thumb: makeThumb("QUICK RAMEN", "RECIPE GUIDE", "#5B21B6", "#18102A", "wave"),
         duration: "10:38"
     }
 ];
@@ -592,14 +609,7 @@ function createMetaBlock(item, withDescription = false) {
     avatar.src = getItemAvatar(item);
     avatar.alt = `${getItemChannel(item)} logo`;
     avatar.onerror = () => {
-        if (!avatar.dataset.fallbackTried) {
-            avatar.dataset.fallbackTried = "1";
-            const filename = (avatar.src || "").split("/").pop();
-            if (filename && !avatar.src.includes("/preview/assets/")) {
-                avatar.src = `../preview/assets/${filename}`;
-                return;
-            }
-        }
+        avatar.onerror = null;
         avatar.src = makeLogo(getItemChannel(item), "#2A2A2A");
     };
 
@@ -688,14 +698,8 @@ function createThumbFigure(item, ratioClass = "is-16-9") {
     img.alt = getItemTitle(item);
     img.loading = "lazy";
     img.onerror = () => {
-        if (!img.dataset.fallbackTried) {
-            img.dataset.fallbackTried = "1";
-            const filename = (img.src || "").split("/").pop();
-            if (filename && !img.src.includes("/preview/assets/")) {
-                img.src = `../preview/assets/${filename}`;
-                return;
-            }
-        }
+        img.onerror = null;
+        img.src = makeThumb("PREVIEW", "SAMPLE", "#1F2937", "#0F172A", "rings");
     };
     fig.appendChild(img);
 
@@ -752,7 +756,7 @@ function iconSvg(name) {
     const map = {
         menu: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 6h18M3 12h18M3 18h18'/></svg>",
         home: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z'/></svg>",
-        shorts: "<img class='tvp-yt-shorts-icon' src='./assets/shorts-icon.png' onerror=\"if(!this.dataset.fb){this.dataset.fb=1;this.src='../preview/assets/shorts-icon.png';}\" alt='' aria-hidden='true'>",
+        shorts: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='m15 5-6 3.5a2 2 0 0 0-1 1.7v.6a2 2 0 0 0 1 1.7l1 .6-1 .6a2 2 0 0 0-1 1.7v.6a2 2 0 0 0 2.9 1.8l6-3.5a2 2 0 0 0 1-1.7v-.6a2 2 0 0 0-1-1.7l-1-.6 1-.6a2 2 0 0 0 1-1.7v-.6A2 2 0 0 0 15 5Z'/><path d='m11 10 4 2-4 2z'/></svg>",
         subs: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 6h16v12H4zM10 10l5 2-5 2z'/></svg>",
         you: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='8' r='3.5'/><path d='M4.5 20c1.2-3.1 4-5 7.5-5s6.3 1.9 7.5 5'/></svg>",
         search: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='11' cy='11' r='6'/><path d='m20 20-4.2-4.2'/></svg>",
