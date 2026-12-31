@@ -245,6 +245,30 @@
             gap: 12px;
         }
 
+        #arCard .ar-preset-head {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 0 0 6px;
+        }
+
+        #arCard .ar-preset-head .ar-field-label {
+            margin: 0;
+        }
+
+        #arCard .ar-preset-tip {
+            font-size: 0.74rem;
+            font-weight: 500;
+            color: #8A8A8A;
+            line-height: 1.3;
+        }
+
+        [data-theme="light"] #arCard .ar-preset-tip {
+            color: #666666;
+        }
+
         #arCard .ar-preset-grid {
             display: flex;
             flex-wrap: wrap;
@@ -1282,7 +1306,10 @@
             <div class="ar-under">
             <div class="ar-panel">
                 <div>
-                    <label class="ar-field-label">Common ratios</label>
+                    <div class="ar-preset-head">
+                        <label class="ar-field-label">Common ratios</label>
+                        <span id="arPresetTip" class="ar-preset-tip">Hover to preview · Click to lock</span>
+                    </div>
                     <div id="arPresetButtons" class="ar-preset-grid" role="group" aria-label="Common aspect ratio presets"></div>
                 </div>
 
@@ -1393,7 +1420,7 @@
 
     <script src="tools-menu.js?v=24"></script>
     <script src="theme.js?v=2"></script>
-    <script src="aspect-ratio-calculator.js?v=12"></script>
+    <script src="aspect-ratio-calculator.js?v=13"></script>
 </body>
 </html>
 

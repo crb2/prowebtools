@@ -70,6 +70,21 @@ function saveUserState() {
     }
 }
 
+function syncPresetTip() {
+    const tip = document.getElementById("arPresetTip");
+    if (!tip) return;
+    const isTouch = window.matchMedia && window.matchMedia("(hover: none)").matches;
+    if (selectedPresetValue) {
+        tip.textContent = isTouch
+            ? "Locked · Tap selected size to unlock"
+            : "Locked · Click selected size to unlock";
+    } else {
+        tip.textContent = isTouch
+            ? "Tap a size to lock preview"
+            : "Hover to preview · Click to lock";
+    }
+}
+
 function syncPresetButtonStates() {
     if (!arPresetButtons) return;
     arPresetButtons.querySelectorAll(".ar-preset-btn").forEach((btn) => {
@@ -77,6 +92,7 @@ function syncPresetButtonStates() {
         btn.classList.toggle("is-active", isActive);
         btn.setAttribute("aria-pressed", String(isActive));
     });
+    syncPresetTip();
 }
 
 function formatPresetChip(opt) {
