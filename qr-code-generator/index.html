@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2FYPXXL7J8"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-2FYPXXL7J8');
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QR Code Generator Online Free | Pro Web Tools</title>
+    <meta name="description" content="Create custom QR codes for URLs, text, Wi-Fi, email, phone, SMS, and contacts directly in your browser. Download crisp PNG or SVG with optional logo.">
+    <meta name="keywords" content="qr code generator, free qr code maker, wifi qr code generator, custom qr code png svg, online qr generator">
+    <link rel="icon" type="image/svg+xml" href="../favicon-qr-code-generator.svg?v=1">
+    <link rel="stylesheet" href="../style-win7.css?v=44">
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <link rel="canonical" href="https://prowebtools.in/qr-code-generator/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ProwebTools">
+    <meta property="og:title" content="QR Code Generator Online Free | Pro Web Tools">
+    <meta property="og:description" content="Create custom QR codes for URLs, text, Wi-Fi, email, phone, SMS, and contacts directly in your browser. Download crisp PNG or SVG with optional logo.">
+    <meta property="og:url" content="https://prowebtools.in/qr-code-generator/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="QR Code Generator Online Free | Pro Web Tools">
+    <meta name="twitter:description" content="Create custom QR codes for URLs, text, Wi-Fi, email, phone, SMS, and contacts directly in your browser. Download crisp PNG or SVG with optional logo.">
+    <meta name="theme-color" content="#181818">
+    <script type="application/ld+json" id="pwt-webapp-jsonld">{"@context":"https://schema.org","@type":"WebApplication","name":"QR Code Generator","url":"https://prowebtools.in/qr-code-generator/","description":"Create custom QR codes for URLs, text, Wi-Fi, email, phone, SMS, and contacts directly in your browser. Download crisp PNG or SVG with optional logo.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"ProwebTools","url":"https://prowebtools.in/"}}</script>
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are QR codes created here permanent and free?","acceptedAnswer":{"@type":"Answer","text":"Yes. Every QR code is a static QR code that encodes your text or link directly with no expiration date, no scan limits, and no account required."}},{"@type":"Question","name":"Is my data uploaded to any server?","acceptedAnswer":{"@type":"Answer","text":"No. QR codes are generated 100% locally inside your browser—Wi-Fi passwords, phone numbers, and contact cards never leave your device."}},{"@type":"Question","name":"Should I download PNG or SVG?","acceptedAnswer":{"@type":"Answer","text":"Use PNG for websites, documents, and social media (up to 2048px). Use SVG for printing on posters, business cards, or banners because it scales infinitely without blurring."}},{"@type":"Question","name":"Will my QR code still scan with a logo in the center?","acceptedAnswer":{"@type":"Answer","text":"Yes. When you add a center logo, error correction automatically locks to High (H / 30% recovery) so phones can still scan the code reliably. Always test-scan before printing."}},{"@type":"Question","name":"What QR code types are supported?","acceptedAnswer":{"@type":"Answer","text":"You can generate QR codes for URLs or plain text, Wi-Fi networks, email drafts, phone numbers, SMS messages, and vCard contact details."}}]}</script>
+    <style>
+      .qr-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.85fr);
+        gap: 18px;
+        align-items: start;
+      }
+      .qr-tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 14px;
+      }
+      html main.app .qr-tab-btn {
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 0 12px !important;
+        border-radius: 999px !important;
+        font-size: 0.84rem !important;
+        font-weight: 600 !important;
+        background: #1A1A1A !important;
+        background-image: none !important;
+        color: #D4D4D4 !important;
+        border: 1px solid #2E2E2E !important;
+        box-shadow: none !important;
+      }
+      html main.app .qr-tab-btn:hover { background: #252525 !important; border-color: #444444 !important; }
+      html main.app .qr-tab-btn.is-active {
+        background: #F1F1F1 !important;
+        color: #0F0F0F !important;
+        border-color: #F1F1F1 !important;
+      }
+      html[data-theme="light"] main.app .qr-tab-btn,
+      body[data-theme="light"] main.app .qr-tab-btn {
+        background: #F5F5F5 !important;
+        color: #262626 !important;
+        border-color: #D4D4D4 !important;
+      }
+      html[data-theme="light"] main.app .qr-tab-btn.is-active,
+      body[data-theme="light"] main.app .qr-tab-btn.is-active {
+        background: #0F0F0F !important;
+        color: #FFFFFF !important;
+        border-color: #0F0F0F !important;
+      }
+      .qr-pane { display: flex; flex-direction: column; gap: 10px; }
+      .qr-pane.hidden { display: none !important; }
+      .qr-pane textarea { min-height: 112px; resize: vertical; }
+      .qr-two-col {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .qr-checkbox-row {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.9rem;
+        color: #D4D4D4;
+        cursor: pointer;
+        user-select: none;
+      }
+      [data-theme="light"] .qr-checkbox-row { color: #262626; }
+      .qr-checkbox-row input { width: 16px; height: 16px; accent-color: #F1F1F1; }
+      [data-theme="light"] .qr-checkbox-row input { accent-color: #0F0F0F; }
+      .qr-options {
+        margin-top: 16px;
+        padding-top: 14px;
+        border-top: 1px solid #262626;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      [data-theme="light"] .qr-options { border-top-color: #E0E0E0; }
+      .qr-options-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .qr-color-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .qr-color-box {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 8px;
+        border-radius: 10px;
+        border: 1px solid #2E2E2E;
+        background: #141414;
+      }
+      [data-theme="light"] .qr-color-box { background: #F8F8F8; border-color: #D4D4D4; }
+      .qr-color-box input[type="color"] {
+        width: 28px;
+        height: 28px;
+        padding: 0;
+        border: 0;
+        border-radius: 6px;
+        background: transparent;
+        cursor: pointer;
+        flex: 0 0 auto;
+      }
+      .qr-color-box span { font-size: 0.84rem; font-weight: 600; white-space: nowrap; }
+      html main.app #qrSwapColorsBtn {
+        width: 36px !important;
+        height: 36px !important;
+        min-width: 36px !important;
+        min-height: 36px !important;
+        padding: 0 !important;
+        border-radius: 50% !important;
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        background: #1F1F1F !important;
+        background-image: none !important;
+        border: 1px solid #333333 !important;
+        color: #F1F1F1 !important;
+        box-shadow: none !important;
+      }
+      html[data-theme="light"] main.app #qrSwapColorsBtn,
+      body[data-theme="light"] main.app #qrSwapColorsBtn {
+        background: #FFFFFF !important;
+        border-color: #CFCFCF !important;
+        color: #0F0F0F !important;
+      }
+      .qr-logo-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      html main.app #qrLogoPickBtn,
+      html main.app #qrLogoClearBtn {
+        height: 34px !important;
+        min-height: 34px !important;
+        padding: 0 12px !important;
+        border-radius: 9px !important;
+        font-size: 0.84rem !important;
+        font-weight: 600 !important;
+        background: #1F1F1F !important;
+        background-image: none !important;
+        border: 1px solid #333333 !important;
+        color: #F1F1F1 !important;
+        box-shadow: none !important;
+      }
+      html[data-theme="light"] main.app #qrLogoPickBtn,
+      html[data-theme="light"] main.app #qrLogoClearBtn,
+      body[data-theme="light"] main.app #qrLogoPickBtn,
+      body[data-theme="light"] main.app #qrLogoClearBtn {
+        background: #FFFFFF !important;
+        border-color: #CFCFCF !important;
+        color: #0F0F0F !important;
+      }
+      html main.app #qrLogoClearBtn.hidden { display: none !important; }
+      #qrLogoName {
+        font-size: 0.84rem;
+        color: #A3A3A3;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .qr-margin-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.9rem;
+        font-weight: 600;
+        margin-bottom: 4px;
+      }
+      .qr-preview-panel {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+        border-radius: 14px;
+        border: 1px solid #262626;
+        background: #141414;
+      }
+      [data-theme="light"] .qr-preview-panel { background: #F5F5F5; border-color: #D4D4D4; }
+      .qr-canvas-box {
+        width: 100%;
+        max-width: 280px;
+        aspect-ratio: 1 / 1;
+        border-radius: 12px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #1C1C1C;
+        border: 1px dashed #333333;
+      }
+      [data-theme="light"] .qr-canvas-box { background: #FFFFFF; border-color: #CCCCCC; }
+      #qrCanvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+      }
+      #qrCanvas.hidden, #qrPlaceholder.hidden { display: none !important; }
+      #qrPlaceholder {
+        padding: 16px;
+        text-align: center;
+        font-size: 0.88rem;
+        color: #8A8A8A;
+      }
+      .qr-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .qr-actions #qrDownloadPngBtn { grid-column: 1 / -1; }
+      .qr-actions button {
+        width: 100% !important;
+        height: 40px !important;
+        min-height: 40px !important;
+        margin: 0 !important;
+        padding: 0 12px !important;
+        font-size: 0.9rem !important;
+        white-space: nowrap !important;
+      }
+      html main.app #qrDownloadSvgBtn,
+      html main.app #qrCopyPngBtn {
+        background: #1F1F1F !important;
+        background-image: none !important;
+        border: 1px solid #333333 !important;
+        color: #F1F1F1 !important;
+        box-shadow: none !important;
+      }
+      html[data-theme="light"] main.app #qrDownloadSvgBtn,
+      html[data-theme="light"] main.app #qrCopyPngBtn,
+      body[data-theme="light"] main.app #qrDownloadSvgBtn,
+      body[data-theme="light"] main.app #qrCopyPngBtn {
+        background: #FFFFFF !important;
+        border-color: #CFCFCF !important;
+        color: #0F0F0F !important;
+      }
+      @media (max-width: 760px) {
+        .qr-layout { grid-template-columns: minmax(0, 1fr); }
+        .qr-preview-panel { order: -1; }
+      }
+      @media (max-width: 520px) {
+        .qr-two-col, .qr-options-grid { grid-template-columns: minmax(0, 1fr); }
+      }
+    </style>
+</head>
+<body>
+    <main class="app">
+        <div class="headline-bar">
+            <div class="tools-group">
+                <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme">
+                    <span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
+                    <span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span>
+                    <span class="theme-icon moon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+                </button>
+                <details class="tools-menu">
+                    <summary class="tools-menu-trigger">All Tools</summary>
+                    <div class="tools-menu-panel"></div>
+                </details>
+            </div>
+        </div>
+
+        <h1>QR Code Generator</h1>
+        <p class="subtitle">Create custom QR codes for links, text, Wi-Fi, email, phone, SMS, or contacts and download as PNG or SVG.</p>
+
+        <section class="card">
+            <div class="qr-layout">
+                <div>
+                    <div class="qr-tabs" role="tablist" aria-label="QR code type">
+                        <button type="button" class="qr-tab-btn is-active" data-tab="text" role="tab" aria-selected="true">URL / Text</button>
+                        <button type="button" class="qr-tab-btn" data-tab="wifi" role="tab" aria-selected="false">Wi-Fi</button>
+                        <button type="button" class="qr-tab-btn" data-tab="email" role="tab" aria-selected="false">Email</button>
+                        <button type="button" class="qr-tab-btn" data-tab="phone" role="tab" aria-selected="false">Phone</button>
+                        <button type="button" class="qr-tab-btn" data-tab="sms" role="tab" aria-selected="false">SMS</button>
+                        <button type="button" class="qr-tab-btn" data-tab="vcard" role="tab" aria-selected="false">Contact</button>
+                    </div>
+
+                    <div class="qr-pane" data-pane="text">
+                        <label for="qrText">Link or Text</label>
+                        <textarea id="qrText" placeholder="https://example.com or any text...">https://prowebtools.in</textarea>
+                    </div>
+
+                    <div class="qr-pane hidden" data-pane="wifi">
+                        <div>
+                            <label for="qrWifiSsid">Network Name (SSID)</label>
+                            <input id="qrWifiSsid" type="text" placeholder="MyHomeWiFi" autocomplete="off">
+                        </div>
+                        <div class="qr-two-col">
+                            <div>
+                                <label for="qrWifiPass">Password</label>
+                                <input id="qrWifiPass" type="text" placeholder="Enter Wi-Fi password" autocomplete="off">
+                            </div>
+                            <div>
+                                <label for="qrWifiEnc">Security</label>
+                                <div class="select-wrap">
+                                    <select id="qrWifiEnc">
+                                        <option value="WPA" selected>WPA / WPA2 / WPA3</option>
+                                        <option value="WEP">WEP</option>
+                                        <option value="nopass">Open (No Password)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <label class="qr-checkbox-row"><input id="qrWifiHidden" type="checkbox"><span>Hidden network</span></label>
+                    </div>
+
+                    <div class="qr-pane hidden" data-pane="email">
+                        <div>
+                            <label for="qrEmailTo">Email Address</label>
+                            <input id="qrEmailTo" type="email" placeholder="hello@example.com" autocomplete="off">
+                        </div>
+                        <div>
+                            <label for="qrEmailSubj">Subject (Optional)</label>
+                            <input id="qrEmailSubj" type="text" placeholder="Hello!" autocomplete="off">
+                        </div>
+                        <div>
+                            <label for="qrEmailBody">Message (Optional)</label>
+                            <textarea id="qrEmailBody" placeholder="Write message..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="qr-pane hidden" data-pane="phone">
+                        <div>
+                            <label for="qrPhone">Phone Number</label>
+                            <input id="qrPhone" type="tel" placeholder="+1 555 123 4567" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="qr-pane hidden" data-pane="sms">
+                        <div>
+                            <label for="qrSmsNum">Phone Number</label>
+                            <input id="qrSmsNum" type="tel" placeholder="+1 555 123 4567" autocomplete="off">
+                        </div>
+                        <div>
+                            <label for="qrSmsMsg">Message (Optional)</label>
+                            <textarea id="qrSmsMsg" placeholder="Enter SMS text..."></textarea>
+                        </div>
+                    </div>
+
+                    <div class="qr-pane hidden" data-pane="vcard">
+                        <div class="qr-two-col">
+                            <div>
+                                <label for="qrVcardName">Full Name</label>
+                                <input id="qrVcardName" type="text" placeholder="Alex Rivera" autocomplete="off">
+                            </div>
+                            <div>
+                                <label for="qrVcardOrg">Company (Optional)</label>
+                                <input id="qrVcardOrg" type="text" placeholder="Acme Co." autocomplete="off">
+                            </div>
+                        </div>
+                        <div class="qr-two-col">
+                            <div>
+                                <label for="qrVcardPhone">Phone</label>
+                                <input id="qrVcardPhone" type="tel" placeholder="+1 555 123 4567" autocomplete="off">
+                            </div>
+                            <div>
+                                <label for="qrVcardEmail">Email</label>
+                                <input id="qrVcardEmail" type="email" placeholder="alex@example.com" autocomplete="off">
+                            </div>
+                        </div>
+                        <div>
+                            <label for="qrVcardUrl">Website (Optional)</label>
+                            <input id="qrVcardUrl" type="url" placeholder="https://example.com" autocomplete="off">
+                        </div>
+                    </div>
+
+                    <div class="qr-options">
+                        <div class="qr-color-row">
+                            <label class="qr-color-box" for="qrFgColor">
+                                <input id="qrFgColor" type="color" value="#000000" aria-label="Foreground color">
+                                <span>Dots</span>
+                            </label>
+                            <button id="qrSwapColorsBtn" type="button" title="Swap colors" aria-label="Swap colors">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+                            </button>
+                            <label class="qr-color-box" for="qrBgColor">
+                                <input id="qrBgColor" type="color" value="#FFFFFF" aria-label="Background color">
+                                <span>Background</span>
+                            </label>
+                        </div>
+
+                        <div class="qr-options-grid">
+                            <div>
+                                <label for="qrSize">Download Size</label>
+                                <div class="select-wrap">
+                                    <select id="qrSize">
+                                        <option value="256">256 × 256 px</option>
+                                        <option value="512">512 × 512 px</option>
+                                        <option value="1024" selected>1024 × 1024 px</option>
+                                        <option value="2048">2048 × 2048 px</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="qrEc">Error Correction</label>
+                                <div class="select-wrap">
+                                    <select id="qrEc">
+                                        <option value="L">Low (7%)</option>
+                                        <option value="M" selected>Medium (15%)</option>
+                                        <option value="Q">Quartile (25%)</option>
+                                        <option value="H">High (30%)</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="qr-margin-head">
+                                <label for="qrMargin" style="margin:0;">Padding</label>
+                                <span id="qrMarginVal">2</span>
+                            </div>
+                            <input id="qrMargin" type="range" min="0" max="8" step="1" value="2">
+                        </div>
+
+                        <div class="qr-logo-row">
+                            <input id="qrLogoInput" class="sr-only-input" type="file" accept="image/*">
+                            <button id="qrLogoPickBtn" type="button">Add Center Logo</button>
+                            <button id="qrLogoClearBtn" type="button" class="hidden">Remove</button>
+                            <span id="qrLogoName">None</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="qr-preview-panel">
+                    <div class="qr-canvas-box">
+                        <canvas id="qrCanvas" width="512" height="512" aria-label="Generated QR code preview"></canvas>
+                        <p id="qrPlaceholder" class="hidden">Enter content to generate your QR code</p>
+                    </div>
+                    <div class="qr-actions">
+                        <button id="qrDownloadPngBtn" type="button">Download PNG</button>
+                        <button id="qrDownloadSvgBtn" type="button">Download SVG</button>
+                        <button id="qrCopyPngBtn" type="button">Copy PNG</button>
+                    </div>
+                    <p id="qrStatus" class="status" aria-live="polite"></p>
+                </div>
+            </div>
+        </section>
+
+        <section class="faq-section faq-section--collapsible" data-static-faq="1">
+            <details class="faq-accordion">
+                <summary class="faq-accordion-summary">
+                    <span>FAQ</span>
+                    <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </summary>
+                <div class="faq-list">
+                    <details class="faq-item">
+                        <summary><span>Are QR codes created here permanent and free?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                        <p>Yes. Every QR code is a static QR code that encodes your text or link directly with no expiration date, no scan limits, and no account required.</p>
+                    </details>
+                    <details class="faq-item">
+                        <summary><span>Is my data uploaded to any server?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                        <p>No. QR codes are generated 100% locally inside your browser—Wi-Fi passwords, phone numbers, and contact cards never leave your device.</p>
+                    </details>
+                    <details class="faq-item">
+                        <summary><span>Should I download PNG or SVG?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                        <p>Use <strong>PNG</strong> for websites, documents, and social media (up to 2048px). Use <strong>SVG</strong> for printing on posters, business cards, or banners because it scales infinitely without blurring.</p>
+                    </details>
+                    <details class="faq-item">
+                        <summary><span>Will my QR code still scan with a logo in the center?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                        <p>Yes. When you add a center logo, error correction automatically locks to <strong>High (H / 30% recovery)</strong> so phones can still scan the code reliably. Always test-scan before printing.</p>
+                    </details>
+                    <details class="faq-item">
+                        <summary><span>What QR code types are supported?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                        <p>You can generate QR codes for URLs or plain text, Wi-Fi networks, email drafts, phone numbers, SMS messages, and vCard contact details.</p>
+                    </details>
+                </div>
+            </details>
+        </section>
+
+        <section class="pwt-mobile-about" aria-label="About QR Code Generator">
+            <h2>About QR Code Generator</h2>
+            <p>Generate sharp, permanent QR codes in seconds—free and completely private in your browser. Create scannable codes for website links, guest Wi-Fi, business contact cards, email, phone numbers, and SMS messages with zero expiration limits.</p>
+            <h3>Key Features</h3>
+            <ul>
+                <li><strong>6 Built-in Types:</strong> URL/Text, Wi-Fi login, Email, Phone, SMS, and vCard Contact.</li>
+                <li><strong>Custom Colors &amp; Center Logo:</strong> Match your brand colors and drop in a logo with automatic high error correction.</li>
+                <li><strong>Crisp PNG &amp; Vector SVG:</strong> Download sharp PNGs up to 2048px, print-ready SVGs, or copy directly to your clipboard.</li>
+                <li><strong>100% Private:</strong> Works offline in your browser without sending Wi-Fi passwords or contact info to any server.</li>
+            </ul>
+        </section>
+    </main>
+
+    <script src="../tools-menu.js?v=6"></script>
+    <script src="../theme.js"></script>
+    <script src="../vendor/qrcode/qrcode.min.js?v=1"></script>
+    <script src="../qr-code-generator.js?v=1"></script>
+</body>
+</html>
