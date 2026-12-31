@@ -16,7 +16,7 @@
     <title>What Is My IP Address (IPv4 &amp; IPv6) | Pro Web Tools</title>
     <meta name="description" content="See your public IP address online. Check IPv4 and IPv6 instantly with a clean tool.">
     <link rel="icon" type="image/svg+xml" href="favicon-ip.svg?v=2">
-    <link rel="stylesheet" href="style-win7.css?v=48">
+    <link rel="stylesheet" href="style-win7.css?v=49">
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is my public IP address and how do I check it?","acceptedAnswer":{"@type":"Answer","text":"Simply open this page and your public IPv4 and/or IPv6 address displays automatically, along with clean copy controls, so you can quickly share or verify your active network connection."}},{"@type":"Question","name":"What is the difference between IPv4 and IPv6?","acceptedAnswer":{"@type":"Answer","text":"IPv4 uses four dot-separated numbers (like 203.0.113.42) and has ~4.3 billion addresses globally. IPv6 uses longer colon-separated hexadecimal blocks (like 2001:db8::1) to support practically unlimited internet-connected devices."}},{"@type":"Question","name":"What is the difference between a public IP and a private/local IP?","acceptedAnswer":{"@type":"Answer","text":"Your public IP is assigned by your ISP and visible to websites you visit. Your private IP (like 192.168.1.x or 10.0.0.x) is only used inside your home Wi-Fi or office router network."}},{"@type":"Question","name":"Can someone find my exact street address from my IP address?","acceptedAnswer":{"@type":"Answer","text":"No. A public IP generally reveals only your ISP and approximate city or region, not your exact home address, name, or phone number."}},{"@type":"Question","name":"Why does my IP address change when I restart my router or switch to mobile data?","acceptedAnswer":{"@type":"Answer","text":"Most home broadband and mobile carriers assign dynamic IPs that rotate periodically or whenever you reconnect. Switching from Wi-Fi to 4G/5G immediately gives you a different carrier IP address."}},{"@type":"Question","name":"How do I verify my VPN or proxy is working?","acceptedAnswer":{"@type":"Answer","text":"Check your IP address before turning on your VPN, connect to your VPN server, and refresh this page. If the displayed IP changes to your VPN's region/address, your traffic is routing properly."}},{"@type":"Question","name":"Why is only IPv4 or only IPv6 showing?","acceptedAnswer":{"@type":"Answer","text":"Some ISPs, Wi-Fi routers, or VPNs support only IPv4 or prefer IPv6. Seeing just one address simply means your current network connection is only exposing that protocol publicly."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://prowebtools.in/what-is-my-ip-address/">
@@ -51,14 +51,17 @@
 
         <section id="ipCard" class="card">
             <div class="ip-card-head">
-                <p id="ipStatus" class="status" aria-live="polite"></p>
+                <div class="ip-head-left">
+                    <p id="ipStatus" class="status" aria-live="polite"></p>
+                    <p class="ip-type-line">Connection Type: <strong id="ipTypeValue">Checking...</strong></p>
+                </div>
                 <button id="refreshIpBtn" type="button">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
                     <span>Refresh IP</span>
                 </button>
             </div>
-            <div class="ip-fields-grid">
-                <div>
+            <div class="ip-panels-grid">
+                <div class="ip-panel" aria-label="Public IPv4 details">
                     <label for="ipv4Value">Public IPv4</label>
                     <div class="ip-input-row">
                         <input id="ipv4Value" type="text" readonly placeholder="Checking IPv4...">
@@ -66,8 +69,18 @@
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                         </button>
                     </div>
+                    <dl class="ip-details-list" aria-label="IPv4 provider and location details">
+                        <dt>ISP:</dt><dd id="ip4IspValue">Checking...</dd>
+                        <dt>Services:</dt><dd id="ip4ServicesValue">Checking...</dd>
+                        <dt>City:</dt><dd id="ip4CityValue">Checking...</dd>
+                        <dt>Region:</dt><dd id="ip4RegionValue">Checking...</dd>
+                        <dt>Country:</dt><dd id="ip4CountryValue">Checking...</dd>
+                        <dt>Postal Code:</dt><dd id="ip4PostalValue">Checking...</dd>
+                        <dt>Time Zone:</dt><dd id="ip4TimezoneValue">Checking...</dd>
+                        <dt>ASN:</dt><dd id="ip4AsnValue">Checking...</dd>
+                    </dl>
                 </div>
-                <div>
+                <div class="ip-panel" aria-label="Public IPv6 details">
                     <label for="ipv6Value">Public IPv6</label>
                     <div class="ip-input-row">
                         <input id="ipv6Value" type="text" readonly placeholder="Checking IPv6...">
@@ -75,19 +88,18 @@
                             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                         </button>
                     </div>
+                    <dl class="ip-details-list" aria-label="IPv6 provider and location details">
+                        <dt>ISP:</dt><dd id="ip6IspValue">Checking...</dd>
+                        <dt>Services:</dt><dd id="ip6ServicesValue">Checking...</dd>
+                        <dt>City:</dt><dd id="ip6CityValue">Checking...</dd>
+                        <dt>Region:</dt><dd id="ip6RegionValue">Checking...</dd>
+                        <dt>Country:</dt><dd id="ip6CountryValue">Checking...</dd>
+                        <dt>Postal Code:</dt><dd id="ip6PostalValue">Checking...</dd>
+                        <dt>Time Zone:</dt><dd id="ip6TimezoneValue">Checking...</dd>
+                        <dt>ASN:</dt><dd id="ip6AsnValue">Checking...</dd>
+                    </dl>
                 </div>
             </div>
-            <dl class="ip-details-list" aria-label="IP location and provider details">
-                <dt>Connection Type:</dt><dd id="ipTypeValue">Checking...</dd>
-                <dt>ISP:</dt><dd id="ipIspValue">Checking...</dd>
-                <dt>Services:</dt><dd id="ipServicesValue">Checking...</dd>
-                <dt>City:</dt><dd id="ipCityValue">Checking...</dd>
-                <dt>Region:</dt><dd id="ipRegionValue">Checking...</dd>
-                <dt>Country:</dt><dd id="ipCountryValue">Checking...</dd>
-                <dt>Postal Code:</dt><dd id="ipPostalValue">Checking...</dd>
-                <dt>Time Zone:</dt><dd id="ipTimezoneValue">Checking...</dd>
-                <dt>ASN:</dt><dd id="ipAsnValue">Checking...</dd>
-            </dl>
         </section>
 
         <section class="faq-section faq-section--collapsible" data-static-faq="1">
@@ -152,6 +164,6 @@
 
     <script src="tools-menu.js?v=19"></script>
     <script src="theme.js"></script>
-    <script src="ip.js?v=6"></script>
+    <script src="ip.js?v=7"></script>
 </body>
 </html>
