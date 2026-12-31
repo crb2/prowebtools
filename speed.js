@@ -23,7 +23,12 @@ const dlSeries = [];
 const ulSeries = [];
 const dlTimes = [];
 const ulTimes = [];
+const dlFullSeries = [];
+const ulFullSeries = [];
+const dlFullTimes = [];
+const ulFullTimes = [];
 const MAX_CHART_POINTS = 64;
+const MAX_FINAL_POINTS = 120;
 let parallelPhaseStartAt = 0;
 
 const meterState = {
@@ -99,11 +104,15 @@ function pushChartPoint(kind, mbps, elapsedSec = null) {
     const safe = Number.isFinite(mbps) ? Math.max(0, mbps) : 0;
     const arr = kind === "dl" ? dlSeries : ulSeries;
     const times = kind === "dl" ? dlTimes : ulTimes;
+    const fullArr = kind === "dl" ? dlFullSeries : ulFullSeries;
+    const fullTimes = kind === "dl" ? dlFullTimes : ulFullTimes;
     const tVal = Number.isFinite(elapsedSec)
         ? elapsedSec
-        : (parallelPhaseStartAt ? Math.max(0, (performance.now() - parallelPhaseStartAt) / 1000) : arr.length * 0.11);
+        : (parallelPhaseStartAt ? Math.max(0, (performance.now() - parallelPhaseStartAt) / 1000) : fullArr.length * 0.11);
     arr.push(safe);
     times.push(tVal);
+    fullArr.push(safe);
+    fullTimes.push(tVal);
     if (arr.length > MAX_CHART_POINTS) {
         arr.shift();
         times.shift();
@@ -114,6 +123,38 @@ function pushChartPoint(kind, mbps, elapsedSec = null) {
     m.lastMax = m.chartMax > 0 ? Math.max(m.chartMax, peak * 1.05) : labelMax;
     if (kind === "dl") renderSparkline(arr, dlChartLine, dlChartArea, dlChartDot, dlChartScale, m.chartMax);
     else renderSparkline(arr, ulChartLine, ulChartArea, ulChartDot, ulChartScale, m.chartMax);
+}
+
+function renderFullCompletedGraph(kind) {
+    const fullArr = kind === "dl" ? dlFullSeries : ulFullSeries;
+    const fullTimes = kind === "dl" ? dlFullTimes : ulFullTimes;
+    const arr = kind === "dl" ? dlSeries : ulSeries;
+    const times = kind === "dl" ? dlTimes : ulTimes;
+    if (!fullArr.length) return;
+
+    arr.length = 0;
+    times.length = 0;
+    if (fullArr.length <= MAX_FINAL_POINTS) {
+        for (let i = 0; i < fullArr.length; i += 1) {
+            arr.push(fullArr[i]);
+            times.push(fullTimes[i]);
+        }
+    } else {
+        const lastIdx = fullArr.length - 1;
+        for (let i = 0; i < MAX_FINAL_POINTS; i += 1) {
+            const srcIdx = Math.round((i / (MAX_FINAL_POINTS - 1)) * lastIdx);
+            arr.push(fullArr[srcIdx]);
+            times.push(fullTimes[srcIdx]);
+        }
+    }
+
+    const peak = Math.max(...arr, 1);
+    const finalMax = niceCeil(peak * 1.2);
+    const m = meterState[kind];
+    m.chartMax = finalMax;
+    m.lastMax = finalMax;
+    if (kind === "dl") renderSparkline(arr, dlChartLine, dlChartArea, dlChartDot, dlChartScale, 0);
+    else renderSparkline(arr, ulChartLine, ulChartArea, ulChartDot, ulChartScale, 0);
 }
 
 function initChartHover(kind) {
@@ -241,6 +282,10 @@ function resetCharts() {
     ulSeries.length = 0;
     dlTimes.length = 0;
     ulTimes.length = 0;
+    dlFullSeries.length = 0;
+    ulFullSeries.length = 0;
+    dlFullTimes.length = 0;
+    ulFullTimes.length = 0;
     for (const kind of ["dl", "ul"]) {
         const m = meterState[kind];
         m.target = 0;
@@ -909,6 +954,8 @@ function renderFinal(pingMs, jitterMs, downMbps, upMbps) {
     uploadResult.value = `${upMbps.toFixed(2)} Mbps`;
     updateSplitMeter("dl", downMbps);
     updateSplitMeter("ul", upMbps);
+    renderFullCompletedGraph("dl");
+    renderFullCompletedGraph("ul");
     setPhase("Done", downMbps);
 }
 
