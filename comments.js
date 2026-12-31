@@ -355,7 +355,7 @@ body #pwtCommentsSection textarea.pwt-c-input {
     background-color: transparent !important;
     background-image: none !important;
     color: #F5F5F5 !important;
-    font-family: inherit !important;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif !important;
     font-size: 0.92rem !important;
     line-height: 1.45 !important;
     resize: none !important;
@@ -473,10 +473,10 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-wrap.is-open .pwt
     position: absolute;
     top: calc(100% + 6px);
     left: 0;
-    width: min(304px, calc(100vw - 44px));
-    padding: 8px;
+    width: min(352px, calc(100vw - 44px));
+    padding: 10px;
     border: 1px solid #2E2E2E;
-    border-radius: 12px;
+    border-radius: 14px;
     background: #141414;
     color: #F1F1F1;
     box-shadow: none !important;
@@ -494,10 +494,48 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-popover {
     border-color: #D4D4D4;
     color: #0F0F0F;
 }
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-emoji-search,
+body #pwtCommentsSection .pwt-c-emoji-search {
+    width: 100% !important;
+    height: 34px !important;
+    min-height: 34px !important;
+    margin: 0 !important;
+    padding: 0 11px !important;
+    border: 1px solid #2E2E2E !important;
+    border-radius: 9px !important;
+    background: #0B0B0B !important;
+    background-color: #0B0B0B !important;
+    background-image: none !important;
+    color: #F1F1F1 !important;
+    font-family: inherit !important;
+    font-size: 0.82rem !important;
+    box-shadow: none !important;
+    outline: none !important;
+    box-sizing: border-box !important;
+}
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-emoji-search::placeholder,
+body #pwtCommentsSection .pwt-c-emoji-search::placeholder {
+    color: #7D7D7D !important;
+}
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-emoji-search:focus,
+body #pwtCommentsSection .pwt-c-emoji-search:focus {
+    border-color: #525252 !important;
+    outline: none !important;
+    box-shadow: none !important;
+}
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-search {
+    background: #F5F5F5 !important;
+    background-color: #F5F5F5 !important;
+    border-color: #D4D4D4 !important;
+    color: #0F0F0F !important;
+}
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-search:focus {
+    border-color: #888888 !important;
+}
 .pwt-c-emoji-tabs {
-    display: flex;
-    align-items: center;
-    gap: 4px;
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 2px;
     padding-bottom: 6px;
     border-bottom: 1px solid #262626;
 }
@@ -506,29 +544,30 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-tabs {
 }
 html[data-theme="dark"] body #pwtCommentsSection .pwt-c-emoji-tab,
 body #pwtCommentsSection .pwt-c-emoji-tab {
-    flex: 1 1 0 !important;
-    height: 28px !important;
-    min-height: 28px !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 30px !important;
+    min-height: 30px !important;
     margin: 0 !important;
-    padding: 0 6px !important;
+    padding: 0 !important;
     border: 0 !important;
     border-radius: 7px !important;
     background: transparent !important;
     background-color: transparent !important;
     background-image: none !important;
-    color: #9A9A9A !important;
-    font-size: 0.72rem !important;
-    font-weight: 600 !important;
+    color: #8E8E8E !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
     box-shadow: none !important;
     text-shadow: none !important;
     cursor: pointer !important;
-    white-space: nowrap !important;
     transition: background-color 0.12s ease, color 0.12s ease !important;
 }
 html[data-theme="dark"] body #pwtCommentsSection .pwt-c-emoji-tab:hover,
 body #pwtCommentsSection .pwt-c-emoji-tab:hover {
-    background: #1E1E1E !important;
-    background-color: #1E1E1E !important;
+    background: #1F1F1F !important;
+    background-color: #1F1F1F !important;
     color: #FFFFFF !important;
 }
 html[data-theme="dark"] body #pwtCommentsSection .pwt-c-emoji-tab.is-active,
@@ -552,29 +591,54 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-tab.is-active {
     background-color: #E6E6E6 !important;
     color: #0F0F0F !important;
 }
+.pwt-c-emoji-heading {
+    margin: 0;
+    padding: 0 2px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #8E8E8E;
+}
 .pwt-c-emoji-grid {
     display: grid;
     grid-template-columns: repeat(8, 1fr);
     gap: 2px;
-    max-height: 176px;
+    height: 224px;
+    max-height: 224px;
+    align-content: start;
     overflow-y: auto;
-    scrollbar-width: thin;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+.pwt-c-emoji-grid::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+}
+.pwt-c-emoji-empty {
+    grid-column: 1 / -1;
+    padding: 28px 8px;
+    text-align: center;
+    font-size: 0.82rem;
+    color: #8E8E8E;
 }
 html[data-theme="dark"] body #pwtCommentsSection .pwt-c-emoji-item,
 html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-item,
 body #pwtCommentsSection .pwt-c-emoji-item {
     width: 100% !important;
-    height: 32px !important;
-    min-height: 32px !important;
+    height: 36px !important;
+    min-height: 36px !important;
     min-width: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
     border: 0 !important;
-    border-radius: 7px !important;
+    border-radius: 8px !important;
     background: transparent !important;
     background-color: transparent !important;
     background-image: none !important;
-    font-size: 1.15rem !important;
+    font-family: "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif !important;
+    font-size: 1.32rem !important;
     line-height: 1 !important;
     display: inline-flex !important;
     align-items: center !important;
@@ -588,12 +652,23 @@ html[data-theme="dark"] body #pwtCommentsSection .pwt-c-emoji-item:hover,
 body #pwtCommentsSection .pwt-c-emoji-item:hover {
     background: #242424 !important;
     background-color: #242424 !important;
-    transform: scale(1.1);
+    transform: scale(1.12);
 }
 html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-item:hover {
     background: #EFEFEF !important;
     background-color: #EFEFEF !important;
-    transform: scale(1.1);
+    transform: scale(1.12);
+}
+@media (max-width: 640px) {
+    .pwt-c-emoji-popover {
+        left: -44px;
+        width: calc(100vw - 48px);
+        max-width: 352px;
+    }
+    .pwt-c-emoji-grid {
+        height: 204px;
+        max-height: 204px;
+    }
 }
 .pwt-c-status {
     margin: 0 0 12px;
@@ -652,6 +727,7 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-emoji-item:hover {
 }
 .pwt-c-text {
     margin: 0;
+    font-family: "Inter", "Segoe UI", system-ui, -apple-system, "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
     font-size: 0.92rem;
     line-height: 1.48;
     color: #E5E5E5;
@@ -1073,42 +1149,78 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
     }
 
     const RECENT_EMOJI_KEY = "pwt_recent_emojis_v1";
-    const DEFAULT_RECENT_EMOJIS = ["👍", "❤️", "😂", "🔥", "👏", "😍", "🙏", "🎉", "😊", "💯", "✨", "🚀", "😮", "😢", "👌", "⭐"];
+    const DEFAULT_RECENT_EMOJIS = ["👍", "❤️", "😂", "🔥", "👏", "😍", "🙏", "🎉", "😊", "💯", "✨", "🚀", "😮", "😢", "👌", "⭐", "😀", "🤣", "🥰", "😎", "🤔", "🤩", "😭", "🙌"];
     const EMOJI_CATEGORIES = [
-        {
-            id: "recent",
-            label: "Recent",
-            emojis: null
-        },
-        {
-            id: "smileys",
-            label: "Faces",
-            emojis: [
-                "😀", "😃", "😄", "😁", "😆", "😂", "🤣", "😊",
-                "🙂", "😉", "😍", "🥰", "😘", "😎", "🤩", "🤔",
-                "🤨", "😐", "🙄", "😮", "😲", "😴", "😢", "😭",
-                "😡", "🤯", "🥳", "🤗", "😇", "🤓", "😅", "😬"
-            ]
-        },
-        {
-            id: "hands",
-            label: "Hands",
-            emojis: [
-                "👍", "👎", "👏", "🙌", "🤝", "🙏", "✌️", "🤞",
-                "👌", "🤙", "👋", "💪", "👀", "❤️", "🧡", "💛",
-                "💚", "💙", "💜", "🖤", "🤍", "💔", "💯", "🔥"
-            ]
-        },
-        {
-            id: "symbols",
-            label: "More",
-            emojis: [
-                "✨", "⭐", "🌟", "💡", "⚡", "🎯", "✅", "❌",
-                "⚠️", "❓", "🎉", "🏆", "📌", "🚀", "💻", "📱",
-                "🖥️", "🔧", "⚙️", "🔗", "💬", "🎵", "📸", "☕"
-            ]
-        }
+        { id: "recent", label: "Recent", icon: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>' },
+        { id: "people", label: "People", icon: '<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5s1.4 1.8 3.5 1.8 3.5-1.8 3.5-1.8"/><line x1="9.5" x2="9.51" y1="9.5" y2="9.5"/><line x1="14.5" x2="14.51" y1="9.5" y2="9.5"/>' },
+        { id: "nature", label: "Nature", icon: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>' },
+        { id: "food", label: "Food", icon: '<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8Z"/><line x1="6" x2="6" y1="1" y2="4"/><line x1="10" x2="10" y1="1" y2="4"/><line x1="14" x2="14" y1="1" y2="4"/>' },
+        { id: "activities", label: "Activities", icon: '<circle cx="12" cy="12" r="9"/><path d="M4.9 4.9c4.5 2.5 9.7 2.5 14.2 0"/><path d="M4.9 19.1c4.5-2.5 9.7-2.5 14.2 0"/><line x1="12" x2="12" y1="3" y2="21"/>' },
+        { id: "travel", label: "Travel", icon: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>' },
+        { id: "objects", label: "Objects", icon: '<path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/>' },
+        { id: "symbols", label: "Symbols", icon: '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>' },
+        { id: "flags", label: "Flags", icon: '<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" x2="4" y1="22" y2="15"/>' }
     ];
+
+    const selfScript = Array.from(document.scripts).find((s) => /comments\.js/i.test(s.src || ""));
+    const EMOJI_DATA_URL = selfScript && selfScript.src
+        ? new URL("emojis-data.js?v=1", selfScript.src).href
+        : "emojis-data.js?v=1";
+    let emojiDataPromise = null;
+    let emojiFlatCache = null;
+
+    function ensureNotoEmojiFont() {
+        if (document.getElementById("pwt-noto-emoji-font")) return;
+        const link = document.createElement("link");
+        link.id = "pwt-noto-emoji-font";
+        link.rel = "stylesheet";
+        link.href = "https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap";
+        document.head.appendChild(link);
+    }
+
+    function ensureEmojiData() {
+        ensureNotoEmojiFont();
+        if (window.PWT_EMOJI_DATA) return Promise.resolve(window.PWT_EMOJI_DATA);
+        if (emojiDataPromise) return emojiDataPromise;
+        emojiDataPromise = new Promise((resolve, reject) => {
+            let s = document.getElementById("pwt-emoji-data-script");
+            if (!s) {
+                s = document.createElement("script");
+                s.id = "pwt-emoji-data-script";
+                s.src = EMOJI_DATA_URL;
+                s.async = true;
+                s.onload = () => resolve(window.PWT_EMOJI_DATA || {});
+                s.onerror = () => {
+                    emojiDataPromise = null;
+                    reject(new Error("Could not load emojis."));
+                };
+                document.head.appendChild(s);
+            } else {
+                s.addEventListener("load", () => resolve(window.PWT_EMOJI_DATA || {}), { once: true });
+                s.addEventListener("error", () => {
+                    emojiDataPromise = null;
+                    reject(new Error("Could not load emojis."));
+                }, { once: true });
+            }
+        });
+        return emojiDataPromise;
+    }
+
+    function getFlatEmojis() {
+        if (emojiFlatCache) return emojiFlatCache;
+        const data = window.PWT_EMOJI_DATA;
+        if (!data) return [];
+        const flat = [];
+        for (const cat of EMOJI_CATEGORIES) {
+            if (cat.id === "recent") continue;
+            const list = data[cat.id];
+            if (Array.isArray(list)) {
+                for (const item of list) flat.push(item);
+            }
+        }
+        emojiFlatCache = flat;
+        return flat;
+    }
 
     function getRecentEmojis() {
         try {
@@ -1118,10 +1230,10 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
             if (Array.isArray(parsed) && parsed.length) {
                 const merged = parsed.filter((e) => typeof e === "string" && e.trim());
                 for (const d of DEFAULT_RECENT_EMOJIS) {
-                    if (merged.length >= 16) break;
+                    if (merged.length >= 24) break;
                     if (!merged.includes(d)) merged.push(d);
                 }
-                return merged.slice(0, 16);
+                return merged.slice(0, 24);
             }
         } catch (_) {}
         return DEFAULT_RECENT_EMOJIS.slice();
@@ -1131,7 +1243,7 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
         try {
             const current = getRecentEmojis().filter((e) => e !== emoji);
             current.unshift(emoji);
-            localStorage.setItem(RECENT_EMOJI_KEY, JSON.stringify(current.slice(0, 16)));
+            localStorage.setItem(RECENT_EMOJI_KEY, JSON.stringify(current.slice(0, 24)));
         } catch (_) {}
     }
 
@@ -1179,32 +1291,81 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
         popover.setAttribute("role", "dialog");
         popover.setAttribute("aria-label", "Emoji picker");
 
+        const search = document.createElement("input");
+        search.type = "search";
+        search.className = "pwt-c-emoji-search";
+        search.placeholder = "Search emojis...";
+        search.setAttribute("aria-label", "Search emojis");
+        search.autocomplete = "off";
+
         const tabs = document.createElement("div");
         tabs.className = "pwt-c-emoji-tabs";
+        const heading = document.createElement("p");
+        heading.className = "pwt-c-emoji-heading";
         const grid = document.createElement("div");
         grid.className = "pwt-c-emoji-grid";
 
-        let activeCat = "recent";
+        let activeCat = "people";
 
         function renderGrid() {
             grid.innerHTML = "";
-            const cat = EMOJI_CATEGORIES.find((c) => c.id === activeCat) || EMOJI_CATEGORIES[0];
-            const items = cat.id === "recent" ? getRecentEmojis() : cat.emojis;
-            items.forEach((emoji) => {
-                const eBtn = document.createElement("button");
-                eBtn.type = "button";
-                eBtn.className = "pwt-c-emoji-item";
-                eBtn.textContent = emoji;
-                eBtn.setAttribute("aria-label", `Insert ${emoji}`);
-                eBtn.addEventListener("click", (e) => {
-                    e.stopPropagation();
-                    insertEmojiIntoTextarea(textarea, emoji);
-                    if (activeCat === "recent") renderGrid();
-                });
-                grid.appendChild(eBtn);
-            });
+            const q = search.value.trim().toLowerCase();
+            let items = [];
+            if (q) {
+                heading.textContent = "SEARCH RESULTS";
+                if (!window.PWT_EMOJI_DATA) {
+                    const msg = document.createElement("div");
+                    msg.className = "pwt-c-emoji-empty";
+                    msg.textContent = "Loading emojis...";
+                    grid.appendChild(msg);
+                    return;
+                }
+                items = getFlatEmojis().filter((pair) => pair[1].toLowerCase().includes(q));
+            } else {
+                const cat = EMOJI_CATEGORIES.find((c) => c.id === activeCat) || EMOJI_CATEGORIES[1];
+                heading.textContent = cat.label.toUpperCase();
+                if (cat.id === "recent") {
+                    items = getRecentEmojis().map((e) => [e, e]);
+                } else if (!window.PWT_EMOJI_DATA) {
+                    const msg = document.createElement("div");
+                    msg.className = "pwt-c-emoji-empty";
+                    msg.textContent = "Loading emojis...";
+                    grid.appendChild(msg);
+                    return;
+                } else {
+                    items = window.PWT_EMOJI_DATA[cat.id] || [];
+                }
+            }
+
+            if (!items.length) {
+                const msg = document.createElement("div");
+                msg.className = "pwt-c-emoji-empty";
+                msg.textContent = "No emojis found.";
+                grid.appendChild(msg);
+            } else {
+                const frag = document.createDocumentFragment();
+                for (const pair of items) {
+                    const emoji = pair[0];
+                    const name = pair[1] || emoji;
+                    const eBtn = document.createElement("button");
+                    eBtn.type = "button";
+                    eBtn.className = "pwt-c-emoji-item";
+                    eBtn.textContent = emoji;
+                    eBtn.title = name;
+                    eBtn.setAttribute("aria-label", name);
+                    eBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        insertEmojiIntoTextarea(textarea, emoji);
+                        if (!q && activeCat === "recent") renderGrid();
+                    });
+                    frag.appendChild(eBtn);
+                }
+                grid.appendChild(frag);
+            }
+            grid.scrollTop = 0;
+
             Array.from(tabs.children).forEach((tBtn) => {
-                tBtn.classList.toggle("is-active", tBtn.getAttribute("data-cat") === activeCat);
+                tBtn.classList.toggle("is-active", !q && tBtn.getAttribute("data-cat") === activeCat);
             });
         }
 
@@ -1213,16 +1374,24 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
             tBtn.type = "button";
             tBtn.className = "pwt-c-emoji-tab" + (cat.id === activeCat ? " is-active" : "");
             tBtn.setAttribute("data-cat", cat.id);
-            tBtn.textContent = cat.label;
+            tBtn.setAttribute("aria-label", cat.label);
+            tBtn.title = cat.label;
+            tBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${cat.icon}</svg>`;
             tBtn.addEventListener("click", (e) => {
                 e.stopPropagation();
+                search.value = "";
                 activeCat = cat.id;
                 renderGrid();
             });
             tabs.appendChild(tBtn);
         });
 
+        search.addEventListener("input", () => renderGrid());
+        search.addEventListener("click", (e) => e.stopPropagation());
+
+        popover.appendChild(search);
         popover.appendChild(tabs);
+        popover.appendChild(heading);
         popover.appendChild(grid);
         popover.addEventListener("click", (e) => e.stopPropagation());
 
@@ -1234,6 +1403,13 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
             btn.setAttribute("aria-expanded", String(willOpen));
             if (willOpen) {
                 renderGrid();
+                ensureEmojiData().then(() => {
+                    if (wrap.classList.contains("is-open")) renderGrid();
+                }).catch(() => {
+                    if (wrap.classList.contains("is-open")) {
+                        grid.innerHTML = `<div class="pwt-c-emoji-empty">Could not load emojis.</div>`;
+                    }
+                });
             }
         });
 
