@@ -236,31 +236,50 @@
         }
     }
 
+    function syncListCount(targetCount) {
+        if (rawUuids.length < targetCount) {
+            while (rawUuids.length < targetCount) rawUuids.push(genUuid());
+        } else if (rawUuids.length > targetCount) {
+            rawUuids.length = targetCount;
+        }
+        renderOutput();
+    }
+
     // Wire stepper & presets
     countMinus.addEventListener("click", () => {
         prefs.count = clampCount((Number(countEl.value) || 1) - 1);
         savePrefs();
         applyPrefsToUI();
+        syncListCount(prefs.count);
     });
     countPlus.addEventListener("click", () => {
         prefs.count = clampCount((Number(countEl.value) || 1) + 1);
         savePrefs();
         applyPrefsToUI();
+        syncListCount(prefs.count);
     });
     countEl.addEventListener("input", () => {
         const raw = countEl.value.trim();
-        if (!raw) return;
+        if (!raw) {
+            presetBtns.forEach((btn) => btn.classList.remove("is-active"));
+            rawUuids = [];
+            renderOutput();
+            return;
+        }
         const clamped = clampCount(raw);
         prefs.count = clamped;
         savePrefs();
         presetBtns.forEach((btn) => {
             btn.classList.toggle("is-active", Number(btn.dataset.uuidPreset) === clamped);
         });
+        syncListCount(clamped);
     });
     countEl.addEventListener("blur", () => {
+        if (!countEl.value.trim()) return;
         prefs.count = clampCount(countEl.value);
         savePrefs();
         applyPrefsToUI();
+        syncListCount(prefs.count);
     });
     presetBtns.forEach((btn) => {
         btn.addEventListener("click", () => {
