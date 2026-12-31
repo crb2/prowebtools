@@ -841,6 +841,131 @@ html[data-theme="light"] body #pwtCommentsSection .pwt-c-replies-toggle {
 .pwt-c-reply-box {
     margin-top: 10px;
 }
+/* 3-dot comment menu (Edit / Delete) */
+.pwt-c-menu-wrap {
+    position: relative;
+    flex: 0 0 auto;
+    align-self: flex-start;
+    margin-left: 4px;
+}
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-menu-btn,
+body #pwtCommentsSection .pwt-c-menu-btn {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    margin: -4px -6px 0 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    border-radius: 999px !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    color: #9E9E9E !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    transition: background-color 0.12s ease, color 0.12s ease !important;
+}
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-menu-btn:hover,
+body #pwtCommentsSection .pwt-c-menu-btn:hover,
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-menu-wrap.is-open .pwt-c-menu-btn,
+body #pwtCommentsSection .pwt-c-menu-wrap.is-open .pwt-c-menu-btn {
+    background: #222222 !important;
+    background-color: #222222 !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-menu-btn {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: #666666 !important;
+}
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-menu-btn:hover,
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-menu-wrap.is-open .pwt-c-menu-btn {
+    background: #EFEFEF !important;
+    background-color: #EFEFEF !important;
+    color: #0F0F0F !important;
+}
+.pwt-c-menu-pop {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    min-width: 148px;
+    padding: 6px;
+    border: 1px solid #2E2E2E;
+    border-radius: 12px;
+    background: #141414;
+    color: #F1F1F1;
+    box-shadow: none !important;
+    display: none;
+    flex-direction: column;
+    gap: 2px;
+    box-sizing: border-box;
+    z-index: 70;
+}
+.pwt-c-menu-wrap.is-open .pwt-c-menu-pop {
+    display: flex;
+}
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-menu-pop {
+    background: #FFFFFF;
+    border-color: #D4D4D4;
+    color: #0F0F0F;
+}
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-menu-item,
+body #pwtCommentsSection .pwt-c-menu-item {
+    width: 100% !important;
+    height: 36px !important;
+    min-height: 36px !important;
+    margin: 0 !important;
+    padding: 0 12px !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    background: transparent !important;
+    background-color: transparent !important;
+    background-image: none !important;
+    color: #E5E5E5 !important;
+    font-size: 0.86rem !important;
+    font-weight: 400 !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 10px !important;
+    text-align: left !important;
+    cursor: pointer !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    white-space: nowrap !important;
+    transition: background-color 0.12s ease, color 0.12s ease !important;
+}
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-menu-item:hover,
+body #pwtCommentsSection .pwt-c-menu-item:hover {
+    background: #222222 !important;
+    background-color: #222222 !important;
+    color: #FFFFFF !important;
+}
+html[data-theme="dark"] body #pwtCommentsSection .pwt-c-menu-item.is-danger:hover,
+body #pwtCommentsSection .pwt-c-menu-item.is-danger:hover {
+    background: rgba(239, 68, 68, 0.14) !important;
+    background-color: rgba(239, 68, 68, 0.14) !important;
+    color: #FCA5A5 !important;
+}
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-menu-item {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: #1F1F1F !important;
+}
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-menu-item:hover {
+    background: #F2F2F2 !important;
+    background-color: #F2F2F2 !important;
+    color: #0F0F0F !important;
+}
+html[data-theme="light"] body #pwtCommentsSection .pwt-c-menu-item.is-danger:hover {
+    background: #FEF2F2 !important;
+    background-color: #FEF2F2 !important;
+    color: #DC2626 !important;
+}
 /* Header account menu (shown only when signed in) */
 html body .headline-bar .tools-group > #pwtHeaderAccount,
 #pwtHeaderAccount {
@@ -1806,6 +1931,15 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
         toolsGroup.insertBefore(wrap, toolsGroup.firstChild);
     }
 
+    function closeAllCommentMenus(except = null) {
+        section.querySelectorAll(".pwt-c-menu-wrap.is-open").forEach((w) => {
+            if (w === except) return;
+            w.classList.remove("is-open");
+            const b = w.querySelector(".pwt-c-menu-btn");
+            if (b) b.setAttribute("aria-expanded", "false");
+        });
+    }
+
     document.addEventListener("click", (e) => {
         const wrap = document.getElementById("pwtHeaderAccount");
         if (wrap && !wrap.contains(e.target)) {
@@ -1815,6 +1949,9 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
         }
         if (!e.target.closest || !e.target.closest(".pwt-c-emoji-wrap")) {
             closeAllEmojiPickers();
+        }
+        if (!e.target.closest || !e.target.closest(".pwt-c-menu-wrap")) {
+            closeAllCommentMenus();
         }
     });
     document.addEventListener("keydown", (e) => {
@@ -1826,6 +1963,7 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
             if (trig) trig.setAttribute("aria-expanded", "false");
         }
         closeAllEmojiPickers();
+        closeAllCommentMenus();
     });
 
     function renderAuthUI() {
@@ -2100,12 +2238,31 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
             actions.appendChild(replyBtn);
         }
 
+        let ownerMenuWrap = null;
         if (currentUser && item.uid === currentUser.uid) {
-            const editBtn = document.createElement("button");
-            editBtn.type = "button";
-            editBtn.className = "pwt-c-act";
-            editBtn.textContent = "Edit";
-            editBtn.addEventListener("click", () => {
+            ownerMenuWrap = document.createElement("div");
+            ownerMenuWrap.className = "pwt-c-menu-wrap";
+
+            const menuBtn = document.createElement("button");
+            menuBtn.type = "button";
+            menuBtn.className = "pwt-c-menu-btn";
+            menuBtn.setAttribute("aria-label", "Comment options");
+            menuBtn.setAttribute("aria-haspopup", "menu");
+            menuBtn.setAttribute("aria-expanded", "false");
+            menuBtn.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg>`;
+
+            const menuPop = document.createElement("div");
+            menuPop.className = "pwt-c-menu-pop";
+            menuPop.setAttribute("role", "menu");
+
+            const editItem = document.createElement("button");
+            editItem.type = "button";
+            editItem.className = "pwt-c-menu-item";
+            editItem.setAttribute("role", "menuitem");
+            editItem.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></svg><span>Edit</span>`;
+            editItem.addEventListener("click", (e) => {
+                e.stopPropagation();
+                closeAllCommentMenus();
                 if (main.querySelector(".pwt-c-edit-box")) return;
                 body.hidden = true;
                 const eb = document.createElement("div");
@@ -2165,13 +2322,15 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
                 autoResize(ta);
                 ta.focus();
             });
-            actions.appendChild(editBtn);
 
-            const delBtn = document.createElement("button");
-            delBtn.type = "button";
-            delBtn.className = "pwt-c-act is-danger";
-            delBtn.textContent = "Delete";
-            delBtn.addEventListener("click", async () => {
+            const delItem = document.createElement("button");
+            delItem.type = "button";
+            delItem.className = "pwt-c-menu-item is-danger";
+            delItem.setAttribute("role", "menuitem");
+            delItem.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg><span>Delete</span>`;
+            delItem.addEventListener("click", async (e) => {
+                e.stopPropagation();
+                closeAllCommentMenus();
                 if (!fb) return;
                 const confirmed = await openConfirmModal({
                     title: isReply ? "Delete reply?" : "Delete comment?",
@@ -2197,7 +2356,19 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
                     setStatus(err.message || "Could not delete comment.", "error");
                 }
             });
-            actions.appendChild(delBtn);
+
+            menuBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                const willOpen = !ownerMenuWrap.classList.contains("is-open");
+                closeAllCommentMenus(willOpen ? ownerMenuWrap : null);
+                ownerMenuWrap.classList.toggle("is-open", willOpen);
+                menuBtn.setAttribute("aria-expanded", String(willOpen));
+            });
+
+            menuPop.appendChild(editItem);
+            menuPop.appendChild(delItem);
+            ownerMenuWrap.appendChild(menuBtn);
+            ownerMenuWrap.appendChild(menuPop);
         }
 
         main.appendChild(actions);
@@ -2240,6 +2411,7 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
         }
 
         wrap.appendChild(main);
+        if (ownerMenuWrap) wrap.appendChild(ownerMenuWrap);
         return wrap;
     }
 
