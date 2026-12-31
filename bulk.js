@@ -286,6 +286,7 @@ async function fetchTagsForCurrentInput(showInvalidError = false) {
         renderTags(tags);
         tagsCount.textContent = tags.length === 1 ? "1 tag" : `${tags.length} tags`;
         tagsResult.classList.remove("hidden");
+        saveTagsCache(videoId, tags);
         setTagsStatus(`Extracted ${tags.length} ${tags.length === 1 ? "tag" : "tags"}.`, false, true);
     } catch {
         clearTags();
@@ -332,6 +333,30 @@ if (downloadTagsBtn) {
     });
 }
 
+const SAVED_URL_KEY = "pwt_yt_tags_url_v1";
+const SAVED_TAGS_KEY = "pwt_yt_tags_cache_v1";
+
+function saveUrl(val) {
+    try {
+        const trimmed = (val || "").trim();
+        if (trimmed) localStorage.setItem(SAVED_URL_KEY, trimmed);
+        else {
+            localStorage.removeItem(SAVED_URL_KEY);
+            localStorage.removeItem(SAVED_TAGS_KEY);
+        }
+    } catch (_) {}
+}
+
+function saveTagsCache(videoId, tags) {
+    try {
+        if (videoId && Array.isArray(tags) && tags.length) {
+            localStorage.setItem(SAVED_TAGS_KEY, JSON.stringify({ videoId, tags }));
+        } else {
+            localStorage.removeItem(SAVED_TAGS_KEY);
+        }
+    } catch (_) {}
+}
+
 function syncClearBtnVisibility() {
     if (!clearTagsBtn) return;
     clearTagsBtn.hidden = !videoUrlInput.value.length;
@@ -342,6 +367,7 @@ if (clearTagsBtn) {
         const clearedId = extractVideoId(videoUrlInput.value);
         if (clearedId) lastAutoPastedId = clearedId;
         videoUrlInput.value = "";
+        saveUrl("");
         syncClearBtnVisibility();
         lastFetchedVideoId = "";
         clearTags();
@@ -381,6 +407,7 @@ async function tryAutoPasteFromClipboard(allowPrompt = false) {
 
         lastAutoPastedId = videoId;
         videoUrlInput.value = raw;
+        saveUrl(raw);
         syncClearBtnVisibility();
         await fetchTagsForCurrentInput(false);
     } catch (_) {
@@ -401,12 +428,38 @@ document.addEventListener("visibilitychange", () => {
 videoUrlInput.addEventListener("click", () => {
     tryAutoPasteFromClipboard(true);
 });
-tryAutoPasteFromClipboard(false);
-
 if (copyTagsBtn) copyTagsBtn.disabled = true;
 if (downloadTagsBtn) downloadTagsBtn.disabled = true;
 
+// Restore saved URL & cached tags on reload / reopen
+(function restoreSavedState() {
+    let savedUrl = "";
+    try { savedUrl = (localStorage.getItem(SAVED_URL_KEY) || "").trim(); } catch (_) {}
+    if (!savedUrl) {
+        tryAutoPasteFromClipboard(false);
+        return;
+    }
+    videoUrlInput.value = savedUrl;
+    syncClearBtnVisibility();
+    const vid = extractVideoId(savedUrl);
+    if (!vid || vid.length !== 11) return;
+    let restored = false;
+    try {
+        const cached = JSON.parse(localStorage.getItem(SAVED_TAGS_KEY) || "null");
+        if (cached && cached.videoId === vid && Array.isArray(cached.tags) && cached.tags.length) {
+            currentTags = cached.tags;
+            lastFetchedVideoId = vid;
+            renderTags(cached.tags);
+            tagsCount.textContent = cached.tags.length === 1 ? "1 tag" : `${cached.tags.length} tags`;
+            tagsResult.classList.remove("hidden");
+            restored = true;
+        }
+    } catch (_) {}
+    if (!restored) fetchTagsForCurrentInput(false);
+})();
+
 videoUrlInput.addEventListener("input", () => {
+    saveUrl(videoUrlInput.value);
     syncClearBtnVisibility();
     clearTimeout(autoFetchTimer);
     autoFetchTimer = setTimeout(() => {
@@ -416,6 +469,7 @@ videoUrlInput.addEventListener("input", () => {
 
 videoUrlInput.addEventListener("paste", () => {
     setTimeout(() => {
+        saveUrl(videoUrlInput.value);
         syncClearBtnVisibility();
         fetchTagsForCurrentInput(false);
     }, 0);
