@@ -2009,6 +2009,7 @@ html[data-theme="light"] body #pwtHeaderAccount .pwt-ha-signout:hover {
     }
 
     async function initFirebase() {
+        ensureNotoEmojiFont();
         if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId) {
             els.list.innerHTML = `<div class="pwt-c-empty">Comments are being configured.</div>`;
             els.signInBtn.disabled = true;
