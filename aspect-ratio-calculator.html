@@ -66,13 +66,14 @@
             color: #8A8A8A;
         }
 
-        /* Main responsive layout */
+        /* Main responsive layout: preview on top, controls below */
         #arCard .ar-layout {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(320px, 460px);
+            grid-template-columns: minmax(0, 1fr);
             grid-template-areas:
-                "inputs side"
-                "under side";
+                "side"
+                "inputs"
+                "under";
             gap: 18px;
             align-items: start;
         }
@@ -94,8 +95,26 @@
             grid-area: side;
             display: flex;
             flex-direction: column;
+            align-items: center;
             gap: 10px;
             min-width: 0;
+            width: 100%;
+        }
+
+        #arCard .ar-side > div:first-of-type {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+        }
+
+        #arCard .ar-side .ar-sample-caption {
+            width: min(540px, 100%);
+            margin-top: 0;
+        }
+
+        #arCard .ar-side .convert-actions {
+            width: min(540px, 100%);
+            justify-content: center;
         }
 
         /* Equation W1/H1 = W2/H2 */
@@ -1038,18 +1057,7 @@
         /* Responsive */
         @media (max-width: 960px) {
             #arCard .ar-layout {
-                grid-template-columns: 1fr;
-                grid-template-areas:
-                    "inputs"
-                    "under"
-                    "side";
                 gap: 16px;
-            }
-
-            #arCard .ar-example-wrap {
-                width: 100%;
-                display: flex;
-                justify-content: center;
             }
         }
 
@@ -1307,7 +1315,7 @@
 
     <script src="tools-menu.js?v=24"></script>
     <script src="theme.js?v=2"></script>
-    <script src="aspect-ratio-calculator.js?v=8"></script>
+    <script src="aspect-ratio-calculator.js?v=9"></script>
 </body>
 </html>
 
