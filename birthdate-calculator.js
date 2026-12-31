@@ -62,7 +62,7 @@ function parseISO(value) {
 
 function parseTypedDate(value, allowYearless = true) {
     if (!value) return null;
-    const raw = value.trim();
+    const raw = value.trim().replace(/[-/]+$/, "");
     if (!raw) return null;
 
     const ddmmyyyy = raw.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
@@ -486,8 +486,51 @@ bdPickToday.addEventListener("click", () => {
     closePicker();
 });
 
+function autoFormatDateInput(value, isDeleting) {
+    if (!value) return "";
+    // Remove anything except digits, '-', and '/'
+    const cleaned = value.replace(/[^\d/-]/g, "");
+    if (!cleaned) return "";
+
+    // No separator yet: auto-insert "-" after DD and MM (also formats pasted "15122000")
+    if (!/[-/]/.test(cleaned)) {
+        const digits = cleaned.slice(0, 8);
+        if (digits.length <= 1) return digits;
+        if (digits.length === 2) return isDeleting ? digits : `${digits}-`;
+        if (digits.length <= 4) {
+            const out = `${digits.slice(0, 2)}-${digits.slice(2)}`;
+            return digits.length === 4 && !isDeleting ? `${out}-` : out;
+        }
+        return `${digits.slice(0, 2)}-${digits.slice(2, 4)}-${digits.slice(4)}`;
+    }
+
+    // User already typed a separator ("-" or "/"): respect their choice and auto-add the second separator after MM
+    if (!isDeleting) {
+        const twoPart = cleaned.match(/^(\d{1,2})([-/])(\d{2})$/);
+        if (twoPart) {
+            return `${twoPart[1]}${twoPart[2]}${twoPart[3]}${twoPart[2]}`;
+        }
+    }
+
+    return cleaned;
+}
+
 [bdBirth, bdAsOf].forEach((input) => {
-    input.addEventListener("input", () => {
+    input.addEventListener("input", (event) => {
+        const isDeleting = Boolean(event && typeof event.inputType === "string" && event.inputType.startsWith("delete"));
+        const before = input.value;
+        const atEnd = input.selectionStart === null || input.selectionStart === before.length;
+        if (atEnd || !/[-/]/.test(before)) {
+            const formatted = autoFormatDateInput(before, isDeleting);
+            if (formatted !== before) {
+                input.value = formatted;
+                if (typeof input.setSelectionRange === "function") {
+                    const pos = formatted.length;
+                    try { input.setSelectionRange(pos, pos); } catch (_) {}
+                }
+            }
+        }
+
         const raw = input.value.trim();
         if (!raw) {
             input.dataset.iso = "";
