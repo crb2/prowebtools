@@ -4611,6 +4611,12 @@ function initCookieConsentBanner() {
                 background: #2A2A2A !important;
                 border-color: #2A2A2A !important;
             }
+            .floating-scroll-btn {
+                transition: bottom 0.22s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease, transform 0.2s ease, background-color 0.15s ease, border-color 0.15s ease;
+            }
+            html.pwt-cb-open .floating-scroll-btn {
+                bottom: var(--pwt-cb-scroll-bottom, 190px) !important;
+            }
             @media (max-width: 560px) {
                 #pwtCookieBanner {
                     left: 12px;
@@ -4649,12 +4655,32 @@ function initCookieConsentBanner() {
         `;
         document.body.appendChild(banner);
 
+        function syncScrollBtnOffset() {
+            if (!banner || banner.hidden) {
+                document.documentElement.classList.remove("pwt-cb-open");
+                document.documentElement.style.removeProperty("--pwt-cb-scroll-bottom");
+                return;
+            }
+            const rect = banner.getBoundingClientRect();
+            const bottomGap = window.innerWidth <= 560 ? 12 : 16;
+            const offset = Math.ceil(rect.height + bottomGap + 12);
+            document.documentElement.style.setProperty("--pwt-cb-scroll-bottom", `${offset}px`);
+            document.documentElement.classList.add("pwt-cb-open");
+        }
+
         function choose(state) {
             saveConsent(state);
             applyConsent(state);
             banner.classList.remove("is-visible");
+            document.documentElement.classList.remove("pwt-cb-open");
+            document.documentElement.style.removeProperty("--pwt-cb-scroll-bottom");
             setTimeout(() => { banner.hidden = true; }, 220);
         }
+
+        window.addEventListener("resize", () => {
+            if (!banner.hidden) syncScrollBtnOffset();
+        });
+        banner.__syncScrollBtnOffset = syncScrollBtnOffset;
 
         banner.querySelector("#pwtCookieDecline").addEventListener("click", () => choose("denied"));
         banner.querySelector("#pwtCookieAccept").addEventListener("click", () => choose("granted"));
@@ -4664,9 +4690,11 @@ function initCookieConsentBanner() {
     function showBanner() {
         const banner = createBanner();
         banner.hidden = false;
+        if (typeof banner.__syncScrollBtnOffset === "function") banner.__syncScrollBtnOffset();
         requestAnimationFrame(() => {
             requestAnimationFrame(() => {
                 banner.classList.add("is-visible");
+                if (typeof banner.__syncScrollBtnOffset === "function") banner.__syncScrollBtnOffset();
             });
         });
     }
