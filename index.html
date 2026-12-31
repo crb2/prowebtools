@@ -495,7 +495,7 @@
                 <a href="terms-and-conditions/">Terms and Conditions</a>
                 <a href="about-us/">About Us</a>
             </div>
-            <p class="footer-note">&copy; <span id="currentYear">2026</span> ProwebTools. All rights reserved.</p>
+            <p class="footer-note">&copy; <span id="currentYear">2027</span> ProwebTools. All rights reserved.</p>
         </footer>
     </main>
 
@@ -655,7 +655,7 @@
                 applySearch();
             }
 
-            document.getElementById("currentYear").textContent = String(new Date().getFullYear());
+            document.getElementById("currentYear").textContent = String(Math.max(2027, new Date().getFullYear()));
         })();
     </script>
 </body>

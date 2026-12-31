@@ -1970,7 +1970,7 @@ function buildToolsFooter() {
     if (document.querySelector(".pwt-mobile-footer")) return;
 
     const baseUrl = getToolBaseUrl();
-    const year = new Date().getFullYear();
+    const year = Math.max(2027, new Date().getFullYear());
     const footer = document.createElement("footer");
     footer.className = "pwt-mobile-footer";
     footer.setAttribute("aria-label", "Footer");
@@ -2620,7 +2620,7 @@ function initNavDrawer() {
     // Section 3: Legal & Feedback at bottom of drawer
     const legalSection = document.createElement("div");
     legalSection.className = "nav-drawer-section nav-drawer-section--legal";
-    const drawerYear = new Date().getFullYear();
+    const drawerYear = Math.max(2027, new Date().getFullYear());
     legalSection.innerHTML = `
         <div class="nav-drawer-legal-links">
             <a href="${new URL("./privacy-policy/", baseUrl).href}">Privacy Policy</a>
