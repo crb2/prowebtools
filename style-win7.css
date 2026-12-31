@@ -8905,15 +8905,15 @@ textarea[readonly]:focus {
     background: transparent;
     border: 0;
 }
-#ipCard .ip-mob-loc {
+#ipCard .ip-details-list .ip-mob-loc {
     display: none;
 }
 @media (max-width: 760px) {
     #ipCard .ip-panels-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 640px) {
-    #ipCard .ip-desk-loc { display: none; }
-    #ipCard .ip-mob-loc { display: flex; }
+    #ipCard .ip-details-list .ip-desk-loc { display: none; }
+    #ipCard .ip-details-list .ip-mob-loc { display: flex; }
 }
 @media (max-width: 680px) {
     #ipCard .ip-fields-grid { grid-template-columns: minmax(0, 1fr); }
