@@ -13,7 +13,6 @@ const copyTimers = new WeakMap();
 const PANEL_FIELDS = {
     v4: {
         isp: document.getElementById("ip4IspValue"),
-        services: document.getElementById("ip4ServicesValue"),
         city: document.getElementById("ip4CityValue"),
         region: document.getElementById("ip4RegionValue"),
         country: document.getElementById("ip4CountryValue"),
@@ -23,7 +22,6 @@ const PANEL_FIELDS = {
     },
     v6: {
         isp: document.getElementById("ip6IspValue"),
-        services: document.getElementById("ip6ServicesValue"),
         city: document.getElementById("ip6CityValue"),
         region: document.getElementById("ip6RegionValue"),
         country: document.getElementById("ip6CountryValue"),
@@ -141,18 +139,6 @@ function formatIspName(rawIsp) {
     return isp;
 }
 
-function detectServicesLabel({ security, connType }) {
-    const flags = [];
-    if (security) {
-        if (security.tor) flags.push("Tor");
-        if (security.vpn) flags.push("VPN");
-        if (security.proxy) flags.push("Proxy");
-    }
-    const t = String(connType || "").toLowerCase();
-    if (t === "hosting" || t === "datacenter") flags.push("Hosting / Datacenter");
-    return flags.length ? flags.join(", ") : "None detected";
-}
-
 function formatTimezone(tz, utcOffset) {
     if (!tz) return "";
     if (typeof tz === "string") {
@@ -180,7 +166,6 @@ async function fetchIpDetails(targetIp) {
         if (d && d.success !== false) {
             return {
                 isp: (d.connection && (d.connection.isp || d.connection.org)) || "",
-                services: detectServicesLabel({ security: d.security, connType: d.connection && d.connection.type }),
                 city: d.city || "",
                 region: d.region || "",
                 country: d.country || "",
@@ -197,7 +182,6 @@ async function fetchIpDetails(targetIp) {
         if (d && !d.error) {
             return {
                 isp: d.org || d.asn || "",
-                services: "None detected",
                 city: d.city || "",
                 region: d.region || "",
                 country: d.country_name || "",
@@ -224,7 +208,6 @@ function applyPanelDetails(fields, details) {
         return;
     }
     setText(fields.isp, formatIspName(details.isp) || "Unavailable");
-    setText(fields.services, details.services || "None detected");
     setText(fields.city, details.city || "Unavailable");
     setText(fields.region, details.region || "Unavailable");
     setCountry(fields.country, details.country, details.countryCode);
