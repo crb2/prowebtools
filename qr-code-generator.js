@@ -752,6 +752,202 @@
         window.addEventListener("scroll", positionPopover, true);
     })();
 
+    const logoCropper = (() => {
+        const modal = document.getElementById("qrCropModal");
+        const stage = document.getElementById("qrCropStage");
+        const cropCanvas = document.getElementById("qrCropCanvas");
+        const subEl = document.getElementById("qrCropSub");
+        const zoomInput = document.getElementById("qrCropZoom");
+        const zoomValEl = document.getElementById("qrCropZoomVal");
+        const closeBtn = document.getElementById("qrCropCloseBtn");
+        const cancelBtn = document.getElementById("qrCropCancelBtn");
+        const applyBtn = document.getElementById("qrCropApplyBtn");
+        const modeBtns = modal ? Array.from(modal.querySelectorAll("[data-crop-mode]")) : [];
+
+        let activeImg = null;
+        let activeLabel = "";
+        let mode = "fill"; // "fill" | "fit"
+        let zoom = 1;
+        let offsetX = 0;
+        let offsetY = 0;
+        let prevOverflow = "";
+
+        function syncZoomTrack() {
+            if (!zoomInput) return;
+            const min = Number(zoomInput.min || 1);
+            const max = Number(zoomInput.max || 3);
+            const pct = max > min ? ((zoom - min) / (max - min)) * 100 : 0;
+            zoomInput.style.setProperty("--progress", `${Math.max(0, Math.min(100, pct))}%`);
+            if (zoomValEl) zoomValEl.textContent = `${zoom.toFixed(1)}\u00d7`;
+        }
+
+        function getDrawMetrics(viewSize) {
+            const nw = activeImg.naturalWidth || 1;
+            const nh = activeImg.naturalHeight || 1;
+            const baseScale = mode === "fill"
+                ? Math.max(viewSize / nw, viewSize / nh)
+                : Math.min(viewSize / nw, viewSize / nh);
+            const scale = baseScale * zoom;
+            const dw = nw * scale;
+            const dh = nh * scale;
+            return { dw, dh, scale, nw, nh };
+        }
+
+        function clampOffsets(viewSize) {
+            if (!activeImg) return;
+            const { dw, dh } = getDrawMetrics(viewSize);
+            const maxX = mode === "fill" ? Math.max(0, (dw - viewSize) / 2) : Math.max(0, viewSize * 0.45);
+            const maxY = mode === "fill" ? Math.max(0, (dh - viewSize) / 2) : Math.max(0, viewSize * 0.45);
+            offsetX = Math.max(-maxX, Math.min(maxX, offsetX));
+            offsetY = Math.max(-maxY, Math.min(maxY, offsetY));
+        }
+
+        function drawToCanvas(targetCanvas, outSize) {
+            if (!activeImg || !targetCanvas) return;
+            const ctx = targetCanvas.getContext("2d");
+            if (!ctx) return;
+            const ratio = outSize / (cropCanvas ? cropCanvas.width : outSize);
+            ctx.clearRect(0, 0, outSize, outSize);
+            const { dw, dh } = getDrawMetrics(outSize);
+            const ox = offsetX * ratio;
+            const oy = offsetY * ratio;
+            const dx = (outSize - dw) / 2 + ox;
+            const dy = (outSize - dh) / 2 + oy;
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = "high";
+            ctx.drawImage(activeImg, dx, dy, dw, dh);
+        }
+
+        function renderPreview() {
+            if (!activeImg || !cropCanvas) return;
+            const size = cropCanvas.width;
+            clampOffsets(size);
+            drawToCanvas(cropCanvas, size);
+            syncZoomTrack();
+        }
+
+        function close() {
+            if (!modal) return;
+            modal.hidden = true;
+            activeImg = null;
+            activeLabel = "";
+            document.body.style.overflow = prevOverflow;
+        }
+
+        function open(img, label) {
+            if (!modal || !cropCanvas || !zoomInput) {
+                applyLogoFromDataUrl(img.src, label);
+                return;
+            }
+            activeImg = img;
+            activeLabel = label;
+            mode = "fill";
+            zoom = 1;
+            offsetX = 0;
+            offsetY = 0;
+            zoomInput.value = "1";
+            modeBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.cropMode === mode));
+            const nw = img.naturalWidth || 0;
+            const nh = img.naturalHeight || 0;
+            if (subEl) {
+                subEl.textContent = `This image isn\u2019t square (${nw} \u00d7 ${nh}). Drag or zoom to frame a 1:1 logo.`;
+            }
+            prevOverflow = document.body.style.overflow;
+            document.body.style.overflow = "hidden";
+            modal.hidden = false;
+            renderPreview();
+        }
+
+        if (modal) {
+            modeBtns.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    mode = btn.dataset.cropMode === "fit" ? "fit" : "fill";
+                    zoom = 1;
+                    offsetX = 0;
+                    offsetY = 0;
+                    if (zoomInput) zoomInput.value = "1";
+                    modeBtns.forEach((b) => b.classList.toggle("is-active", b.dataset.cropMode === mode));
+                    renderPreview();
+                });
+            });
+
+            if (zoomInput) {
+                zoomInput.addEventListener("input", () => {
+                    zoom = Math.max(1, Math.min(3, Number(zoomInput.value || 1)));
+                    renderPreview();
+                });
+            }
+
+            if (stage) {
+                let dragging = false;
+                let startX = 0;
+                let startY = 0;
+                let startOx = 0;
+                let startOy = 0;
+                stage.addEventListener("pointerdown", (ev) => {
+                    if (!activeImg) return;
+                    dragging = true;
+                    startX = ev.clientX;
+                    startY = ev.clientY;
+                    startOx = offsetX;
+                    startOy = offsetY;
+                    stage.classList.add("is-dragging");
+                    stage.setPointerCapture?.(ev.pointerId);
+                });
+                stage.addEventListener("pointermove", (ev) => {
+                    if (!dragging || !activeImg || !cropCanvas) return;
+                    const rect = stage.getBoundingClientRect();
+                    const scaleFactor = rect.width > 0 ? cropCanvas.width / rect.width : 1;
+                    offsetX = startOx + (ev.clientX - startX) * scaleFactor;
+                    offsetY = startOy + (ev.clientY - startY) * scaleFactor;
+                    renderPreview();
+                });
+                const endDrag = () => {
+                    dragging = false;
+                    stage.classList.remove("is-dragging");
+                };
+                stage.addEventListener("pointerup", endDrag);
+                stage.addEventListener("pointercancel", endDrag);
+
+                stage.addEventListener("wheel", (ev) => {
+                    if (!activeImg || !zoomInput) return;
+                    ev.preventDefault();
+                    const delta = ev.deltaY < 0 ? 0.08 : -0.08;
+                    zoom = Math.max(1, Math.min(3, zoom + delta));
+                    zoomInput.value = zoom.toFixed(2);
+                    renderPreview();
+                }, { passive: false });
+            }
+
+            if (closeBtn) closeBtn.addEventListener("click", close);
+            if (cancelBtn) cancelBtn.addEventListener("click", close);
+            modal.addEventListener("pointerdown", (ev) => {
+                if (ev.target === modal) close();
+            });
+            document.addEventListener("keydown", (ev) => {
+                if (ev.key === "Escape" && !modal.hidden) close();
+            });
+
+            if (applyBtn) {
+                applyBtn.addEventListener("click", () => {
+                    if (!activeImg) return;
+                    const maxDim = Math.max(activeImg.naturalWidth || 512, activeImg.naturalHeight || 512);
+                    const outSize = Math.min(1024, Math.max(512, Math.round(maxDim)));
+                    const outCanvas = document.createElement("canvas");
+                    outCanvas.width = outSize;
+                    outCanvas.height = outSize;
+                    drawToCanvas(outCanvas, outSize);
+                    const croppedUrl = outCanvas.toDataURL("image/png");
+                    const label = activeLabel;
+                    close();
+                    applyLogoFromDataUrl(croppedUrl, label);
+                });
+            }
+        }
+
+        return { open };
+    })();
+
     if (logoPickBtn && logoInput) {
         logoPickBtn.addEventListener("click", () => logoInput.click());
         logoInput.addEventListener("change", () => {
@@ -764,8 +960,23 @@
             }
             const reader = new FileReader();
             reader.onload = () => {
+                const dataUrl = String(reader.result || "");
                 const label = window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : file.name;
-                applyLogoFromDataUrl(String(reader.result || ""), label);
+                const probe = new Image();
+                probe.onload = () => {
+                    const nw = probe.naturalWidth || 0;
+                    const nh = probe.naturalHeight || 0;
+                    const tol = Math.max(1, Math.round(Math.max(nw, nh) * 0.005));
+                    if (nw > 0 && nh > 0 && Math.abs(nw - nh) > tol) {
+                        logoCropper.open(probe, label);
+                    } else {
+                        applyLogoFromDataUrl(dataUrl, label);
+                    }
+                };
+                probe.onerror = () => {
+                    setStatus("Could not read logo image.", "error");
+                };
+                probe.src = dataUrl;
             };
             reader.readAsDataURL(file);
         });
