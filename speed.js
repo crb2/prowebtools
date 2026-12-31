@@ -988,8 +988,7 @@ async function copyResults() {
         `Ping: ${pingResult.value}`,
         `Jitter: ${jitterResult.value}`,
         `Download: ${downloadResult.value}`,
-        `Upload: ${uploadResult.value}`,
-        `${speedDataUsed ? speedDataUsed.textContent : "Data used this test: --"}`
+        `Upload: ${uploadResult.value}`
     );
     const text = lines.join("\n");
     try {
