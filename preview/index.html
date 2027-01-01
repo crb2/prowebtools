@@ -1758,11 +1758,12 @@
             left: 8px;
         }
 
-        .tvp-page .tvp-thumb:hover .tvp-thumb-edit,
-        .tvp-page .tvp-thumb:focus-within .tvp-thumb-edit,
-        .tvp-page .tvp-thumb:hover .tvp-thumb-clear,
-        .tvp-page .tvp-thumb:focus-within .tvp-thumb-clear {
-            opacity: 1;
+        html body.tvp-page #tvpWorkspace .tvp-thumb:hover button.tvp-thumb-edit,
+        html body.tvp-page #tvpWorkspace .tvp-thumb:focus-within button.tvp-thumb-edit,
+        html body.tvp-page #tvpWorkspace .tvp-thumb:hover button.tvp-thumb-clear,
+        html body.tvp-page #tvpWorkspace .tvp-thumb:focus-within button.tvp-thumb-clear {
+            opacity: 1 !important;
+            z-index: 5 !important;
         }
 
         .tvp-page .tvp-thumb-drop-overlay {
