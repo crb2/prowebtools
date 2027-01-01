@@ -1978,7 +1978,7 @@
     trimPlayheadKnob?.addEventListener("pointerdown", beginPlayheadScrub);
     trimUndoBtn?.addEventListener("click", undoTrimChange);
     trimRedoBtn?.addEventListener("click", redoTrimChange);
-    trimZoomStage?.addEventListener("pointermove", (e) => {
+    trimRuler?.addEventListener("pointermove", (e) => {
         if (!trimHoverGuide || !trimTrack || !trimDuration || e.pointerType === "touch" || playheadDrag || dragState) {
             trimHoverGuide?.classList.remove("is-visible");
             return;
@@ -1992,7 +1992,7 @@
         trimHoverGuide.classList.toggle("align-right", rect.width - px < 42);
         trimHoverGuide.classList.add("is-visible");
     });
-    trimZoomStage?.addEventListener("pointerleave", () => {
+    trimRuler?.addEventListener("pointerleave", () => {
         trimHoverGuide?.classList.remove("is-visible");
     });
     window.addEventListener("pointermove", movePlayheadScrub);
