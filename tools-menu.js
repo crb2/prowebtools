@@ -3395,8 +3395,16 @@ function initGlobalDropOverlay() {
         overlay.setAttribute("aria-hidden", "true");
     }
 
+    function isIndividualDropZone(e) {
+        return Boolean(e && e.target && typeof e.target.closest === "function" && e.target.closest(".tvp-thumb, [data-pwt-own-drop]"));
+    }
+
     window.addEventListener("dragenter", (e) => {
         if (!isFileDrag(e)) return;
+        if (isIndividualDropZone(e)) {
+            hideOverlay();
+            return;
+        }
         e.preventDefault();
         dragDepth += 1;
         showOverlay();
@@ -3404,6 +3412,10 @@ function initGlobalDropOverlay() {
 
     window.addEventListener("dragover", (e) => {
         if (!isFileDrag(e)) return;
+        if (isIndividualDropZone(e)) {
+            hideOverlay();
+            return;
+        }
         e.preventDefault();
         if (e.dataTransfer) {
             try { e.dataTransfer.dropEffect = "copy"; } catch (_) {}
@@ -3424,6 +3436,10 @@ function initGlobalDropOverlay() {
 
     window.addEventListener("drop", (e) => {
         if (!isFileDrag(e)) return;
+        if (isIndividualDropZone(e)) {
+            hideOverlay();
+            return;
+        }
         e.preventDefault();
         e.stopPropagation();
         const files = e.dataTransfer?.files;
