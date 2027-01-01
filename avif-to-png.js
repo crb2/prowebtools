@@ -1,6 +1,5 @@
 const a2pFile = document.getElementById("a2pFile");
 const a2pDrop = document.getElementById("a2pDrop");
-const a2pRunBtn = document.getElementById("a2pRunBtn");
 const a2pAddBtn = document.getElementById("a2pAddBtn");
 const a2pClearBtn = document.getElementById("a2pClearBtn");
 const a2pDownloadBtn = document.getElementById("a2pDownloadBtn");
@@ -9,6 +8,7 @@ const a2pStatus = document.getElementById("a2pStatus");
 const a2pPreviewWrap = document.getElementById("a2pPreviewWrap");
 const a2pSinglePreview = document.getElementById("a2pSinglePreview");
 const a2pBatchGrid = document.getElementById("a2pBatchGrid");
+const a2pControlsRow = document.getElementById("a2pControlsRow");
 const a2pActions = document.getElementById("a2pActions");
 const a2pModeCompact = document.getElementById("a2pModeCompact");
 const a2pModeLossless = document.getElementById("a2pModeLossless");
@@ -299,15 +299,10 @@ function renderUI() {
 
     a2pDrop?.classList.toggle("hidden", hasItems);
     a2pPreviewWrap?.classList.toggle("hidden", !hasItems);
-    a2pActions?.classList.toggle("hidden", false);
+    a2pControlsRow?.classList.toggle("hidden", !hasItems);
     a2pAddBtn?.classList.toggle("hidden", !hasItems);
     a2pClearBtn?.classList.toggle("hidden", !hasItems);
-    a2pQualityBar?.classList.toggle("hidden", false);
 
-    if (a2pRunBtn) {
-        a2pRunBtn.disabled = !hasItems || isConverting;
-        a2pRunBtn.textContent = hasReady ? "Convert Again" : "Convert to PNG";
-    }
     if (a2pAddBtn) {
         a2pAddBtn.disabled = isConverting;
     }
@@ -572,7 +567,6 @@ a2pAddBtn?.addEventListener("click", () => {
     a2pFile.value = "";
     a2pFile.click();
 });
-a2pRunBtn?.addEventListener("click", () => void reconvertAll());
 a2pClearBtn?.addEventListener("click", () => {
     revokeAllUrls();
     items = [];
