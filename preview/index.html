@@ -2952,13 +2952,15 @@
             stroke-linejoin: round;
         }
         @media (max-width: 640px) {
-            html body.tvp-page main.app > section.tvp-workspace {
+            html body.tvp-page:not(.home-page) main.app > section.tvp-workspace {
                 width: 100% !important;
                 max-width: 100% !important;
                 margin-left: 0 !important;
                 margin-right: 0 !important;
+                margin-top: 0 !important;
                 border-radius: 0 !important;
             }
+            html body.tvp-page .tvp-canvas-wrap,
             html body.tvp-page #tvpMobilePanel {
                 border: 0 !important;
                 border-radius: 0 !important;
