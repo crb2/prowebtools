@@ -8,7 +8,7 @@ const TOOL_LINKS = [
         "file":  "bulk.html"
     },
     {
-        "label":  "YouTube Thumbnail Device Preview",
+        "label":  "Video Thumbnail Device Preview",
         "file":  "preview.html"
     },
     {
@@ -4087,7 +4087,7 @@ function initGlobalKeyboardShortcuts() {
             ]
         },
         "preview": {
-            title: "YouTube Thumbnail Preview",
+            title: "Video Thumbnail Preview",
             actions: [
                 { key: "u", label: "Upload thumbnail", kbd: "U", sel: "#tvpFileInput", type: "file" },
                 { key: "s", label: "Shuffle preview", kbd: "S", sel: "#tvpShuffleBtn" },
