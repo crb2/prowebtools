@@ -769,7 +769,7 @@ function iconSvg(name) {
         news: "<svg viewBox='0 0 24 24' aria-hidden='true'><rect x='3' y='5' width='18' height='14' rx='2'/><path d='M7 9h6M7 13h10M7 16h6'/></svg>",
         movies: "<svg viewBox='0 0 24 24' aria-hidden='true'><rect x='3' y='6' width='18' height='13' rx='2'/><path d='m3 10 18-3M8 5l2 4M14 4l2 4'/></svg>",
         more: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='5.5' cy='12' r='1.7' fill='currentColor' stroke='none'/><circle cx='12' cy='12' r='1.7' fill='currentColor' stroke='none'/><circle cx='18.5' cy='12' r='1.7' fill='currentColor' stroke='none'/></svg>",
-        thumbUp: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M7 10v11'/><path d='M14.5 5.2 13.7 10h5.4a2 2 0 0 1 1.9 2.6l-2.1 7A2 2 0 0 1 17 21H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h2.2a2 2 0 0 0 1.8-1.1L12 3a2.6 2.6 0 0 1 2.5 2.2Z'/></svg>",
+        thumbUp: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M14.5 5.2 13.7 10h5.4a2 2 0 0 1 1.9 2.6l-2.1 7A2 2 0 0 1 17 21H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h2.2a2 2 0 0 0 1.8-1.1L12 3a2.6 2.6 0 0 1 2.5 2.2Z'/><path d='M7 10v11'/></svg>",
         comment: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z'/></svg>",
         bookmark: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='m6 3 6 0 6 0a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z'/></svg>",
         cast: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5'/><path d='M3 7v9a2 2 0 0 0 2 2h7'/><rect x='14.5' y='13' width='6.5' height='8' rx='1.4'/></svg>",
