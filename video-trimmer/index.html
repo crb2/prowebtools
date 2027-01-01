@@ -2267,7 +2267,7 @@
         max-width: 100%;
         overflow-x: auto;
         overflow-y: hidden;
-        padding: 0 6px 6px 6px;
+        padding: 0 10px 6px 10px;
         box-sizing: border-box;
         border-radius: 8px;
         scrollbar-width: auto !important;
@@ -2378,7 +2378,7 @@
       }
       main.app #trimPlayhead {
         position: absolute;
-        top: 0;
+        top: 14px;
         bottom: 0;
         left: 0;
         width: 2px;
@@ -2392,25 +2392,16 @@
         background: #1A1A1A;
       }
       main.app #trimPlayhead::before {
-        content: "";
-        position: absolute;
-        top: 0;
-        left: 50%;
-        width: 1px;
-        height: 12px;
-        transform: translateX(-50%);
-        background: rgba(184, 184, 184, 0.7);
-      }
-      html[data-theme="light"] main.app #trimPlayhead::before,
-      body[data-theme="light"] main.app #trimPlayhead::before {
-        background: rgba(26, 26, 26, 0.65);
+        content: none;
       }
       main.app #trimPlayheadKnob {
         position: absolute;
-        top: 10px;
+        top: -5px;
         left: 50%;
-        width: 11px;
-        height: 11px;
+        width: 10px;
+        height: 10px;
+        aspect-ratio: 1 / 1;
+        box-sizing: border-box;
         border-radius: 50%;
         background: #C4C4C4;
         transform: translateX(-50%);
@@ -2436,7 +2427,7 @@
       }
       main.app #trimPlayheadTime {
         position: absolute;
-        top: 1px;
+        top: -13px;
         left: 8px;
         font-size: 12px;
         font-weight: 600;
