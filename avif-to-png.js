@@ -308,6 +308,9 @@ function renderUI() {
         a2pRunBtn.disabled = !hasItems || isConverting;
         a2pRunBtn.textContent = hasReady ? "Convert Again" : "Convert to PNG";
     }
+    if (a2pAddBtn) {
+        a2pAddBtn.disabled = isConverting;
+    }
     if (a2pDownloadBtn) {
         a2pDownloadBtn.disabled = !hasReady || isConverting;
         a2pDownloadBtn.textContent = readyItems.length > 1
@@ -563,7 +566,12 @@ a2pModeLossless?.addEventListener("click", () => {
     if (items.length) void reconvertAll();
 });
 
-a2pAddBtn?.addEventListener("click", () => { addMode = true; a2pFile?.click(); });
+a2pAddBtn?.addEventListener("click", () => {
+    if (isConverting || !a2pFile) return;
+    addMode = items.length > 0;
+    a2pFile.value = "";
+    a2pFile.click();
+});
 a2pRunBtn?.addEventListener("click", () => void reconvertAll());
 a2pClearBtn?.addEventListener("click", () => {
     revokeAllUrls();
