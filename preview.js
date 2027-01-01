@@ -1138,7 +1138,7 @@ function createMetaBlock(item, withDescription = false) {
         const clearTitleBtn = document.createElement("button");
         clearTitleBtn.type = "button";
         clearTitleBtn.className = "tvp-title-clear";
-        clearTitleBtn.textContent = "-";
+        clearTitleBtn.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg>`;
         clearTitleBtn.title = "Remove custom title";
         clearTitleBtn.setAttribute("aria-label", "Remove custom title");
         clearTitleBtn.addEventListener("click", (event) => {
