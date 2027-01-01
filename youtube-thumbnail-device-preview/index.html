@@ -2096,6 +2096,79 @@
             border-color: #0F0F0F !important;
             color: #FFFFFF !important;
         }
+        /* Full-width desktop preview container & mobile-only preview panel */
+        @media (min-width: 641px) {
+            html body.tvp-page main.app {
+                width: 100% !important;
+                max-width: 100% !important;
+                padding-left: 0 !important;
+                padding-right: 0 !important;
+                box-sizing: border-box !important;
+            }
+            html body.tvp-page main.app > section.tvp-workspace {
+                width: 100% !important;
+                max-width: 100% !important;
+                margin-left: 0 !important;
+                margin-right: 0 !important;
+                padding: 0 !important;
+                border-left: 0 !important;
+                border-right: 0 !important;
+                border-radius: 0 !important;
+                background: transparent !important;
+            }
+            html body.tvp-page .tvp-canvas-wrap {
+                border: 0 !important;
+                border-radius: 0 !important;
+                padding: 0 !important;
+            }
+            html body.tvp-page .tvp-preview-stack {
+                padding: 0 !important;
+                gap: 12px !important;
+            }
+            html body.tvp-page .tvp-preview-panel {
+                border-left: 0 !important;
+                border-right: 0 !important;
+                border-radius: 0 !important;
+            }
+        }
+        @media (max-width: 640px) {
+            html body.tvp-page #tvpDesktopPanel {
+                display: none !important;
+            }
+            html body.tvp-page #tvpMobilePanel {
+                display: block !important;
+                border-radius: 12px !important;
+            }
+            html body.tvp-page main.app > section.tvp-workspace {
+                padding: 0 !important;
+                border: 0 !important;
+                background: transparent !important;
+            }
+            html body.tvp-page .tvp-canvas-wrap {
+                border: 0 !important;
+                border-radius: 12px !important;
+                padding: 0 !important;
+            }
+            html body.tvp-page .tvp-preview-stack {
+                padding: 0 !important;
+            }
+            html body.tvp-page #tvpMobileCanvas {
+                padding: 0 !important;
+                min-height: 0 !important;
+                background: transparent !important;
+            }
+            html body.tvp-page #tvpMobileCanvas .tvp-yt-shell {
+                max-width: 100% !important;
+                width: 100% !important;
+                height: auto !important;
+                max-height: none !important;
+                border: 0 !important;
+                border-radius: 0 !important;
+            }
+            html body.tvp-page #tvpMobileCanvas .tvp-yt-shell::before {
+                display: none !important;
+            }
+        }
     </style>
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://prowebtools.in/youtube-thumbnail-device-preview/">
@@ -2232,6 +2305,6 @@
 
     <script src="../tools-menu.js?v=51"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../preview.js?v=5"></script>
+    <script src="../preview.js?v=6"></script>
 </body>
 </html>
