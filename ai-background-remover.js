@@ -6,6 +6,7 @@ const abrThresholdText = document.getElementById("abrThresholdText");
 const abrFeatherText = document.getElementById("abrFeatherText");
 const abrThresholdLabel = document.getElementById("abrThresholdLabel");
 const abrRunBtn = document.getElementById("abrRunBtn");
+const abrChangeBtn = document.getElementById("abrChangeBtn");
 const abrCompareBtn = document.getElementById("abrCompareBtn");
 const abrDownloadBtn = document.getElementById("abrDownloadBtn");
 const abrStatus = document.getElementById("abrStatus");
@@ -337,6 +338,8 @@ function loadFile(file) {
         image.onload = () => {
             sourceImage = image;
             drawOriginalToCanvas();
+            abrDrop?.classList.add("hidden");
+            abrChangeBtn?.classList.remove("hidden");
             abrPreviewWrap?.classList.remove("hidden");
             if (abrSlidersWrap) abrSlidersWrap.classList.remove("hidden");
             if (abrMeta) abrMeta.textContent = `Image: ${image.naturalWidth}\u00d7${image.naturalHeight}`;
@@ -400,6 +403,12 @@ abrModeColorBtn?.addEventListener("click", () => {
 });
 
 abrRunBtn?.addEventListener("click", runActiveMode);
+abrChangeBtn?.addEventListener("click", () => abrFile?.click());
+abrPreviewWrap?.addEventListener("dragover", (e) => e.preventDefault());
+abrPreviewWrap?.addEventListener("drop", (e) => {
+    e.preventDefault();
+    loadFile(e.dataTransfer?.files?.[0]);
+});
 
 abrCompareBtn?.addEventListener("click", () => {
     if (!sourceImage) return;
