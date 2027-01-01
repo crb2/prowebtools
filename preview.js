@@ -855,6 +855,27 @@ async function clearAllStoredThumbs() {
     });
 }
 
+const THUMB_HINT_DONE_KEY = "tvp_thumb_hint_dismissed_v1";
+
+function isThumbHintDismissed() {
+    try {
+        return window.localStorage.getItem(THUMB_HINT_DONE_KEY) === "1";
+    } catch (_) {
+        return false;
+    }
+}
+
+function dismissThumbHintPermanently() {
+    document.body?.classList.add("tvp-thumb-hint-done");
+    try {
+        window.localStorage.setItem(THUMB_HINT_DONE_KEY, "1");
+    } catch (_) {}
+}
+
+function syncThumbHintBodyClass() {
+    document.body?.classList.toggle("tvp-thumb-hint-done", isThumbHintDismissed());
+}
+
 async function restoreStoredThumbs() {
     const db = await openThumbDb();
     if (!db) return;
@@ -889,6 +910,7 @@ async function restoreStoredThumbs() {
         }
     });
     if (changed) {
+        dismissThumbHintPermanently();
         renderCanvas();
     }
 }
@@ -899,6 +921,7 @@ function applyThumbFile(item, file) {
         setStatus("Please drop an image file (PNG, JPG, WebP, GIF, etc.).", true);
         return;
     }
+    dismissThumbHintPermanently();
 
     if (item.isPrimary) {
         const objectUrl = createObjectUrl(file);
@@ -1281,6 +1304,12 @@ function createThumbFigure(item, ratioClass = "is-16-9") {
         });
         fig.appendChild(resetCardBtn);
     }
+
+    const hintOverlay = document.createElement("div");
+    hintOverlay.className = "tvp-thumb-hint";
+    hintOverlay.setAttribute("aria-hidden", "true");
+    hintOverlay.innerHTML = `<span class="tvp-thumb-hint-pill"><svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Drag and drop or upload thumbnail</span></span>`;
+    fig.appendChild(hintOverlay);
 
     const dropOverlay = document.createElement("div");
     dropOverlay.className = "tvp-thumb-drop-overlay";
@@ -2586,6 +2615,7 @@ function init() {
         logoPreview.classList.remove("is-empty");
     }
     syncProfileClearButtons();
+    syncThumbHintBodyClass();
     if (savedUi && window.innerWidth > 640) {
         if (desktopPanel && typeof savedUi.desktopPanelOpen === "boolean") {
             desktopPanel.open = savedUi.desktopPanelOpen;

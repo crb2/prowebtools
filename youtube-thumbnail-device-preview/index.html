@@ -2053,6 +2053,57 @@
         html[data-theme="light"] body.tvp-page #tvpDesktopCanvas .tvp-card.is-card-drop-target {
             outline-color: #0F0F0F;
         }
+        /* One-time desktop hover hint inside thumbnail (permanently hidden after first upload) */
+        html body.tvp-page .tvp-thumb-hint {
+            display: none;
+            position: absolute;
+            inset: 0;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.56);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 3;
+            transition: opacity 0.16s ease;
+        }
+        @media (min-width: 641px) {
+            html body.tvp-page:not(.tvp-thumb-hint-done) #tvpDesktopCanvas .tvp-thumb-hint {
+                display: flex;
+            }
+            html body.tvp-page:not(.tvp-thumb-hint-done) #tvpDesktopCanvas .tvp-thumb:hover:not(.is-drag-over) .tvp-thumb-hint {
+                opacity: 1;
+            }
+            html body.tvp-page:not(.tvp-thumb-hint-done) #tvpDesktopCanvas .tvp-card.is-card-dragging .tvp-thumb-hint,
+            html body.tvp-page:not(.tvp-thumb-hint-done) #tvpDesktopCanvas .tvp-card.is-card-drop-target .tvp-thumb-hint {
+                opacity: 0 !important;
+            }
+        }
+        html body.tvp-page .tvp-thumb-hint-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 13px;
+            border-radius: 999px;
+            background: rgba(15, 15, 15, 0.86);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            color: #FFFFFF;
+            font-family: "Inter", Roboto, Arial, sans-serif;
+            font-size: 0.79rem;
+            font-weight: 600;
+            line-height: 1.2;
+            text-align: center;
+        }
+        html body.tvp-page .tvp-thumb-hint-pill svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex: 0 0 auto;
+        }
 
         .tvp-page .tvp-meta-text .tvp-video-channel {
             margin-top: 4px;
@@ -4264,6 +4315,6 @@
 
     <script src="../tools-menu.js?v=56"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../preview.js?v=46"></script>
+    <script src="../preview.js?v=47"></script>
 </body>
 </html>
