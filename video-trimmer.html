@@ -1791,17 +1791,294 @@
       body[data-theme="light"] main.app .trim-labels .mid {
         color: #333333 !important;
       }
+      html[data-theme="dark"] main.app .trim-option-bars,
+      html:not([data-theme="light"]) main.app .trim-option-bars,
+      html[data-theme="light"] main.app .trim-option-bars,
+      body[data-theme="light"] main.app .trim-option-bars {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: stretch !important;
+        gap: 10px !important;
+        margin-top: 12px !important;
+      }
       html[data-theme="dark"] main.app .trim-option-row,
       html:not([data-theme="light"]) main.app .trim-option-row {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 4px !important;
+        padding: 4px !important;
+        border: 1px solid #2A2A2A !important;
+        border-radius: 10px !important;
         background: #141414 !important;
-        border-color: #2A2A2A !important;
+        background-image: none !important;
         color: #F1F1F1 !important;
+        box-shadow: none !important;
+        min-width: 0 !important;
       }
       html[data-theme="light"] main.app .trim-option-row,
       body[data-theme="light"] main.app .trim-option-row {
-        background: #F7F7F7 !important;
-        border-color: #D4D4D4 !important;
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        align-items: center !important;
+        gap: 4px !important;
+        padding: 4px !important;
+        border: 1px solid #D4D4D4 !important;
+        border-radius: 10px !important;
+        background: #F2F2F2 !important;
+        background-image: none !important;
         color: #0F0F0F !important;
+        box-shadow: none !important;
+        min-width: 0 !important;
+      }
+      main.app .trim-option-row.trim-mode-row {
+        flex: 1 1 300px !important;
+      }
+      main.app .trim-option-row:not(.trim-mode-row) {
+        flex: 0 1 auto !important;
+      }
+      html[data-theme="dark"] body main.app .trim-option-row label.trim-toggle,
+      html:not([data-theme="light"]) body main.app .trim-option-row label.trim-toggle {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 8px !important;
+        margin: 0 !important;
+        padding: 9px 14px !important;
+        border: 1px solid transparent !important;
+        border-radius: 7px !important;
+        background: transparent !important;
+        background-image: none !important;
+        color: #CFCFCF !important;
+        font-size: 0.875rem !important;
+        font-weight: 600 !important;
+        line-height: 1.25 !important;
+        white-space: nowrap !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        cursor: pointer !important;
+        user-select: none !important;
+        -webkit-user-select: none !important;
+        transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
+      }
+      html[data-theme="light"] body main.app .trim-option-row label.trim-toggle,
+      body[data-theme="light"] main.app .trim-option-row label.trim-toggle {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 8px !important;
+        margin: 0 !important;
+        padding: 9px 14px !important;
+        border: 1px solid transparent !important;
+        border-radius: 7px !important;
+        background: transparent !important;
+        background-image: none !important;
+        color: #333333 !important;
+        font-size: 0.875rem !important;
+        font-weight: 600 !important;
+        line-height: 1.25 !important;
+        white-space: nowrap !important;
+        overflow: visible !important;
+        box-shadow: none !important;
+        cursor: pointer !important;
+        user-select: none !important;
+        -webkit-user-select: none !important;
+        transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease !important;
+      }
+      main.app .trim-option-row.trim-mode-row label.trim-toggle {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+      }
+      main.app .trim-option-row label.trim-toggle > span {
+        color: inherit !important;
+        font-weight: inherit !important;
+        line-height: 1.25 !important;
+        overflow: visible !important;
+        padding-right: 1px !important;
+      }
+      html[data-theme="dark"] body main.app .trim-option-row label.trim-toggle:hover,
+      html:not([data-theme="light"]) body main.app .trim-option-row label.trim-toggle:hover {
+        background: #1F1F1F !important;
+        border-color: #2E2E2E !important;
+        color: #FFFFFF !important;
+      }
+      html[data-theme="light"] body main.app .trim-option-row label.trim-toggle:hover,
+      body[data-theme="light"] main.app .trim-option-row label.trim-toggle:hover {
+        background: #E6E6E6 !important;
+        border-color: #CCCCCC !important;
+        color: #0F0F0F !important;
+      }
+      html[data-theme="dark"] body main.app .trim-option-row label.trim-toggle:has(input:checked),
+      html:not([data-theme="light"]) body main.app .trim-option-row label.trim-toggle:has(input:checked) {
+        background: #F1F1F1 !important;
+        border-color: #F1F1F1 !important;
+        color: #0F0F0F !important;
+        font-weight: 700 !important;
+      }
+      html[data-theme="light"] body main.app .trim-option-row label.trim-toggle:has(input:checked),
+      body[data-theme="light"] main.app .trim-option-row label.trim-toggle:has(input:checked) {
+        background: #0F0F0F !important;
+        border-color: #0F0F0F !important;
+        color: #FFFFFF !important;
+        font-weight: 700 !important;
+      }
+      html[data-theme="dark"] body main.app .trim-option-row label.trim-toggle:has(input:focus-visible),
+      html:not([data-theme="light"]) body main.app .trim-option-row label.trim-toggle:has(input:focus-visible) {
+        outline: 2px solid #FFFFFF !important;
+        outline-offset: 1px !important;
+      }
+      html[data-theme="light"] body main.app .trim-option-row label.trim-toggle:has(input:focus-visible),
+      body[data-theme="light"] main.app .trim-option-row label.trim-toggle:has(input:focus-visible) {
+        outline: 2px solid #0F0F0F !important;
+        outline-offset: 1px !important;
+      }
+      html[data-theme="dark"] body main.app .trim-option-row label.trim-toggle > input,
+      html:not([data-theme="light"]) body main.app .trim-option-row label.trim-toggle > input,
+      html[data-theme="light"] body main.app .trim-option-row label.trim-toggle > input,
+      body[data-theme="light"] main.app .trim-option-row label.trim-toggle > input {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        box-sizing: border-box !important;
+        display: inline-block !important;
+        position: relative !important;
+        flex: 0 0 15px !important;
+        width: 15px !important;
+        min-width: 15px !important;
+        max-width: 15px !important;
+        height: 15px !important;
+        min-height: 15px !important;
+        max-height: 15px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: transparent !important;
+        background-image: none !important;
+        border: 1.5px solid #737373 !important;
+        box-shadow: none !important;
+        outline: none !important;
+        cursor: pointer !important;
+        transition: border-color 0.14s ease, background-color 0.14s ease !important;
+      }
+      html[data-theme="dark"] body main.app .trim-option-row label.trim-toggle > input[type="radio"],
+      html:not([data-theme="light"]) body main.app .trim-option-row label.trim-toggle > input[type="radio"],
+      html[data-theme="light"] body main.app .trim-option-row label.trim-toggle > input[type="radio"],
+      body[data-theme="light"] main.app .trim-option-row label.trim-toggle > input[type="radio"] {
+        border-radius: 50% !important;
+      }
+      html[data-theme="dark"] body main.app .trim-option-row label.trim-toggle > input[type="checkbox"],
+      html:not([data-theme="light"]) body main.app .trim-option-row label.trim-toggle > input[type="checkbox"],
+      html[data-theme="light"] body main.app .trim-option-row label.trim-toggle > input[type="checkbox"],
+      body[data-theme="light"] main.app .trim-option-row label.trim-toggle > input[type="checkbox"] {
+        border-radius: 4px !important;
+      }
+      html[data-theme="dark"] body main.app .trim-option-row label.trim-toggle:hover > input:not(:checked),
+      html:not([data-theme="light"]) body main.app .trim-option-row label.trim-toggle:hover > input:not(:checked) {
+        border-color: #CFCFCF !important;
+      }
+      html[data-theme="light"] body main.app .trim-option-row label.trim-toggle:hover > input:not(:checked),
+      body[data-theme="light"] main.app .trim-option-row label.trim-toggle:hover > input:not(:checked) {
+        border-color: #262626 !important;
+      }
+      html[data-theme="dark"] body main.app .trim-option-row label.trim-toggle > input[type="radio"]:checked,
+      html:not([data-theme="light"]) body main.app .trim-option-row label.trim-toggle > input[type="radio"]:checked {
+        border-color: #0F0F0F !important;
+        background: transparent !important;
+      }
+      html[data-theme="dark"] body main.app .trim-option-row label.trim-toggle > input[type="radio"]:checked::after,
+      html:not([data-theme="light"]) body main.app .trim-option-row label.trim-toggle > input[type="radio"]:checked::after {
+        content: "" !important;
+        position: absolute !important;
+        inset: 3px !important;
+        border-radius: 50% !important;
+        background: #0F0F0F !important;
+        background-image: none !important;
+        border: 0 !important;
+        transform: none !important;
+      }
+      html[data-theme="light"] body main.app .trim-option-row label.trim-toggle > input[type="radio"]:checked,
+      body[data-theme="light"] main.app .trim-option-row label.trim-toggle > input[type="radio"]:checked {
+        border-color: #FFFFFF !important;
+        background: transparent !important;
+      }
+      html[data-theme="light"] body main.app .trim-option-row label.trim-toggle > input[type="radio"]:checked::after,
+      body[data-theme="light"] main.app .trim-option-row label.trim-toggle > input[type="radio"]:checked::after {
+        content: "" !important;
+        position: absolute !important;
+        inset: 3px !important;
+        border-radius: 50% !important;
+        background: #FFFFFF !important;
+        background-image: none !important;
+        border: 0 !important;
+        transform: none !important;
+      }
+      html[data-theme="dark"] body main.app .trim-option-row label.trim-toggle > input[type="checkbox"]:checked,
+      html:not([data-theme="light"]) body main.app .trim-option-row label.trim-toggle > input[type="checkbox"]:checked {
+        border-color: #0F0F0F !important;
+        background: #0F0F0F !important;
+      }
+      html[data-theme="dark"] body main.app .trim-option-row label.trim-toggle > input[type="checkbox"]:checked::after,
+      html:not([data-theme="light"]) body main.app .trim-option-row label.trim-toggle > input[type="checkbox"]:checked::after {
+        content: "" !important;
+        position: absolute !important;
+        inset: auto !important;
+        left: 3.5px !important;
+        top: 1px !important;
+        width: 4px !important;
+        height: 7.5px !important;
+        border: 0 !important;
+        border-right: 1.8px solid #FFFFFF !important;
+        border-bottom: 1.8px solid #FFFFFF !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        background-image: none !important;
+        transform: rotate(45deg) !important;
+      }
+      html[data-theme="light"] body main.app .trim-option-row label.trim-toggle > input[type="checkbox"]:checked,
+      body[data-theme="light"] main.app .trim-option-row label.trim-toggle > input[type="checkbox"]:checked {
+        border-color: #FFFFFF !important;
+        background: #FFFFFF !important;
+      }
+      html[data-theme="light"] body main.app .trim-option-row label.trim-toggle > input[type="checkbox"]:checked::after,
+      body[data-theme="light"] main.app .trim-option-row label.trim-toggle > input[type="checkbox"]:checked::after {
+        content: "" !important;
+        position: absolute !important;
+        inset: auto !important;
+        left: 3.5px !important;
+        top: 1px !important;
+        width: 4px !important;
+        height: 7.5px !important;
+        border: 0 !important;
+        border-right: 1.8px solid #0F0F0F !important;
+        border-bottom: 1.8px solid #0F0F0F !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        background-image: none !important;
+        transform: rotate(45deg) !important;
+      }
+      @media (max-width: 560px) {
+        html[data-theme="dark"] main.app .trim-option-bars,
+        html:not([data-theme="light"]) main.app .trim-option-bars,
+        html[data-theme="light"] main.app .trim-option-bars,
+        body[data-theme="light"] main.app .trim-option-bars {
+          flex-direction: column !important;
+          gap: 8px !important;
+        }
+        main.app .trim-option-row.trim-mode-row,
+        main.app .trim-option-row:not(.trim-mode-row) {
+          flex: 1 1 auto !important;
+          width: 100% !important;
+        }
+        main.app .trim-option-row:not(.trim-mode-row) label.trim-toggle {
+          flex: 1 1 0 !important;
+          min-width: 0 !important;
+        }
+        html[data-theme="dark"] body main.app .trim-option-row label.trim-toggle,
+        html:not([data-theme="light"]) body main.app .trim-option-row label.trim-toggle,
+        html[data-theme="light"] body main.app .trim-option-row label.trim-toggle,
+        body[data-theme="light"] main.app .trim-option-row label.trim-toggle {
+          padding: 9px 10px !important;
+          font-size: 0.84rem !important;
+          gap: 7px !important;
+        }
       }
       html[data-theme="dark"] main.app .anim-card,
       html:not([data-theme="light"]) main.app .anim-card {
