@@ -189,18 +189,24 @@
 
         html[data-theme="dark"] body.tvp-page #tvpWorkspace button.tvp-clean-toggle-btn,
         html:not([data-theme="light"]) body.tvp-page #tvpWorkspace button.tvp-clean-toggle-btn {
-            width: 30px !important;
+            width: auto !important;
             height: 30px !important;
-            min-width: 30px !important;
+            min-width: 0 !important;
             min-height: 30px !important;
             margin: 0 !important;
-            padding: 0 !important;
+            padding: 0 10px !important;
+            gap: 6px !important;
             border-radius: 8px !important;
             border: 1px solid #333333 !important;
             background: #242424 !important;
             background-color: #242424 !important;
             background-image: none !important;
             color: #DCDCDC !important;
+            font-family: "Inter", Roboto, Arial, sans-serif !important;
+            font-size: 0.78rem !important;
+            font-weight: 600 !important;
+            line-height: 1 !important;
+            white-space: nowrap !important;
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -218,18 +224,24 @@
         }
 
         html[data-theme="light"] body.tvp-page #tvpWorkspace button.tvp-clean-toggle-btn {
-            width: 30px !important;
+            width: auto !important;
             height: 30px !important;
-            min-width: 30px !important;
+            min-width: 0 !important;
             min-height: 30px !important;
             margin: 0 !important;
-            padding: 0 !important;
+            padding: 0 10px !important;
+            gap: 6px !important;
             border-radius: 8px !important;
             border: 1px solid #D4D4D4 !important;
             background: #FFFFFF !important;
             background-color: #FFFFFF !important;
             background-image: none !important;
             color: #2A2A2A !important;
+            font-family: "Inter", Roboto, Arial, sans-serif !important;
+            font-size: 0.78rem !important;
+            font-weight: 600 !important;
+            line-height: 1 !important;
+            white-space: nowrap !important;
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -3760,6 +3772,7 @@
                             <span class="tvp-panel-sum-right">
                                 <button type="button" class="tvp-clean-toggle-btn" aria-label="Hide header for clean preview" title="Hide header &amp; title">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                                    <span>Hide header</span>
                                 </button>
                                 <svg class="tvp-panel-sum-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                             </span>
@@ -3775,6 +3788,7 @@
                             <span class="tvp-panel-sum-right">
                                 <button type="button" class="tvp-clean-toggle-btn" aria-label="Hide header for clean preview" title="Hide header &amp; title">
                                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                                    <span>Hide header</span>
                                 </button>
                                 <svg class="tvp-panel-sum-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
                             </span>
