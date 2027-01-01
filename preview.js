@@ -221,7 +221,8 @@ const state = {
     layout: "desktop",
     dark: true,
     feedFilter: "all",
-    feedShuffleOrder: [],
+    mobileTab: "all",
+    feedShuffleKeys: [],
     title: DEFAULT_TITLE,
     channel: DEFAULT_CHANNEL,
     profileLogo: defaultPrimaryLogo,
@@ -230,6 +231,70 @@ const state = {
     creatorItems: [],
     objectUrls: new Set()
 };
+
+const UI_STATE_STORAGE_KEY = "tvp_ui_state_v1";
+const likedMobileKeys = new Set();
+let uiStateReady = false;
+
+function saveUiState() {
+    try {
+        const payload = {
+            feedFilter: state.feedFilter,
+            mobileTab: state.mobileTab,
+            feedShuffleKeys: Array.isArray(state.feedShuffleKeys) ? state.feedShuffleKeys : [],
+            likedMobileKeys: Array.from(likedMobileKeys),
+            view: state.view,
+            layout: state.layout,
+            desktopPanelOpen: desktopPanel ? Boolean(desktopPanel.open) : true,
+            mobilePanelOpen: mobilePanel ? Boolean(mobilePanel.open) : false
+        };
+        window.localStorage.setItem(UI_STATE_STORAGE_KEY, JSON.stringify(payload));
+    } catch (_) {}
+}
+
+function loadUiState() {
+    try {
+        const raw = window.localStorage.getItem(UI_STATE_STORAGE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (!parsed || typeof parsed !== "object") return null;
+        const allowedFilters = new Set(["all", "shuffle", "gaming", "music", "news", "live", "recent", "watched"]);
+        if (typeof parsed.feedFilter === "string" && allowedFilters.has(parsed.feedFilter)) {
+            state.feedFilter = parsed.feedFilter;
+        }
+        const allowedTabs = new Set(["all", "subs", "music", "live", "podcasts", "more"]);
+        if (typeof parsed.mobileTab === "string" && allowedTabs.has(parsed.mobileTab)) {
+            state.mobileTab = parsed.mobileTab;
+        }
+        if (Array.isArray(parsed.feedShuffleKeys)) {
+            state.feedShuffleKeys = parsed.feedShuffleKeys.filter((k) => typeof k === "string" && k);
+        }
+        likedMobileKeys.clear();
+        if (Array.isArray(parsed.likedMobileKeys)) {
+            parsed.likedMobileKeys.forEach((k) => {
+                if (typeof k === "string" && k) likedMobileKeys.add(k);
+            });
+        }
+        if (parsed.view === "youtube" || parsed.view === "size") {
+            state.view = parsed.view;
+        }
+        if (parsed.layout === "desktop" || parsed.layout === "mobile" || parsed.layout === "tablet") {
+            state.layout = parsed.layout;
+        }
+        return parsed;
+    } catch (_) {
+        return null;
+    }
+}
+
+function clearUiState() {
+    likedMobileKeys.clear();
+    state.mobileTab = "all";
+    state.feedShuffleKeys = [];
+    try {
+        window.localStorage.removeItem(UI_STATE_STORAGE_KEY);
+    } catch (_) {}
+}
 
 function id(prefix = "t") {
     return `${prefix}_${Math.random().toString(36).slice(2, 10)}`;
@@ -763,6 +828,7 @@ function resetCardItem(item) {
     if (key) {
         deleteStoredThumb(key);
         saveCustomTitle(item, "");
+        if (likedMobileKeys.delete(key)) saveUiState();
     }
     renderCanvas();
     setStatus("Video reset to default thumbnail, title, and channel.");
@@ -1403,8 +1469,9 @@ function renderDesktopShell(items, compact = false) {
         chip.addEventListener("click", () => {
             state.feedFilter = chipDef.key;
             if (chipDef.key === "shuffle") {
-                state.feedShuffleOrder = shuffle(items.slice(1).map((item) => item.id));
+                state.feedShuffleKeys = shuffle(items.slice(1).map((item) => getCardPersistKey(item)));
             }
+            saveUiState();
             renderCanvas();
             if (chipDef.key === "shuffle") {
                 setStatus("All video cards shuffled.");
@@ -1447,9 +1514,27 @@ function renderDesktopShell(items, compact = false) {
     const baseItems = items.slice(1);
     const feedItems = state.feedFilter === "shuffle"
         ? (() => {
-            const order = state.feedShuffleOrder.length ? state.feedShuffleOrder : shuffle(baseItems.map((item) => item.id));
-            const byId = new Map(baseItems.map((item) => [item.id, item]));
-            return order.map((itemId) => byId.get(itemId)).filter(Boolean);
+            const byKey = new Map(baseItems.map((item) => [getCardPersistKey(item), item]));
+            const ordered = [];
+            const seen = new Set();
+            state.feedShuffleKeys.forEach((k) => {
+                const match = byKey.get(k);
+                if (match && !seen.has(k)) {
+                    ordered.push(match);
+                    seen.add(k);
+                }
+            });
+            baseItems.forEach((item) => {
+                const k = getCardPersistKey(item);
+                if (!seen.has(k)) ordered.push(item);
+            });
+            if (!state.feedShuffleKeys.length) {
+                const fresh = shuffle(ordered);
+                state.feedShuffleKeys = fresh.map((item) => getCardPersistKey(item));
+                saveUiState();
+                return fresh;
+            }
+            return ordered;
         })()
         : state.feedFilter === "music"
             ? baseItems.filter((item) => item.durationIcon === "music")
@@ -1655,13 +1740,14 @@ function renderMobileShell(items) {
     tabDefs.forEach((t, idx) => {
         const b = document.createElement("button");
         b.type = "button";
-        const isActive = (state.feedFilter === t.key) || (state.feedFilter === "all" && idx === 0);
+        const isActive = (state.mobileTab === t.key) || (!state.mobileTab && idx === 0);
         b.className = "tvp-mob-tab" + (isActive ? " is-active" : "");
         b.textContent = t.label;
         b.addEventListener("click", () => {
-            state.feedFilter = t.key === "subs" || t.key === "podcasts" || t.key === "more" ? "all" : t.key;
+            state.mobileTab = t.key;
             tabs.querySelectorAll(".tvp-mob-tab").forEach((x) => x.classList.remove("is-active"));
             b.classList.add("is-active");
+            saveUiState();
         });
         tabs.appendChild(b);
     });
@@ -1776,18 +1862,20 @@ function renderMobileShell(items) {
             btn.innerHTML = iconSvg(k);
             if (k === "thumbUp") {
                 btn.classList.add("is-like-btn");
-                const isLiked = likedMobileIds.has(item.id);
+                const itemKey = getCardPersistKey(item);
+                const isLiked = likedMobileKeys.has(itemKey);
                 btn.classList.toggle("is-liked", isLiked);
                 btn.setAttribute("aria-pressed", String(isLiked));
                 btn.setAttribute("aria-label", isLiked ? "Unlike" : "Like");
                 btn.addEventListener("click", (event) => {
                     event.stopPropagation();
-                    const next = !likedMobileIds.has(item.id);
+                    const next = !likedMobileKeys.has(itemKey);
                     if (next) {
-                        likedMobileIds.add(item.id);
+                        likedMobileKeys.add(itemKey);
                     } else {
-                        likedMobileIds.delete(item.id);
+                        likedMobileKeys.delete(itemKey);
                     }
+                    saveUiState();
                     btn.classList.toggle("is-liked", next);
                     btn.setAttribute("aria-pressed", String(next));
                     btn.setAttribute("aria-label", next ? "Unlike" : "Like");
@@ -1846,7 +1934,6 @@ function renderMobileShell(items) {
 }
 
 let lastMobScrollY = 0;
-const likedMobileIds = new Set();
 function bindMobileScrollChrome() {
     if (window.__pwtMobScrollChromeBound) return;
     window.__pwtMobScrollChromeBound = true;
@@ -2069,12 +2156,14 @@ function bindEvents() {
 
     viewYoutubeBtn?.addEventListener("click", () => {
         state.view = "youtube";
+        saveUiState();
         applyViewButtons();
         renderCanvas();
     });
 
     viewSizeBtn?.addEventListener("click", () => {
         state.view = "size";
+        saveUiState();
         applyViewButtons();
         renderCanvas();
     });
@@ -2082,6 +2171,7 @@ function bindEvents() {
     layoutButtons.forEach((btn) => {
         btn.addEventListener("click", () => {
             state.layout = btn.dataset.layout || "desktop";
+            saveUiState();
             applyLayoutButtons();
             renderCanvas();
         });
@@ -2090,8 +2180,9 @@ function bindEvents() {
     shuffleBtn?.addEventListener("click", () => {
         state.creatorItems = shuffle(state.creatorItems);
         if (state.feedFilter === "shuffle") {
-            state.feedShuffleOrder = shuffle(state.creatorItems.map((item) => item.id));
+            state.feedShuffleKeys = shuffle(state.creatorItems.map((item) => getCardPersistKey(item)));
         }
+        saveUiState();
         renderCanvas();
         setStatus("Top creator cards shuffled.");
     });
@@ -2101,7 +2192,7 @@ function bindEvents() {
         state.layout = "desktop";
         state.dark = true;
         state.feedFilter = "all";
-        state.feedShuffleOrder = [];
+        clearUiState();
         state.title = DEFAULT_TITLE;
         state.channel = DEFAULT_CHANNEL;
         state.profileLogo = defaultPrimaryLogo;
@@ -2166,6 +2257,16 @@ function bindEvents() {
                 setStatus("Could not toggle fullscreen.", true);
             });
         }
+    });
+
+    // Persist Desktop & Mobile preview accordion open/closed state
+    desktopPanel?.addEventListener("toggle", () => {
+        if (!uiStateReady || document.body.classList.contains("tvp-clean-view")) return;
+        saveUiState();
+    });
+    mobilePanel?.addEventListener("toggle", () => {
+        if (!uiStateReady || window.innerWidth <= 640 || document.body.classList.contains("tvp-clean-view")) return;
+        saveUiState();
     });
 
     // Clean View toggle (hide global header, title, subtitle & accordion bar)
@@ -2251,6 +2352,7 @@ function restoreCleanViewState() {
 
 function init() {
     loadStoredProfile();
+    const savedUi = loadUiState();
     seedInitial();
     if (videoTitleInput) videoTitleInput.value = state.title;
     if (channelNameInput) channelNameInput.value = state.channel === DEFAULT_CHANNEL ? "" : state.channel;
@@ -2259,6 +2361,14 @@ function init() {
         logoPreview.classList.remove("is-empty");
     }
     syncProfileClearButtons();
+    if (savedUi && window.innerWidth > 640) {
+        if (desktopPanel && typeof savedUi.desktopPanelOpen === "boolean") {
+            desktopPanel.open = savedUi.desktopPanelOpen;
+        }
+        if (mobilePanel && typeof savedUi.mobilePanelOpen === "boolean") {
+            mobilePanel.open = savedUi.mobilePanelOpen;
+        }
+    }
     syncResponsivePreviewPanels();
     restoreCleanViewState();
     applyViewButtons();
@@ -2269,6 +2379,7 @@ function init() {
     restoreStoredThumbs();
     bindMobileScrollChrome();
     bindEvents();
+    uiStateReady = true;
     window.addEventListener("pwt-auth-changed", () => {
         if (logoPreview) {
             logoPreview.src = getPrimaryLogo();
