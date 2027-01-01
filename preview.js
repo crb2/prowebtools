@@ -66,7 +66,7 @@ function makeLogo(label, bg, fg = "#ffffff") {
 </linearGradient>
 </defs>
 <rect width='96' height='96' rx='48' fill='url(#g)'/>
-<text x='48' y='56' text-anchor='middle' font-family='Arial, sans-serif' font-size='34' font-weight='700' fill='${fg}'>${safe}</text>
+<text x='48' y='48' dy='0.04em' text-anchor='middle' dominant-baseline='central' font-family='Arial, sans-serif' font-size='34' font-weight='700' fill='${fg}'>${safe}</text>
 </svg>`;
     return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
