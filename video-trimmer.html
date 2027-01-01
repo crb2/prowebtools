@@ -2311,10 +2311,151 @@
         background: #8E8E8E !important;
         background-clip: content-box !important;
       }
-      main.app #trimTrackViewport > #trimTrack {
+      main.app #trimTrackViewport > #trimZoomStage {
+        position: relative;
+        width: 100%;
+        min-width: 100%;
+        box-sizing: border-box;
+      }
+      main.app #trimZoomStage > #trimTrack {
+        width: 100% !important;
         min-width: 100%;
         max-width: none !important;
         box-sizing: border-box;
+      }
+      main.app #trimRuler {
+        position: relative;
+        width: 100%;
+        height: 26px;
+        border-bottom: 1px solid #303030;
+        cursor: ew-resize;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: none;
+        box-sizing: border-box;
+      }
+      html[data-theme="light"] main.app #trimRuler,
+      body[data-theme="light"] main.app #trimRuler {
+        border-bottom-color: #CFCFCF;
+      }
+      main.app .trim-ruler-tick {
+        position: absolute;
+        bottom: 0;
+        width: 1px;
+        height: 6px;
+        background: rgba(255, 255, 255, 0.22);
+        pointer-events: none;
+      }
+      main.app .trim-ruler-tick.major {
+        height: 11px;
+        background: rgba(255, 255, 255, 0.34);
+      }
+      html[data-theme="light"] main.app .trim-ruler-tick,
+      body[data-theme="light"] main.app .trim-ruler-tick {
+        background: rgba(0, 0, 0, 0.2);
+      }
+      html[data-theme="light"] main.app .trim-ruler-tick.major,
+      body[data-theme="light"] main.app .trim-ruler-tick.major {
+        background: rgba(0, 0, 0, 0.35);
+      }
+      main.app .trim-ruler-label {
+        position: absolute;
+        bottom: 11px;
+        transform: translateX(4px);
+        font-size: 10.5px;
+        font-weight: 500;
+        line-height: 1;
+        color: #7A7A7A;
+        font-variant-numeric: tabular-nums;
+        pointer-events: none;
+        white-space: nowrap;
+      }
+      html[data-theme="light"] main.app .trim-ruler-label,
+      body[data-theme="light"] main.app .trim-ruler-label {
+        color: #6B6B6B;
+      }
+      main.app #trimPlayhead {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 2px;
+        background: #B8B8B8;
+        transform: translateX(-1px);
+        z-index: 6;
+        pointer-events: none;
+      }
+      html[data-theme="light"] main.app #trimPlayhead,
+      body[data-theme="light"] main.app #trimPlayhead {
+        background: #1A1A1A;
+      }
+      main.app #trimPlayhead::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 50%;
+        width: 1px;
+        height: 12px;
+        transform: translateX(-50%);
+        background: rgba(184, 184, 184, 0.7);
+      }
+      html[data-theme="light"] main.app #trimPlayhead::before,
+      body[data-theme="light"] main.app #trimPlayhead::before {
+        background: rgba(26, 26, 26, 0.65);
+      }
+      main.app #trimPlayheadKnob {
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: #C4C4C4;
+        transform: translateX(-50%);
+        cursor: ew-resize;
+        pointer-events: auto;
+        touch-action: none;
+        transition: transform 0.12s ease, background-color 0.12s ease;
+      }
+      html[data-theme="light"] main.app #trimPlayheadKnob,
+      body[data-theme="light"] main.app #trimPlayheadKnob {
+        background: #1A1A1A;
+      }
+      main.app #trimPlayheadKnob:hover,
+      main.app #trimPlayhead.is-dragging #trimPlayheadKnob {
+        background: #FFFFFF;
+        transform: translateX(-50%) scale(1.18);
+      }
+      html[data-theme="light"] main.app #trimPlayheadKnob:hover,
+      html[data-theme="light"] main.app #trimPlayhead.is-dragging #trimPlayheadKnob,
+      body[data-theme="light"] main.app #trimPlayheadKnob:hover,
+      body[data-theme="light"] main.app #trimPlayhead.is-dragging #trimPlayheadKnob {
+        background: #000000;
+      }
+      main.app #trimPlayheadTime {
+        position: absolute;
+        top: 2px;
+        left: 9px;
+        font-size: 12px;
+        font-weight: 600;
+        line-height: 1;
+        letter-spacing: 0.01em;
+        color: #B8B8B8;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        pointer-events: none;
+        background: #141414;
+        padding: 1px 3px;
+        border-radius: 3px;
+      }
+      main.app #trimPlayhead.flip-label #trimPlayheadTime {
+        left: auto;
+        right: 9px;
+      }
+      html[data-theme="light"] main.app #trimPlayheadTime,
+      body[data-theme="light"] main.app #trimPlayheadTime {
+        color: #1A1A1A;
+        background: #F7F7F7;
       }
       main.app .trim-zoom-bar {
         display: flex;
@@ -2779,13 +2920,20 @@
                         <div class="trim-timeline-shell">
                             <span id="trimStartPill" class="trim-start-pill">00:00.0</span>
                             <div id="trimTrackViewport" class="trim-track-viewport">
-                                <div id="trimTrack" class="trim-track">
-                                    <canvas id="trimThumbs" class="trim-thumbs" width="900" height="56" aria-label="Video thumbnail timeline"></canvas>
-                                    <div id="trimMaskLeft" class="trim-mask left"></div>
-                                    <div id="trimMaskRight" class="trim-mask right"></div>
-                                    <div id="trimSelection" class="trim-selection"></div>
-                                    <button id="trimHandleStart" type="button" class="trim-handle" aria-label="Trim start handle" title="Start handle: use A and D keys"></button>
-                                    <button id="trimHandleEnd" type="button" class="trim-handle" aria-label="Trim end handle" title="End handle: use W and S keys"></button>
+                                <div id="trimZoomStage" class="trim-zoom-stage">
+                                    <div id="trimRuler" class="trim-ruler" aria-label="Timeline ruler"></div>
+                                    <div id="trimTrack" class="trim-track">
+                                        <canvas id="trimThumbs" class="trim-thumbs" width="900" height="56" aria-label="Video thumbnail timeline"></canvas>
+                                        <div id="trimMaskLeft" class="trim-mask left"></div>
+                                        <div id="trimMaskRight" class="trim-mask right"></div>
+                                        <div id="trimSelection" class="trim-selection"></div>
+                                        <button id="trimHandleStart" type="button" class="trim-handle" aria-label="Trim start handle" title="Start handle: use A and D keys"></button>
+                                        <button id="trimHandleEnd" type="button" class="trim-handle" aria-label="Trim end handle" title="End handle: use W and S keys"></button>
+                                    </div>
+                                    <div id="trimPlayhead" class="trim-playhead" aria-hidden="true">
+                                        <span id="trimPlayheadKnob"></span>
+                                        <span id="trimPlayheadTime">00:00:00</span>
+                                    </div>
                                 </div>
                             </div>
                             <div class="trim-labels">
@@ -2936,6 +3084,6 @@
     <script src="theme.js?v=2"></script>
     <script src="media-ffmpeg.js?v=3"></script>
     <script src="media-gpu-engine.js?v=1"></script>
-    <script src="video-trimmer.js?v=8"></script>
+    <script src="video-trimmer.js?v=9"></script>
 </body>
 </html>
