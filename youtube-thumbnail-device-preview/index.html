@@ -2824,28 +2824,35 @@
                 display: none !important;
             }
         }
-        /* Modern Mobile Feed Layout (compact snug width inside dropdown on desktop, edge-to-edge on phones) */
+        /* Modern Mobile Feed Layout (full-width matching header bar, snug 412px phone frame inside on desktop) */
         @media (min-width: 641px) {
             html body.tvp-page #tvpMobilePanel {
-                width: fit-content !important;
-                max-width: 416px !important;
-                margin: 0 auto !important;
-                border: 1px solid #2A2A2A !important;
-                border-radius: 14px !important;
+                width: 100% !important;
+                max-width: 100% !important;
+                margin: 0 !important;
+                border-left: 0 !important;
+                border-right: 0 !important;
+                border-radius: 0 !important;
+                background: #000000 !important;
                 overflow: hidden !important;
             }
             html[data-theme="light"] body.tvp-page #tvpMobilePanel {
                 border-color: #D4D4D4 !important;
+                background: #FAFAFA !important;
             }
             html body.tvp-page #tvpMobileCanvas {
                 padding: 0 !important;
-                margin: 0 !important;
+                margin: 14px auto !important;
                 width: 412px !important;
                 max-width: calc(100vw - 24px) !important;
                 min-height: 0 !important;
+                border: 1px solid #2A2A2A !important;
+                border-radius: 14px !important;
+                overflow: hidden !important;
                 background: #0F0F0F !important;
             }
             html[data-theme="light"] body.tvp-page #tvpMobileCanvas {
+                border-color: #D4D4D4 !important;
                 background: #FFFFFF !important;
             }
             html body.tvp-page #tvpMobileCanvas .tvp-mob-shell {
