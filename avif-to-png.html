@@ -412,23 +412,57 @@
             border-radius: 0;
             display: block;
         }
-        .a2p-controls-row {
+        .a2p-footer-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 10px 14px;
+            gap: 10px;
             margin-top: 12px;
         }
-        .a2p-controls-row #a2pActions {
+        .a2p-footer-bar #a2pQualityBar {
+            flex: 0 0 auto;
+        }
+        .a2p-footer-bar #a2pMeta {
+            flex: 1 1 auto;
+            min-width: 0;
+            margin: 0 !important;
+            height: 40px;
+            box-sizing: border-box;
+        }
+        .a2p-footer-bar #a2pMeta .a2p-stat {
+            padding: 0 12px;
+            height: 100%;
+        }
+        .a2p-footer-bar #a2pActions {
+            flex: 0 0 auto;
             margin: 0 !important;
             display: flex;
             align-items: center;
-            flex-wrap: wrap;
             gap: 8px;
         }
-        html body main.app #a2pControlsRow #a2pActions.hidden {
+        html body main.app .a2p-footer-bar #a2pActions.hidden {
             display: none !important;
+        }
+        @media (max-width: 1080px) {
+            .a2p-footer-bar #a2pMeta .a2p-stat-badge {
+                display: none !important;
+            }
+        }
+        @media (max-width: 920px) {
+            .a2p-footer-bar {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+            .a2p-footer-bar #a2pMeta {
+                order: -1;
+                flex: 1 1 100%;
+                width: 100%;
+                height: auto;
+            }
+            .a2p-footer-bar #a2pMeta .a2p-stat {
+                padding: 8px 10px;
+                height: auto;
+            }
         }
         .a2p-quality-bar {
             display: inline-flex;
@@ -833,11 +867,10 @@
                 padding: 0;
                 background: transparent !important;
             }
-            .a2p-controls-row {
-                flex-direction: row !important;
+            .a2p-footer-bar {
+                flex-wrap: wrap !important;
                 align-items: center !important;
                 justify-content: space-between !important;
-                flex-wrap: nowrap !important;
                 gap: 8px !important;
                 margin-top: 10px;
             }
@@ -895,7 +928,7 @@
             .a2p-batch-grid {
                 grid-template-columns: 1fr;
             }
-            .a2p-controls-row {
+            .a2p-footer-bar {
                 flex-direction: column !important;
                 align-items: stretch !important;
                 flex-wrap: nowrap !important;
@@ -993,12 +1026,12 @@
                 <div id="a2pSinglePreview" class="a2p-single-preview hidden"></div>
                 <div id="a2pBatchGrid" class="a2p-batch-grid hidden"></div>
             </div>
-            <div id="a2pMeta" class="note hidden" aria-live="polite"></div>
-            <div id="a2pControlsRow" class="a2p-controls-row">
+            <div id="a2pControlsRow" class="a2p-footer-bar">
                 <div id="a2pQualityBar" class="a2p-quality-bar" role="group" aria-label="PNG compression mode">
                     <button id="a2pModeCompact" type="button" class="is-active" aria-pressed="true" data-tip="Much smaller file size. Still looks crisp for sharing and websites.">Compact PNG</button>
                     <button id="a2pModeLossless" type="button" aria-pressed="false" data-tip="Keeps every exact detail from the original image. Larger file size.">Lossless PNG</button>
                 </div>
+                <div id="a2pMeta" class="note hidden" aria-live="polite"></div>
                 <div id="a2pActions" class="convert-actions hidden">
                     <button id="a2pDownloadBtn" type="button" class="download-btn" disabled>Download PNG</button>
                     <label id="a2pAddBtn" for="a2pAddFile" class="hidden" role="button" tabindex="0" aria-label="Add more images"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Add More</span></label>
