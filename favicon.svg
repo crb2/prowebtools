@@ -1,19 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ProwebTools">
-  <defs>
-    <linearGradient id="pwtGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#27272a"/>
-      <stop offset="100%" stop-color="#141416"/>
-    </linearGradient>
-    <linearGradient id="accentGrad" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#f4f4f5"/>
-      <stop offset="100%" stop-color="#a1a1aa"/>
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="14" fill="#09090b"/>
-  <rect x="2" y="2" width="60" height="60" rx="12" fill="url(#pwtGrad)" stroke="#27272a" stroke-width="2"/>
-  
-  <!-- Stylized P Icon / Hexagonal Tool Shape -->
-  <path d="M22 16 h14 a10 10 0 0 1 0 20 h-8 v12 h-6 z" fill="url(#accentGrad)"/>
-  <path d="M28 22 h8 a4 4 0 0 1 0 8 h-8 z" fill="#141416"/>
-  <circle cx="44" cy="44" r="4" fill="#f4f4f5"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ProwebTools favicon">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0F0F0F" stroke="#2E2E2E" stroke-width="3"/>
+  <g fill="none" stroke="#F1F1F1" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="15" y="15" width="14" height="14" rx="3" fill="#F1F1F1" stroke="none"/>
+    <rect x="35" y="15" width="14" height="14" rx="3"/>
+    <rect x="15" y="35" width="14" height="14" rx="3"/>
+    <rect x="35" y="35" width="14" height="14" rx="3" fill="#9A9A9A" stroke="#9A9A9A"/>
+  </g>
 </svg>
