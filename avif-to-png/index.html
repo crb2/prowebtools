@@ -232,6 +232,7 @@
         }
         .a2p-preview-wrap.hidden,
         .a2p-controls-row.hidden,
+        #a2pActions.hidden,
         #a2pDrop.hidden,
         #a2pAddBtn.hidden,
         #a2pClearBtn.hidden,
@@ -371,6 +372,9 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 8px;
+        }
+        html body main.app #a2pControlsRow #a2pActions.hidden {
+            display: none !important;
         }
         .a2p-quality-bar {
             display: inline-flex;
@@ -894,12 +898,12 @@
                 <div id="a2pSinglePreview" class="a2p-single-preview hidden"></div>
                 <div id="a2pBatchGrid" class="a2p-batch-grid hidden"></div>
             </div>
-            <div id="a2pControlsRow" class="a2p-controls-row hidden">
+            <div id="a2pControlsRow" class="a2p-controls-row">
                 <div id="a2pQualityBar" class="a2p-quality-bar" role="group" aria-label="PNG compression mode">
                     <button id="a2pModeCompact" type="button" class="is-active" aria-pressed="true">Compact PNG</button>
                     <button id="a2pModeLossless" type="button" aria-pressed="false">Lossless PNG</button>
                 </div>
-                <div id="a2pActions" class="convert-actions">
+                <div id="a2pActions" class="convert-actions hidden">
                     <button id="a2pDownloadBtn" type="button" class="download-btn" disabled>Download PNG</button>
                     <label id="a2pAddBtn" for="a2pAddFile" class="hidden" role="button" tabindex="0" aria-label="Add more images"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Add More</span></label>
                 </div>
@@ -968,6 +972,6 @@
     </main>
     <script src="../tools-menu.js?v=58"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../avif-to-png.js?v=11"></script>
+    <script src="../avif-to-png.js?v=12"></script>
 </body>
 </html>
