@@ -239,14 +239,14 @@ function renderMeta() {
     if (items.length === 1) {
         const it = items[0];
         const ext = formatExtLabel(it.file);
+        a2pMeta.classList.remove("is-two-col");
         a2pMeta.appendChild(createStatCell("Dimensions", it.width && it.height ? `${it.width}\u00d7${it.height}` : "--"));
         a2pMeta.appendChild(createStatCell(`Original (${ext})`, formatBytes(it.origSize)));
         a2pMeta.appendChild(createStatCell("Output (PNG)", it.pngBlob ? formatBytes(it.pngBlob.size) : "...", it.pngBlob ? modeTag : ""));
     } else {
         const totalIn = items.reduce((s, it) => s + (it.origSize || 0), 0);
         const totalOut = items.reduce((s, it) => s + (it.pngBlob?.size || 0), 0);
-        const ready = items.filter((it) => Boolean(it.pngBlob)).length;
-        a2pMeta.appendChild(createStatCell("Files", `${ready} / ${items.length}`));
+        a2pMeta.classList.add("is-two-col");
         a2pMeta.appendChild(createStatCell("Total Input", formatBytes(totalIn)));
         a2pMeta.appendChild(createStatCell("Output (PNG)", formatBytes(totalOut), modeTag));
     }
