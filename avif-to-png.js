@@ -582,6 +582,14 @@ a2pAddBtn?.addEventListener("click", (e) => {
     if (isConverting) { e.preventDefault(); return; }
     if (a2pAddFile) a2pAddFile.value = "";
 });
+a2pAddBtn?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (isConverting || !a2pAddFile) return;
+        a2pAddFile.value = "";
+        a2pAddFile.click();
+    }
+});
 
 a2pModeCompact?.addEventListener("click", () => {
     if (pngMode === "compact" || isConverting) return;
