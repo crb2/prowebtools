@@ -761,6 +761,13 @@ function iconSvg(name) {
         shorts: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M14.6 3.9a3.1 3.1 0 0 0-3.1-.1L6.7 6.5a3.1 3.1 0 0 0-1.6 2.7c0 1.2.7 2.3 1.7 2.8l1.1.5-1.2.6a3.1 3.1 0 0 0-1.6 2.7 3.1 3.1 0 0 0 4.6 2.7l4.8-2.7a3.1 3.1 0 0 0 1.6-2.7c0-1.2-.7-2.3-1.7-2.8l-1.1-.5 1.2-.6a3.1 3.1 0 0 0 1.6-2.7 3.1 3.1 0 0 0-1.5-2.7Z'/><path d='m10.5 9.6 4.1 2.4-4.1 2.4V9.6Z'/></svg>",
         subs: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M6 4h12M4.5 7h15'/><rect x='3' y='10' width='18' height='11' rx='2.2'/><path d='m10.2 13 4.5 2.5-4.5 2.5Z'/></svg>",
         you: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='9.5' r='3'/><path d='M6.6 18.2a6.4 6.4 0 0 1 10.8 0'/></svg>",
+        history: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5'/><path d='M3.5 4v4.5H8'/><path d='M12 7.5v4.8l3.2 1.9'/></svg>",
+        playlists: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 6h14M4 11h14M4 16h9'/><path d='m16 14 5 3-5 3Z' fill='currentColor' stroke='none'/></svg>",
+        clock: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M12 7v5l3.5 2'/></svg>",
+        music: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M9 18V6l11-2v12'/><circle cx='6.5' cy='18' r='2.5'/><circle cx='17.5' cy='16' r='2.5'/></svg>",
+        gaming: "<svg viewBox='0 0 24 24' aria-hidden='true'><rect x='3' y='7' width='18' height='10' rx='5'/><path d='M7.5 12h3M9 10.5v3'/><circle cx='15.5' cy='11' r='0.9' fill='currentColor' stroke='none'/><circle cx='17.5' cy='13' r='0.9' fill='currentColor' stroke='none'/></svg>",
+        news: "<svg viewBox='0 0 24 24' aria-hidden='true'><rect x='3' y='5' width='18' height='14' rx='2'/><path d='M7 9h6M7 13h10M7 16h6'/></svg>",
+        movies: "<svg viewBox='0 0 24 24' aria-hidden='true'><rect x='3' y='6' width='18' height='13' rx='2'/><path d='m3 10 18-3M8 5l2 4M14 4l2 4'/></svg>",
         more: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='5.5' cy='12' r='1.7' fill='currentColor' stroke='none'/><circle cx='12' cy='12' r='1.7' fill='currentColor' stroke='none'/><circle cx='18.5' cy='12' r='1.7' fill='currentColor' stroke='none'/></svg>",
         search: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='10.8' cy='10.8' r='6.5'/><path d='m20 20-4.4-4.4'/></svg>",
         mic: "<svg viewBox='0 0 24 24' aria-hidden='true'><rect x='9' y='3' width='6' height='11' rx='3'/><path d='M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7'/></svg>",
@@ -809,6 +816,7 @@ function renderDesktopShell(items, compact = false) {
                     <span class="tvp-yt-search-label">Search</span>
                     <span class="tvp-yt-search-btn" aria-hidden="true">${iconSvg("search")}</span>
                 </div>
+                <button class="tvp-yt-icon-btn tvp-yt-icon-search-compact" type="button" aria-label="Search">${iconSvg("search")}</button>
                 <button class="tvp-yt-icon-btn tvp-yt-icon-mic" type="button" aria-label="Voice">${iconSvg("mic")}</button>
             </div>
             <div class="tvp-yt-top-actions">
@@ -988,14 +996,12 @@ function renderDesktopShell(items, compact = false) {
         card.className = "tvp-card";
         card.appendChild(createThumbFigure(item));
         const meta = createMetaBlock(item);
-        if (compact) {
-            const menu = document.createElement("button");
-            menu.type = "button";
-            menu.className = "tvp-card-more";
-            menu.setAttribute("aria-label", "More actions");
-            menu.innerHTML = iconSvg("kebab");
-            meta.appendChild(menu);
-        }
+        const menu = document.createElement("button");
+        menu.type = "button";
+        menu.className = "tvp-card-more";
+        menu.setAttribute("aria-label", "More actions");
+        menu.innerHTML = iconSvg("kebab");
+        meta.appendChild(menu);
         card.appendChild(meta);
         grid.appendChild(card);
     });
@@ -1006,6 +1012,54 @@ function renderDesktopShell(items, compact = false) {
     main.appendChild(content);
     shell.appendChild(top);
     shell.appendChild(main);
+
+    if (!compact) {
+        const backdrop = document.createElement("div");
+        backdrop.className = "tvp-yt-drawer-backdrop";
+        const drawer = document.createElement("aside");
+        drawer.className = "tvp-yt-drawer";
+        drawer.setAttribute("aria-label", "Navigation menu");
+        drawer.innerHTML = `
+            <div class="tvp-yt-drawer-top">
+                <button class="tvp-yt-icon-btn tvp-yt-drawer-close" type="button" aria-label="Close menu">${iconSvg("menu")}</button>
+                <div class="tvp-yt-logo">${iconSvg("brand")}<span class="yt-tail">VidPreview</span></div>
+            </div>
+            <div class="tvp-yt-drawer-scroll">
+                <div class="tvp-yt-drawer-group">
+                    <button type="button" class="tvp-yt-drawer-item is-active">${iconSvg("home")}<span>Home</span></button>
+                    <button type="button" class="tvp-yt-drawer-item">${iconSvg("shorts")}<span>Shorts</span></button>
+                </div>
+                <div class="tvp-yt-drawer-group">
+                    <div class="tvp-yt-drawer-head"><span>You</span></div>
+                    <button type="button" class="tvp-yt-drawer-item">${iconSvg("history")}<span>History</span></button>
+                    <button type="button" class="tvp-yt-drawer-item">${iconSvg("playlists")}<span>Playlists</span></button>
+                    <button type="button" class="tvp-yt-drawer-item">${iconSvg("clock")}<span>Watch later</span></button>
+                </div>
+                <div class="tvp-yt-drawer-group">
+                    <div class="tvp-yt-drawer-head"><span>Subscriptions</span></div>
+                    <button type="button" class="tvp-yt-drawer-item"><span class="tvp-dr-av" style="background:#3B82F6">F</span><span>Frame Lab</span></button>
+                    <button type="button" class="tvp-yt-drawer-item"><span class="tvp-dr-av" style="background:#8B5CF6">D</span><span>Daily Kitchen</span></button>
+                    <button type="button" class="tvp-yt-drawer-item"><span class="tvp-dr-av" style="background:#10B981">T</span><span>Tech Desk</span></button>
+                    <button type="button" class="tvp-yt-drawer-item"><span class="tvp-dr-av" style="background:#F59E0B">Q</span><span>Quiet Signal</span></button>
+                </div>
+                <div class="tvp-yt-drawer-group">
+                    <div class="tvp-yt-drawer-head"><span>Explore</span></div>
+                    <button type="button" class="tvp-yt-drawer-item">${iconSvg("music")}<span>Music</span></button>
+                    <button type="button" class="tvp-yt-drawer-item">${iconSvg("gaming")}<span>Gaming</span></button>
+                    <button type="button" class="tvp-yt-drawer-item">${iconSvg("news")}<span>News</span></button>
+                    <button type="button" class="tvp-yt-drawer-item">${iconSvg("movies")}<span>Movies &amp; TV</span></button>
+                </div>
+            </div>
+        `;
+        const closeDrawer = () => shell.classList.remove("is-drawer-open");
+        const toggleDrawer = () => shell.classList.toggle("is-drawer-open");
+        top.querySelector(".tvp-yt-menu-btn")?.addEventListener("click", toggleDrawer);
+        drawer.querySelector(".tvp-yt-drawer-close")?.addEventListener("click", closeDrawer);
+        backdrop.addEventListener("click", closeDrawer);
+        shell.appendChild(backdrop);
+        shell.appendChild(drawer);
+    }
+
     return shell;
 }
 
