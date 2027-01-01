@@ -119,7 +119,7 @@ const creatorSeed = [
     {
         title: "Weekend Road Trip Across Mountain Passes",
         channel: "Field Notes",
-        stats: "740K views - 2 months ago",
+        stats: "740K views - 5 hours ago",
         avatar: makeLogo("FN", "#334155"),
         thumb: makeThumb("ROAD TRIP", "TRAVEL LOG", "#334155", "#0B1120", "wave"),
         duration: "22:08"
