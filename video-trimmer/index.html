@@ -2185,6 +2185,7 @@
       }
       main.app .trim-selection {
         box-sizing: border-box !important;
+        background: transparent !important;
         border-left: 0 !important;
         border-right: 0 !important;
         border-top: 2px solid #F1F1F1 !important;
@@ -2701,12 +2702,16 @@
         main.app .trim-track-icons {
           display: none !important;
         }
+        main.app #trimLengthFloat {
+          display: none !important;
+        }
         main.app .trim-toolbar .trim-zoom-bar {
           max-width: none !important;
           flex: 1 1 100%;
         }
       }
       /* Studio timeline zoom bar */
+      main.app .trim-zoom-bar {
         display: flex;
         align-items: center;
         gap: 10px;
