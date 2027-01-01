@@ -2382,34 +2382,60 @@
         display: flex;
         align-items: center;
       }
+      main.app .trim-zoom-track {
+        position: absolute;
+        left: 7px;
+        right: 7px;
+        top: 50%;
+        height: 3px;
+        transform: translateY(-50%);
+        border-radius: 999px;
+        background: #8C8C8C;
+        pointer-events: none;
+        z-index: 1;
+      }
+      html[data-theme="light"] main.app .trim-zoom-track,
+      body[data-theme="light"] main.app .trim-zoom-track {
+        background: #BDBDBD;
+      }
+      main.app .trim-zoom-fill {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: var(--zoom-pct, 0%);
+        border-radius: 999px;
+        background: #F1F1F1;
+      }
+      html[data-theme="light"] main.app .trim-zoom-fill,
+      body[data-theme="light"] main.app .trim-zoom-fill {
+        background: #0F0F0F;
+      }
       main.app .trim-zoom-ticks {
-        display: none !important;
+        position: absolute;
+        left: 7px;
+        right: 7px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex !important;
+        align-items: center;
+        justify-content: space-between;
+        pointer-events: none;
+        z-index: 2;
+      }
+      main.app .trim-zoom-ticks span {
+        display: block;
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: #FFFFFF;
+      }
+      html[data-theme="light"] main.app .trim-zoom-ticks span,
+      body[data-theme="light"] main.app .trim-zoom-ticks span {
+        background: #0F0F0F;
       }
       html[data-theme="dark"] body main.app #trimZoomSlider,
-      html:not([data-theme="light"]) body main.app #trimZoomSlider {
-        appearance: none !important;
-        -webkit-appearance: none !important;
-        position: relative;
-        z-index: 3;
-        width: 100% !important;
-        height: 3px !important;
-        min-height: 3px !important;
-        max-height: 3px !important;
-        margin: 0 !important;
-        padding: 0 !important;
-        border: 0 !important;
-        border-radius: 999px !important;
-        background:
-          radial-gradient(circle, #FFFFFF 0 1.6px, transparent 1.9px) calc(7px + 0 * (100% - 14px)) 50% / 4px 4px no-repeat,
-          radial-gradient(circle, #FFFFFF 0 1.6px, transparent 1.9px) calc(7px + 0.25 * (100% - 14px)) 50% / 4px 4px no-repeat,
-          radial-gradient(circle, #FFFFFF 0 1.6px, transparent 1.9px) calc(7px + 0.5 * (100% - 14px)) 50% / 4px 4px no-repeat,
-          radial-gradient(circle, #FFFFFF 0 1.6px, transparent 1.9px) calc(7px + 0.75 * (100% - 14px)) 50% / 4px 4px no-repeat,
-          radial-gradient(circle, #FFFFFF 0 1.6px, transparent 1.9px) calc(7px + 1 * (100% - 14px)) 50% / 4px 4px no-repeat,
-          linear-gradient(90deg, #F1F1F1 0%, #F1F1F1 var(--zoom-pct, 0%), #8C8C8C var(--zoom-pct, 0%), #8C8C8C 100%) !important;
-        outline: none !important;
-        box-shadow: none !important;
-        cursor: pointer !important;
-      }
+      html:not([data-theme="light"]) body main.app #trimZoomSlider,
       html[data-theme="light"] body main.app #trimZoomSlider,
       body[data-theme="light"] main.app #trimZoomSlider {
         appearance: none !important;
@@ -2417,27 +2443,35 @@
         position: relative;
         z-index: 3;
         width: 100% !important;
-        height: 3px !important;
-        min-height: 3px !important;
-        max-height: 3px !important;
+        height: 24px !important;
+        min-height: 24px !important;
+        max-height: 24px !important;
         margin: 0 !important;
         padding: 0 !important;
         border: 0 !important;
-        border-radius: 999px !important;
-        background:
-          radial-gradient(circle, #0F0F0F 0 1.6px, transparent 1.9px) calc(7px + 0 * (100% - 14px)) 50% / 4px 4px no-repeat,
-          radial-gradient(circle, #0F0F0F 0 1.6px, transparent 1.9px) calc(7px + 0.25 * (100% - 14px)) 50% / 4px 4px no-repeat,
-          radial-gradient(circle, #0F0F0F 0 1.6px, transparent 1.9px) calc(7px + 0.5 * (100% - 14px)) 50% / 4px 4px no-repeat,
-          radial-gradient(circle, #0F0F0F 0 1.6px, transparent 1.9px) calc(7px + 0.75 * (100% - 14px)) 50% / 4px 4px no-repeat,
-          radial-gradient(circle, #0F0F0F 0 1.6px, transparent 1.9px) calc(7px + 1 * (100% - 14px)) 50% / 4px 4px no-repeat,
-          linear-gradient(90deg, #0F0F0F 0%, #0F0F0F var(--zoom-pct, 0%), #BDBDBD var(--zoom-pct, 0%), #BDBDBD 100%) !important;
+        border-radius: 0 !important;
+        background: transparent !important;
+        background-image: none !important;
         outline: none !important;
         box-shadow: none !important;
         cursor: pointer !important;
       }
+      html body main.app #trimZoomSlider::-webkit-slider-runnable-track {
+        background: transparent !important;
+        border: 0 !important;
+        height: 3px !important;
+        box-shadow: none !important;
+      }
+      html body main.app #trimZoomSlider::-moz-range-track {
+        background: transparent !important;
+        border: 0 !important;
+        height: 3px !important;
+        box-shadow: none !important;
+      }
       html body main.app #trimZoomSlider::-webkit-slider-thumb {
         -webkit-appearance: none !important;
         appearance: none !important;
+        margin-top: -5.5px !important;
         width: 14px !important;
         height: 14px !important;
         border-radius: 50% !important;
@@ -2741,6 +2775,7 @@
                                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
                                 </button>
                                 <div class="trim-zoom-slider-wrap">
+                                    <div class="trim-zoom-track" aria-hidden="true"><div class="trim-zoom-fill"></div></div>
                                     <div class="trim-zoom-ticks" aria-hidden="true">
                                         <span></span><span></span><span></span><span></span><span></span>
                                     </div>
