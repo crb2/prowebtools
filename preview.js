@@ -774,6 +774,9 @@ function iconSvg(name) {
         bookmark: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='m6 3 6 0 6 0a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z'/></svg>",
         cast: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5'/><path d='M3 7v9a2 2 0 0 0 2 2h7'/><rect x='14.5' y='13' width='6.5' height='8' rx='1.4'/></svg>",
         plusCircle: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M12 8v8M8 12h8'/></svg>",
+        bag: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M6 8h12l1 12H5L6 8Z'/><path d='M9 8V6a3 3 0 0 1 6 0v2'/></svg>",
+        hype: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='m12 2.8 2.4 5.4 5.8.6-4.4 3.9 1.3 5.8L12 15.6l-5.1 2.9 1.3-5.8L3.8 8.8l5.8-.6L12 2.8Z' fill='currentColor' stroke='none'/></svg>",
+        dubbed: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='10' cy='8.5' r='3.5'/><path d='M4 19.5c.8-3 3.2-4.8 6-4.8s5.2 1.8 6 4.8'/><path d='M17.5 8.5a4 4 0 0 1 0 5M20 6a7.2 7.2 0 0 1 0 10'/></svg>",
         search: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='10.8' cy='10.8' r='6.5'/><path d='m20 20-4.4-4.4'/></svg>",
         mic: "<svg viewBox='0 0 24 24' aria-hidden='true'><rect x='9' y='3' width='6' height='11' rx='3'/><path d='M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7'/></svg>",
         plus: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 5v14M5 12h14'/></svg>",
@@ -1208,11 +1211,17 @@ function renderMobileShell(items) {
     const feed = document.createElement("div");
     feed.className = "tvp-mob-feed";
     const baseItems = items.slice(1);
-    baseItems.forEach((item) => {
+    baseItems.forEach((item, idx) => {
         const card = document.createElement("article");
         card.className = "tvp-mob-card";
 
         const thumb = createThumbFigure(item, "tvp-mob-thumb");
+        if (idx === 1) {
+            const commBadge = document.createElement("span");
+            commBadge.className = "tvp-mob-commission-badge";
+            commBadge.innerHTML = `${iconSvg("bag")}<span>Earns commission</span>`;
+            thumb.appendChild(commBadge);
+        }
         card.appendChild(thumb);
 
         const body = document.createElement("div");
@@ -1243,6 +1252,12 @@ function renderMobileShell(items) {
         st.textContent = getItemStats(item);
         textWrap.appendChild(ch);
         textWrap.appendChild(st);
+        if (idx === 0) {
+            const tagsLine = document.createElement("span");
+            tagsLine.className = "tvp-mob-badges";
+            tagsLine.innerHTML = `<span class="tvp-mob-badge-item">${iconSvg("hype")}<span>Hyped</span></span><span class="tvp-mob-badge-item">${iconSvg("dubbed")}<span>Auto-dubbed</span></span>`;
+            textWrap.appendChild(tagsLine);
+        }
         left.appendChild(av);
         left.appendChild(textWrap);
 
