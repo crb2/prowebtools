@@ -1458,6 +1458,13 @@ const FAQ_CONTENT_BY_TOOL = {
         { q: "Can I generate UUIDs in bulk for database seeding or testing?", a: "<p>Yes. Set your desired batch count to produce dozens or hundreds of unique IDs instantly for SQL inserts, JSON mock fixtures, CSV imports, and unit tests.</p>" },
         { q: "Are UUIDs case-sensitive?", a: "<p>Standard UUID strings use lowercase hexadecimal characters (<code>0-9</code>, <code>a-f</code>), though parsers treat uppercase and lowercase identically per RFC 4122/9562.</p>" }
     ],
+    "preview.html": [
+        { q: "Do my added thumbnails, titles, and edits stay saved?", a: "<p>Yes. Your added thumbnails, edited titles, custom channel photo and name, likes, selected tabs, and video order stay saved privately on this device even if you reload the page, close the tab, or reopen your browser later.</p>" },
+        { q: "When can my saved thumbnails and titles get reset?", a: "<p>Your changes are only cleared if you clear your browser history/site data, use Private or Incognito mode (which clears everything when closed), switch to a different browser or device, or press the Reset button. On a phone with almost no free space left, the device may also clear saved site data automatically.</p>" },
+        { q: "Are my draft thumbnails uploaded anywhere?", a: "<p>No. Everything you add stays privately on your own phone or computer and is never shared publicly or sent to anyone else.</p>" },
+        { q: "Can I drag and drop thumbnails and rearrange videos?", a: "<p>Yes. Drag any image file directly onto a video card to replace its thumbnail, double-click a title or channel name to edit it, and drag video cards to arrange them in any order you like (except on the Shuffle tab, which mixes the order every time you refresh).</p>" },
+        { q: "How do I change or reset my channel logo and name?", a: "<p>Hover over or click your profile picture at the top right to upload a custom channel photo, edit your channel name, and save it. Press Reset anytime to go back to your Google photo and name (or the default look if signed out).</p>" }
+    ],
     "video-merger.html": [
         { q: "How do I merge multiple videos into one MP4 online for free?", a: "<p>Select or drag and drop two or more video clips, arrange them in the exact playback sequence you want, click <strong>Merge Videos</strong>, and download a single combined MP4 file with zero watermark.</p>" },
         { q: "Do all video clips need the same resolution or format?", a: "<p>Clips with matching resolution, orientation (all landscape or all portrait), and frame rate merge fastest and cleanest. Mixed formats or resolutions can take longer to normalize into one uniform MP4 output.</p>" },
