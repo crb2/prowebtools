@@ -408,7 +408,17 @@ function applyAiMaskRefinement() {
 
             if (hasDisabled) {
                 const mx = Math.min(mw - 1, Math.floor((x / width) * mw));
-                if (disabledRegions.has(labels[my * mw + mx])) a = 0;
+                let hitDisabled = disabledRegions.has(labels[my * mw + mx]);
+                if (!hitDisabled && a > 0 && a < 250) {
+                    const y0 = Math.max(0, my - 1), y1 = Math.min(mh - 1, my + 1);
+                    const x0 = Math.max(0, mx - 1), x1 = Math.min(mw - 1, mx + 1);
+                    for (let ny = y0; ny <= y1 && !hitDisabled; ny += 1) {
+                        for (let nx = x0; nx <= x1; nx += 1) {
+                            if (disabledRegions.has(labels[ny * mw + nx])) { hitDisabled = true; break; }
+                        }
+                    }
+                }
+                if (hitDisabled) a = 0;
             }
 
             if (manualDots.length) {
