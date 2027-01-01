@@ -95,15 +95,31 @@
             background: #F4F4F4;
             border-bottom-color: #E0E0E0;
         }
+        .a2p-controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px 14px;
+            margin-top: 12px;
+        }
+        .a2p-controls-row #a2pActions {
+            margin: 0 !important;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
         .a2p-quality-bar {
             display: inline-flex;
             align-items: center;
             gap: 4px;
             padding: 4px;
-            margin-top: 12px;
+            margin: 0;
             border: 1px solid #2A2A2A;
             border-radius: 10px;
             background: #141414;
+            flex: 0 0 auto;
         }
         html[data-theme="light"] .a2p-quality-bar,
         body[data-theme="light"] .a2p-quality-bar {
@@ -407,11 +423,17 @@
                 padding: 0;
                 background: transparent !important;
             }
+            .a2p-controls-row {
+                flex-direction: column-reverse;
+                align-items: stretch;
+                gap: 10px;
+                margin-top: 10px;
+            }
             .a2p-quality-bar {
                 display: flex;
                 width: 100%;
                 box-sizing: border-box;
-                margin-top: 10px;
+                margin: 0;
             }
             html body main.app #a2pQualityBar #a2pModeCompact,
             html body main.app #a2pQualityBar #a2pModeLossless {
@@ -427,7 +449,7 @@
                 display: grid !important;
                 grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
                 gap: 8px !important;
-                margin-top: 10px !important;
+                margin-top: 0 !important;
             }
             html body main.app #a2pActions #a2pDownloadBtn {
                 grid-column: 1 / -1 !important;
@@ -522,15 +544,17 @@
                 <div id="a2pSinglePreview" class="a2p-single-preview hidden"></div>
                 <div id="a2pBatchGrid" class="a2p-batch-grid hidden"></div>
             </div>
-            <div id="a2pQualityBar" class="a2p-quality-bar" role="group" aria-label="PNG compression mode">
-                <button id="a2pModeCompact" type="button" class="is-active" aria-pressed="true">Compact PNG</button>
-                <button id="a2pModeLossless" type="button" aria-pressed="false">Lossless PNG</button>
-            </div>
-            <div id="a2pActions" class="convert-actions" style="margin-top:12px;">
-                <button id="a2pDownloadBtn" type="button" class="download-btn" disabled>Download PNG</button>
-                <button id="a2pRunBtn" type="button" disabled>Convert to PNG</button>
-                <button id="a2pAddBtn" type="button" class="hidden">Add More</button>
-                <button id="a2pClearBtn" type="button" class="hidden" aria-label="Clear images"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg><span>Clear</span></button>
+            <div class="a2p-controls-row">
+                <div id="a2pActions" class="convert-actions">
+                    <button id="a2pDownloadBtn" type="button" class="download-btn" disabled>Download PNG</button>
+                    <button id="a2pRunBtn" type="button" disabled>Convert to PNG</button>
+                    <button id="a2pAddBtn" type="button" class="hidden">Add More</button>
+                    <button id="a2pClearBtn" type="button" class="hidden" aria-label="Clear images"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg><span>Clear</span></button>
+                </div>
+                <div id="a2pQualityBar" class="a2p-quality-bar" role="group" aria-label="PNG compression mode">
+                    <button id="a2pModeCompact" type="button" class="is-active" aria-pressed="true">Compact PNG</button>
+                    <button id="a2pModeLossless" type="button" aria-pressed="false">Lossless PNG</button>
+                </div>
             </div>
             <p id="a2pStatus" class="status hidden" aria-live="polite"></p>
             <div id="a2pMeta" class="note hidden" aria-live="polite"></div>
