@@ -73,6 +73,7 @@
             height: 14px;
         }
         .a2p-preview-wrap.hidden,
+        .a2p-controls-row.hidden,
         #a2pDrop.hidden,
         #a2pAddBtn.hidden,
         #a2pClearBtn.hidden,
@@ -317,7 +318,7 @@
             color: #FFFFFF !important;
             font-weight: 700 !important;
         }
-        #a2pAddBtn, #a2pRunBtn, #a2pDownloadBtn {
+        #a2pAddBtn, #a2pDownloadBtn {
             height: 40px !important;
             display: inline-flex !important;
             align-items: center !important;
@@ -345,9 +346,7 @@
             color: #FFFFFF !important;
             box-shadow: none !important;
         }
-        html[data-theme="dark"] body main.app #a2pRunBtn,
         html[data-theme="dark"] body main.app #a2pAddBtn,
-        html:not([data-theme="light"]) body main.app #a2pRunBtn,
         html:not([data-theme="light"]) body main.app #a2pAddBtn {
             background: #1F1F1F !important;
             background-color: #1F1F1F !important;
@@ -356,9 +355,7 @@
             color: #F1F1F1 !important;
             box-shadow: none !important;
         }
-        html[data-theme="light"] body main.app #a2pRunBtn,
         html[data-theme="light"] body main.app #a2pAddBtn,
-        body[data-theme="light"] main.app #a2pRunBtn,
         body[data-theme="light"] main.app #a2pAddBtn {
             background: #FFFFFF !important;
             background-color: #FFFFFF !important;
@@ -367,7 +364,7 @@
             color: #0F0F0F !important;
             box-shadow: none !important;
         }
-        #a2pRunBtn:disabled, #a2pDownloadBtn:disabled, .a2p-mini-btn:disabled {
+        #a2pDownloadBtn:disabled, #a2pAddBtn:disabled, .a2p-mini-btn:disabled {
             opacity: 0.4 !important;
             cursor: not-allowed !important;
         }
@@ -491,39 +488,29 @@
             }
             html body main.app #a2pActions {
                 display: grid !important;
-                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) !important;
                 gap: 8px !important;
                 margin-top: 0 !important;
             }
-            html body main.app #a2pActions #a2pDownloadBtn {
-                grid-column: 1 / -1 !important;
-                width: 100% !important;
-                height: 40px !important;
-                min-height: 40px !important;
-                margin: 0 !important;
-            }
-            html body main.app #a2pActions #a2pRunBtn,
+            html body main.app #a2pActions #a2pDownloadBtn,
             html body main.app #a2pActions #a2pAddBtn {
                 width: 100% !important;
                 min-width: 0 !important;
-                height: 36px !important;
-                min-height: 36px !important;
+                height: 40px !important;
+                min-height: 40px !important;
                 padding: 0 10px !important;
                 margin: 0 !important;
-                font-size: 0.8rem !important;
+                font-size: 0.84rem !important;
                 white-space: nowrap !important;
             }
             html body main.app #a2pActions #a2pAddBtn.hidden {
                 display: none !important;
             }
-            html body main.app #a2pActions:has(#a2pAddBtn.hidden) #a2pRunBtn {
-                grid-column: 1 / -1 !important;
-            }
         }
         @media (max-width: 640px) {
-            html body main.app #a2pActions #a2pRunBtn,
+            html body main.app #a2pActions #a2pDownloadBtn,
             html body main.app #a2pActions #a2pAddBtn {
-                font-size: 0.78rem !important;
+                font-size: 0.8rem !important;
             }
             #a2pMeta {
                 margin-top: 10px;
@@ -586,10 +573,9 @@
                 <div id="a2pSinglePreview" class="a2p-single-preview hidden"></div>
                 <div id="a2pBatchGrid" class="a2p-batch-grid hidden"></div>
             </div>
-            <div class="a2p-controls-row">
+            <div id="a2pControlsRow" class="a2p-controls-row hidden">
                 <div id="a2pActions" class="convert-actions">
                     <button id="a2pDownloadBtn" type="button" class="download-btn" disabled>Download PNG</button>
-                    <button id="a2pRunBtn" type="button" disabled>Convert to PNG</button>
                     <button id="a2pAddBtn" type="button" class="hidden"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Add More</span></button>
                 </div>
                 <div id="a2pQualityBar" class="a2p-quality-bar" role="group" aria-label="PNG compression mode">
@@ -661,6 +647,6 @@
     </main>
     <script src="tools-menu.js?v=58"></script>
     <script src="theme.js?v=2"></script>
-    <script src="avif-to-png.js?v=6"></script>
+    <script src="avif-to-png.js?v=7"></script>
 </body>
 </html>
