@@ -274,8 +274,9 @@
         html body.tvp-page.tvp-clean-view main.app > .headline-bar,
         html body.tvp-page.tvp-clean-view main.app > h1,
         html body.tvp-page.tvp-clean-view main.app > .subtitle,
-        html body.tvp-page.tvp-clean-view #tvpDesktopPanel > summary,
-        html body.tvp-page.tvp-clean-view #tvpMobilePanel > summary {
+        html body.tvp-page.tvp-clean-view:not(.tvp-clean-mobile) #tvpDesktopPanel > summary,
+        html body.tvp-page.tvp-clean-view.tvp-clean-mobile #tvpMobilePanel > summary,
+        html body.tvp-page.tvp-clean-view.tvp-clean-mobile #tvpDesktopPanel {
             display: none !important;
         }
         html body.tvp-page.tvp-clean-view #tvpWorkspace {
