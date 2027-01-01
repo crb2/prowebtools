@@ -1058,10 +1058,11 @@
             gap: 10px;
         }
         html body.tvp-page #tvpWorkspace button.tvp-pp-avatar-btn {
-            width: 44px !important;
-            height: 44px !important;
-            min-width: 44px !important;
-            min-height: 44px !important;
+            position: relative !important;
+            width: 48px !important;
+            height: 48px !important;
+            min-width: 48px !important;
+            min-height: 48px !important;
             padding: 0 !important;
             margin: 0 !important;
             border-radius: 999px !important;
@@ -1071,6 +1072,7 @@
             overflow: hidden !important;
             cursor: pointer !important;
             box-shadow: none !important;
+            flex: 0 0 48px !important;
         }
         html body.tvp-page #tvpWorkspace button.tvp-pp-avatar-btn img {
             width: 100%;
@@ -1078,15 +1080,42 @@
             object-fit: cover;
             display: block;
         }
+        html body.tvp-page #tvpWorkspace .tvp-pp-avatar-edit {
+            position: absolute;
+            inset: 0;
+            border-radius: 999px;
+            background: rgba(0, 0, 0, 0.58);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+            pointer-events: none;
+        }
+        html body.tvp-page #tvpWorkspace .tvp-pp-avatar-edit svg {
+            width: 18px;
+            height: 18px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        html body.tvp-page #tvpWorkspace button.tvp-pp-avatar-btn:hover .tvp-pp-avatar-edit,
+        html body.tvp-page #tvpWorkspace button.tvp-pp-avatar-btn:focus-visible .tvp-pp-avatar-edit {
+            opacity: 1;
+        }
         html body.tvp-page #tvpWorkspace .tvp-pp-info {
             display: flex;
             flex-direction: column;
             align-items: flex-start;
-            gap: 4px;
+            justify-content: center;
+            gap: 2px;
             min-width: 0;
         }
         html body.tvp-page #tvpWorkspace .tvp-pp-title {
-            font-size: 0.84rem;
+            font-size: 0.9rem;
             font-weight: 600;
             color: inherit;
         }
@@ -4297,6 +4326,6 @@
 
     <script src="../tools-menu.js?v=56"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../preview.js?v=48"></script>
+    <script src="../preview.js?v=49"></script>
 </body>
 </html>

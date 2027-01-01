@@ -1483,12 +1483,14 @@ function renderDesktopShell(items, compact = false) {
 
         pop.innerHTML = `
             <div class="tvp-pp-head">
-                <button type="button" class="tvp-pp-avatar-btn" title="Upload custom DP">
+                <button type="button" class="tvp-pp-avatar-btn" title="Change DP" aria-label="Change DP">
                     <img src="${getPrimaryLogo()}" referrerpolicy="no-referrer" alt="Channel DP">
+                    <span class="tvp-pp-avatar-edit" aria-hidden="true">
+                        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    </span>
                 </button>
                 <div class="tvp-pp-info">
                     <div class="tvp-pp-title">Channel Profile</div>
-                    <button type="button" class="tvp-pp-change-btn">Change DP</button>
                 </div>
             </div>
             <label class="tvp-pp-field">
@@ -1543,7 +1545,6 @@ function renderDesktopShell(items, compact = false) {
             }
         };
         pop.querySelector(".tvp-pp-avatar-btn")?.addEventListener("click", pickNewDp);
-        pop.querySelector(".tvp-pp-change-btn")?.addEventListener("click", pickNewDp);
 
         const saveName = () => {
             const raw = String(popNameInput?.value || "").trim();
