@@ -16,9 +16,11 @@ let outputBlob = null;
 
 function setStatus(message, mode = "loading") {
     abrStatus.textContent = message;
+    const isLight = document.documentElement.getAttribute("data-theme") === "light" ||
+        document.body.getAttribute("data-theme") === "light";
     if (mode === "error") abrStatus.style.color = "#ef4444";
     else if (mode === "success") abrStatus.style.color = "#22c55e";
-    else abrStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
+    else abrStatus.style.color = isLight ? "#1A1A1A" : "#F1F1F1";
 }
 
 function distRGB(r1, g1, b1, r2, g2, b2) {
