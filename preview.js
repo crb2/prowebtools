@@ -80,7 +80,8 @@ const creatorSeed = [
         stats: "4.8M views - 3 months ago",
         avatar: makeLogo("TF", "#1E40AF"),
         thumb: makeThumb("TINY CABIN", "DOCUMENTARY", "#1D4ED8", "#0F172A", "wave"),
-        duration: "19:12"
+        duration: "19:12",
+        verified: true
     },
     {
         title: "Midnight Lo-Fi Session | Acoustic Guitar & Synth",
@@ -106,7 +107,8 @@ const creatorSeed = [
         stats: "3.2M views - 5 days ago",
         avatar: makeLogo("OG", "#15803D"),
         thumb: makeThumb("100 DAYS", "SURVIVAL RUN", "#15803D", "#052E16", "grid"),
-        duration: "28:41"
+        duration: "28:41",
+        verified: true
     },
     {
         title: "Precision Trick Shots & Camera Breakdown",
@@ -194,7 +196,8 @@ const creatorSeed = [
         stats: "3.7M views - 7 months ago",
         avatar: makeLogo("WO", "#713F12"),
         thumb: makeThumb("SOURDOUGH", "BAKING GUIDE", "#A16207", "#1C1917", "rings"),
-        duration: "21:14"
+        duration: "21:14",
+        verified: true
     }
 ];
 
@@ -471,6 +474,7 @@ function toRuntimeItem(seed) {
         defaultThumb: seed.thumb,
         duration: seed.duration || "14:57",
         durationIcon: seed.durationIcon || "",
+        verified: Boolean(seed.verified),
         customTitle: "",
         customThumb: "",
         customThumbObjectUrl: "",
@@ -777,13 +781,15 @@ function createMetaBlock(item, withDescription = false) {
     channelName.className = "tvp-channel-name";
     channelName.textContent = getItemChannel(item);
 
-    const channelVerify = document.createElement("span");
-    channelVerify.className = "tvp-channel-verify";
-    channelVerify.textContent = "\u2713";
-    channelVerify.setAttribute("aria-hidden", "true");
-
     channel.appendChild(channelName);
-    channel.appendChild(channelVerify);
+    if (!item.isPrimary && item.verified) {
+        const channelVerify = document.createElement("span");
+        channelVerify.className = "tvp-channel-verify";
+        channelVerify.title = "Verified channel";
+        channelVerify.setAttribute("aria-label", "Verified channel");
+        channelVerify.innerHTML = iconSvg("verified");
+        channel.appendChild(channelVerify);
+    }
     channelWrap.appendChild(channel);
 
     const stats = document.createElement("p");
@@ -946,6 +952,7 @@ function iconSvg(name) {
         plusCircle: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M12 8v8M8 12h8'/></svg>",
         bag: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M6 8h12l1 12H5L6 8Z'/><path d='M9 8V6a3 3 0 0 1 6 0v2'/></svg>",
         hype: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='m12 2.8 2.4 5.4 5.8.6-4.4 3.9 1.3 5.8L12 15.6l-5.1 2.9 1.3-5.8L3.8 8.8l5.8-.6L12 2.8Z' fill='currentColor' stroke='none'/></svg>",
+        verified: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 1.8l2.2 1.6 2.7-.2 1.2 2.4 2.5 1.1-.2 2.7L22 12l-1.6 2.6.2 2.7-2.5 1.1-1.2 2.4-2.7-.2L12 22.2l-2.2-1.6-2.7.2-1.2-2.4-2.5-1.1.2-2.7L2 12l1.6-2.6-.2-2.7 2.5-1.1 1.2-2.4 2.7.2L12 1.8Z' fill='currentColor' stroke='none'/><path class='tvp-verify-tick' d='m8.3 12.2 2.4 2.5 5-5.2' fill='none' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/></svg>",
         dubbed: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='10' cy='8.5' r='3.5'/><path d='M4 19.5c.8-3 3.2-4.8 6-4.8s5.2 1.8 6 4.8'/><path d='M17.5 8.5a4 4 0 0 1 0 5M20 6a7.2 7.2 0 0 1 0 10'/></svg>",
         playOutline: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M7 5.5v13l11-6.5L7 5.5Z'/></svg>",
         search: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='10.8' cy='10.8' r='6.5'/><path d='m20 20-4.4-4.4'/></svg>",
@@ -1458,7 +1465,17 @@ function renderMobileShell(items) {
         const ch = document.createElement("span");
         ch.className = "tvp-mob-channel";
         const chName = getItemChannel(item);
-        ch.textContent = chName.startsWith("@") ? chName : `@${chName.replace(/\s+/g, "")}`;
+        const chText = document.createElement("span");
+        chText.textContent = chName.startsWith("@") ? chName : `@${chName.replace(/\s+/g, "")}`;
+        ch.appendChild(chText);
+        if (!item.isPrimary && item.verified) {
+            const vBadge = document.createElement("span");
+            vBadge.className = "tvp-channel-verify";
+            vBadge.title = "Verified channel";
+            vBadge.setAttribute("aria-label", "Verified channel");
+            vBadge.innerHTML = iconSvg("verified");
+            ch.appendChild(vBadge);
+        }
         const st = document.createElement("span");
         st.className = "tvp-mob-stats";
         const rawStats = getItemStats(item);
