@@ -496,9 +496,25 @@ async function updateProfileLogoFromFile(file) {
     renderCanvas();
 }
 
-async function handleThumbUpload(item) {
-    const file = await pickImageFile();
-    if (!file) return;
+function isImageFile(file) {
+    if (!file) return false;
+    if (file.type && file.type.startsWith("image/")) return true;
+    return /\.(png|jpe?g|webp|gif|avif|bmp|svg)$/i.test(file.name || "");
+}
+
+function hasDraggedFiles(event) {
+    const dt = event && event.dataTransfer;
+    if (!dt) return false;
+    const types = Array.from(dt.types || []);
+    return types.includes("Files");
+}
+
+function applyThumbFile(item, file) {
+    if (!item || !file) return;
+    if (!isImageFile(file)) {
+        setStatus("Please drop an image file (PNG, JPG, WebP, GIF, etc.).", true);
+        return;
+    }
 
     if (item.isPrimary) {
         const objectUrl = createObjectUrl(file);
@@ -517,6 +533,12 @@ async function handleThumbUpload(item) {
     item.customThumbObjectUrl = item.customThumb;
     renderCanvas();
     setStatus("Video thumbnail changed. Channel name/logo now follows your profile for this video.");
+}
+
+async function handleThumbUpload(item) {
+    const file = await pickImageFile();
+    if (!file) return;
+    applyThumbFile(item, file);
 }
 
 function clearCustomThumb(item) {
@@ -800,6 +822,49 @@ function createThumbFigure(item, ratioClass = "is-16-9") {
         });
         fig.appendChild(clearBtn);
     }
+
+    const dropOverlay = document.createElement("div");
+    dropOverlay.className = "tvp-thumb-drop-overlay";
+    dropOverlay.setAttribute("aria-hidden", "true");
+    dropOverlay.innerHTML = `<svg viewBox="0 0 24 24"><path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg><span>Drop thumbnail</span>`;
+    fig.appendChild(dropOverlay);
+
+    let dragDepth = 0;
+    const clearDragState = () => {
+        dragDepth = 0;
+        fig.classList.remove("is-drag-over");
+    };
+    fig.addEventListener("dragenter", (event) => {
+        if (!hasDraggedFiles(event)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        dragDepth += 1;
+        fig.classList.add("is-drag-over");
+    });
+    fig.addEventListener("dragover", (event) => {
+        if (!hasDraggedFiles(event)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+        if (!fig.classList.contains("is-drag-over")) fig.classList.add("is-drag-over");
+    });
+    fig.addEventListener("dragleave", (event) => {
+        if (!hasDraggedFiles(event) && !fig.classList.contains("is-drag-over")) return;
+        event.stopPropagation();
+        dragDepth = Math.max(0, dragDepth - 1);
+        if (dragDepth === 0) fig.classList.remove("is-drag-over");
+    });
+    fig.addEventListener("drop", (event) => {
+        if (!hasDraggedFiles(event)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        clearDragState();
+        const files = Array.from(event.dataTransfer?.files || []);
+        const imageFile = files.find((f) => isImageFile(f)) || files[0] || null;
+        if (imageFile) {
+            applyThumbFile(item, imageFile);
+        }
+    });
 
     return fig;
 }
@@ -1774,6 +1839,23 @@ function bindEvents() {
                 setStatus("Could not toggle fullscreen.", true);
             });
         }
+    });
+
+    // Prevent accidental tab navigation when dropping an image slightly outside a thumbnail
+    const canvasWrap = document.querySelector(".tvp-canvas-wrap");
+    if (canvasWrap) {
+        canvasWrap.addEventListener("dragover", (event) => {
+            if (!hasDraggedFiles(event)) return;
+            event.preventDefault();
+        });
+        canvasWrap.addEventListener("drop", (event) => {
+            if (!hasDraggedFiles(event)) return;
+            event.preventDefault();
+            document.querySelectorAll(".tvp-thumb.is-drag-over").forEach((el) => el.classList.remove("is-drag-over"));
+        });
+    }
+    window.addEventListener("dragend", () => {
+        document.querySelectorAll(".tvp-thumb.is-drag-over").forEach((el) => el.classList.remove("is-drag-over"));
     });
 }
 

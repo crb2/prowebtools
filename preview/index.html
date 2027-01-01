@@ -1524,6 +1524,49 @@
             opacity: 1;
         }
 
+        .tvp-page .tvp-thumb-drop-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            border-radius: inherit;
+            border: 2px dashed rgba(255, 255, 255, 0.9);
+            background: rgba(0, 0, 0, 0.72);
+            color: #FFFFFF;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 0.84rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 8;
+            transition: opacity 0.14s ease;
+        }
+
+        .tvp-page .tvp-thumb-drop-overlay svg {
+            width: 24px;
+            height: 24px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .tvp-page .tvp-thumb.is-drag-over .tvp-thumb-drop-overlay {
+            opacity: 1;
+        }
+
+        .tvp-page .tvp-thumb.is-drag-over .tvp-duration,
+        .tvp-page .tvp-thumb.is-drag-over .tvp-mob-thumb-badges,
+        .tvp-page .tvp-thumb.is-drag-over .tvp-thumb-edit,
+        .tvp-page .tvp-thumb.is-drag-over .tvp-thumb-clear {
+            opacity: 0 !important;
+        }
+
         .tvp-page .tvp-thumb-logo {
             position: absolute;
             left: 8px;
@@ -3504,6 +3547,6 @@
 
     <script src="../tools-menu.js?v=52"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../preview.js?v=22"></script>
+    <script src="../preview.js?v=23"></script>
 </body>
 </html>
