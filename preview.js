@@ -279,6 +279,34 @@ const creatorSeed = [
         thumb: "/assets/thumbs/13-city-fireworks.webp",
         duration: "1:42:10",
         categories: ["live"]
+    },
+    {
+        title: "Evening World Desk Full Broadcast - Dec. 28, 2026",
+        channel: "World Desk",
+        stats: "1.9M views - 3 days ago",
+        avatar: makeThemedLogo("worlddesk"),
+        thumb: "/assets/thumbs/16-world-desk.webp",
+        duration: "21:23",
+        verified: true,
+        categories: ["news"]
+    },
+    {
+        title: "Regional Coastal Patrols & Aviation Update | Full Report",
+        channel: "Daily Dispatch",
+        stats: "63K views - 1 day ago",
+        avatar: makeThemedLogo("dailydispatch"),
+        thumb: "/assets/thumbs/17-daily-dispatch.webp",
+        duration: "15:02",
+        categories: ["news"]
+    },
+    {
+        title: "What's Next for Regional Aviation? Expert Analysis",
+        channel: "Channel 5 Metro",
+        stats: "47K views - 3 days ago",
+        avatar: makeThemedLogo("ch5metro"),
+        thumb: "/assets/thumbs/18-ch5-metro.webp",
+        duration: "7:31",
+        categories: ["news"]
     }
 ];
 
