@@ -19,19 +19,29 @@
     <link rel="stylesheet" href="style-win7.css?v=56">
     <style>
         main.app > section.card {
-            padding: 10px !important;
+            padding: 8px !important;
         }
         .a2p-preview-wrap {
             position: relative;
             margin-top: 0;
             border: 1px solid #2A2A2A;
             border-radius: 10px;
-            padding: 2px;
+            padding: 0;
+            overflow: hidden;
             background: #141414;
             transition: border-color 0.15s ease;
         }
         .a2p-preview-wrap.is-batch {
-            padding: 10px;
+            padding: 0;
+            border: 0;
+            background: transparent;
+            border-radius: 0;
+            overflow: visible;
+        }
+        html[data-theme="light"] .a2p-preview-wrap.is-batch,
+        body[data-theme="light"] .a2p-preview-wrap.is-batch {
+            background: transparent;
+            border: 0;
         }
         html body main.app #a2pPreviewWrap.is-batch #a2pClearBtn {
             display: none !important;
@@ -654,11 +664,12 @@
                 padding: 8px !important;
             }
             .a2p-preview-wrap {
-                padding: 2px;
+                padding: 0;
                 border-radius: 10px;
             }
             .a2p-preview-wrap.is-batch {
-                padding: 10px;
+                padding: 0;
+                border: 0;
             }
             .a2p-single-preview {
                 min-height: 0;
