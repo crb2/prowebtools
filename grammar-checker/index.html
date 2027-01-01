@@ -46,8 +46,34 @@
         #gcAppCard .gc-toolbar-right {
             display: flex;
             align-items: center;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             gap: 8px;
+        }
+        #gcAppCard .gc-toolbar-left .pwt-select-wrap,
+        #gcAppCard .gc-toolbar-left > .pwt-select-trigger,
+        #gcAppCard .gc-toolbar-left > select#gcLang {
+            width: auto !important;
+            min-width: 158px !important;
+            max-width: 210px !important;
+            flex: 0 0 auto !important;
+            margin: 0 !important;
+        }
+        #gcAppCard .gc-toolbar-left .pwt-select-wrap button.pwt-select-trigger {
+            height: 36px !important;
+            min-height: 36px !important;
+            padding: 0 11px !important;
+            border-radius: 9px !important;
+            font-size: 0.8rem !important;
+            font-weight: 600 !important;
+            margin: 0 !important;
+            box-shadow: none !important;
+        }
+        #gcAppCard .gc-mode-tabs {
+            flex: 0 0 auto;
+        }
+        #gcAppCard .gc-auto-label {
+            flex: 0 0 auto;
+            white-space: nowrap;
         }
 
         #gcAppCard .gc-mode-tabs {
@@ -300,6 +326,7 @@
             color: #707070 !important;
         }
         #gcAppCard textarea#gcInput[hidden],
+        #gcAppCard textarea#gcInput[hidden] + .pwt-resize-handle,
         #gcAppCard #gcHighlightView[hidden] {
             display: none !important;
         }
@@ -743,10 +770,13 @@
             #gcAppCard .gc-toolbar-left,
             #gcAppCard .gc-toolbar-right {
                 width: 100%;
+                flex-wrap: wrap;
             }
+            #gcAppCard .gc-toolbar-left .pwt-select-wrap,
             #gcAppCard select#gcLang {
-                flex: 1 1 auto;
-                min-width: 0;
+                flex: 1 1 auto !important;
+                min-width: 130px !important;
+                max-width: none !important;
             }
             #gcAppCard .gc-editor-actions-left,
             #gcAppCard .gc-editor-actions-right {
