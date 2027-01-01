@@ -371,7 +371,7 @@ function loadUiState() {
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (!parsed || typeof parsed !== "object") return null;
-        const allowedFilters = new Set(["all", "shuffle", "gaming", "music", "news", "live", "watched"]);
+        const allowedFilters = new Set(["all", "shuffle", "gaming", "music", "news", "tech", "live", "watched"]);
         if (typeof parsed.feedFilter === "string" && allowedFilters.has(parsed.feedFilter)) {
             state.feedFilter = parsed.feedFilter;
         }
@@ -1672,6 +1672,7 @@ function renderDesktopShell(items, compact = false) {
         { key: "gaming", label: "Gaming" },
         { key: "music", label: "Music" },
         { key: "news", label: "News" },
+        { key: "tech", label: "Tech" },
         { key: "live", label: "Live" },
         { key: "watched", label: "Watched" }
     ];
