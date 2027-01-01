@@ -2216,6 +2216,101 @@
         background: #FFFFFF !important;
         opacity: 0.9 !important;
       }
+      /* Collapsible studio sidebar + toggle button */
+      main.app .trim-live-layout.is-sidebar-collapsed {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      main.app .trim-live-layout.is-sidebar-collapsed > .trim-live-left {
+        display: none !important;
+      }
+      html[data-theme="dark"] body main.app #studioSidebarToggle,
+      html:not([data-theme="light"]) body main.app #studioSidebarToggle {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        flex: 0 0 auto !important;
+        height: 28px !important;
+        min-height: 28px !important;
+        padding: 0 10px !important;
+        margin: 0 !important;
+        border: 1px solid #2E2E2E !important;
+        border-radius: 7px !important;
+        background: #161616 !important;
+        background-image: none !important;
+        color: #B3B3B3 !important;
+        font-size: 0.78rem !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+        box-shadow: none !important;
+        cursor: pointer !important;
+        transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+      }
+      html[data-theme="dark"] body main.app #studioSidebarToggle[aria-pressed="true"],
+      html:not([data-theme="light"]) body main.app #studioSidebarToggle[aria-pressed="true"] {
+        background: #2A2A2A !important;
+        border-color: #444444 !important;
+        color: #F1F1F1 !important;
+      }
+      html[data-theme="dark"] body main.app #studioSidebarToggle:hover,
+      html:not([data-theme="light"]) body main.app #studioSidebarToggle:hover {
+        background: #333333 !important;
+        border-color: #555555 !important;
+        color: #FFFFFF !important;
+      }
+      html[data-theme="light"] body main.app #studioSidebarToggle,
+      body[data-theme="light"] main.app #studioSidebarToggle {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        flex: 0 0 auto !important;
+        height: 28px !important;
+        min-height: 28px !important;
+        padding: 0 10px !important;
+        margin: 0 !important;
+        border: 1px solid #D4D4D4 !important;
+        border-radius: 7px !important;
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #444444 !important;
+        font-size: 0.78rem !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        white-space: nowrap !important;
+        box-shadow: none !important;
+        cursor: pointer !important;
+        transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+      }
+      html[data-theme="light"] body main.app #studioSidebarToggle[aria-pressed="true"],
+      body[data-theme="light"] main.app #studioSidebarToggle[aria-pressed="true"] {
+        background: #E8E8E8 !important;
+        border-color: #BDBDBD !important;
+        color: #0F0F0F !important;
+      }
+      html[data-theme="light"] body main.app #studioSidebarToggle:hover,
+      body[data-theme="light"] main.app #studioSidebarToggle:hover {
+        background: #DCDCDC !important;
+        border-color: #9E9E9E !important;
+        color: #0F0F0F !important;
+      }
+      html body main.app #studioSidebarToggle:focus-visible {
+        outline: 2px solid #F1F1F1 !important;
+        outline-offset: 1px !important;
+      }
+      html[data-theme="light"] body main.app #studioSidebarToggle:focus-visible {
+        outline-color: #0F0F0F !important;
+      }
+      @media (max-width: 560px) {
+        html body main.app #studioSidebarToggle {
+          padding: 0 7px !important;
+          min-width: 28px !important;
+        }
+        html body main.app #studioSidebarToggle .trim-sidebar-btn-label {
+          display: none !important;
+        }
+      }
     </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I trim or merge videos online for free?","acceptedAnswer":{"@type":"Answer","text":"Upload or drag and drop one or more video clips. For a single clip, drag the timeline handles or use Start/End controls and click Trim Video. For multiple clips, trim each clip individually, drag to arrange them in order, and click Merge & Download Video to save one clean MP4 with zero watermark."}},{"@type":"Question","name":"Can I trim each video separately before merging?","acceptedAnswer":{"@type":"Answer","text":"Yes. Click any clip in the Selected Order playlist to load it into the player and timeline, set its exact Start/End trim range, Extract or Delete section, or Fade in/out, then rearrange clips and export one combined MP4."}},{"@type":"Question","name":"Do all clips need the same resolution or format when merging?","acceptedAnswer":{"@type":"Answer","text":"Matching clips merge fastest with stream copy. Mixed resolutions, aspect ratios, or frame rates are automatically normalized into one smooth MP4 using hardware-accelerated encoding where supported."}},{"@type":"Question","name":"Are my videos uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Trimming, color adjustments, animations, and merging all run locally inside your browser on your own device — your footage never leaves your phone or computer."}},{"@type":"Question","name":"Are my added videos and trim points saved if I reload?","acceptedAnswer":{"@type":"Answer","text":"Yes. Your uploaded clip playlist, trim positions, and player settings (volume, loop, ambient glow) stay saved privately on your device until you clear them or reset your browser data."}},{"@type":"Question","name":"What color adjustments and animations are included?","acceptedAnswer":{"@type":"Answer","text":"Adjust Brightness, Contrast, Exposure, Hue, Saturation, Sharpen, Noise, Blur, and Vignette with live preview, plus In/Out/Loop/Zoom animations and audio Fade in/out."}},{"@type":"Question","name":"What keyboard shortcuts are available?","acceptedAnswer":{"@type":"Answer","text":"Use A / D to nudge the Start handle left or right, W / S to nudge the End handle right or left, and hold Shift for bigger steps."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
@@ -2354,6 +2449,10 @@
 
                         <!-- Active Clip Summary Bar -->
                         <div class="trim-clip-bar">
+                            <button id="studioSidebarToggle" type="button" class="trim-sidebar-btn" aria-pressed="true" aria-label="Hide sidebar" title="Hide sidebar">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg>
+                                <span class="trim-sidebar-btn-label">Sidebar</span>
+                            </button>
                             <span id="vmTrimTitle" class="trim-clip-bar-title">Active Clip</span>
                             <div class="trim-clip-bar-right">
                                 <span id="vmTrimLength" class="trim-clip-bar-len">Selected: 0:00</span>
@@ -2505,6 +2604,6 @@
     <script src="theme.js?v=2"></script>
     <script src="media-ffmpeg.js?v=3"></script>
     <script src="media-gpu-engine.js?v=1"></script>
-    <script src="video-trimmer.js?v=5"></script>
+    <script src="video-trimmer.js?v=6"></script>
 </body>
 </html>

@@ -70,6 +70,8 @@
     const studioAnimPanel = document.getElementById("studioAnimPanel");
     const studioAdjustToggle = document.getElementById("studioAdjustToggle");
     const studioAnimToggle = document.getElementById("studioAnimToggle");
+    const trimLiveLayout = document.querySelector(".trim-live-layout");
+    const studioSidebarToggle = document.getElementById("studioSidebarToggle");
 
     const adjustmentInputs = {
         brightness: document.getElementById("adjBrightness"),
@@ -454,13 +456,37 @@
         if (!zoomMode) renderAnimationCards();
     }
 
-    function setStudioPanel(panelName) {
-        const openAdjust = panelName === "adjust";
-        const openAnim = panelName === "anim";
+    function setStudioPanel(panelName, opts = {}) {
+        const normalized = panelName === "adjust" || panelName === "anim" ? panelName : "none";
+        const openAdjust = normalized === "adjust";
+        const openAnim = normalized === "anim";
         if (studioAdjustPanel) studioAdjustPanel.classList.toggle("is-open", openAdjust);
         if (studioAnimPanel) studioAnimPanel.classList.toggle("is-open", openAnim);
         if (studioAdjustToggle) studioAdjustToggle.setAttribute("aria-expanded", openAdjust ? "true" : "false");
         if (studioAnimToggle) studioAnimToggle.setAttribute("aria-expanded", openAnim ? "true" : "false");
+        if (opts.persist !== false) {
+            saveSettings({ studioPanel: normalized });
+        }
+    }
+
+    function setSidebarOpen(isOpen, opts = {}) {
+        const open = Boolean(isOpen);
+        if (trimLiveLayout) trimLiveLayout.classList.toggle("is-sidebar-collapsed", !open);
+        if (studioSidebarToggle) {
+            studioSidebarToggle.setAttribute("aria-pressed", open ? "true" : "false");
+            const label = open ? "Hide sidebar" : "Show sidebar";
+            studioSidebarToggle.setAttribute("aria-label", label);
+            studioSidebarToggle.setAttribute("title", label);
+        }
+        if (opts.persist !== false) {
+            saveSettings({ sidebarOpen: open });
+        }
+        if (getActiveClip() && opts.redraw !== false) {
+            requestAnimationFrame(() => {
+                if (typeof drawThumbStrip === "function") drawThumbStrip();
+                else if (typeof updateTrimUI === "function") updateTrimUI();
+            });
+        }
     }
 
     function buildFadeFilters(durationSec, fadeIn, fadeOut) {
@@ -1441,11 +1467,15 @@
 
     studioAdjustToggle?.addEventListener("click", () => {
         const isOpen = studioAdjustPanel?.classList.contains("is-open");
-        setStudioPanel(isOpen ? null : "adjust");
+        setStudioPanel(isOpen ? "none" : "adjust");
     });
     studioAnimToggle?.addEventListener("click", () => {
         const isOpen = studioAnimPanel?.classList.contains("is-open");
-        setStudioPanel(isOpen ? null : "anim");
+        setStudioPanel(isOpen ? "none" : "anim");
+    });
+    studioSidebarToggle?.addEventListener("click", () => {
+        const isOpen = !trimLiveLayout?.classList.contains("is-sidebar-collapsed");
+        setSidebarOpen(!isOpen);
     });
 
     // Timeline handle dragging & keyboard shortcuts
@@ -1936,11 +1966,17 @@
         }
     }
 
-    // Init UI
+    // Init UI (restore persisted sidebar & studio panel choices)
+    const initialSettings = readSettings();
+    const initialPanel = (initialSettings.studioPanel === "adjust" || initialSettings.studioPanel === "anim" || initialSettings.studioPanel === "none")
+        ? initialSettings.studioPanel
+        : "adjust";
+    const initialSidebarOpen = initialSettings.sidebarOpen !== false;
     switchAnimationTab("in");
     renderAnimationCards();
     refreshAdjustmentOutputs();
-    setStudioPanel("adjust");
+    setStudioPanel(initialPanel, { persist: false });
+    setSidebarOpen(initialSidebarOpen, { persist: false, redraw: false });
     syncVisibility();
     void restoreState();
 })();
