@@ -28,6 +28,18 @@
             border-radius: 10px;
             padding: 2px;
             background: #141414;
+            transition: border-color 0.15s ease;
+        }
+        .a2p-preview-wrap.is-batch {
+            padding: 10px;
+        }
+        .a2p-preview-wrap.is-dragover {
+            border-color: #F1F1F1;
+            border-style: dashed;
+        }
+        html[data-theme="light"] .a2p-preview-wrap.is-dragover,
+        body[data-theme="light"] .a2p-preview-wrap.is-dragover {
+            border-color: #0F0F0F;
         }
         html body main.app #a2pPreviewWrap #a2pClearBtn {
             position: absolute !important;
@@ -118,6 +130,53 @@
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
             gap: 12px;
+        }
+        .a2p-add-tile {
+            min-height: 220px;
+            border: 1.5px dashed #3A3A3A;
+            border-radius: 10px;
+            background: #171717;
+            color: #CFCFCF;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            cursor: pointer;
+            margin: 0;
+            padding: 16px;
+            box-sizing: border-box;
+            text-align: center;
+            transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+        }
+        .a2p-add-tile:hover {
+            border-color: #F1F1F1;
+            background: #1E1E1E;
+            color: #FFFFFF;
+        }
+        .a2p-add-tile-title {
+            font-size: 0.88rem;
+            font-weight: 700;
+        }
+        .a2p-add-tile-sub {
+            font-size: 0.75rem;
+            color: #8E8E8E;
+        }
+        html[data-theme="light"] .a2p-add-tile,
+        body[data-theme="light"] .a2p-add-tile {
+            background: #FAFAFA;
+            border-color: #C8C8C8;
+            color: #333333;
+        }
+        html[data-theme="light"] .a2p-add-tile:hover,
+        body[data-theme="light"] .a2p-add-tile:hover {
+            border-color: #0F0F0F;
+            background: #F0F0F0;
+            color: #0F0F0F;
+        }
+        html[data-theme="light"] .a2p-add-tile-sub,
+        body[data-theme="light"] .a2p-add-tile-sub {
+            color: #666666;
         }
         .a2p-item-card {
             border: 1px solid #2A2A2A;
@@ -327,9 +386,23 @@
             align-items: center !important;
             justify-content: center !important;
             gap: 6px !important;
+            box-sizing: border-box !important;
+            margin: 0 !important;
+            padding: 0 16px !important;
+            border-radius: 8px !important;
+            font-size: 0.9rem !important;
+            font-weight: 700 !important;
+            line-height: 1 !important;
+            cursor: pointer !important;
+            user-select: none !important;
+            text-decoration: none !important;
         }
         html body main.app #a2pAddBtn.hidden {
             display: none !important;
+        }
+        html body main.app #a2pAddBtn.is-disabled {
+            opacity: 0.4 !important;
+            pointer-events: none !important;
         }
         html[data-theme="dark"] body main.app #a2pDownloadBtn,
         html:not([data-theme="light"]) body main.app #a2pDownloadBtn {
@@ -575,6 +648,7 @@
         <p class="subtitle">Upload AVIF files and export lossless PNG images instantly with transparency preserved.</p>
         <section class="card">
             <input id="a2pFile" class="sr-only-input" type="file" accept="image/avif,.avif,image/*" multiple>
+            <input id="a2pAddFile" class="sr-only-input" type="file" accept="image/avif,.avif,image/*" multiple>
             <div id="a2pDrop" class="drop-zone" role="button" tabindex="0" aria-label="Upload AVIF images by click or drag and drop">
                 <p class="drop-title">Drag and drop AVIF image(s) here</p>
                 <p class="drop-subtitle">or click to choose file(s)</p>
@@ -591,7 +665,7 @@
                 </div>
                 <div id="a2pActions" class="convert-actions">
                     <button id="a2pDownloadBtn" type="button" class="download-btn" disabled>Download PNG</button>
-                    <button id="a2pAddBtn" type="button" class="hidden"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Add More</span></button>
+                    <label id="a2pAddBtn" for="a2pAddFile" class="hidden" role="button" tabindex="0" aria-label="Add more images"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Add More</span></label>
                 </div>
             </div>
             <div id="a2pMeta" class="note hidden" aria-live="polite"></div>
@@ -658,6 +732,6 @@
     </main>
     <script src="../tools-menu.js?v=58"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../avif-to-png.js?v=7"></script>
+    <script src="../avif-to-png.js?v=8"></script>
 </body>
 </html>
