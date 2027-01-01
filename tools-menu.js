@@ -1180,12 +1180,10 @@ const FAQ_SHORTCUTS_BY_TOOL = {
         "<code>Shift + A/D/W/S</code>: Use a bigger trim step."
     ],
     "grammar-checker.html": [
-        { q: "Is this online grammar checker free to use?", a: "<p>Yes. You can check grammar, spelling, punctuation, and clarity issues for free with no sign-up or subscription required.</p>" },
-        { q: "What kinds of mistakes does the Grammar Checker catch?", a: "<p>It highlights spelling typos, subject-verb agreement errors, missing apostrophes, capitalization mistakes, duplicate words, spacing issues, punctuation errors, and wordy phrases.</p>" },
-        { q: "Can I fix all detected mistakes at once?", a: "<p>Yes. Click <strong>Fix All</strong> to apply the top recommended correction for each non-overlapping issue, or click individual suggestion chips to review changes one by one.</p>" },
-        { q: "Which languages and English variants are supported?", a: "<p>You can switch between English (US, UK, Canada, Australia), Auto-detect, Spanish, French, German, Portuguese, Italian, Dutch, Polish, Russian, and Hindi.</p>" },
-        { q: "Is my text saved or stored anywhere?", a: "<p>Your draft is saved only inside your own browser <code>localStorage</code> so you do not lose work on refresh. ProwebTools does not store your text on any server. Deep checks are sent securely over HTTPS to LanguageTool's public checking service, with automatic offline fallback rules.</p>" },
-        { q: "Does it work if I go offline?", a: "<p>Yes. If the online grammar engine is unreachable or busy, the tool automatically switches to built-in local rules for common typos, capitalization, duplicate words, and agreement errors.</p>" }
+        "<code>Ctrl/Cmd + Enter</code> (or <code>G</code>): Check grammar and spelling.",
+        "<code>F</code>: Fix all detected non-overlapping issues.",
+        "<code>C</code>: Copy current text.",
+        "<code>D</code>: Download checked text as TXT."
     ],
     "speed.html": [
         "<code>Enter</code>: Start speed test when no input field is focused."
