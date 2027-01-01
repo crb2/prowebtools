@@ -133,8 +133,8 @@
             gap: 6px;
             margin-top: 4px;
         }
-        html[data-theme="dark"] body main.app .a2p-mini-btn,
-        html:not([data-theme="light"]) body main.app .a2p-mini-btn {
+        html[data-theme="dark"] body main.app #a2pBatchGrid button.a2p-mini-btn,
+        html:not([data-theme="light"]) body main.app #a2pBatchGrid button.a2p-mini-btn {
             flex: 1;
             height: 30px !important;
             min-height: 30px !important;
@@ -142,6 +142,7 @@
             border: 1px solid #363636 !important;
             border-radius: 7px !important;
             background: #242424 !important;
+            background-color: #242424 !important;
             background-image: none !important;
             color: #F1F1F1 !important;
             font-size: 0.78rem !important;
@@ -149,15 +150,16 @@
             box-shadow: none !important;
             cursor: pointer !important;
         }
-        html[data-theme="dark"] body main.app .a2p-mini-btn.is-primary,
-        html:not([data-theme="light"]) body main.app .a2p-mini-btn.is-primary {
+        html[data-theme="dark"] body main.app #a2pBatchGrid button.a2p-mini-btn.is-primary,
+        html:not([data-theme="light"]) body main.app #a2pBatchGrid button.a2p-mini-btn.is-primary {
             background: #F1F1F1 !important;
+            background-color: #F1F1F1 !important;
             border-color: #F1F1F1 !important;
             color: #0F0F0F !important;
             font-weight: 700 !important;
         }
-        html[data-theme="light"] body main.app .a2p-mini-btn,
-        body[data-theme="light"] main.app .a2p-mini-btn {
+        html[data-theme="light"] body main.app #a2pBatchGrid button.a2p-mini-btn,
+        body[data-theme="light"] main.app #a2pBatchGrid button.a2p-mini-btn {
             flex: 1;
             height: 30px !important;
             min-height: 30px !important;
@@ -165,6 +167,7 @@
             border: 1px solid #CFCFCF !important;
             border-radius: 7px !important;
             background: #FFFFFF !important;
+            background-color: #FFFFFF !important;
             background-image: none !important;
             color: #0F0F0F !important;
             font-size: 0.78rem !important;
@@ -172,9 +175,10 @@
             box-shadow: none !important;
             cursor: pointer !important;
         }
-        html[data-theme="light"] body main.app .a2p-mini-btn.is-primary,
-        body[data-theme="light"] main.app .a2p-mini-btn.is-primary {
+        html[data-theme="light"] body main.app #a2pBatchGrid button.a2p-mini-btn.is-primary,
+        body[data-theme="light"] main.app #a2pBatchGrid button.a2p-mini-btn.is-primary {
             background: #0F0F0F !important;
+            background-color: #0F0F0F !important;
             border-color: #0F0F0F !important;
             color: #FFFFFF !important;
             font-weight: 700 !important;
@@ -182,21 +186,45 @@
         #a2pAddBtn, #a2pClearBtn, #a2pRunBtn, #a2pDownloadBtn {
             height: 40px !important;
         }
+        html[data-theme="dark"] body main.app #a2pDownloadBtn,
+        html:not([data-theme="light"]) body main.app #a2pDownloadBtn {
+            background: #F1F1F1 !important;
+            background-color: #F1F1F1 !important;
+            background-image: none !important;
+            border: 1px solid #F1F1F1 !important;
+            color: #0F0F0F !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="light"] body main.app #a2pDownloadBtn,
+        body[data-theme="light"] main.app #a2pDownloadBtn {
+            background: #0F0F0F !important;
+            background-color: #0F0F0F !important;
+            background-image: none !important;
+            border: 1px solid #0F0F0F !important;
+            color: #FFFFFF !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="dark"] body main.app #a2pRunBtn,
         html[data-theme="dark"] body main.app #a2pAddBtn,
         html[data-theme="dark"] body main.app #a2pClearBtn,
+        html:not([data-theme="light"]) body main.app #a2pRunBtn,
         html:not([data-theme="light"]) body main.app #a2pAddBtn,
         html:not([data-theme="light"]) body main.app #a2pClearBtn {
             background: #1F1F1F !important;
+            background-color: #1F1F1F !important;
             background-image: none !important;
             border: 1px solid #363636 !important;
             color: #F1F1F1 !important;
             box-shadow: none !important;
         }
+        html[data-theme="light"] body main.app #a2pRunBtn,
         html[data-theme="light"] body main.app #a2pAddBtn,
         html[data-theme="light"] body main.app #a2pClearBtn,
+        body[data-theme="light"] main.app #a2pRunBtn,
         body[data-theme="light"] main.app #a2pAddBtn,
         body[data-theme="light"] main.app #a2pClearBtn {
             background: #FFFFFF !important;
+            background-color: #FFFFFF !important;
             background-image: none !important;
             border: 1px solid #CFCFCF !important;
             color: #0F0F0F !important;
