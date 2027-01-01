@@ -103,13 +103,26 @@
         .tvp-page .tvp-preview-panel > summary {
             list-style: none;
             cursor: pointer;
-            user-select: text;
-            padding: 10px 14px;
-            font-size: 0.92rem;
-            font-weight: 700;
-            color: #B3B3B3;
-            background: linear-gradient(180deg, var(--nav-pill-1) 0%, var(--nav-pill-2) 100%);
+            user-select: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            min-height: 44px;
+            padding: 0 16px;
+            font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            font-size: 0.88rem;
+            font-weight: 600;
+            letter-spacing: -0.01em;
+            line-height: 1;
+            color: #EAEAEA;
+            background: #1A1A1A;
             border-bottom: 1px solid #2A2A2A;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+
+        .tvp-page .tvp-preview-panel:not([open]) > summary {
+            border-bottom-color: transparent;
         }
 
         .tvp-page .tvp-preview-panel > summary::-webkit-details-marker {
@@ -117,16 +130,54 @@
         }
 
         .tvp-page .tvp-preview-panel > summary::before {
-            content: "▾";
-            margin-right: 8px;
-            font-size: 0.9rem;
-            display: inline-block;
-            transform-origin: center;
-            transition: transform 0.16s ease;
+            content: none !important;
+            display: none !important;
         }
 
-        .tvp-page .tvp-preview-panel:not([open]) > summary::before {
+        .tvp-page .tvp-panel-sum-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+        }
+
+        .tvp-page .tvp-panel-sum-icon {
+            width: 16px;
+            height: 16px;
+            flex: 0 0 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0.82;
+        }
+
+        .tvp-page .tvp-panel-sum-chevron {
+            width: 16px;
+            height: 16px;
+            flex: 0 0 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0.72;
+            transition: transform 0.18s ease, opacity 0.15s ease;
+        }
+
+        .tvp-page .tvp-preview-panel:not([open]) > summary .tvp-panel-sum-chevron {
             transform: rotate(-90deg);
+        }
+
+        .tvp-page .tvp-preview-panel > summary:hover .tvp-panel-sum-chevron,
+        .tvp-page .tvp-preview-panel > summary:hover .tvp-panel-sum-icon {
+            opacity: 1;
+        }
+
+        .tvp-page .tvp-preview-panel > summary:focus-visible {
+            outline: 2px solid #888888;
+            outline-offset: -2px;
         }
 
         /* Samsung Galaxy S Series Phone Sizing for Mobile Preview */
@@ -361,9 +412,18 @@
         }
 
         [data-theme="dark"] .tvp-page .tvp-preview-panel > summary {
-            color: #DCD7D5;
-            background: linear-gradient(180deg, #2A2A2A 0%, #2A2A2A 100%);
+            color: #EAEAEA;
+            background: #1A1A1A;
             border-bottom-color: #2A2A2A;
+        }
+
+        [data-theme="dark"] .tvp-page .tvp-preview-panel > summary:hover {
+            background: #222222;
+            color: #FFFFFF;
+        }
+
+        [data-theme="dark"] .tvp-page .tvp-preview-panel:not([open]) > summary {
+            border-bottom-color: transparent;
         }
 
         .tvp-page .tvp-canvas-title,
@@ -1559,9 +1619,20 @@
 
         :root:not([data-theme="dark"]) .tvp-page .tvp-preview-panel > summary,
         [data-theme="light"] .tvp-page .tvp-preview-panel > summary {
-            background: linear-gradient(180deg, var(--nav-pill-1) 0%, var(--nav-pill-2) 100%);
-            color: #2A2A2A;
-            border-bottom-color: #2A2A2A;
+            background: #F5F5F5;
+            color: #1A1A1A;
+            border-bottom-color: #DCDCDC;
+        }
+
+        :root:not([data-theme="dark"]) .tvp-page .tvp-preview-panel > summary:hover,
+        [data-theme="light"] .tvp-page .tvp-preview-panel > summary:hover {
+            background: #ECECEC;
+            color: #0F0F0F;
+        }
+
+        :root:not([data-theme="dark"]) .tvp-page .tvp-preview-panel:not([open]) > summary,
+        [data-theme="light"] .tvp-page .tvp-preview-panel:not([open]) > summary {
+            border-bottom-color: transparent;
         }
 
         :root:not([data-theme="dark"]) .tvp-page .tvp-yt-shell,
@@ -3401,11 +3472,23 @@
                 </header>
                 <div class="tvp-preview-stack">
                     <details id="tvpDesktopPanel" class="tvp-preview-panel" open>
-                        <summary>Desktop Preview</summary>
+                        <summary>
+                            <span class="tvp-panel-sum-left">
+                                <svg class="tvp-panel-sum-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 20h8M12 17v3"/></svg>
+                                <span>Desktop Preview</span>
+                            </span>
+                            <svg class="tvp-panel-sum-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </summary>
                         <div id="tvpDesktopCanvas" class="tvp-canvas"></div>
                     </details>
                     <details id="tvpMobilePanel" class="tvp-preview-panel">
-                        <summary>Mobile Preview</summary>
+                        <summary>
+                            <span class="tvp-panel-sum-left">
+                                <svg class="tvp-panel-sum-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M10.5 18.5h3"/></svg>
+                                <span>Mobile Preview</span>
+                            </span>
+                            <svg class="tvp-panel-sum-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                        </summary>
                         <div id="tvpMobileCanvas" class="tvp-canvas"></div>
                     </details>
                     <div id="tvpCanvas" class="tvp-canvas" hidden></div>
