@@ -2952,12 +2952,14 @@
             stroke-linejoin: round;
         }
         @media (max-width: 640px) {
-            html body.tvp-page:not(.home-page):not([data-pwt-custom-layout]) main.app > section.tvp-workspace {
+            html body.tvp-page main.app > section#tvpWorkspace {
                 width: 100% !important;
                 max-width: 100% !important;
                 margin-left: 0 !important;
                 margin-right: 0 !important;
                 margin-top: 0 !important;
+                padding: 0 !important;
+                border: 0 !important;
                 border-radius: 0 !important;
             }
             html body.tvp-page .tvp-canvas-wrap,
@@ -3010,7 +3012,7 @@
         <h1>YouTube Thumbnail Device Preview</h1>
         <p class="subtitle">Build and compare thumbnail concepts with a studio-style preview workspace for YouTube and size-based placements.</p>
 
-        <section class="tvp-workspace">
+        <section id="tvpWorkspace" class="tvp-workspace">
             <input id="tvpFileInput" class="sr-only-input" type="file" accept="image/*" multiple>
             <input id="tvpLogoInput" class="sr-only-input" type="file" accept="image/*">
             <div class="tvp-layout" style="display: grid;">
