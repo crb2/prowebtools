@@ -769,6 +769,9 @@ function iconSvg(name) {
         news: "<svg viewBox='0 0 24 24' aria-hidden='true'><rect x='3' y='5' width='18' height='14' rx='2'/><path d='M7 9h6M7 13h10M7 16h6'/></svg>",
         movies: "<svg viewBox='0 0 24 24' aria-hidden='true'><rect x='3' y='6' width='18' height='13' rx='2'/><path d='m3 10 18-3M8 5l2 4M14 4l2 4'/></svg>",
         more: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='5.5' cy='12' r='1.7' fill='currentColor' stroke='none'/><circle cx='12' cy='12' r='1.7' fill='currentColor' stroke='none'/><circle cx='18.5' cy='12' r='1.7' fill='currentColor' stroke='none'/></svg>",
+        thumbUp: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M7 10v11'/><path d='M14.5 5.2 13.7 10h5.4a2 2 0 0 1 1.9 2.6l-2.1 7A2 2 0 0 1 17 21H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h2.2a2 2 0 0 0 1.8-1.1L12 3a2.6 2.6 0 0 1 2.5 2.2Z'/></svg>",
+        comment: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z'/></svg>",
+        bookmark: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='m6 3 6 0 6 0a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z'/></svg>",
         search: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='10.8' cy='10.8' r='6.5'/><path d='m20 20-4.4-4.4'/></svg>",
         mic: "<svg viewBox='0 0 24 24' aria-hidden='true'><rect x='9' y='3' width='6' height='11' rx='3'/><path d='M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7'/></svg>",
         plus: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 5v14M5 12h14'/></svg>",
@@ -1160,6 +1163,110 @@ function renderSizeView(items) {
     return wrap;
 }
 
+function renderMobileShell(items) {
+    const shell = document.createElement("section");
+    shell.className = "tvp-mob-shell";
+
+    const top = document.createElement("header");
+    top.className = "tvp-mob-topbar";
+    top.innerHTML = `
+        <div class="tvp-mob-logo">${iconSvg("brand")}<span>VidPreview</span></div>
+        <div class="tvp-mob-actions">
+            <button type="button" class="tvp-mob-icon-btn" aria-label="Notifications">${iconSvg("bell")}</button>
+            <button type="button" class="tvp-mob-icon-btn" aria-label="Search">${iconSvg("search")}</button>
+        </div>
+    `;
+
+    const tabs = document.createElement("nav");
+    tabs.className = "tvp-mob-tabs";
+    tabs.setAttribute("aria-label", "Categories");
+    const tabDefs = [
+        { key: "all", label: "Home" },
+        { key: "subs", label: "Subs" },
+        { key: "music", label: "Music" },
+        { key: "live", label: "Live" },
+        { key: "podcasts", label: "Podcasts" },
+        { key: "more", label: "More" }
+    ];
+    tabDefs.forEach((t, idx) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        const isActive = (state.feedFilter === t.key) || (state.feedFilter === "all" && idx === 0);
+        b.className = "tvp-mob-tab" + (isActive ? " is-active" : "");
+        b.textContent = t.label;
+        b.addEventListener("click", () => {
+            state.feedFilter = t.key === "subs" || t.key === "podcasts" || t.key === "more" ? "all" : t.key;
+            tabs.querySelectorAll(".tvp-mob-tab").forEach((x) => x.classList.remove("is-active"));
+            b.classList.add("is-active");
+        });
+        tabs.appendChild(b);
+    });
+
+    const feed = document.createElement("div");
+    feed.className = "tvp-mob-feed";
+    const baseItems = items.slice(1);
+    baseItems.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "tvp-mob-card";
+
+        const thumb = createThumbFigure(item, "tvp-mob-thumb");
+        card.appendChild(thumb);
+
+        const body = document.createElement("div");
+        body.className = "tvp-mob-body";
+
+        const title = document.createElement("h3");
+        title.className = "tvp-mob-title";
+        title.textContent = getItemTitle(item);
+        body.appendChild(title);
+
+        const metaRow = document.createElement("div");
+        metaRow.className = "tvp-mob-meta-row";
+
+        const left = document.createElement("div");
+        left.className = "tvp-mob-meta-left";
+        const av = document.createElement("img");
+        av.className = "tvp-mob-av";
+        av.src = getItemAvatar(item);
+        av.alt = getItemChannel(item);
+        const textWrap = document.createElement("div");
+        textWrap.className = "tvp-mob-meta-text";
+        const ch = document.createElement("span");
+        ch.className = "tvp-mob-channel";
+        const chName = getItemChannel(item);
+        ch.textContent = chName.startsWith("@") ? chName : `@${chName.replace(/\s+/g, "")}`;
+        const st = document.createElement("span");
+        st.className = "tvp-mob-stats";
+        st.textContent = getItemStats(item);
+        textWrap.appendChild(ch);
+        textWrap.appendChild(st);
+        left.appendChild(av);
+        left.appendChild(textWrap);
+
+        const right = document.createElement("div");
+        right.className = "tvp-mob-meta-actions";
+        ["thumbUp", "comment", "bookmark", "more"].forEach((k) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "tvp-mob-act-btn";
+            btn.setAttribute("aria-label", k);
+            btn.innerHTML = iconSvg(k);
+            right.appendChild(btn);
+        });
+
+        metaRow.appendChild(left);
+        metaRow.appendChild(right);
+        body.appendChild(metaRow);
+        card.appendChild(body);
+        feed.appendChild(card);
+    });
+
+    shell.appendChild(top);
+    shell.appendChild(tabs);
+    shell.appendChild(feed);
+    return shell;
+}
+
 function renderCanvas() {
     const items = normalizeItems();
 
@@ -1172,7 +1279,7 @@ function renderCanvas() {
 
         if (mobileCanvas) {
             mobileCanvas.innerHTML = "";
-            const mobileContent = renderDesktopShell(items, true);
+            const mobileContent = renderMobileShell(items);
             mobileCanvas.appendChild(mobileContent);
         }
     } else if (canvas) {
