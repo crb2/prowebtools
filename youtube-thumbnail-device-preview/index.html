@@ -2710,14 +2710,46 @@
                 display: none !important;
             }
         }
-        /* Modern Mobile Feed Layout (full width edge-to-edge on phones, phone frame on desktop) */
+        /* Modern Mobile Feed Layout (compact snug width inside dropdown on desktop, edge-to-edge on phones) */
+        @media (min-width: 641px) {
+            html body.tvp-page #tvpMobilePanel {
+                width: fit-content !important;
+                max-width: 416px !important;
+                margin: 0 auto !important;
+                border: 1px solid #2A2A2A !important;
+                border-radius: 14px !important;
+                overflow: hidden !important;
+            }
+            html[data-theme="light"] body.tvp-page #tvpMobilePanel {
+                border-color: #D4D4D4 !important;
+            }
+            html body.tvp-page #tvpMobileCanvas {
+                padding: 0 !important;
+                margin: 0 !important;
+                width: 412px !important;
+                max-width: calc(100vw - 24px) !important;
+                min-height: 0 !important;
+                background: #0F0F0F !important;
+            }
+            html[data-theme="light"] body.tvp-page #tvpMobileCanvas {
+                background: #FFFFFF !important;
+            }
+            html body.tvp-page #tvpMobileCanvas .tvp-mob-shell {
+                width: 412px !important;
+                max-width: calc(100vw - 24px) !important;
+                border: 0 !important;
+                border-radius: 0 !important;
+                max-height: 760px !important;
+                margin: 0 !important;
+            }
+        }
         html body.tvp-page #tvpMobileCanvas .tvp-mob-shell {
             width: 100%;
             max-width: 412px;
             background: #0F0F0F;
             color: #F1F1F1;
-            border: 6px solid #2A2A2A;
-            border-radius: 36px;
+            border: 0;
+            border-radius: 0;
             overflow: hidden;
             display: flex;
             flex-direction: column;
