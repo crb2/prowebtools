@@ -19,11 +19,58 @@
     <link rel="stylesheet" href="style-win7.css?v=56">
     <style>
         .a2p-preview-wrap {
+            position: relative;
             margin-top: 0;
             border: 1px solid #2A2A2A;
             border-radius: 12px;
             padding: 10px;
             background: #141414;
+        }
+        html body main.app #a2pPreviewWrap #a2pClearBtn {
+            position: absolute !important;
+            top: 16px !important;
+            right: 16px !important;
+            z-index: 5 !important;
+            width: 34px !important;
+            height: 34px !important;
+            min-width: 34px !important;
+            min-height: 34px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border-radius: 50% !important;
+            border: 1px solid rgba(255, 255, 255, 0.24) !important;
+            background: rgba(15, 15, 15, 0.72) !important;
+            background-color: rgba(15, 15, 15, 0.72) !important;
+            background-image: none !important;
+            color: #FFFFFF !important;
+            backdrop-filter: blur(6px) !important;
+            -webkit-backdrop-filter: blur(6px) !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+            transition: transform 0.12s ease, background-color 0.12s ease !important;
+        }
+        html body main.app #a2pPreviewWrap #a2pClearBtn:hover {
+            background: rgba(220, 38, 38, 0.92) !important;
+            background-color: rgba(220, 38, 38, 0.92) !important;
+            border-color: rgba(255, 255, 255, 0.38) !important;
+            transform: scale(1.06);
+        }
+        html body main.app #a2pPreviewWrap #a2pClearBtn.hidden {
+            display: none !important;
+        }
+        #a2pClearBtn svg,
+        #a2pAddBtn svg {
+            width: 15px;
+            height: 15px;
+            flex: 0 0 auto;
+            display: block;
+        }
+        #a2pAddBtn svg {
+            width: 14px;
+            height: 14px;
         }
         .a2p-preview-wrap.hidden,
         #a2pDrop.hidden,
@@ -270,20 +317,13 @@
             color: #FFFFFF !important;
             font-weight: 700 !important;
         }
-        #a2pAddBtn, #a2pClearBtn, #a2pRunBtn, #a2pDownloadBtn {
+        #a2pAddBtn, #a2pRunBtn, #a2pDownloadBtn {
             height: 40px !important;
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
             gap: 6px !important;
         }
-        #a2pClearBtn svg {
-            width: 14px;
-            height: 14px;
-            flex: 0 0 auto;
-            display: block;
-        }
-        html body main.app #a2pClearBtn.hidden,
         html body main.app #a2pAddBtn.hidden {
             display: none !important;
         }
@@ -307,10 +347,8 @@
         }
         html[data-theme="dark"] body main.app #a2pRunBtn,
         html[data-theme="dark"] body main.app #a2pAddBtn,
-        html[data-theme="dark"] body main.app #a2pClearBtn,
         html:not([data-theme="light"]) body main.app #a2pRunBtn,
-        html:not([data-theme="light"]) body main.app #a2pAddBtn,
-        html:not([data-theme="light"]) body main.app #a2pClearBtn {
+        html:not([data-theme="light"]) body main.app #a2pAddBtn {
             background: #1F1F1F !important;
             background-color: #1F1F1F !important;
             background-image: none !important;
@@ -320,10 +358,8 @@
         }
         html[data-theme="light"] body main.app #a2pRunBtn,
         html[data-theme="light"] body main.app #a2pAddBtn,
-        html[data-theme="light"] body main.app #a2pClearBtn,
         body[data-theme="light"] main.app #a2pRunBtn,
-        body[data-theme="light"] main.app #a2pAddBtn,
-        body[data-theme="light"] main.app #a2pClearBtn {
+        body[data-theme="light"] main.app #a2pAddBtn {
             background: #FFFFFF !important;
             background-color: #FFFFFF !important;
             background-image: none !important;
@@ -445,9 +481,17 @@
                 font-size: 0.8rem !important;
                 white-space: nowrap !important;
             }
+            html body main.app #a2pPreviewWrap #a2pClearBtn {
+                top: 12px !important;
+                right: 12px !important;
+                width: 32px !important;
+                height: 32px !important;
+                min-width: 32px !important;
+                min-height: 32px !important;
+            }
             html body main.app #a2pActions {
                 display: grid !important;
-                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
                 gap: 8px !important;
                 margin-top: 0 !important;
             }
@@ -459,19 +503,17 @@
                 margin: 0 !important;
             }
             html body main.app #a2pActions #a2pRunBtn,
-            html body main.app #a2pActions #a2pAddBtn,
-            html body main.app #a2pActions #a2pClearBtn {
+            html body main.app #a2pActions #a2pAddBtn {
                 width: 100% !important;
                 min-width: 0 !important;
                 height: 36px !important;
                 min-height: 36px !important;
-                padding: 0 6px !important;
+                padding: 0 10px !important;
                 margin: 0 !important;
                 font-size: 0.8rem !important;
                 white-space: nowrap !important;
             }
-            html body main.app #a2pActions #a2pAddBtn.hidden,
-            html body main.app #a2pActions #a2pClearBtn.hidden {
+            html body main.app #a2pActions #a2pAddBtn.hidden {
                 display: none !important;
             }
             html body main.app #a2pActions:has(#a2pAddBtn.hidden) #a2pRunBtn {
@@ -480,9 +522,8 @@
         }
         @media (max-width: 640px) {
             html body main.app #a2pActions #a2pRunBtn,
-            html body main.app #a2pActions #a2pAddBtn,
-            html body main.app #a2pActions #a2pClearBtn {
-                font-size: 0.76rem !important;
+            html body main.app #a2pActions #a2pAddBtn {
+                font-size: 0.78rem !important;
             }
             #a2pMeta {
                 margin-top: 10px;
@@ -541,6 +582,7 @@
                 <p class="drop-subtitle">or click to choose file(s)</p>
             </div>
             <div id="a2pPreviewWrap" class="a2p-preview-wrap hidden">
+                <button id="a2pClearBtn" type="button" class="hidden" title="Clear image(s)" aria-label="Clear image(s)"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg></button>
                 <div id="a2pSinglePreview" class="a2p-single-preview hidden"></div>
                 <div id="a2pBatchGrid" class="a2p-batch-grid hidden"></div>
             </div>
@@ -548,8 +590,7 @@
                 <div id="a2pActions" class="convert-actions">
                     <button id="a2pDownloadBtn" type="button" class="download-btn" disabled>Download PNG</button>
                     <button id="a2pRunBtn" type="button" disabled>Convert to PNG</button>
-                    <button id="a2pAddBtn" type="button" class="hidden">Add More</button>
-                    <button id="a2pClearBtn" type="button" class="hidden" aria-label="Clear images"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg><span>Clear</span></button>
+                    <button id="a2pAddBtn" type="button" class="hidden"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Add More</span></button>
                 </div>
                 <div id="a2pQualityBar" class="a2p-quality-bar" role="group" aria-label="PNG compression mode">
                     <button id="a2pModeCompact" type="button" class="is-active" aria-pressed="true">Compact PNG</button>
@@ -620,6 +661,6 @@
     </main>
     <script src="tools-menu.js?v=58"></script>
     <script src="theme.js?v=2"></script>
-    <script src="avif-to-png.js?v=5"></script>
+    <script src="avif-to-png.js?v=6"></script>
 </body>
 </html>
