@@ -31,7 +31,12 @@
     const trimStart = document.getElementById("trimStart");
     const trimEnd = document.getElementById("trimEnd");
     const trimTrackViewport = document.getElementById("trimTrackViewport");
+    const trimZoomStage = document.getElementById("trimZoomStage");
+    const trimRuler = document.getElementById("trimRuler");
     const trimTrack = document.getElementById("trimTrack");
+    const trimPlayhead = document.getElementById("trimPlayhead");
+    const trimPlayheadKnob = document.getElementById("trimPlayheadKnob");
+    const trimPlayheadTime = document.getElementById("trimPlayheadTime");
     const trimThumbs = document.getElementById("trimThumbs");
     const trimZoomSlider = document.getElementById("trimZoomSlider");
     const trimZoomOutBtn = document.getElementById("trimZoomOutBtn");
@@ -154,6 +159,8 @@
     const TIMELINE_ZOOM_LEVELS = [1, 2, 4, 8, 12];
     let timelineZoomIdx = 0;
     let zoomThumbsTimer = 0;
+    let playheadRaf = 0;
+    let playheadDrag = null;
 
     let activeAnimTab = "in";
     const animationState = {
@@ -810,6 +817,85 @@
         if (trimEnd) trimEnd.value = formatInputTime(trimEndSec);
     }
 
+    function formatRulerTime(totalSec) {
+        const s = Math.max(0, Math.floor(Number(totalSec) || 0));
+        const hrs = Math.floor(s / 3600);
+        const mins = Math.floor((s % 3600) / 60);
+        const secs = s % 60;
+        return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+    }
+
+    function renderTimelineRuler() {
+        if (!trimRuler) return;
+        const width = trimRuler.clientWidth || trimTrack?.clientWidth || 1;
+        const dur = Math.max(0, trimDuration);
+        if (!dur || width < 40) {
+            trimRuler.innerHTML = "";
+            return;
+        }
+        const steps = [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
+        const minLabelGap = 92;
+        const pxPerSec = width / dur;
+        let majorStep = steps[steps.length - 1];
+        for (const st of steps) {
+            if (st * pxPerSec >= minLabelGap) { majorStep = st; break; }
+        }
+        const minorStep = majorStep >= 1 ? majorStep / 2 : 0.25;
+        const frag = document.createDocumentFragment();
+        const maxTicks = Math.min(240, Math.floor(dur / minorStep) + 1);
+        for (let i = 0; i <= maxTicks; i += 1) {
+            const t = i * minorStep;
+            if (t > dur + 0.001) break;
+            const x = clamp((t / dur) * width, 0, width);
+            const isMajor = Math.abs((t / majorStep) - Math.round(t / majorStep)) < 0.01;
+            const tick = document.createElement("span");
+            tick.className = isMajor ? "trim-ruler-tick major" : "trim-ruler-tick";
+            tick.style.left = `${x.toFixed(1)}px`;
+            frag.appendChild(tick);
+            if (isMajor && x > 6 && x < width - 68) {
+                const lbl = document.createElement("span");
+                lbl.className = "trim-ruler-label";
+                lbl.style.left = `${x.toFixed(1)}px`;
+                lbl.textContent = formatRulerTime(t);
+                frag.appendChild(lbl);
+            }
+        }
+        trimRuler.innerHTML = "";
+        trimRuler.appendChild(frag);
+    }
+
+    function updatePlayheadUI(overrideSec) {
+        if (!trimPlayhead || !trimTrack) return;
+        const width = trimTrack.clientWidth || 1;
+        const dur = Math.max(0.001, trimDuration || Number(trimPreview?.duration) || 0);
+        const raw = Number.isFinite(overrideSec) ? overrideSec : (Number(trimPreview?.currentTime) || 0);
+        const cur = clamp(raw, 0, dur);
+        const x = clamp((cur / dur) * width, 0, width);
+        trimPlayhead.style.left = `${x.toFixed(1)}px`;
+        trimPlayhead.classList.toggle("flip-label", width - x < 92);
+        if (trimPlayheadTime) trimPlayheadTime.textContent = formatRulerTime(cur);
+    }
+
+    function startPlayheadLoop() {
+        if (playheadRaf) return;
+        const tick = () => {
+            updatePlayheadUI();
+            if (trimPreview && !trimPreview.paused && !trimPreview.ended) {
+                playheadRaf = requestAnimationFrame(tick);
+            } else {
+                playheadRaf = 0;
+            }
+        };
+        playheadRaf = requestAnimationFrame(tick);
+    }
+
+    function stopPlayheadLoop() {
+        if (playheadRaf) {
+            cancelAnimationFrame(playheadRaf);
+            playheadRaf = 0;
+        }
+    }
+
     function updateTimelineUI() {
         if (!trimTrack) return;
         const width = trimTrack.clientWidth || 1;
@@ -834,6 +920,8 @@
         if (trimLabelStart) trimLabelStart.textContent = formatTimelineTime(trimStartSec);
         if (trimLabelDuration) trimLabelDuration.textContent = `Selected: ${formatTimelineTime(Math.max(0, trimEndSec - trimStartSec))}`;
         if (trimLabelEnd) trimLabelEnd.textContent = formatTimelineTime(trimEndSec);
+        renderTimelineRuler();
+        updatePlayheadUI();
     }
 
     function updatePreviewTimeUI() {
@@ -844,6 +932,7 @@
             setRangeProgress(videoSeek);
         }
         if (videoTime) videoTime.textContent = `${formatPlayerTime(cur)} / ${formatPlayerTime(dur)}`;
+        updatePlayheadUI(cur);
     }
 
     function requestPreviewSeek(targetSec) {
@@ -1295,11 +1384,14 @@
         if (videoPlayBtn) videoPlayBtn.innerHTML = VP_PAUSE_SVG;
         syncVideoAmbient();
         showVideoControls();
+        startPlayheadLoop();
     });
     trimPreview?.addEventListener("pause", () => {
         if (videoPlayBtn) videoPlayBtn.innerHTML = VP_PLAY_SVG;
         stopVideoAmbient();
         showVideoControls();
+        stopPlayheadLoop();
+        updatePlayheadUI();
         savePlaybackTime(true);
     });
     trimPreview?.addEventListener("ended", () => {
@@ -1528,7 +1620,9 @@
             }
         }
         timelineZoomIdx = idx;
-        if (trimTrack) {
+        if (trimZoomStage) {
+            trimZoomStage.style.width = zoom === 1 ? "100%" : `${zoom * 100}%`;
+        } else if (trimTrack) {
             trimTrack.style.width = zoom === 1 ? "100%" : `${zoom * 100}%`;
         }
         if (trimZoomSlider) {
@@ -1561,6 +1655,37 @@
         e.preventDefault();
         setTimelineZoom(timelineZoomIdx + (e.deltaY < 0 ? 1 : -1));
     }, { passive: false });
+
+    function beginPlayheadScrub(event) {
+        if (!trimDuration) return;
+        event.preventDefault();
+        playheadDrag = { pointerId: event.pointerId };
+        trimPlayhead?.classList.add("is-dragging");
+        event.currentTarget?.setPointerCapture?.(event.pointerId);
+        const t = xToTime(event.clientX);
+        updatePlayheadUI(t);
+        requestPreviewSeek(t);
+    }
+
+    function movePlayheadScrub(event) {
+        if (!playheadDrag || !trimDuration) return;
+        const t = xToTime(event.clientX);
+        updatePlayheadUI(t);
+        requestPreviewSeek(t);
+    }
+
+    function endPlayheadScrub() {
+        if (!playheadDrag) return;
+        playheadDrag = null;
+        trimPlayhead?.classList.remove("is-dragging");
+        updatePlayheadUI();
+    }
+
+    trimRuler?.addEventListener("pointerdown", beginPlayheadScrub);
+    trimPlayheadKnob?.addEventListener("pointerdown", beginPlayheadScrub);
+    window.addEventListener("pointermove", movePlayheadScrub);
+    window.addEventListener("pointerup", endPlayheadScrub);
+    window.addEventListener("pointercancel", endPlayheadScrub);
 
     // Timeline handle dragging & keyboard shortcuts
     trimHandleStart?.addEventListener("pointerdown", (e) => beginHandleDrag("start", e));
