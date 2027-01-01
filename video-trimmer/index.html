@@ -1829,14 +1829,98 @@
         color: #FFFFFF !important;
         border-bottom-color: #FFFFFF !important;
       }
-      html[data-theme="dark"] main.app .trim-handle,
-      html:not([data-theme="light"]) main.app .trim-handle {
-        background: #F1F1F1 !important;
-        border-color: #0F0F0F !important;
+      /* Studio-grade trim timeline handles & selection bracket */
+      main.app .trim-track {
+        border-radius: 8px !important;
+        overflow: hidden !important;
+        border: 1px solid #2A2A2A !important;
       }
-      html[data-theme="dark"] main.app .trim-selection,
-      html:not([data-theme="light"]) main.app .trim-selection {
-        border-color: #F1F1F1 !important;
+      html[data-theme="light"] main.app .trim-track,
+      body[data-theme="light"] main.app .trim-track {
+        border-color: #CFCFCF !important;
+      }
+      main.app .trim-mask {
+        background: rgba(0, 0, 0, 0.72) !important;
+      }
+      html[data-theme="light"] main.app .trim-mask,
+      body[data-theme="light"] main.app .trim-mask {
+        background: rgba(255, 255, 255, 0.74) !important;
+      }
+      main.app .trim-selection {
+        box-sizing: border-box !important;
+        border-left: 0 !important;
+        border-right: 0 !important;
+        border-top: 2px solid #F1F1F1 !important;
+        border-bottom: 2px solid #F1F1F1 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+      html[data-theme="light"] main.app .trim-selection,
+      body[data-theme="light"] main.app .trim-selection {
+        border-top-color: #0F0F0F !important;
+        border-bottom-color: #0F0F0F !important;
+      }
+      html body main.app #trimTrack button.trim-handle {
+        position: absolute !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        width: 14px !important;
+        min-width: 14px !important;
+        max-width: 14px !important;
+        height: 100% !important;
+        min-height: 100% !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        background: #F1F1F1 !important;
+        background-color: #F1F1F1 !important;
+        background-image: none !important;
+        box-shadow: none !important;
+        cursor: ew-resize !important;
+        touch-action: none !important;
+        z-index: 4 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        transition: filter 0.12s ease !important;
+      }
+      html body main.app #trimTrack button#trimHandleStart {
+        border-radius: 6px 0 0 6px !important;
+      }
+      html body main.app #trimTrack button#trimHandleEnd {
+        border-radius: 0 6px 6px 0 !important;
+      }
+      html[data-theme="light"] body main.app #trimTrack button.trim-handle,
+      body[data-theme="light"] main.app #trimTrack button.trim-handle {
+        background: #0F0F0F !important;
+        background-color: #0F0F0F !important;
+      }
+      html body main.app #trimTrack button.trim-handle:hover {
+        filter: brightness(0.9) !important;
+      }
+      html body main.app #trimTrack button.trim-handle:focus-visible {
+        outline: 2px solid #FFFFFF !important;
+        outline-offset: -2px !important;
+      }
+      html[data-theme="light"] body main.app #trimTrack button.trim-handle:focus-visible {
+        outline-color: #FFFFFF !important;
+      }
+      html body main.app #trimTrack button.trim-handle::before {
+        content: "" !important;
+        position: static !important;
+        transform: none !important;
+        width: 2px !important;
+        height: 20px !important;
+        border-radius: 999px !important;
+        background: #141414 !important;
+        opacity: 0.78 !important;
+        display: block !important;
+        box-shadow: none !important;
+      }
+      html[data-theme="light"] body main.app #trimTrack button.trim-handle::before,
+      body[data-theme="light"] main.app #trimTrack button.trim-handle::before {
+        background: #FFFFFF !important;
+        opacity: 0.9 !important;
       }
     </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I trim or merge videos online for free?","acceptedAnswer":{"@type":"Answer","text":"Upload or drag and drop one or more video clips. For a single clip, drag the timeline handles or use Start/End controls and click Trim Video. For multiple clips, trim each clip individually, drag to arrange them in order, and click Merge & Download Video to save one clean MP4 with zero watermark."}},{"@type":"Question","name":"Can I trim each video separately before merging?","acceptedAnswer":{"@type":"Answer","text":"Yes. Click any clip in the Selected Order playlist to load it into the player and timeline, set its exact Start/End trim range, Extract or Delete section, or Fade in/out, then rearrange clips and export one combined MP4."}},{"@type":"Question","name":"Do all clips need the same resolution or format when merging?","acceptedAnswer":{"@type":"Answer","text":"Matching clips merge fastest with stream copy. Mixed resolutions, aspect ratios, or frame rates are automatically normalized into one smooth MP4 using hardware-accelerated encoding where supported."}},{"@type":"Question","name":"Are my videos uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Trimming, color adjustments, animations, and merging all run locally inside your browser on your own device — your footage never leaves your phone or computer."}},{"@type":"Question","name":"Are my added videos and trim points saved if I reload?","acceptedAnswer":{"@type":"Answer","text":"Yes. Your uploaded clip playlist, trim positions, and player settings (volume, loop, ambient glow) stay saved privately on your device until you clear them or reset your browser data."}},{"@type":"Question","name":"What color adjustments and animations are included?","acceptedAnswer":{"@type":"Answer","text":"Adjust Brightness, Contrast, Exposure, Hue, Saturation, Sharpen, Noise, Blur, and Vignette with live preview, plus In/Out/Loop/Zoom animations and audio Fade in/out."}},{"@type":"Question","name":"What keyboard shortcuts are available?","acceptedAnswer":{"@type":"Answer","text":"Use A / D to nudge the Start handle left or right, W / S to nudge the End handle right or left, and hold Shift for bigger steps."}}]}</script>
@@ -2127,6 +2211,6 @@
     <script src="../theme.js?v=2"></script>
     <script src="../media-ffmpeg.js?v=3"></script>
     <script src="../media-gpu-engine.js?v=1"></script>
-    <script src="../video-trimmer.js?v=3"></script>
+    <script src="../video-trimmer.js?v=4"></script>
 </body>
 </html>

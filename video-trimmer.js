@@ -752,18 +752,23 @@
     function updateTimelineUI() {
         if (!trimTrack) return;
         const width = trimTrack.clientWidth || 1;
-        const startX = (trimStartSec / Math.max(0.001, trimDuration)) * width;
-        const endX = (trimEndSec / Math.max(0.001, trimDuration)) * width;
-        const edgeBleed = 2;
+        const dur = Math.max(0.001, trimDuration);
+        const startX = clamp((trimStartSec / dur) * width, 0, width);
+        const endX = clamp((trimEndSec / dur) * width, startX, width);
+        const hw = (trimHandleStart && trimHandleStart.offsetWidth) ? trimHandleStart.offsetWidth : 14;
 
-        if (trimMaskLeft) trimMaskLeft.style.width = `${Math.max(0, startX + edgeBleed)}px`;
-        if (trimMaskRight) trimMaskRight.style.width = `${Math.max(0, (width - endX) + edgeBleed)}px`;
+        // Place start handle cleanly inside the selection's left edge, end handle cleanly at right edge
+        const startLeft = clamp(startX, 0, Math.max(0, width - hw * 2));
+        const endLeft = clamp(endX - hw, Math.min(width - hw, startLeft + hw), Math.max(0, width - hw));
+
+        if (trimMaskLeft) trimMaskLeft.style.width = `${Math.max(0, startLeft)}px`;
+        if (trimMaskRight) trimMaskRight.style.width = `${Math.max(0, width - (endLeft + hw))}px`;
         if (trimSelection) {
-            trimSelection.style.left = `${Math.max(0, startX - edgeBleed)}px`;
-            trimSelection.style.width = `${Math.max(0, (endX - startX) + (edgeBleed * 2))}px`;
+            trimSelection.style.left = `${Math.max(0, startLeft + hw)}px`;
+            trimSelection.style.width = `${Math.max(0, endLeft - (startLeft + hw))}px`;
         }
-        if (trimHandleStart) trimHandleStart.style.left = `${startX - (trimHandleStart.offsetWidth / 2)}px`;
-        if (trimHandleEnd) trimHandleEnd.style.left = `${endX - (trimHandleEnd.offsetWidth / 2)}px`;
+        if (trimHandleStart) trimHandleStart.style.left = `${startLeft}px`;
+        if (trimHandleEnd) trimHandleEnd.style.left = `${endLeft}px`;
         if (trimStartPill) trimStartPill.textContent = formatTimelineTime(trimStartSec);
         if (trimLabelStart) trimLabelStart.textContent = formatTimelineTime(trimStartSec);
         if (trimLabelDuration) trimLabelDuration.textContent = `Selected: ${formatTimelineTime(Math.max(0, trimEndSec - trimStartSec))}`;
