@@ -2697,6 +2697,16 @@
                 display: none !important;
             }
         }
+        /* < 540px: 1-col grid, hide mic & bell */
+        @media (max-width: 539px) {
+            html body.tvp-page #tvpDesktopCanvas .tvp-feed-desktop {
+                grid-template-columns: 1fr !important;
+            }
+            html body.tvp-page #tvpDesktopCanvas button.tvp-yt-icon-mic,
+            html body.tvp-page #tvpDesktopCanvas button.tvp-yt-icon-bell {
+                display: none !important;
+            }
+        }
         /* Modern Mobile Feed Layout (full width edge-to-edge on phones, phone frame on desktop) */
         html body.tvp-page #tvpMobileCanvas .tvp-mob-shell {
             width: 100%;
