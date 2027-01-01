@@ -749,6 +749,24 @@ async function handleThumbUpload(item) {
     applyThumbFile(item, file);
 }
 
+function resetCardItem(item) {
+    if (!item || item.isPrimary) return;
+    if (item.customThumbObjectUrl) {
+        revokeObjectUrl(item.customThumbObjectUrl);
+        item.customThumbObjectUrl = "";
+    }
+    item.customThumb = "";
+    item.customTitle = "";
+    item.forceProfileChannel = false;
+    const key = getCardPersistKey(item);
+    if (key) {
+        deleteStoredThumb(key);
+        saveCustomTitle(item, "");
+    }
+    renderCanvas();
+    setStatus("Video reset to default thumbnail, title, and channel.");
+}
+
 function clearCustomThumb(item) {
     if (!item || item.isPrimary || !item.customThumb) return;
     revokeObjectUrl(item.customThumbObjectUrl);
@@ -1025,18 +1043,18 @@ function createThumbFigure(item, ratioClass = "is-16-9") {
     });
     fig.appendChild(uploadBtn);
 
-    if (!item.isPrimary && item.customThumb) {
-        const clearBtn = document.createElement("button");
-        clearBtn.type = "button";
-        clearBtn.className = "tvp-thumb-clear";
-        clearBtn.textContent = "-";
-        clearBtn.title = "Remove custom thumbnail";
-        clearBtn.setAttribute("aria-label", "Remove custom thumbnail");
-        clearBtn.addEventListener("click", (event) => {
+    if (!item.isPrimary && (item.customThumb || item.customTitle || item.forceProfileChannel)) {
+        const resetCardBtn = document.createElement("button");
+        resetCardBtn.type = "button";
+        resetCardBtn.className = "tvp-thumb-clear";
+        resetCardBtn.title = "Reset video to default";
+        resetCardBtn.setAttribute("aria-label", "Reset video to default");
+        resetCardBtn.innerHTML = `<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 12a9 9 0 1 0 3-6.7L3 8'/><path d='M3 3v5h5'/></svg><span>Reset</span>`;
+        resetCardBtn.addEventListener("click", (event) => {
             event.stopPropagation();
-            clearCustomThumb(item);
+            resetCardItem(item);
         });
-        fig.appendChild(clearBtn);
+        fig.appendChild(resetCardBtn);
     }
 
     const dropOverlay = document.createElement("div");

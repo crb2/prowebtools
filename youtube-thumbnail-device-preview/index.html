@@ -1772,9 +1772,27 @@
             right: 8px;
         }
 
-        .tvp-page .tvp-thumb-clear {
-            top: 8px;
-            left: 8px;
+        html body.tvp-page #tvpWorkspace button.tvp-thumb-clear {
+            top: 8px !important;
+            left: 8px !important;
+            width: auto !important;
+            min-width: 0 !important;
+            padding: 0 9px !important;
+            gap: 5px !important;
+            font-family: "Inter", Roboto, Arial, sans-serif !important;
+            font-size: 0.74rem !important;
+            font-weight: 600 !important;
+            white-space: nowrap !important;
+        }
+        html body.tvp-page #tvpWorkspace button.tvp-thumb-clear svg {
+            width: 12px !important;
+            height: 12px !important;
+            stroke: currentColor !important;
+            fill: none !important;
+            stroke-width: 2.2 !important;
+            stroke-linecap: round !important;
+            stroke-linejoin: round !important;
+            flex: 0 0 auto !important;
         }
 
         html body.tvp-page #tvpWorkspace .tvp-thumb:hover button.tvp-thumb-edit,
@@ -3859,6 +3877,6 @@
 
     <script src="../tools-menu.js?v=55"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../preview.js?v=35"></script>
+    <script src="../preview.js?v=36"></script>
 </body>
 </html>
