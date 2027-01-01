@@ -560,6 +560,157 @@ function hasDraggedFiles(event) {
     return types.includes("Files");
 }
 
+const CUSTOM_TITLES_STORAGE_KEY = "tvp_custom_titles_v1";
+const THUMB_DB_NAME = "tvp_media_db_v1";
+const THUMB_STORE_NAME = "thumbs";
+
+function getCardPersistKey(item) {
+    if (!item) return "";
+    return item.isPrimary ? "__primary__" : String(item.defaultTitle || "");
+}
+
+function loadCustomTitlesMap() {
+    try {
+        const raw = window.localStorage.getItem(CUSTOM_TITLES_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (_) {
+        return {};
+    }
+}
+
+function saveCustomTitle(item, title) {
+    const key = getCardPersistKey(item);
+    if (!key) return;
+    try {
+        const map = loadCustomTitlesMap();
+        const cleaned = String(title || "").trim();
+        if (cleaned) {
+            map[key] = cleaned;
+        } else {
+            delete map[key];
+        }
+        if (Object.keys(map).length) {
+            window.localStorage.setItem(CUSTOM_TITLES_STORAGE_KEY, JSON.stringify(map));
+        } else {
+            window.localStorage.removeItem(CUSTOM_TITLES_STORAGE_KEY);
+        }
+    } catch (_) {}
+}
+
+function clearAllCustomTitles() {
+    try {
+        window.localStorage.removeItem(CUSTOM_TITLES_STORAGE_KEY);
+    } catch (_) {}
+}
+
+let thumbDbPromise = null;
+function openThumbDb() {
+    if (thumbDbPromise) return thumbDbPromise;
+    if (!("indexedDB" in window)) return Promise.resolve(null);
+    thumbDbPromise = new Promise((resolve) => {
+        try {
+            const req = window.indexedDB.open(THUMB_DB_NAME, 1);
+            req.onupgradeneeded = () => {
+                const db = req.result;
+                if (!db.objectStoreNames.contains(THUMB_STORE_NAME)) {
+                    db.createObjectStore(THUMB_STORE_NAME);
+                }
+            };
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve(null);
+        } catch (_) {
+            resolve(null);
+        }
+    });
+    return thumbDbPromise;
+}
+
+async function saveStoredThumb(key, dataUrl) {
+    if (!key || !dataUrl) return;
+    const db = await openThumbDb();
+    if (!db) return;
+    await new Promise((resolve) => {
+        try {
+            const tx = db.transaction(THUMB_STORE_NAME, "readwrite");
+            tx.objectStore(THUMB_STORE_NAME).put(dataUrl, key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+        } catch (_) {
+            resolve();
+        }
+    });
+}
+
+async function deleteStoredThumb(key) {
+    if (!key) return;
+    const db = await openThumbDb();
+    if (!db) return;
+    await new Promise((resolve) => {
+        try {
+            const tx = db.transaction(THUMB_STORE_NAME, "readwrite");
+            tx.objectStore(THUMB_STORE_NAME).delete(key);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+        } catch (_) {
+            resolve();
+        }
+    });
+}
+
+async function clearAllStoredThumbs() {
+    const db = await openThumbDb();
+    if (!db) return;
+    await new Promise((resolve) => {
+        try {
+            const tx = db.transaction(THUMB_STORE_NAME, "readwrite");
+            tx.objectStore(THUMB_STORE_NAME).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => resolve();
+        } catch (_) {
+            resolve();
+        }
+    });
+}
+
+async function restoreStoredThumbs() {
+    const db = await openThumbDb();
+    if (!db) return;
+    const entries = await new Promise((resolve) => {
+        try {
+            const tx = db.transaction(THUMB_STORE_NAME, "readonly");
+            const store = tx.objectStore(THUMB_STORE_NAME);
+            const result = [];
+            const cursorReq = store.openCursor();
+            cursorReq.onsuccess = () => {
+                const cursor = cursorReq.result;
+                if (cursor) {
+                    result.push([String(cursor.key), String(cursor.value || "")]);
+                    cursor.continue();
+                } else {
+                    resolve(result);
+                }
+            };
+            cursorReq.onerror = () => resolve([]);
+        } catch (_) {
+            resolve([]);
+        }
+    });
+    if (!entries.length) return;
+    let changed = false;
+    const byKey = new Map(entries);
+    state.creatorItems.forEach((item) => {
+        const saved = byKey.get(String(item.defaultTitle || ""));
+        if (saved && /^data:image\//i.test(saved)) {
+            item.customThumb = saved;
+            changed = true;
+        }
+    });
+    if (changed) {
+        renderCanvas();
+    }
+}
+
 function applyThumbFile(item, file) {
     if (!item || !file) return;
     if (!isImageFile(file)) {
@@ -583,7 +734,13 @@ function applyThumbFile(item, file) {
     item.customThumb = createObjectUrl(file);
     item.customThumbObjectUrl = item.customThumb;
     renderCanvas();
-    setStatus("Video thumbnail changed. Channel name/logo now follows your profile for this video.");
+    setStatus("Video thumbnail changed and saved. Channel name/logo follows your profile.");
+
+    fileToDataUrl(file).then((dataUrl) => {
+        if (dataUrl && /^data:image\//i.test(dataUrl)) {
+            saveStoredThumb(getCardPersistKey(item), dataUrl);
+        }
+    }).catch(() => {});
 }
 
 async function handleThumbUpload(item) {
@@ -597,6 +754,7 @@ function clearCustomThumb(item) {
     revokeObjectUrl(item.customThumbObjectUrl);
     item.customThumb = "";
     item.customThumbObjectUrl = "";
+    deleteStoredThumb(getCardPersistKey(item));
     renderCanvas();
     setStatus("Custom thumbnail removed from this video.");
 }
@@ -604,6 +762,7 @@ function clearCustomThumb(item) {
 function clearCustomTitle(item) {
     if (!item || item.isPrimary || !item.customTitle) return;
     item.customTitle = "";
+    saveCustomTitle(item, "");
     renderCanvas();
     setStatus("Custom title removed from this video.");
 }
@@ -665,9 +824,10 @@ function startInlineTitleEdit(titleEl, item) {
                 const prev = item.customTitle || "";
                 const defaultTitle = String(item.defaultTitle || "").trim();
                 item.customTitle = next && next !== defaultTitle ? next : "";
+                saveCustomTitle(item, item.customTitle);
                 changed = item.customTitle !== prev;
             }
-            setStatus(changed ? "Title updated." : "Title unchanged.");
+            setStatus(changed ? "Title updated and saved." : "Title unchanged.");
         } else {
             titleEl.textContent = original;
         }
@@ -1742,7 +1902,12 @@ function renderThumbList() {
 function seedInitial() {
     defaultThumbs.forEach((url) => addThumb(url));
     state.activeThumbId = state.thumbs[0]?.id || "";
-    state.creatorItems = buildCreatorItems();
+    const savedTitles = loadCustomTitlesMap();
+    state.creatorItems = buildCreatorItems().map((item) => {
+        const savedTitle = savedTitles[String(item.defaultTitle || "")];
+        if (savedTitle) item.customTitle = String(savedTitle);
+        return item;
+    });
 }
 
 function applyViewButtons() {
@@ -1834,6 +1999,8 @@ function bindEvents() {
         state.channel = DEFAULT_CHANNEL;
         state.profileLogo = defaultPrimaryLogo;
         clearStoredProfile();
+        clearAllCustomTitles();
+        clearAllStoredThumbs();
         state.creatorItems.forEach((item) => revokeObjectUrl(item.customThumbObjectUrl));
         state.creatorItems = buildCreatorItems();
 
@@ -1989,6 +2156,7 @@ function init() {
     syncCounts();
     renderThumbList();
     renderCanvas();
+    restoreStoredThumbs();
     bindMobileScrollChrome();
     bindEvents();
     window.addEventListener("pwt-auth-changed", () => {
