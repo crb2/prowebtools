@@ -550,6 +550,51 @@
             background-color: #DEDEDE !important;
             border-color: #AFAFAF !important;
         }
+        html body main.app #a2pModeCompact,
+        html body main.app #a2pModeLossless {
+            position: relative !important;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            html body main.app #a2pModeCompact::after,
+            html body main.app #a2pModeLossless::after {
+                content: attr(data-tip);
+                position: absolute;
+                left: 0;
+                bottom: calc(100% + 10px);
+                width: max-content;
+                max-width: 240px;
+                padding: 8px 10px;
+                border-radius: 8px;
+                border: 1px solid #3A3A3A;
+                background: #1B1B1B;
+                color: #F1F1F1;
+                font-size: 0.76rem;
+                font-weight: 500;
+                line-height: 1.35;
+                text-align: left;
+                white-space: normal;
+                pointer-events: none;
+                opacity: 0;
+                transform: translateY(4px);
+                transition: opacity 0.14s ease, transform 0.14s ease;
+                z-index: 20;
+            }
+            html[data-theme="light"] body main.app #a2pModeCompact::after,
+            html[data-theme="light"] body main.app #a2pModeLossless::after,
+            body[data-theme="light"] main.app #a2pModeCompact::after,
+            body[data-theme="light"] main.app #a2pModeLossless::after {
+                border-color: #CFCFCF;
+                background: #FFFFFF;
+                color: #1A1A1A;
+            }
+            html body main.app #a2pModeCompact:hover::after,
+            html body main.app #a2pModeCompact:focus-visible::after,
+            html body main.app #a2pModeLossless:hover::after,
+            html body main.app #a2pModeLossless:focus-visible::after {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
         #a2pAddBtn, #a2pDownloadBtn {
             height: 40px !important;
             display: inline-flex !important;
@@ -900,8 +945,8 @@
             </div>
             <div id="a2pControlsRow" class="a2p-controls-row">
                 <div id="a2pQualityBar" class="a2p-quality-bar" role="group" aria-label="PNG compression mode">
-                    <button id="a2pModeCompact" type="button" class="is-active" aria-pressed="true">Compact PNG</button>
-                    <button id="a2pModeLossless" type="button" aria-pressed="false">Lossless PNG</button>
+                    <button id="a2pModeCompact" type="button" class="is-active" aria-pressed="true" data-tip="Much smaller file size. Still looks crisp for sharing and websites.">Compact PNG</button>
+                    <button id="a2pModeLossless" type="button" aria-pressed="false" data-tip="Keeps every exact detail from the original image. Larger file size.">Lossless PNG</button>
                 </div>
                 <div id="a2pActions" class="convert-actions hidden">
                     <button id="a2pDownloadBtn" type="button" class="download-btn" disabled>Download PNG</button>
