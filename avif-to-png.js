@@ -19,8 +19,6 @@ const a2pQualityBar = document.getElementById("a2pQualityBar");
 
 const UPNG_CDN = "https://cdn.jsdelivr.net/npm/upng-js@2.1.0/+esm";
 const A2P_DB_NAME = "pwt_a2p_db_v1";
-const A2P_DB_STORE = "state";
-const A2P_DB_KEY = "current";
 const A2P_SETTINGS_KEY = "pwt_a2p_settings_v1";
 
 // items: [{ id, file, name, origSize, origType, width, height, pngBlob, pngUrl }]
@@ -29,7 +27,6 @@ let nextId = 1;
 let pngMode = "compact"; // "compact" (256-color quantized PNG, ~4-5x smaller) | "lossless" (true lossless RGB/RGBA PNG)
 let upngPromise = null;
 let isConverting = false;
-let isRestoring = false;
 
 function isLightTheme() {
     return document.documentElement.getAttribute("data-theme") === "light" ||
@@ -125,51 +122,11 @@ function loadUpng() {
     return upngPromise;
 }
 
-function openA2pDb() {
-    return new Promise((resolve, reject) => {
-        if (typeof indexedDB === "undefined") { reject(new Error("no idb")); return; }
-        const req = indexedDB.open(A2P_DB_NAME, 1);
-        req.onupgradeneeded = () => {
-            const db = req.result;
-            if (!db.objectStoreNames.contains(A2P_DB_STORE)) db.createObjectStore(A2P_DB_STORE);
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
-    });
-}
-
-async function saveA2pState() {
-    if (isRestoring) return;
-    writeSettings({ mode: pngMode });
+function clearLegacySavedImages() {
     try {
-        const db = await openA2pDb();
-        await new Promise((resolve, reject) => {
-            const tx = db.transaction(A2P_DB_STORE, "readwrite");
-            tx.objectStore(A2P_DB_STORE).put({
-                mode: pngMode,
-                files: items.map((it) => ({
-                    file: it.file,
-                    name: it.name,
-                    type: it.origType
-                }))
-            }, A2P_DB_KEY);
-            tx.oncomplete = resolve;
-            tx.onerror = () => reject(tx.error);
-        });
-        db.close();
-    } catch (_) {}
-}
-
-async function clearA2pState() {
-    try {
-        const db = await openA2pDb();
-        await new Promise((resolve, reject) => {
-            const tx = db.transaction(A2P_DB_STORE, "readwrite");
-            tx.objectStore(A2P_DB_STORE).delete(A2P_DB_KEY);
-            tx.oncomplete = resolve;
-            tx.onerror = () => reject(tx.error);
-        });
-        db.close();
+        if (typeof indexedDB !== "undefined") {
+            indexedDB.deleteDatabase(A2P_DB_NAME);
+        }
     } catch (_) {}
 }
 
@@ -397,9 +354,6 @@ function renderUI() {
                     renderUI();
                     if (!items.length) {
                         setStatus("");
-                        void clearA2pState();
-                    } else {
-                        void saveA2pState();
                     }
                 });
 
@@ -472,10 +426,8 @@ async function processFiles(fileList, append = false) {
                 : `Converted ${items.length} images to ${label}.`,
             "success"
         );
-        void saveA2pState();
     } else if (added > 0 && failed > 0) {
         setStatus(`Converted ${added} image(s); ${failed} could not be decoded by this browser.`, "error");
-        void saveA2pState();
     } else {
         setStatus("This browser couldn't decode that AVIF/image file. Try updating your browser.", "error");
     }
@@ -500,42 +452,13 @@ async function reconvertAll() {
     isConverting = false;
     renderUI();
     setStatus(`Conversion complete (${label}). Ready to download.`, "success");
-    void saveA2pState();
 }
 
-async function restoreA2pState() {
-    isRestoring = true;
-    try {
-        const s = readSettings();
-        if (s.mode === "compact" || s.mode === "lossless") pngMode = s.mode;
-        syncQualityUI();
-
-        const db = await openA2pDb();
-        const rec = await new Promise((resolve, reject) => {
-            const tx = db.transaction(A2P_DB_STORE, "readonly");
-            const req = tx.objectStore(A2P_DB_STORE).get(A2P_DB_KEY);
-            req.onsuccess = () => resolve(req.result || null);
-            req.onerror = () => reject(req.error);
-        });
-        db.close();
-        if (!rec || !Array.isArray(rec.files) || !rec.files.length) return;
-        if (rec.mode === "compact" || rec.mode === "lossless") pngMode = rec.mode;
-        syncQualityUI();
-        const files = rec.files.map((r) => r.file).filter(Boolean);
-        if (!files.length) return;
-        await processFiles(files, false);
-        if (items.length) {
-            setStatus(
-                items.length === 1
-                    ? "Restored your saved PNG conversion."
-                    : `Restored ${items.length} saved PNG conversions.`,
-                "success"
-            );
-        }
-    } catch (_) {
-    } finally {
-        isRestoring = false;
-    }
+function initA2pSettings() {
+    const s = readSettings();
+    if (s.mode === "compact" || s.mode === "lossless") pngMode = s.mode;
+    syncQualityUI();
+    clearLegacySavedImages();
 }
 
 a2pDrop?.addEventListener("click", () => {
@@ -616,7 +539,6 @@ function clearAllItems() {
     if (a2pAddFile) a2pAddFile.value = "";
     renderUI();
     setStatus("");
-    void clearA2pState();
 }
 
 a2pClearBtn?.addEventListener("click", clearAllItems);
@@ -630,6 +552,5 @@ a2pDownloadBtn?.addEventListener("click", () => {
     });
 });
 
-syncQualityUI();
+initA2pSettings();
 renderUI();
-void restoreA2pState();
