@@ -187,9 +187,8 @@
             flex: 0 0 auto;
         }
 
-        html[data-theme="dark"] body.tvp-page button.tvp-clean-toggle-btn,
-        html[data-theme="light"] body.tvp-page button.tvp-clean-toggle-btn,
-        body.tvp-page button.tvp-clean-toggle-btn {
+        html[data-theme="dark"] body.tvp-page #tvpWorkspace button.tvp-clean-toggle-btn,
+        html:not([data-theme="light"]) body.tvp-page #tvpWorkspace button.tvp-clean-toggle-btn {
             width: 30px !important;
             height: 30px !important;
             min-width: 30px !important;
@@ -199,6 +198,7 @@
             border-radius: 8px !important;
             border: 1px solid #333333 !important;
             background: #242424 !important;
+            background-color: #242424 !important;
             background-image: none !important;
             color: #DCDCDC !important;
             display: inline-flex !important;
@@ -209,21 +209,37 @@
             transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
         }
 
-        html[data-theme="dark"] body.tvp-page button.tvp-clean-toggle-btn:hover,
-        body.tvp-page button.tvp-clean-toggle-btn:hover {
+        html[data-theme="dark"] body.tvp-page #tvpWorkspace button.tvp-clean-toggle-btn:hover,
+        html:not([data-theme="light"]) body.tvp-page #tvpWorkspace button.tvp-clean-toggle-btn:hover {
             background: #333333 !important;
+            background-color: #333333 !important;
             border-color: #4A4A4A !important;
             color: #FFFFFF !important;
         }
 
-        html[data-theme="light"] body.tvp-page button.tvp-clean-toggle-btn {
-            border-color: #D4D4D4 !important;
+        html[data-theme="light"] body.tvp-page #tvpWorkspace button.tvp-clean-toggle-btn {
+            width: 30px !important;
+            height: 30px !important;
+            min-width: 30px !important;
+            min-height: 30px !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border-radius: 8px !important;
+            border: 1px solid #D4D4D4 !important;
             background: #FFFFFF !important;
+            background-color: #FFFFFF !important;
+            background-image: none !important;
             color: #2A2A2A !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-shadow: none !important;
+            cursor: pointer !important;
         }
 
-        html[data-theme="light"] body.tvp-page button.tvp-clean-toggle-btn:hover {
+        html[data-theme="light"] body.tvp-page #tvpWorkspace button.tvp-clean-toggle-btn:hover {
             background: #E8E8E8 !important;
+            background-color: #E8E8E8 !important;
             border-color: #BDBDBD !important;
             color: #0F0F0F !important;
         }
