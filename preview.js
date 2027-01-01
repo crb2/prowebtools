@@ -1163,6 +1163,16 @@ function renderDesktopShell(items, compact = false) {
         });
         chips.appendChild(chip);
     });
+    const showHeaderChip = document.createElement("button");
+    showHeaderChip.type = "button";
+    showHeaderChip.className = "tvp-yt-chip tvp-clean-exit-chip";
+    showHeaderChip.title = "Show header (Esc)";
+    showHeaderChip.setAttribute("aria-label", "Show header and controls");
+    showHeaderChip.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg><span>Show header</span>`;
+    showHeaderChip.addEventListener("click", () => {
+        document.body.classList.remove("tvp-clean-view", "tvp-clean-mobile");
+    });
+    chips.appendChild(showHeaderChip);
     chipsBar.appendChild(chips);
     if (!compact) {
         const nextChipsBtn = document.createElement("button");
@@ -1881,7 +1891,7 @@ function bindEvents() {
 
     window.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && document.body.classList.contains("tvp-clean-view")) {
-            document.body.classList.remove("tvp-clean-view");
+            document.body.classList.remove("tvp-clean-view", "tvp-clean-mobile");
             return;
         }
         if (isEditingTarget(event.target)) return;
@@ -1900,15 +1910,17 @@ function bindEvents() {
             event.preventDefault();
             event.stopPropagation();
             const parentDetails = btn.closest("details");
+            const isMobilePanel = parentDetails && parentDetails.id === "tvpMobilePanel";
             if (parentDetails && !parentDetails.open) {
                 parentDetails.open = true;
             }
             document.body.classList.add("tvp-clean-view");
+            document.body.classList.toggle("tvp-clean-mobile", Boolean(isMobilePanel));
             window.scrollTo({ top: 0, behavior: "instant" });
         });
     });
     cleanExitBtn?.addEventListener("click", () => {
-        document.body.classList.remove("tvp-clean-view");
+        document.body.classList.remove("tvp-clean-view", "tvp-clean-mobile");
     });
 
     // Prevent accidental tab navigation when dropping an image anywhere outside a thumbnail
