@@ -717,21 +717,33 @@
         }
         html[data-theme="dark"] body main.app #a2pDownloadBtn,
         html:not([data-theme="light"]) body main.app #a2pDownloadBtn {
-            background: #F1F1F1 !important;
-            background-color: #F1F1F1 !important;
+            background: #333333 !important;
+            background-color: #333333 !important;
             background-image: none !important;
-            border: 1px solid #F1F1F1 !important;
-            color: #0F0F0F !important;
+            border: 1px solid #525252 !important;
+            color: #F5F5F5 !important;
             box-shadow: none !important;
+        }
+        html[data-theme="dark"] body main.app #a2pDownloadBtn:hover,
+        html:not([data-theme="light"]) body main.app #a2pDownloadBtn:hover {
+            background: #3F3F3F !important;
+            background-color: #3F3F3F !important;
+            border-color: #6B6B6B !important;
         }
         html[data-theme="light"] body main.app #a2pDownloadBtn,
         body[data-theme="light"] main.app #a2pDownloadBtn {
-            background: #0F0F0F !important;
-            background-color: #0F0F0F !important;
+            background: #E2E2E2 !important;
+            background-color: #E2E2E2 !important;
             background-image: none !important;
-            border: 1px solid #0F0F0F !important;
-            color: #FFFFFF !important;
+            border: 1px solid #B8B8B8 !important;
+            color: #0F0F0F !important;
             box-shadow: none !important;
+        }
+        html[data-theme="light"] body main.app #a2pDownloadBtn:hover,
+        body[data-theme="light"] main.app #a2pDownloadBtn:hover {
+            background: #D5D5D5 !important;
+            background-color: #D5D5D5 !important;
+            border-color: #9E9E9E !important;
         }
         html[data-theme="dark"] body main.app #a2pDownloadZipBtn,
         html:not([data-theme="light"]) body main.app #a2pDownloadZipBtn {
