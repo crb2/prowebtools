@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="en">
+<head>
     <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-2FYPXXL7J8"></script>
 <script>
@@ -10,91 +11,319 @@
   try{var _c=JSON.parse(localStorage.getItem('pwt-cookie-consent-v1')||'null');gtag('consent','default',{analytics_storage:_c&&_c.analytics==='granted'?'granted':'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500});}catch(e){gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',functionality_storage:'granted',security_storage:'granted'});}
   gtag('config', 'G-2FYPXXL7J8');
 </script>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AVIF to PNG Converter Online Free | Pro Web Tools</title>
-<meta name="description" content="Convert AVIF images to PNG for compatibility.">
-<link rel="icon" type="image/svg+xml" href="../favicon-avif-to-png.svg?v=2"><link rel="stylesheet" href="../style-win7.css?v=56">
-    
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AVIF to PNG Converter Online Free | Pro Web Tools</title>
+    <meta name="description" content="Convert AVIF images to lossless PNG instantly in your browser with full transparency and preview.">
+    <link rel="icon" type="image/svg+xml" href="../favicon-avif-to-png.svg?v=2">
+    <link rel="stylesheet" href="../style-win7.css?v=56">
+    <style>
+        .a2p-preview-wrap {
+            margin-top: 14px;
+            border: 1px solid #2A2A2A;
+            border-radius: 12px;
+            padding: 10px;
+            background: #141414;
+        }
+        .a2p-preview-wrap.hidden,
+        #a2pDrop.hidden,
+        #a2pAddBtn.hidden,
+        #a2pClearBtn.hidden,
+        #a2pMeta.hidden,
+        #a2pStatus.hidden,
+        #a2pSinglePreview.hidden,
+        #a2pBatchGrid.hidden {
+            display: none !important;
+        }
+        html[data-theme="light"] .a2p-preview-wrap,
+        body[data-theme="light"] .a2p-preview-wrap {
+            background: #F4F4F4;
+            border-color: #D4D4D4;
+        }
+        .a2p-single-preview {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 180px;
+            max-height: 68vh;
+            overflow: auto;
+            border-radius: 8px;
+            padding: 8px;
+            background: repeating-conic-gradient(#1A1A1A 0% 25%, #262626 0% 50%) 50% / 16px 16px;
+        }
+        html[data-theme="light"] .a2p-single-preview,
+        body[data-theme="light"] .a2p-single-preview {
+            background: repeating-conic-gradient(#E8E8E8 0% 25%, #FFFFFF 0% 50%) 50% / 16px 16px;
+        }
+        .a2p-preview-img {
+            max-width: 100%;
+            max-height: calc(68vh - 20px);
+            width: auto;
+            height: auto;
+            border-radius: 6px;
+            display: block;
+        }
+        .a2p-batch-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 12px;
+        }
+        .a2p-item-card {
+            border: 1px solid #2A2A2A;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #1A1A1A;
+            display: flex;
+            flex-direction: column;
+        }
+        html[data-theme="light"] .a2p-item-card,
+        body[data-theme="light"] .a2p-item-card {
+            background: #FFFFFF;
+            border-color: #D4D4D4;
+        }
+        .a2p-item-thumb {
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px;
+            background: repeating-conic-gradient(#1A1A1A 0% 25%, #262626 0% 50%) 50% / 14px 14px;
+            border-bottom: 1px solid #2A2A2A;
+        }
+        html[data-theme="light"] .a2p-item-thumb,
+        body[data-theme="light"] .a2p-item-thumb {
+            background: repeating-conic-gradient(#E8E8E8 0% 25%, #FFFFFF 0% 50%) 50% / 14px 14px;
+            border-bottom-color: #E0E0E0;
+        }
+        .a2p-item-thumb img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 4px;
+            display: block;
+        }
+        .a2p-item-body {
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .a2p-item-name {
+            font-size: 0.84rem;
+            font-weight: 700;
+            color: #F1F1F1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        html[data-theme="light"] .a2p-item-name,
+        body[data-theme="light"] .a2p-item-name {
+            color: #0F0F0F;
+        }
+        .a2p-item-info {
+            font-size: 0.76rem;
+            color: #A3A3A3;
+        }
+        html[data-theme="light"] .a2p-item-info,
+        body[data-theme="light"] .a2p-item-info {
+            color: #555555;
+        }
+        .a2p-item-actions {
+            display: flex;
+            gap: 6px;
+            margin-top: 4px;
+        }
+        html[data-theme="dark"] body main.app .a2p-mini-btn,
+        html:not([data-theme="light"]) body main.app .a2p-mini-btn {
+            flex: 1;
+            height: 30px !important;
+            min-height: 30px !important;
+            padding: 0 10px !important;
+            border: 1px solid #363636 !important;
+            border-radius: 7px !important;
+            background: #242424 !important;
+            background-image: none !important;
+            color: #F1F1F1 !important;
+            font-size: 0.78rem !important;
+            font-weight: 600 !important;
+            box-shadow: none !important;
+            cursor: pointer !important;
+        }
+        html[data-theme="dark"] body main.app .a2p-mini-btn.is-primary,
+        html:not([data-theme="light"]) body main.app .a2p-mini-btn.is-primary {
+            background: #F1F1F1 !important;
+            border-color: #F1F1F1 !important;
+            color: #0F0F0F !important;
+            font-weight: 700 !important;
+        }
+        html[data-theme="light"] body main.app .a2p-mini-btn,
+        body[data-theme="light"] main.app .a2p-mini-btn {
+            flex: 1;
+            height: 30px !important;
+            min-height: 30px !important;
+            padding: 0 10px !important;
+            border: 1px solid #CFCFCF !important;
+            border-radius: 7px !important;
+            background: #FFFFFF !important;
+            background-image: none !important;
+            color: #0F0F0F !important;
+            font-size: 0.78rem !important;
+            font-weight: 600 !important;
+            box-shadow: none !important;
+            cursor: pointer !important;
+        }
+        html[data-theme="light"] body main.app .a2p-mini-btn.is-primary,
+        body[data-theme="light"] main.app .a2p-mini-btn.is-primary {
+            background: #0F0F0F !important;
+            border-color: #0F0F0F !important;
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
+        }
+        #a2pAddBtn, #a2pClearBtn, #a2pRunBtn, #a2pDownloadBtn {
+            height: 40px !important;
+        }
+        html[data-theme="dark"] body main.app #a2pAddBtn,
+        html[data-theme="dark"] body main.app #a2pClearBtn,
+        html:not([data-theme="light"]) body main.app #a2pAddBtn,
+        html:not([data-theme="light"]) body main.app #a2pClearBtn {
+            background: #1F1F1F !important;
+            background-image: none !important;
+            border: 1px solid #363636 !important;
+            color: #F1F1F1 !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="light"] body main.app #a2pAddBtn,
+        html[data-theme="light"] body main.app #a2pClearBtn,
+        body[data-theme="light"] main.app #a2pAddBtn,
+        body[data-theme="light"] main.app #a2pClearBtn {
+            background: #FFFFFF !important;
+            background-image: none !important;
+            border: 1px solid #CFCFCF !important;
+            color: #0F0F0F !important;
+            box-shadow: none !important;
+        }
+        #a2pRunBtn:disabled, #a2pDownloadBtn:disabled, .a2p-mini-btn:disabled {
+            opacity: 0.4 !important;
+            cursor: not-allowed !important;
+        }
+        #a2pMeta {
+            margin: 10px 0 0;
+        }
+        #a2pStatus {
+            margin: 8px 0 0;
+        }
+    </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I convert AVIF to PNG online for free?","acceptedAnswer":{"@type":"Answer","text":"Drag and drop your .avif image (or select it from your device), wait for instant browser decoding, preview the result, and download a standard .png file that opens everywhere."}},{"@type":"Question","name":"Why convert AVIF images to PNG?","acceptedAnswer":{"@type":"Answer","text":"While AVIF offers tiny web file sizes, many older image editors, presentation tools, upload portals, WordPress themes, and Windows/Mac apps still reject .avif files. PNG provides universal compatibility and lossless visual quality."}},{"@type":"Question","name":"Does converting AVIF to PNG reduce image quality or lose transparency?","acceptedAnswer":{"@type":"Answer","text":"No. PNG is a lossless format and preserves full alpha-channel transparency, crisp edges, and exact color fidelity from the decoded AVIF image. Because PNG is lossless, the output file size is typically larger than the original AVIF."}},{"@type":"Question","name":"Why is my PNG file larger than the original AVIF?","acceptedAnswer":{"@type":"Answer","text":"AVIF uses modern lossy/HEIF-style compression tailored for small downloads, whereas PNG stores lossless pixel data. Larger file size is completely normal when converting from a highly compressed format to lossless PNG."}},{"@type":"Question","name":"Are my AVIF images uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Decoding and PNG encoding run 100% locally in your browser using HTML5 Canvas, so your images stay completely private on your device."}},{"@type":"Question","name":"What if an AVIF image fails to open or looks blank?","acceptedAnswer":{"@type":"Answer","text":"Verify your browser is up to date (Chrome, Edge, Firefox, and Safari 16+ natively decode AVIF). Animated AVIF sequences or corrupted downloads may not decode properly, re-saving or updating your browser usually resolves it."}},{"@type":"Question","name":"Can I convert AVIF to PNG on iPhone and Android?","acceptedAnswer":{"@type":"Answer","text":"Yes. Modern mobile browsers decode AVIF directly, letting you quickly turn saved web images into PNGs ready for editing or sharing."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://prowebtools.in/avif-to-png-converter/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ProwebTools">
     <meta property="og:title" content="AVIF to PNG Converter Online Free | Pro Web Tools">
-    <meta property="og:description" content="Convert AVIF images to PNG for compatibility.">
+    <meta property="og:description" content="Convert AVIF images to lossless PNG instantly in your browser with full transparency and preview.">
     <meta property="og:url" content="https://prowebtools.in/avif-to-png-converter/">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="AVIF to PNG Converter Online Free | Pro Web Tools">
-    <meta name="twitter:description" content="Convert AVIF images to PNG for compatibility.">
+    <meta name="twitter:description" content="Convert AVIF images to lossless PNG instantly in your browser with full transparency and preview.">
     <meta name="theme-color" content="#181818">
-    <script type="application/ld+json" id="pwt-webapp-jsonld">{"@context":"https://schema.org","@type":"WebApplication","name":"AVIF to PNG Converter","url":"https://prowebtools.in/avif-to-png-converter/","description":"Convert AVIF images to PNG for compatibility.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"ProwebTools","url":"https://prowebtools.in/"}}</script>
-</head><body><main class="app">
-<div class="headline-bar"><div class="tools-group"><button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon sun"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="theme-track"><span class="theme-thumb"></span></span><span class="theme-icon moon"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button><details class="tools-menu"><summary class="tools-menu-trigger">All Tools</summary><div class="tools-menu-panel"></div></details></div></div>
-<h1>AVIF to PNG Converter</h1>
-<p class="subtitle">Upload AVIF files and export PNG images quickly.</p>
-<section class="card">
-<input id="a2pFile" class="sr-only-input" type="file" accept="image/avif.avif,image/*"><div id="a2pDrop" class="drop-zone" role="button" tabindex="0"><p class="drop-title">Drag and drop AVIF image here</p><p class="drop-subtitle">or click to choose file</p></div>
-<div class="convert-actions" style="margin-top:12px;"><button id="a2pRunBtn" type="button">Convert to PNG</button><button id="a2pDownloadBtn" type="button" class="download-btn hidden">Download PNG</button></div>
-<p id="a2pMeta" class="note"></p><p id="a2pStatus" class="status" aria-live="polite"></p>
-</section>
-    <section class="faq-section faq-section--collapsible" data-static-faq="1">
-        <details class="faq-accordion">
-            <summary class="faq-accordion-summary">
-                <span>FAQ</span>
-                <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-            </summary>
-            <div class="faq-list">
-            <details class="faq-item">
-                <summary><span>How do I convert AVIF to PNG online for free?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <p>Drag and drop your <code>.avif</code> image (or select it from your device), wait for instant browser decoding, preview the result, and download a standard <code>.png</code> file that opens everywhere.</p>
-            </details>
-            <details class="faq-item">
-                <summary><span>Why convert AVIF images to PNG?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <p>While AVIF offers tiny web file sizes, many older image editors, presentation tools, upload portals, WordPress themes, and Windows/Mac apps still reject <code>.avif</code> files. PNG provides universal compatibility and lossless visual quality.</p>
-            </details>
-            <details class="faq-item">
-                <summary><span>Does converting AVIF to PNG reduce image quality or lose transparency?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <p>No. PNG is a lossless format and preserves full alpha-channel transparency, crisp edges, and exact color fidelity from the decoded AVIF image. Because PNG is lossless, the output file size is typically larger than the original AVIF.</p>
-            </details>
-            <details class="faq-item">
-                <summary><span>Why is my PNG file larger than the original AVIF?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <p>AVIF uses modern lossy/HEIF-style compression tailored for small downloads, whereas PNG stores lossless pixel data. Larger file size is completely normal when converting from a highly compressed format to lossless PNG.</p>
-            </details>
-            <details class="faq-item">
-                <summary><span>Are my AVIF images uploaded to a server?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <p>No. Decoding and PNG encoding run 100% locally in your browser using HTML5 Canvas, so your images stay completely private on your device.</p>
-            </details>
-            <details class="faq-item">
-                <summary><span>What if an AVIF image fails to open or looks blank?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <p>Verify your browser is up to date (Chrome, Edge, Firefox, and Safari 16+ natively decode AVIF). Animated AVIF sequences or corrupted downloads may not decode properly, re-saving or updating your browser usually resolves it.</p>
-            </details>
-            <details class="faq-item">
-                <summary><span>Can I convert AVIF to PNG on iPhone and Android?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <p>Yes. Modern mobile browsers decode AVIF directly, letting you quickly turn saved web images into PNGs ready for editing or sharing.</p>
-            </details>
+    <script type="application/ld+json" id="pwt-webapp-jsonld">{"@context":"https://schema.org","@type":"WebApplication","name":"AVIF to PNG Converter","url":"https://prowebtools.in/avif-to-png-converter/","description":"Convert AVIF images to lossless PNG instantly in your browser with full transparency and preview.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"ProwebTools","url":"https://prowebtools.in/"}}</script>
+</head>
+<body>
+    <main class="app">
+        <div class="headline-bar">
+            <div class="tools-group">
+                <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme">
+                    <span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
+                    <span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span>
+                    <span class="theme-icon moon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span>
+                </button>
+                <details class="tools-menu">
+                    <summary class="tools-menu-trigger">All Tools</summary>
+                    <div class="tools-menu-panel"></div>
+                </details>
             </div>
-        </details>
-    </section>
+        </div>
+        <h1>AVIF to PNG Converter</h1>
+        <p class="subtitle">Upload AVIF files and export lossless PNG images instantly with transparency preserved.</p>
+        <section class="card">
+            <input id="a2pFile" class="sr-only-input" type="file" accept="image/avif,.avif,image/*" multiple>
+            <div id="a2pDrop" class="drop-zone" role="button" tabindex="0" aria-label="Upload AVIF images by click or drag and drop">
+                <p class="drop-title">Drag and drop AVIF image(s) here</p>
+                <p class="drop-subtitle">or click to choose file(s)</p>
+            </div>
+            <div id="a2pActions" class="convert-actions" style="margin-top:12px;">
+                <button id="a2pDownloadBtn" type="button" class="download-btn" disabled>Download PNG</button>
+                <button id="a2pRunBtn" type="button" disabled>Convert to PNG</button>
+                <button id="a2pAddBtn" type="button" class="hidden">Add More</button>
+                <button id="a2pClearBtn" type="button" class="hidden">Clear</button>
+            </div>
+            <p id="a2pStatus" class="status hidden" aria-live="polite"></p>
+            <p id="a2pMeta" class="note hidden"></p>
+            <div id="a2pPreviewWrap" class="a2p-preview-wrap hidden">
+                <div id="a2pSinglePreview" class="a2p-single-preview hidden"></div>
+                <div id="a2pBatchGrid" class="a2p-batch-grid hidden"></div>
+            </div>
+        </section>
 
-    <section class="pwt-mobile-about" aria-label="About AVIF to PNG Converter">
-        <h2>About AVIF to PNG Converter</h2>
-        <p>Convert modern AVIF images into widely supported PNG pictures quickly and for free. Many older photo editors, document apps, school or job portals, and website themes still reject AVIF files, turning them into PNG fixes that problem immediately while keeping every color and detail sharp.</p>
-        <h3>Why Convert AVIF to PNG?</h3>
-        <ul>
-            <li><strong>Opens Everywhere:</strong> PNG files work smoothly on Windows, Mac, Android, iPhone, Microsoft Word, Photoshop, Canva, and nearly every upload form online.</li>
-            <li><strong>Keeps Sharp Quality:</strong> Unlike heavy compression formats, PNG keeps crisp edges, text, screenshots, and colors intact after conversion.</li>
-            <li><strong>Preserves Clear Backgrounds:</strong> If your AVIF image has a see-through background, like a logo, sticker, or icon, it stays transparent in the new PNG.</li>
-            <li><strong>Fast &amp; Simple:</strong> No confusing settings or extra apps to download. Convert images in a couple of taps right inside your web browser.</li>
-        </ul>
-        <h3>How to Use It</h3>
-        <ol>
-            <li>Select or drop your AVIF image into the converter.</li>
-            <li>Wait a brief moment while it converts into a clean, high-quality PNG picture.</li>
-            <li>Download your new PNG file and open or upload it anywhere you need.</li>
-        </ol>
-        <p><strong>Helpful Tip &amp; Privacy:</strong> Your images are converted directly on your device, nothing is uploaded to an outside server, so personal photos, screenshots, and work graphics remain completely private.</p>
-    </section>
-</main>
-<script src="../tools-menu.js?v=58"></script><script src="../theme.js?v=2"></script><script src="../avif-to-png.js"></script>
-</body></html>
+        <section class="faq-section faq-section--collapsible" data-static-faq="1">
+            <details class="faq-accordion">
+                <summary class="faq-accordion-summary">
+                    <span>FAQ</span>
+                    <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                </summary>
+                <div class="faq-list">
+                <details class="faq-item">
+                    <summary><span>How do I convert AVIF to PNG online for free?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                    <p>Drag and drop your <code>.avif</code> image (or select it from your device), wait for instant browser decoding, preview the result, and download a standard <code>.png</code> file that opens everywhere.</p>
+                </details>
+                <details class="faq-item">
+                    <summary><span>Why convert AVIF images to PNG?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                    <p>While AVIF offers tiny web file sizes, many older image editors, presentation tools, upload portals, WordPress themes, and Windows/Mac apps still reject <code>.avif</code> files. PNG provides universal compatibility and lossless visual quality.</p>
+                </details>
+                <details class="faq-item">
+                    <summary><span>Does converting AVIF to PNG reduce image quality or lose transparency?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                    <p>No. PNG is a lossless format and preserves full alpha-channel transparency, crisp edges, and exact color fidelity from the decoded AVIF image. Because PNG is lossless, the output file size is typically larger than the original AVIF.</p>
+                </details>
+                <details class="faq-item">
+                    <summary><span>Why is my PNG file larger than the original AVIF?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                    <p>AVIF uses modern lossy/HEIF-style compression tailored for small downloads, whereas PNG stores lossless pixel data. Larger file size is completely normal when converting from a highly compressed format to lossless PNG.</p>
+                </details>
+                <details class="faq-item">
+                    <summary><span>Are my AVIF images uploaded to a server?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                    <p>No. Decoding and PNG encoding run 100% locally in your browser using HTML5 Canvas, so your images stay completely private on your device.</p>
+                </details>
+                <details class="faq-item">
+                    <summary><span>What if an AVIF image fails to open or looks blank?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                    <p>Verify your browser is up to date (Chrome, Edge, Firefox, and Safari 16+ natively decode AVIF). Animated AVIF sequences or corrupted downloads may not decode properly, re-saving or updating your browser usually resolves it.</p>
+                </details>
+                <details class="faq-item">
+                    <summary><span>Can I convert AVIF to PNG on iPhone and Android?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                    <p>Yes. Modern mobile browsers decode AVIF directly, letting you quickly turn saved web images into PNGs ready for editing or sharing.</p>
+                </details>
+                </div>
+            </details>
+        </section>
 
+        <section class="pwt-mobile-about" aria-label="About AVIF to PNG Converter">
+            <h2>About AVIF to PNG Converter</h2>
+            <p>Convert modern AVIF images into widely supported PNG pictures quickly and for free. Many older photo editors, document apps, school or job portals, and website themes still reject AVIF files, turning them into PNG fixes that problem immediately while keeping every color and detail sharp.</p>
+            <h3>Why Convert AVIF to PNG?</h3>
+            <ul>
+                <li><strong>Opens Everywhere:</strong> PNG files work smoothly on Windows, Mac, Android, iPhone, Microsoft Word, Photoshop, Canva, and nearly every upload form online.</li>
+                <li><strong>Keeps Sharp Quality:</strong> Unlike heavy compression formats, PNG keeps crisp edges, text, screenshots, and colors intact after conversion.</li>
+                <li><strong>Preserves Clear Backgrounds:</strong> If your AVIF image has a see-through background, like a logo, sticker, or icon, it stays transparent in the new PNG.</li>
+                <li><strong>Fast &amp; Simple:</strong> No confusing settings or extra apps to download. Convert images in a couple of taps right inside your web browser.</li>
+            </ul>
+            <h3>How to Use It</h3>
+            <ol>
+                <li>Select or drop your AVIF image into the converter.</li>
+                <li>Wait a brief moment while it converts into a clean, high-quality PNG picture.</li>
+                <li>Download your new PNG file and open or upload it anywhere you need.</li>
+            </ol>
+            <p><strong>Helpful Tip &amp; Privacy:</strong> Your images are converted directly on your device, nothing is uploaded to an outside server, so personal photos, screenshots, and work graphics remain completely private.</p>
+        </section>
+    </main>
+    <script src="../tools-menu.js?v=58"></script>
+    <script src="../theme.js?v=2"></script>
+    <script src="../avif-to-png.js?v=2"></script>
+</body>
+</html>
