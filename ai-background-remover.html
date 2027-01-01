@@ -228,6 +228,148 @@
             color: #0F0F0F !important;
             box-shadow: none !important;
         }
+            .abr-stage {
+            position: relative;
+            display: inline-block;
+            max-width: 100%;
+            line-height: 0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .abr-dots-layer {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 3;
+        }
+        .abr-dots-layer.is-placing {
+            pointer-events: auto;
+            cursor: crosshair;
+        }
+        .abr-dot {
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            min-width: 26px;
+            min-height: 26px;
+            padding: 0;
+            margin: 0;
+            border-radius: 50%;
+            border: 2px solid #FFFFFF !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            transform: translate(-50%, -50%);
+            pointer-events: auto;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
+            transition: transform 0.12s ease, background-color 0.12s ease !important;
+            font-size: 13px !important;
+            font-weight: 800 !important;
+            line-height: 1 !important;
+            color: #FFFFFF !important;
+            background-image: none !important;
+        }
+        .abr-dot:hover {
+            transform: translate(-50%, -50%) scale(1.18);
+        }
+        html body main.app .abr-dot.is-keep {
+            background: #16A34A !important;
+            background-color: #16A34A !important;
+        }
+        html body main.app .abr-dot.is-remove {
+            background: #DC2626 !important;
+            background-color: #DC2626 !important;
+        }
+        html body main.app .abr-dot.is-manual {
+            width: 20px;
+            height: 20px;
+            min-width: 20px;
+            min-height: 20px;
+            font-size: 11px !important;
+            border-style: dashed !important;
+        }
+        .abr-dots-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+            padding: 8px 10px;
+            border: 1px solid #2A2A2A;
+            border-radius: 10px;
+            background: #141414;
+        }
+        .abr-dots-toolbar.hidden {
+            display: none !important;
+        }
+        html[data-theme="light"] .abr-dots-toolbar,
+        body[data-theme="light"] .abr-dots-toolbar {
+            background: #F4F4F4;
+            border-color: #D4D4D4;
+        }
+        .abr-dots-info {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #CFCFCF;
+        }
+        html[data-theme="light"] .abr-dots-info,
+        body[data-theme="light"] .abr-dots-info {
+            color: #333333;
+        }
+        .abr-dots-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        html[data-theme="dark"] body main.app .abr-tool-chip,
+        html:not([data-theme="light"]) body main.app .abr-tool-chip {
+            height: 28px !important;
+            min-height: 28px !important;
+            padding: 0 10px !important;
+            margin: 0 !important;
+            border: 1px solid #363636 !important;
+            border-radius: 7px !important;
+            background: #1F1F1F !important;
+            background-image: none !important;
+            color: #E5E5E5 !important;
+            font-size: 0.76rem !important;
+            font-weight: 600 !important;
+            box-shadow: none !important;
+            cursor: pointer !important;
+        }
+        html[data-theme="dark"] body main.app .abr-tool-chip.is-active,
+        html:not([data-theme="light"]) body main.app .abr-tool-chip.is-active {
+            background: #F1F1F1 !important;
+            border-color: #F1F1F1 !important;
+            color: #0F0F0F !important;
+            font-weight: 700 !important;
+        }
+        html[data-theme="light"] body main.app .abr-tool-chip,
+        body[data-theme="light"] main.app .abr-tool-chip {
+            height: 28px !important;
+            min-height: 28px !important;
+            padding: 0 10px !important;
+            margin: 0 !important;
+            border: 1px solid #CFCFCF !important;
+            border-radius: 7px !important;
+            background: #FFFFFF !important;
+            background-image: none !important;
+            color: #1A1A1A !important;
+            font-size: 0.76rem !important;
+            font-weight: 600 !important;
+            box-shadow: none !important;
+            cursor: pointer !important;
+        }
+        html[data-theme="light"] body main.app .abr-tool-chip.is-active,
+        body[data-theme="light"] main.app .abr-tool-chip.is-active {
+            background: #0F0F0F !important;
+            border-color: #0F0F0F !important;
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
+        }
     </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I remove the background from an image online for free?","acceptedAnswer":{"@type":"Answer","text":"Upload a JPG, PNG, or WebP photo using drag-and-drop or the file picker. The tool runs locally in your browser to detect the foreground subject and isolate it cleanly. Preview the cutout on a transparent checkerboard or solid background color, adjust any settings, and download a crisp transparent PNG with no watermark."}},{"@type":"Question","name":"Are my photos uploaded to a server or kept private?","acceptedAnswer":{"@type":"Answer","text":"Your images stay on your device. Background removal runs client-side inside your web browser, so sensitive portraits, ID photos, and unreleased product shots are never uploaded to third-party servers."}},{"@type":"Question","name":"Which image types work best with AI Background Remover?","acceptedAnswer":{"@type":"Answer","text":"Clear subjects with distinct edges, such as portraits, products, logos, cars, and pets, produce the cleanest cutouts. High-resolution images with good lighting and contrast between subject and background yield sharper hair, fur, and shadow boundaries than heavily compressed or dark photos."}},{"@type":"Question","name":"What output format do I get after removing the background?","acceptedAnswer":{"@type":"Answer","text":"Exports are saved as transparent PNG files, which preserve full alpha transparency for pasting onto YouTube thumbnails, e-commerce listings, slides, social media designs, or websites. You can also preview against custom solid backgrounds before exporting."}},{"@type":"Question","name":"Can I use this background remover for e-commerce product photos and thumbnails?","acceptedAnswer":{"@type":"Answer","text":"Yes. It is ideal for isolating products for Amazon, Shopify, Etsy, and Flipkart white-background listings, as well as cutting out faces and objects for YouTube thumbnails, profile pictures, and stickers."}},{"@type":"Question","name":"Why is part of the subject missing or the background still visible?","acceptedAnswer":{"@type":"Answer","text":"Subjects that blend closely into the background color, motion blur, or complex transparent objects (like glass or water) can confuse edge detection. Try a higher-resolution, brighter photo with stronger subject contrast, or crop closer to the main subject before running again."}},{"@type":"Question","name":"Does AI Background Remover work on mobile phones and tablets?","acceptedAnswer":{"@type":"Answer","text":"Yes. It works on modern iOS Safari and Android Chrome browsers. Because image processing uses device memory, very large photos finish faster on desktop or newer phones with extra free RAM."}},{"@type":"Question","name":"Is there a watermark, signup, or daily image limit?","acceptedAnswer":{"@type":"Answer","text":"No. You can remove backgrounds for free with no account required, no watermark added to exports, and no subscription paywall."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
@@ -301,8 +443,22 @@
             <p id="abrStatus" class="status" aria-live="polite"></p>
             <p id="abrMeta" class="note preview-meta">Image: --</p>
 
+            <div id="abrDotsToolbar" class="abr-dots-toolbar hidden">
+                <span id="abrDotsInfo" class="abr-dots-info">Click a dot to keep (+) or remove (−) each object</span>
+                <div class="abr-dots-actions">
+                    <button id="abrToolToggle" type="button" class="abr-tool-chip is-active" aria-pressed="true">Select Dots</button>
+                    <button id="abrToolAddKeep" type="button" class="abr-tool-chip" aria-pressed="false">+ Add Keep</button>
+                    <button id="abrToolAddRemove" type="button" class="abr-tool-chip" aria-pressed="false">− Add Remove</button>
+                    <button id="abrKeepAllBtn" type="button" class="abr-tool-chip">Keep All</button>
+                    <button id="abrResetDotsBtn" type="button" class="abr-tool-chip">Reset Dots</button>
+                </div>
+            </div>
+
             <div id="abrPreviewWrap" class="checker-preview hidden">
-                <canvas id="abrCanvas" aria-label="Background removed preview"></canvas>
+                <div id="abrStage" class="abr-stage">
+                    <canvas id="abrCanvas" aria-label="Background removed preview"></canvas>
+                    <div id="abrDotsLayer" class="abr-dots-layer" aria-label="Detected subject selection dots"></div>
+                </div>
             </div>
         </section>
 
@@ -372,6 +528,6 @@
 
     <script src="tools-menu.js?v=58"></script>
     <script src="theme.js?v=2"></script>
-    <script src="ai-background-remover.js?v=5"></script>
+    <script src="ai-background-remover.js?v=6"></script>
 </body>
 </html>
