@@ -4,7 +4,7 @@ const TOOL_LINKS = [
         "file":  "index.html"
     },
     {
-        "label":  "YouTube Tags Finder",
+        "label":  "Video Tags Finder",
         "file":  "bulk.html"
     },
     {
@@ -3965,7 +3965,7 @@ function initGlobalKeyboardShortcuts() {
             ]
         },
         "bulk": {
-            title: "YouTube Tags Finder",
+            title: "Video Tags Finder",
             actions: [
                 { key: "c", label: "Copy tags", kbd: "C", sel: "#copyTagsBtn" }
             ]
