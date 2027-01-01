@@ -1170,16 +1170,6 @@ function renderDesktopShell(items, compact = false) {
         });
         chips.appendChild(chip);
     });
-    const showHeaderChip = document.createElement("button");
-    showHeaderChip.type = "button";
-    showHeaderChip.className = "tvp-yt-chip tvp-clean-exit-chip";
-    showHeaderChip.title = "Show header (Esc)";
-    showHeaderChip.setAttribute("aria-label", "Show header and controls");
-    showHeaderChip.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg><span>Show header</span>`;
-    showHeaderChip.addEventListener("click", () => {
-        document.body.classList.remove("tvp-clean-view", "tvp-clean-mobile");
-    });
-    chips.appendChild(showHeaderChip);
     chipsBar.appendChild(chips);
     if (!compact) {
         const nextChipsBtn = document.createElement("button");
@@ -1191,6 +1181,17 @@ function renderDesktopShell(items, compact = false) {
             chips.scrollBy({ left: 220, behavior: "smooth" });
         });
         chipsBar.appendChild(nextChipsBtn);
+
+        const showHeaderChip = document.createElement("button");
+        showHeaderChip.type = "button";
+        showHeaderChip.className = "tvp-yt-chip tvp-clean-exit-chip";
+        showHeaderChip.title = "Show header (Esc)";
+        showHeaderChip.setAttribute("aria-label", "Show header and controls");
+        showHeaderChip.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg><span>Show header</span>`;
+        showHeaderChip.addEventListener("click", () => {
+            document.body.classList.remove("tvp-clean-view", "tvp-clean-mobile");
+        });
+        chipsBar.appendChild(showHeaderChip);
     }
 
     const grid = document.createElement("div");
