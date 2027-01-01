@@ -75,131 +75,133 @@ const defaultPrimaryLogo = makeLogo("DP", "#2A2A2A");
 
 const creatorSeed = [
     {
-        title: "24 Hours Building a Tiny Cabin in the Woods",
-        channel: "Trailhead Films",
-        stats: "4.8M views - 3 months ago",
-        avatar: makeLogo("TF", "#1E40AF"),
-        thumb: makeThumb("TINY CABIN", "DOCUMENTARY", "#1D4ED8", "#0F172A", "wave"),
-        duration: "19:12",
+        title: "New Mech Suit Roster Revealed! Full Breakdown",
+        channel: "MechByte",
+        stats: "59K views - 1 day ago",
+        avatar: makeLogo("MB", "#991B1B"),
+        thumb: "/assets/thumbs/01-mech-suit.webp",
+        duration: "28:04",
         verified: true
     },
     {
-        title: "Midnight Lo-Fi Session | Acoustic Guitar & Synth",
-        channel: "Soundwave Studio",
-        stats: "2.1M views - 6 months ago",
-        avatar: makeLogo("SS", "#7C2D12"),
-        thumb: makeThumb("LO-FI LIVE", "AUDIO SESSION", "#9A3412", "#1C1917", "bars"),
-        duration: "4:42",
-        durationIcon: "music"
-    },
-    {
-        title: "Ambient Soundscape for Deep Focus & Reading",
-        channel: "Quiet Signal",
-        stats: "980K views - 1 year ago",
-        avatar: makeLogo("QS", "#0F766E"),
-        thumb: makeThumb("DEEP FOCUS", "SOUND DESIGN", "#0F766E", "#042F2E", "rings"),
-        duration: "3:32",
-        durationIcon: "music"
-    },
-    {
-        title: "Surviving 100 Days on a Remote Island Map",
-        channel: "Orbit Gaming",
-        stats: "3.2M views - 5 days ago",
-        avatar: makeLogo("OG", "#15803D"),
-        thumb: makeThumb("100 DAYS", "SURVIVAL RUN", "#15803D", "#052E16", "grid"),
-        duration: "28:41",
+        title: "How Retro Game Consoles Actually Work Inside",
+        channel: "Circuit Logic",
+        stats: "526K views - 7 days ago",
+        avatar: makeLogo("CL", "#0369A1"),
+        thumb: "/assets/thumbs/02-console-cutaway.webp",
+        duration: "25:00",
         verified: true,
         autoDubbed: true
     },
     {
-        title: "Precision Trick Shots & Camera Breakdown",
-        channel: "Frame Lab",
-        stats: "1.9M views - 1 month ago",
-        avatar: makeLogo("FL", "#991B1B"),
-        thumb: makeThumb("TRICK SHOTS", "SLOW MOTION", "#B91C1C", "#1F1215", "rings"),
-        duration: "16:24"
+        title: "I Tested Factory Sim Games on My Phone",
+        channel: "PocketBuild",
+        stats: "86K views - 2 days ago",
+        avatar: makeLogo("PB", "#B45309"),
+        thumb: "/assets/thumbs/03-mobile-factory.webp",
+        duration: "13:42"
     },
     {
-        title: "Weekend Road Trip Across Mountain Passes",
-        channel: "Field Notes",
-        stats: "740K views - 5 hours ago",
-        avatar: makeLogo("FN", "#334155"),
-        thumb: makeThumb("ROAD TRIP", "TRAVEL LOG", "#334155", "#0B1120", "wave"),
-        duration: "22:08"
+        title: "Realistic Car Crash Physics Test #8",
+        channel: "ApexSim Lab",
+        stats: "1.6M views - 2 years ago",
+        avatar: makeLogo("AS", "#DC2626"),
+        thumb: "/assets/thumbs/04-crash-physics.webp",
+        duration: "10:04"
     },
     {
-        title: "Simple Shapes & Colors | Kids Learning Song",
-        channel: "Bright Beats",
-        stats: "5.4M views - 8 months ago",
-        avatar: makeLogo("BB", "#A16207"),
-        thumb: makeThumb("COLOR SONG", "LEARNING MIX", "#CA8A04", "#1C1917", "bars"),
-        duration: "3:49"
+        title: "Flying an Open-World Mod Straight Into Orbit",
+        channel: "StarDrift",
+        stats: "2.5M views - 4 days ago",
+        avatar: makeLogo("SD", "#4338CA"),
+        thumb: "/assets/thumbs/05-space-shuttle.webp",
+        duration: "9:19"
     },
     {
-        title: "Hands-On Review: Minimal Desk Setup Tour",
-        channel: "Tech Desk",
-        stats: "1.4M views - 6 days ago",
-        avatar: makeLogo("TD", "#3F3F46"),
-        thumb: makeThumb("DESK TOUR", "GEAR REVIEW", "#27272A", "#09090B", "grid"),
-        duration: "12:31"
+        title: "15 Hidden Clues You Missed in This Anime",
+        channel: "FrameLore",
+        stats: "11K views - 1 day ago",
+        avatar: makeLogo("FL", "#1E3A8A"),
+        thumb: "/assets/thumbs/14-anime-lore.webp",
+        duration: "34:29"
     },
     {
-        title: "Easy Homemade Ramen in Under 30 Minutes",
-        channel: "Daily Kitchen",
-        stats: "620K views - 4 weeks ago",
-        avatar: makeLogo("DK", "#6D28D9"),
-        thumb: makeThumb("QUICK RAMEN", "RECIPE GUIDE", "#5B21B6", "#18102A", "wave"),
-        duration: "10:38"
+        title: "Sands of Dawn — Epic Desert Choir Suite",
+        channel: "Kaelen Score",
+        stats: "1.4M views - 9 months ago",
+        avatar: makeLogo("KS", "#92400E"),
+        thumb: "/assets/thumbs/06-desert-choir.webp",
+        duration: "12:30",
+        durationIcon: "music",
+        verified: true
     },
     {
-        title: "How Modern Solar Panels Work in Cloudy Weather",
-        channel: "Clear Science",
-        stats: "1.1M views - 2 days ago",
-        avatar: makeLogo("CS", "#0369A1"),
-        thumb: makeThumb("SOLAR TECH", "EXPLAINER", "#0284C7", "#082F49", "grid"),
-        duration: "14:05"
+        title: "Before the Curtain Falls (Live Orchestra)",
+        channel: "Nora Vance",
+        stats: "34M views - 4 weeks ago",
+        avatar: makeLogo("NV", "#3F3F46"),
+        thumb: "/assets/thumbs/07-orchestra-stage.webp",
+        duration: "2:51",
+        durationIcon: "music"
     },
     {
-        title: "Beginner Woodworking: Simple Floating Shelf Build",
-        channel: "Shop Craft",
-        stats: "430K views - 3 weeks ago",
-        avatar: makeLogo("SC", "#92400E"),
-        thumb: makeThumb("SHELF BUILD", "DIY WORKSHOP", "#B45309", "#1C1917", "bars"),
-        duration: "17:52"
+        title: "Above the Clouds — Original Flight Score",
+        channel: "Skyline Sound",
+        stats: "6.3M views - 4 years ago",
+        avatar: makeLogo("SS", "#A16207"),
+        thumb: "/assets/thumbs/08-fighter-jet.webp",
+        duration: "2:29",
+        durationIcon: "music"
     },
     {
-        title: "Late Night Street Photography in the Rain",
-        channel: "Lens Craft",
-        stats: "890K views - 9 hours ago",
-        avatar: makeLogo("LC", "#4338CA"),
-        thumb: makeThumb("NIGHT SHOTS", "PHOTO WALK", "#4F46E5", "#0F172A", "rings"),
-        duration: "11:18"
-    },
-    {
-        title: "Inside a Quiet Coastal Town Off-Season",
-        channel: "Roam Atlas",
-        stats: "2.6M views - 4 months ago",
-        avatar: makeLogo("RA", "#047857"),
-        thumb: makeThumb("COAST TOWN", "SHORT FILM", "#059669", "#022C22", "wave"),
-        duration: "24:36"
-    },
-    {
-        title: "5 Clean CSS Layout Tricks Every Dev Uses",
-        channel: "Code Sketch",
-        stats: "510K views - 2 weeks ago",
-        avatar: makeLogo("CK", "#BE123C"),
-        thumb: makeThumb("CSS TRICKS", "WEB DESIGN", "#E11D48", "#1F1215", "grid"),
-        duration: "9:47"
-    },
-    {
-        title: "Making Sourdough Bread From Scratch at Home",
-        channel: "Warm Oven",
-        stats: "3.7M views - 7 months ago",
-        avatar: makeLogo("WO", "#713F12"),
-        thumb: makeThumb("SOURDOUGH", "BAKING GUIDE", "#A16207", "#1C1917", "rings"),
-        duration: "21:14",
-        verified: true,
+        title: "Gale of the Seven Seas — Epic Sea Theme",
+        channel: "Harbor Themes",
+        stats: "35M views - 7 years ago",
+        avatar: makeLogo("HT", "#7C2D12"),
+        thumb: "/assets/thumbs/09-sea-adventure.webp",
+        duration: "7:02",
+        durationIcon: "music",
         autoDubbed: true
+    },
+    {
+        title: "Live: New Year 2027 Countdown & Fireworks",
+        channel: "Metro News 24",
+        stats: "4.2M views - 4 hours ago",
+        avatar: makeLogo("MN", "#1D4ED8"),
+        thumb: "/assets/thumbs/10-nye-2027.webp",
+        duration: "5:15:30"
+    },
+    {
+        title: "Midnight Fireworks Over the Neon Strip",
+        channel: "Maya & Leo",
+        stats: "1.3K views - 3 hours ago",
+        avatar: makeLogo("ML", "#BE123C"),
+        thumb: "/assets/thumbs/13-city-fireworks.webp",
+        duration: "1:42:10"
+    },
+    {
+        title: "No. 10 vs No. 7 — Greatest Striker Debate",
+        channel: "PitchTalk Live",
+        stats: "1.4K views - 1 hour ago",
+        avatar: makeLogo("PT", "#0F766E"),
+        thumb: makeThumb("10 VS 7", "STRIKER DEBATE", "#0F766E", "#1E3A8A", "rings"),
+        duration: "48:20"
+    },
+    {
+        title: "New Year Countdown & Best Games of 2026",
+        channel: "TurboRex",
+        stats: "5.3K views - 2 hours ago",
+        avatar: makeLogo("TR", "#6D28D9"),
+        thumb: makeThumb("2027 LIVE", "GAME AWARDS", "#4338CA", "#0F172A", "bars"),
+        duration: "2:14:05"
+    },
+    {
+        title: "How Storm Drains Actually Move Floodwater",
+        channel: "BuildCut 3D",
+        stats: "55K views - 3 days ago",
+        avatar: makeLogo("BC", "#047857"),
+        thumb: makeThumb("STORM DRAIN", "3D CUTAWAY", "#0284C7", "#082F49", "grid"),
+        duration: "21:47"
     }
 ];
 
