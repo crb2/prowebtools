@@ -808,20 +808,15 @@
         .tvp-page .tvp-yt-profile-top {
             display: inline-flex;
             align-items: center;
-            gap: 7px;
+            gap: 0;
             min-width: 0;
-            max-width: 260px;
+            max-width: none;
         }
 
-        .tvp-page .tvp-yt-profile-name {
-            display: block;
-            overflow: visible;
-            white-space: nowrap;
-            font-size: 0.74rem;
-            line-height: 1.05;
-            color: #FBFBFB;
-            max-width: 210px;
-            text-align: left;
+        .tvp-page .tvp-yt-profile-name,
+        .tvp-page .tvp-yt-shell.is-compact .tvp-yt-profile-name,
+        .tvp-page .tvp-top-clear-name {
+            display: none !important;
         }
 
         .tvp-page .tvp-yt-main {
