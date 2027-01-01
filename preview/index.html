@@ -2897,17 +2897,33 @@
             border-radius: 0 !important;
             border: 0 !important;
         }
-        html body.tvp-page #tvpMobileCanvas .tvp-mob-commission-badge {
+        html body.tvp-page #tvpMobileCanvas .tvp-mob-thumb-badges {
             position: absolute;
-            right: 52px;
-            bottom: 8px;
+            right: 6px;
+            bottom: 6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            pointer-events: none;
+            z-index: 2;
+        }
+        html body.tvp-page #tvpMobileCanvas .tvp-mob-thumb-badges .tvp-duration {
+            position: static !important;
+            right: auto !important;
+            bottom: auto !important;
+            margin: 0 !important;
+            display: inline-flex;
+            align-items: center;
+        }
+        html body.tvp-page #tvpMobileCanvas .tvp-mob-commission-badge {
+            position: static;
             display: inline-flex;
             align-items: center;
             gap: 4px;
             height: 20px;
             padding: 0 7px;
             border-radius: 4px;
-            background: rgba(0, 0, 0, 0.78);
+            background: rgba(12, 12, 12, 0.9);
             color: #FFFFFF;
             font-size: 0.68rem;
             font-weight: 500;
@@ -3316,6 +3332,6 @@
 
     <script src="../tools-menu.js?v=51"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../preview.js?v=16"></script>
+    <script src="../preview.js?v=17"></script>
 </body>
 </html>

@@ -1222,10 +1222,15 @@ function renderMobileShell(items) {
 
         const thumb = createThumbFigure(item, "tvp-mob-thumb");
         if (idx === commissionIdx) {
+            const stamp = thumb.querySelector(".tvp-duration");
+            const badgeRow = document.createElement("div");
+            badgeRow.className = "tvp-mob-thumb-badges";
             const commBadge = document.createElement("span");
             commBadge.className = "tvp-mob-commission-badge";
             commBadge.innerHTML = `${iconSvg("bag")}<span>Earns commission</span>`;
-            thumb.appendChild(commBadge);
+            badgeRow.appendChild(commBadge);
+            if (stamp) badgeRow.appendChild(stamp);
+            thumb.appendChild(badgeRow);
         }
         card.appendChild(thumb);
 
