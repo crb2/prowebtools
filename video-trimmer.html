@@ -2177,11 +2177,11 @@
         border-color: #CFCFCF !important;
       }
       main.app .trim-mask {
-        background: rgba(0, 0, 0, 0.72) !important;
+        background: rgba(165, 36, 36, 0.36) !important;
       }
       html[data-theme="light"] main.app .trim-mask,
       body[data-theme="light"] main.app .trim-mask {
-        background: rgba(255, 255, 255, 0.74) !important;
+        background: rgba(190, 40, 40, 0.18) !important;
       }
       main.app .trim-selection {
         box-sizing: border-box !important;
@@ -2458,7 +2458,255 @@
         color: #1A1A1A;
         background: #F7F7F7;
       }
-      main.app .trim-zoom-bar {
+      /* Studio timeline toolbar (Undo / Redo + Zoom), Track Icons, Audio Waveform & Hover Tooltip */
+      main.app .trim-toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-bottom: 8px;
+      }
+      main.app .trim-toolbar-left {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        min-width: 0;
+      }
+      main.app .trim-toolbar .trim-start-pill {
+        position: static !important;
+        margin: 0 !important;
+        transform: none !important;
+        font-size: 0.8rem !important;
+        padding: 5px 10px !important;
+        border-radius: 7px !important;
+        font-variant-numeric: tabular-nums;
+      }
+      html[data-theme="dark"] body main.app #trimUndoBtn,
+      html[data-theme="dark"] body main.app #trimRedoBtn,
+      html:not([data-theme="light"]) body main.app #trimUndoBtn,
+      html:not([data-theme="light"]) body main.app #trimRedoBtn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        height: 30px !important;
+        min-height: 30px !important;
+        padding: 0 11px !important;
+        margin: 0 !important;
+        border: 1px solid #363636 !important;
+        border-radius: 999px !important;
+        background: #1F1F1F !important;
+        background-image: none !important;
+        color: #F1F1F1 !important;
+        font-size: 0.78rem !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        box-shadow: none !important;
+        cursor: pointer !important;
+        transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease !important;
+      }
+      html[data-theme="dark"] body main.app #trimUndoBtn:hover:not(:disabled),
+      html[data-theme="dark"] body main.app #trimRedoBtn:hover:not(:disabled),
+      html:not([data-theme="light"]) body main.app #trimUndoBtn:hover:not(:disabled),
+      html:not([data-theme="light"]) body main.app #trimRedoBtn:hover:not(:disabled) {
+        background: #2C2C2C !important;
+        border-color: #525252 !important;
+        color: #FFFFFF !important;
+      }
+      html[data-theme="light"] body main.app #trimUndoBtn,
+      html[data-theme="light"] body main.app #trimRedoBtn,
+      body[data-theme="light"] main.app #trimUndoBtn,
+      body[data-theme="light"] main.app #trimRedoBtn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 6px !important;
+        height: 30px !important;
+        min-height: 30px !important;
+        padding: 0 11px !important;
+        margin: 0 !important;
+        border: 1px solid #CFCFCF !important;
+        border-radius: 999px !important;
+        background: #FFFFFF !important;
+        background-image: none !important;
+        color: #0F0F0F !important;
+        font-size: 0.78rem !important;
+        font-weight: 600 !important;
+        line-height: 1 !important;
+        box-shadow: none !important;
+        cursor: pointer !important;
+        transition: background-color 0.14s ease, border-color 0.14s ease, opacity 0.14s ease !important;
+      }
+      html[data-theme="light"] body main.app #trimUndoBtn:hover:not(:disabled),
+      html[data-theme="light"] body main.app #trimRedoBtn:hover:not(:disabled),
+      body[data-theme="light"] main.app #trimUndoBtn:hover:not(:disabled),
+      body[data-theme="light"] main.app #trimRedoBtn:hover:not(:disabled) {
+        background: #EFEFEF !important;
+        border-color: #B3B3B3 !important;
+      }
+      html body main.app #trimUndoBtn:disabled,
+      html body main.app #trimRedoBtn:disabled {
+        opacity: 0.36 !important;
+        cursor: not-allowed !important;
+      }
+      main.app .trim-toolbar .trim-zoom-bar {
+        margin: 0 !important;
+        padding: 0 !important;
+        border-top: 0 !important;
+        max-width: 240px !important;
+        flex: 0 1 240px;
+      }
+      main.app .trim-editor-body {
+        display: flex;
+        align-items: stretch;
+        gap: 0;
+        width: 100%;
+        min-width: 0;
+      }
+      main.app .trim-track-icons {
+        flex: 0 0 32px;
+        display: flex;
+        flex-direction: column;
+        padding-top: 26px;
+        box-sizing: border-box;
+        color: #9A9A9A;
+      }
+      html[data-theme="light"] main.app .trim-track-icons,
+      body[data-theme="light"] main.app .trim-track-icons {
+        color: #5C5C5C;
+      }
+      main.app .trim-track-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        box-sizing: border-box;
+      }
+      main.app .trim-track-icon.trim-icon-audio {
+        height: 38px;
+      }
+      main.app .trim-track-icon.trim-icon-video {
+        height: 56px;
+      }
+      main.app #trimZoomStage > #trimTrack.trim-track--studio {
+        height: 94px !important;
+        background: #0F0F0F;
+        display: flex;
+        flex-direction: column;
+      }
+      html[data-theme="light"] main.app #trimZoomStage > #trimTrack.trim-track--studio,
+      body[data-theme="light"] main.app #trimZoomStage > #trimTrack.trim-track--studio {
+        background: #EFEFEF;
+      }
+      main.app .trim-lane {
+        position: relative;
+        width: 100%;
+        overflow: hidden;
+        flex: 0 0 auto;
+      }
+      main.app .trim-lane-audio {
+        height: 38px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      }
+      html[data-theme="light"] main.app .trim-lane-audio,
+      body[data-theme="light"] main.app .trim-lane-audio {
+        border-bottom-color: rgba(0, 0, 0, 0.1);
+      }
+      main.app .trim-lane-video {
+        height: 56px;
+      }
+      main.app canvas#trimWaveform {
+        display: block;
+        width: 100% !important;
+        height: 38px !important;
+        background: transparent;
+      }
+      main.app canvas#trimThumbs {
+        display: block;
+        width: 100% !important;
+        height: 56px !important;
+      }
+      main.app #trimLengthFloat {
+        position: absolute;
+        top: 2px;
+        left: 16px;
+        z-index: 5;
+        padding: 3px 8px;
+        border-radius: 5px;
+        background: #3A3A3A;
+        color: #F1F1F1;
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.15;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      html[data-theme="light"] main.app #trimLengthFloat,
+      body[data-theme="light"] main.app #trimLengthFloat {
+        background: #2A2A2A;
+        color: #FFFFFF;
+      }
+      main.app #trimHoverGuide {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        width: 1px;
+        background: rgba(255, 255, 255, 0.85);
+        z-index: 7;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.1s ease;
+      }
+      main.app #trimHoverGuide.is-visible {
+        opacity: 1;
+      }
+      html[data-theme="light"] main.app #trimHoverGuide,
+      body[data-theme="light"] main.app #trimHoverGuide {
+        background: rgba(0, 0, 0, 0.72);
+      }
+      main.app #trimHoverTime {
+        position: absolute;
+        top: -2px;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 4px 8px;
+        border-radius: 5px;
+        background: #9E9E9E;
+        color: #0F0F0F;
+        font-size: 11.5px;
+        font-weight: 700;
+        line-height: 1.1;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      main.app #trimHoverGuide.align-left #trimHoverTime {
+        left: 0;
+        transform: none;
+      }
+      main.app #trimHoverGuide.align-right #trimHoverTime {
+        left: auto;
+        right: 0;
+        transform: none;
+      }
+      html[data-theme="light"] main.app #trimHoverTime,
+      body[data-theme="light"] main.app #trimHoverTime {
+        background: #1A1A1A;
+        color: #FFFFFF;
+      }
+      @media (max-width: 560px) {
+        main.app .trim-track-icons {
+          display: none !important;
+        }
+        main.app .trim-toolbar .trim-zoom-bar {
+          max-width: none !important;
+          flex: 1 1 100%;
+        }
+      }
+      /* Studio timeline zoom bar */
         display: flex;
         align-items: center;
         gap: 10px;
@@ -2917,23 +3165,69 @@
                             </div>
                         </div>
 
-                        <!-- Thumbnail Timeline with Draggable Handles -->
+                        <!-- Thumbnail Timeline with Audio Waveform, Playhead & Zoom -->
                         <div class="trim-timeline-shell">
-                            <span id="trimStartPill" class="trim-start-pill">00:00.0</span>
-                            <div id="trimTrackViewport" class="trim-track-viewport">
-                                <div id="trimZoomStage" class="trim-zoom-stage">
-                                    <div id="trimRuler" class="trim-ruler" aria-label="Timeline ruler"></div>
-                                    <div id="trimTrack" class="trim-track">
-                                        <canvas id="trimThumbs" class="trim-thumbs" width="900" height="56" aria-label="Video thumbnail timeline"></canvas>
-                                        <div id="trimMaskLeft" class="trim-mask left"></div>
-                                        <div id="trimMaskRight" class="trim-mask right"></div>
-                                        <div id="trimSelection" class="trim-selection"></div>
-                                        <button id="trimHandleStart" type="button" class="trim-handle" aria-label="Trim start handle" title="Start handle: use A and D keys"></button>
-                                        <button id="trimHandleEnd" type="button" class="trim-handle" aria-label="Trim end handle" title="End handle: use W and S keys"></button>
+                            <div class="trim-toolbar">
+                                <div class="trim-toolbar-left">
+                                    <span id="trimStartPill" class="trim-start-pill">00:00.0</span>
+                                    <button id="trimUndoBtn" type="button" class="trim-hist-btn" disabled aria-label="Undo trim change" title="Undo (Ctrl+Z)">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+                                        <span>Undo</span>
+                                    </button>
+                                    <button id="trimRedoBtn" type="button" class="trim-hist-btn" disabled aria-label="Redo trim change" title="Redo (Ctrl+Y)">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></svg>
+                                        <span>Redo</span>
+                                    </button>
+                                </div>
+                                <div class="trim-zoom-bar" aria-label="Timeline zoom controls">
+                                    <button id="trimZoomOutBtn" type="button" class="trim-zoom-btn" aria-label="Zoom out timeline" title="Zoom out timeline" disabled>
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                                    </button>
+                                    <div class="trim-zoom-slider-wrap">
+                                        <div class="trim-zoom-track" aria-hidden="true"><div class="trim-zoom-fill"></div></div>
+                                        <div class="trim-zoom-ticks" aria-hidden="true">
+                                            <span></span><span></span><span></span><span></span><span></span>
+                                        </div>
+                                        <input id="trimZoomSlider" type="range" min="0" max="4" step="1" value="0" aria-label="Timeline zoom level" title="Timeline zoom: 1×">
                                     </div>
-                                    <div id="trimPlayhead" class="trim-playhead" aria-hidden="true">
-                                        <span id="trimPlayheadKnob"></span>
-                                        <span id="trimPlayheadTime">00:00:00</span>
+                                    <button id="trimZoomInBtn" type="button" class="trim-zoom-btn" aria-label="Zoom in timeline" title="Zoom in timeline">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="trim-editor-body">
+                                <div class="trim-track-icons" aria-hidden="true">
+                                    <span class="trim-track-icon trim-icon-audio" title="Audio track">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                                    </span>
+                                    <span class="trim-track-icon trim-icon-video" title="Video track">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
+                                    </span>
+                                </div>
+                                <div id="trimTrackViewport" class="trim-track-viewport">
+                                    <div id="trimZoomStage" class="trim-zoom-stage">
+                                        <div id="trimRuler" class="trim-ruler" aria-label="Timeline ruler"></div>
+                                        <div id="trimTrack" class="trim-track trim-track--studio">
+                                            <div class="trim-lane trim-lane-audio">
+                                                <canvas id="trimWaveform" class="trim-waveform" width="900" height="38" aria-label="Audio waveform"></canvas>
+                                            </div>
+                                            <div class="trim-lane trim-lane-video">
+                                                <canvas id="trimThumbs" class="trim-thumbs" width="900" height="56" aria-label="Video thumbnail timeline"></canvas>
+                                            </div>
+                                            <div id="trimMaskLeft" class="trim-mask left"></div>
+                                            <div id="trimMaskRight" class="trim-mask right"></div>
+                                            <div id="trimSelection" class="trim-selection"></div>
+                                            <button id="trimHandleStart" type="button" class="trim-handle" aria-label="Trim start handle" title="Start handle: use A and D keys"></button>
+                                            <button id="trimHandleEnd" type="button" class="trim-handle" aria-label="Trim end handle" title="End handle: use W and S keys"></button>
+                                        </div>
+                                        <span id="trimLengthFloat" class="trim-length-float">Selected: 00:00</span>
+                                        <div id="trimHoverGuide" class="trim-hover-guide" aria-hidden="true">
+                                            <span id="trimHoverTime">00:00:00</span>
+                                        </div>
+                                        <div id="trimPlayhead" class="trim-playhead" aria-hidden="true">
+                                            <span id="trimPlayheadKnob"></span>
+                                            <span id="trimPlayheadTime">00:00:00</span>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -2941,21 +3235,6 @@
                                 <span id="trimLabelStart">00:00.0</span>
                                 <span id="trimLabelDuration" class="mid">Selected: 00:00.0</span>
                                 <span id="trimLabelEnd">00:00.0</span>
-                            </div>
-                            <div class="trim-zoom-bar" aria-label="Timeline zoom controls">
-                                <button id="trimZoomOutBtn" type="button" class="trim-zoom-btn" aria-label="Zoom out timeline" title="Zoom out timeline" disabled>
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-                                </button>
-                                <div class="trim-zoom-slider-wrap">
-                                    <div class="trim-zoom-track" aria-hidden="true"><div class="trim-zoom-fill"></div></div>
-                                    <div class="trim-zoom-ticks" aria-hidden="true">
-                                        <span></span><span></span><span></span><span></span><span></span>
-                                    </div>
-                                    <input id="trimZoomSlider" type="range" min="0" max="4" step="1" value="0" aria-label="Timeline zoom level" title="Timeline zoom: 1×">
-                                </div>
-                                <button id="trimZoomInBtn" type="button" class="trim-zoom-btn" aria-label="Zoom in timeline" title="Zoom in timeline">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
-                                </button>
                             </div>
                         </div>
 
@@ -3085,6 +3364,6 @@
     <script src="theme.js?v=2"></script>
     <script src="media-ffmpeg.js?v=3"></script>
     <script src="media-gpu-engine.js?v=1"></script>
-    <script src="video-trimmer.js?v=10"></script>
+    <script src="video-trimmer.js?v=11"></script>
 </body>
 </html>
