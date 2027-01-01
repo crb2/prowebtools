@@ -2885,8 +2885,8 @@
             flex-direction: column;
             gap: 0;
             width: 100%;
-            background: #0F0F0F;
-            padding-bottom: 12px;
+            background: #181818;
+            padding-bottom: 0;
             border-radius: 0 0 16px 16px;
             overflow: hidden;
         }
@@ -2980,10 +2980,18 @@
             display: block;
         }
         html body.tvp-page #tvpMobileCanvas .tvp-mob-body {
-            padding: 10px 12px 2px;
+            padding: 10px 12px 12px;
             display: flex;
             flex-direction: column;
             gap: 8px;
+            background: #181818;
+            border: 1px solid #2A2A2A;
+            border-top: 0;
+            border-radius: 0 0 16px 16px;
+        }
+        html[data-theme="light"] body.tvp-page #tvpMobileCanvas .tvp-mob-body {
+            background: #FFFFFF;
+            border-color: #DCDCDC;
         }
         html body.tvp-page #tvpMobileCanvas .tvp-mob-title {
             margin: 0 !important;
@@ -3111,7 +3119,7 @@
             stroke: currentColor;
         }
         html[data-theme="dark"] body.tvp-page #tvpMobileCanvas button.tvp-mob-act-btn.is-like-btn.is-liked svg path:last-child {
-            stroke: #0F0F0F;
+            stroke: #181818;
             stroke-width: 2;
         }
         html[data-theme="light"] body.tvp-page #tvpMobileCanvas button.tvp-mob-act-btn.is-like-btn.is-liked svg path:last-child {
