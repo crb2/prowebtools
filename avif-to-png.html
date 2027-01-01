@@ -307,9 +307,77 @@
         }
         #a2pMeta {
             margin: 10px 0 0;
+            font-size: 0.82rem;
+            line-height: 1.35;
         }
         #a2pStatus {
             margin: 8px 0 0;
+        }
+        @media (max-width: 640px) {
+            .a2p-preview-wrap {
+                padding: 6px;
+                border-radius: 10px;
+            }
+            .a2p-single-preview {
+                min-height: 0;
+                padding: 0;
+                background: transparent !important;
+            }
+            .a2p-quality-bar {
+                display: flex;
+                width: 100%;
+                box-sizing: border-box;
+                margin-top: 10px;
+            }
+            html body main.app #a2pQualityBar #a2pModeCompact,
+            html body main.app #a2pQualityBar #a2pModeLossless {
+                flex: 1 1 0;
+                min-width: 0;
+                height: 32px !important;
+                min-height: 32px !important;
+                padding: 0 8px !important;
+                font-size: 0.8rem !important;
+                white-space: nowrap !important;
+            }
+            html body main.app #a2pActions {
+                display: grid !important;
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                gap: 8px !important;
+                margin-top: 10px !important;
+            }
+            html body main.app #a2pActions #a2pDownloadBtn {
+                grid-column: 1 / -1 !important;
+                width: 100% !important;
+                height: 40px !important;
+                min-height: 40px !important;
+                margin: 0 !important;
+            }
+            html body main.app #a2pActions #a2pRunBtn,
+            html body main.app #a2pActions #a2pAddBtn,
+            html body main.app #a2pActions #a2pClearBtn {
+                width: 100% !important;
+                min-width: 0 !important;
+                height: 36px !important;
+                min-height: 36px !important;
+                padding: 0 6px !important;
+                margin: 0 !important;
+                font-size: 0.76rem !important;
+                white-space: nowrap !important;
+            }
+            html body main.app #a2pActions #a2pAddBtn.hidden,
+            html body main.app #a2pActions #a2pClearBtn.hidden {
+                display: none !important;
+            }
+            html body main.app #a2pActions:has(#a2pAddBtn.hidden) #a2pRunBtn {
+                grid-column: 1 / -1 !important;
+            }
+            #a2pMeta {
+                margin-top: 8px;
+                font-size: 0.75rem;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
         }
     </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I convert AVIF to PNG online for free?","acceptedAnswer":{"@type":"Answer","text":"Drag and drop your .avif image (or select it from your device), wait for instant browser decoding, preview the result, and download a standard .png file that opens everywhere."}},{"@type":"Question","name":"Why convert AVIF images to PNG?","acceptedAnswer":{"@type":"Answer","text":"While AVIF offers tiny web file sizes, many older image editors, presentation tools, upload portals, WordPress themes, and Windows/Mac apps still reject .avif files. PNG provides universal compatibility and lossless visual quality."}},{"@type":"Question","name":"Does converting AVIF to PNG reduce image quality or lose transparency?","acceptedAnswer":{"@type":"Answer","text":"No. PNG is a lossless format and preserves full alpha-channel transparency, crisp edges, and exact color fidelity from the decoded AVIF image. Because PNG is lossless, the output file size is typically larger than the original AVIF."}},{"@type":"Question","name":"Why is my PNG file larger than the original AVIF?","acceptedAnswer":{"@type":"Answer","text":"AVIF uses modern lossy/HEIF-style compression tailored for small downloads, whereas PNG stores lossless pixel data. Larger file size is completely normal when converting from a highly compressed format to lossless PNG."}},{"@type":"Question","name":"Are my AVIF images uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Decoding and PNG encoding run 100% locally in your browser using HTML5 Canvas, so your images stay completely private on your device."}},{"@type":"Question","name":"What if an AVIF image fails to open or looks blank?","acceptedAnswer":{"@type":"Answer","text":"Verify your browser is up to date (Chrome, Edge, Firefox, and Safari 16+ natively decode AVIF). Animated AVIF sequences or corrupted downloads may not decode properly, re-saving or updating your browser usually resolves it."}},{"@type":"Question","name":"Can I convert AVIF to PNG on iPhone and Android?","acceptedAnswer":{"@type":"Answer","text":"Yes. Modern mobile browsers decode AVIF directly, letting you quickly turn saved web images into PNGs ready for editing or sharing."}}]}</script>
