@@ -246,28 +246,49 @@ function downloadItem(it) {
     setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
+function createStatCell(label, value, badge = "") {
+    const cell = document.createElement("div");
+    cell.className = "a2p-stat";
+    const lbl = document.createElement("span");
+    lbl.className = "a2p-stat-label";
+    lbl.textContent = label;
+    const valRow = document.createElement("span");
+    valRow.className = "a2p-stat-value";
+    valRow.textContent = value;
+    if (badge) {
+        const tag = document.createElement("span");
+        tag.className = "a2p-stat-badge";
+        tag.textContent = badge;
+        valRow.appendChild(tag);
+    }
+    cell.appendChild(lbl);
+    cell.appendChild(valRow);
+    return cell;
+}
+
 function renderMeta() {
     if (!a2pMeta) return;
     if (!items.length) {
-        a2pMeta.textContent = "";
+        a2pMeta.innerHTML = "";
         a2pMeta.classList.add("hidden");
         return;
     }
     a2pMeta.classList.remove("hidden");
-    const modeLabel = pngMode === "compact" ? "Compact PNG" : "Lossless PNG";
+    a2pMeta.innerHTML = "";
+    const modeTag = pngMode === "compact" ? "Compact" : "Lossless";
     if (items.length === 1) {
         const it = items[0];
         const ext = formatExtLabel(it.file);
-        if (it.pngBlob) {
-            a2pMeta.textContent = `${it.width}\u00d7${it.height} \u00b7 ${formatBytes(it.origSize)} ${ext} \u2192 ${formatBytes(it.pngBlob.size)} ${modeLabel}`;
-        } else {
-            a2pMeta.textContent = `${it.name} \u00b7 ${formatBytes(it.origSize)} ${ext}`;
-        }
+        a2pMeta.appendChild(createStatCell("Dimensions", it.width && it.height ? `${it.width}\u00d7${it.height}` : "--"));
+        a2pMeta.appendChild(createStatCell(`Original (${ext})`, formatBytes(it.origSize)));
+        a2pMeta.appendChild(createStatCell("Output (PNG)", it.pngBlob ? formatBytes(it.pngBlob.size) : "...", it.pngBlob ? modeTag : ""));
     } else {
         const totalIn = items.reduce((s, it) => s + (it.origSize || 0), 0);
         const totalOut = items.reduce((s, it) => s + (it.pngBlob?.size || 0), 0);
         const ready = items.filter((it) => Boolean(it.pngBlob)).length;
-        a2pMeta.textContent = `${ready}/${items.length} converted \u00b7 ${formatBytes(totalIn)} input \u2192 ${formatBytes(totalOut)} ${modeLabel}`;
+        a2pMeta.appendChild(createStatCell("Files", `${ready} / ${items.length}`));
+        a2pMeta.appendChild(createStatCell("Total Input", formatBytes(totalIn)));
+        a2pMeta.appendChild(createStatCell("Output (PNG)", formatBytes(totalOut), modeTag));
     }
 }
 
