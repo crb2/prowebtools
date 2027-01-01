@@ -334,10 +334,11 @@ function getGoogleDisplayName() {
 }
 
 function hasCustomLogo() {
-    return false;
+    return Boolean(state.profileLogo && state.profileLogo !== defaultPrimaryLogo);
 }
 
 function getPrimaryLogo() {
+    if (hasCustomLogo()) return state.profileLogo;
     const gPhoto = getGooglePhotoUrl();
     if (gPhoto) return gPhoto;
     return defaultPrimaryLogo;
@@ -1210,52 +1211,140 @@ function renderDesktopShell(items, compact = false) {
     if (topProfileName) {
         const displayChannel = getEffectiveChannelName();
         topProfileName.textContent = displayChannel;
-        topProfileName.title = isSignedIn ? `${displayChannel} (double-click to rename)` : "Sign in with Google";
-        topProfileName.style.cursor = isSignedIn ? "text" : "pointer";
-        if (isSignedIn) {
-            topProfileName.addEventListener("dblclick", () => startInlineChannelEdit(topProfileName));
-        } else {
-            topProfileName.addEventListener("click", () => triggerGoogleSignIn());
-        }
-        if (topProfileWrap && state.channel && state.channel !== DEFAULT_CHANNEL) {
-            const xName = document.createElement("button");
-            xName.type = "button";
-            xName.className = "tvp-top-clear-btn tvp-top-clear-name";
-            xName.setAttribute("aria-label", "Remove channel name");
-            xName.title = "Clear channel name";
-            xName.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
-            xName.addEventListener("click", (ev) => {
-                ev.stopPropagation();
-                if (channelNameInput) channelNameInput.value = "";
-                state.channel = DEFAULT_CHANNEL;
-                persistProfile();
-                syncProfileClearButtons();
-                renderCanvas();
-            });
-            topProfileWrap.appendChild(xName);
-        }
     }
-    if (topAvatar) {
-        if (!isSignedIn) {
-            topAvatar.style.cursor = "pointer";
-            topAvatar.setAttribute("role", "button");
-            topAvatar.setAttribute("tabindex", "0");
-            topAvatar.setAttribute("aria-label", "Sign in with Google");
-            topAvatar.title = "Sign in with Google";
-            topAvatar.addEventListener("click", () => triggerGoogleSignIn());
-            topAvatar.addEventListener("keydown", (event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                    event.preventDefault();
-                    triggerGoogleSignIn();
-                }
-            });
-        } else {
-            topAvatar.style.cursor = "default";
-            topAvatar.removeAttribute("role");
-            topAvatar.removeAttribute("tabindex");
-            topAvatar.title = getEffectiveChannelName();
-            topAvatar.setAttribute("aria-label", getEffectiveChannelName());
+    if (topAvatar && topProfileWrap) {
+        topAvatar.style.cursor = "pointer";
+        topAvatar.setAttribute("role", "button");
+        topAvatar.setAttribute("tabindex", "0");
+        topAvatar.setAttribute("aria-label", "Channel profile settings");
+        topAvatar.title = "Hover or click to customize DP & channel name";
+
+        const pop = document.createElement("div");
+        pop.className = "tvp-profile-popover";
+        pop.setAttribute("role", "dialog");
+        pop.setAttribute("aria-label", "Channel profile settings");
+
+        const hasCustomProfile = hasCustomLogo() || (state.channel && state.channel !== DEFAULT_CHANNEL);
+        const currentDisplay = getEffectiveChannelName();
+        const gUser = getGoogleUser();
+
+        pop.innerHTML = `
+            <div class="tvp-pp-head">
+                <button type="button" class="tvp-pp-avatar-btn" title="Upload custom DP">
+                    <img src="${getPrimaryLogo()}" referrerpolicy="no-referrer" alt="Channel DP">
+                </button>
+                <div class="tvp-pp-info">
+                    <div class="tvp-pp-title">Channel Profile</div>
+                    <button type="button" class="tvp-pp-change-btn">Change DP</button>
+                </div>
+            </div>
+            <label class="tvp-pp-field">
+                <span>Channel name</span>
+                <input type="text" class="tvp-pp-name-input" maxlength="80" placeholder="${gUser ? (getGoogleDisplayName() || DEFAULT_CHANNEL) : DEFAULT_CHANNEL}" value="${state.channel !== DEFAULT_CHANNEL ? state.channel.replace(/"/g, "&quot;") : (gUser ? getGoogleDisplayName().replace(/"/g, "&quot;") : "")}">
+            </label>
+            <div class="tvp-pp-actions">
+                <button type="button" class="tvp-pp-save-btn">Save</button>
+                <button type="button" class="tvp-pp-reset-btn"${hasCustomProfile ? "" : " disabled"}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+                    <span>${gUser ? "Reset to Google" : "Reset"}</span>
+                </button>
+            </div>
+            ${!gUser ? `<button type="button" class="tvp-pp-google-btn">Sign in with Google</button>` : ""}
+        `;
+
+        const popImg = pop.querySelector(".tvp-pp-avatar-btn img");
+        if (popImg) {
+            popImg.onerror = () => {
+                popImg.onerror = null;
+                popImg.src = defaultPrimaryLogo;
+            };
         }
+        const popNameInput = pop.querySelector(".tvp-pp-name-input");
+        const popSaveBtn = pop.querySelector(".tvp-pp-save-btn");
+        const popResetBtn = pop.querySelector(".tvp-pp-reset-btn");
+        const popGoogleBtn = pop.querySelector(".tvp-pp-google-btn");
+
+        const pickNewDp = async (ev) => {
+            ev.stopPropagation();
+            const file = await pickImageFile();
+            if (!file) return;
+            try {
+                await updateProfileLogoFromFile(file);
+                setStatus("Channel DP updated and saved.");
+            } catch (_) {
+                setStatus("Could not update channel DP.", true);
+            }
+        };
+        pop.querySelector(".tvp-pp-avatar-btn")?.addEventListener("click", pickNewDp);
+        pop.querySelector(".tvp-pp-change-btn")?.addEventListener("click", pickNewDp);
+
+        const saveName = () => {
+            const raw = String(popNameInput?.value || "").trim();
+            state.channel = raw ? normalizeChannelName(raw) : DEFAULT_CHANNEL;
+            if (channelNameInput) channelNameInput.value = state.channel === DEFAULT_CHANNEL ? "" : state.channel;
+            persistProfile();
+            syncProfileClearButtons();
+            renderCanvas();
+            setStatus(raw ? "Channel name saved." : "Channel name reset to default.");
+        };
+        popSaveBtn?.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            saveName();
+        });
+        popNameInput?.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter") {
+                ev.preventDefault();
+                saveName();
+            } else if (ev.key === "Escape") {
+                ev.stopPropagation();
+                topProfileWrap.classList.remove("is-pop-open");
+            }
+        });
+        popResetBtn?.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            state.profileLogo = defaultPrimaryLogo;
+            state.channel = DEFAULT_CHANNEL;
+            if (channelNameInput) channelNameInput.value = "";
+            clearStoredProfile();
+            syncProfileClearButtons();
+            renderCanvas();
+            setStatus(gUser ? "Reset to your Google DP and channel name." : "Reset to default DP and channel name.");
+        });
+        popGoogleBtn?.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            topProfileWrap.classList.remove("is-pop-open");
+            triggerGoogleSignIn();
+        });
+        pop.addEventListener("click", (ev) => ev.stopPropagation());
+        topProfileWrap.appendChild(pop);
+
+        let closeTimer = null;
+        const openPop = () => {
+            if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+            topProfileWrap.classList.add("is-pop-open");
+        };
+        const scheduleClose = () => {
+            if (document.activeElement === popNameInput) return;
+            if (closeTimer) clearTimeout(closeTimer);
+            closeTimer = setTimeout(() => topProfileWrap.classList.remove("is-pop-open"), 220);
+        };
+        topProfileWrap.addEventListener("mouseenter", openPop);
+        topProfileWrap.addEventListener("mouseleave", scheduleClose);
+        topAvatar.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            if (topProfileWrap.classList.contains("is-pop-open")) {
+                topProfileWrap.classList.remove("is-pop-open");
+            } else {
+                openPop();
+            }
+        });
+        topAvatar.addEventListener("keydown", (ev) => {
+            if (ev.key === "Enter" || ev.key === " ") {
+                ev.preventDefault();
+                openPop();
+            }
+        });
+        popNameInput?.addEventListener("blur", () => scheduleClose());
     }
 
     const main = document.createElement("div");
@@ -2107,6 +2196,9 @@ function bindEvents() {
         if (!hasDraggedFiles(event)) return;
         event.preventDefault();
         document.querySelectorAll(".tvp-thumb.is-drag-over").forEach((el) => el.classList.remove("is-drag-over"));
+    });
+    document.addEventListener("click", () => {
+        document.querySelectorAll(".tvp-yt-profile-top.is-pop-open").forEach((el) => el.classList.remove("is-pop-open"));
     });
     window.addEventListener("dragend", () => {
         document.querySelectorAll(".tvp-thumb.is-drag-over").forEach((el) => el.classList.remove("is-drag-over"));

@@ -1016,11 +1016,225 @@
         }
 
         .tvp-page .tvp-yt-profile-top {
+            position: relative;
             display: inline-flex;
             align-items: center;
             gap: 0;
             min-width: 0;
             max-width: none;
+        }
+        html body.tvp-page #tvpWorkspace .tvp-top-clear-name,
+        html body.tvp-page #tvpWorkspace .tvp-top-clear-logo {
+            display: none !important;
+        }
+        html body.tvp-page #tvpWorkspace .tvp-profile-popover {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            width: 264px;
+            padding: 12px;
+            border-radius: 12px;
+            border: 1px solid #303030;
+            background: #1A1A1A;
+            color: #F1F1F1;
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 9600;
+            box-shadow: none !important;
+            font-family: "Inter", Roboto, Arial, sans-serif;
+        }
+        html body.tvp-page #tvpWorkspace .tvp-yt-profile-top.is-pop-open .tvp-profile-popover {
+            display: flex;
+        }
+        html[data-theme="light"] body.tvp-page #tvpWorkspace .tvp-profile-popover {
+            background: #FFFFFF;
+            border-color: #D4D4D4;
+            color: #0F0F0F;
+        }
+        html body.tvp-page #tvpWorkspace .tvp-pp-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        html body.tvp-page #tvpWorkspace button.tvp-pp-avatar-btn {
+            width: 44px !important;
+            height: 44px !important;
+            min-width: 44px !important;
+            min-height: 44px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border-radius: 999px !important;
+            border: 1px solid #3A3A3A !important;
+            background: #0F0F0F !important;
+            background-image: none !important;
+            overflow: hidden !important;
+            cursor: pointer !important;
+            box-shadow: none !important;
+        }
+        html body.tvp-page #tvpWorkspace button.tvp-pp-avatar-btn img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        html body.tvp-page #tvpWorkspace .tvp-pp-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 4px;
+            min-width: 0;
+        }
+        html body.tvp-page #tvpWorkspace .tvp-pp-title {
+            font-size: 0.84rem;
+            font-weight: 600;
+            color: inherit;
+        }
+        html body.tvp-page #tvpWorkspace button.tvp-pp-change-btn {
+            height: 26px !important;
+            min-height: 26px !important;
+            width: auto !important;
+            padding: 0 10px !important;
+            margin: 0 !important;
+            border-radius: 999px !important;
+            border: 1px solid #3A3A3A !important;
+            background: #272727 !important;
+            background-color: #272727 !important;
+            background-image: none !important;
+            color: #F1F1F1 !important;
+            font-size: 0.75rem !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="light"] body.tvp-page #tvpWorkspace button.tvp-pp-change-btn {
+            background: #F2F2F2 !important;
+            background-color: #F2F2F2 !important;
+            border-color: #CFCFCF !important;
+            color: #0F0F0F !important;
+        }
+        html body.tvp-page #tvpWorkspace .tvp-pp-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 0.74rem;
+            color: #AAAAAA;
+        }
+        html[data-theme="light"] body.tvp-page #tvpWorkspace .tvp-pp-field {
+            color: #555555;
+        }
+        html body.tvp-page #tvpWorkspace input.tvp-pp-name-input {
+            width: 100% !important;
+            height: 34px !important;
+            min-height: 34px !important;
+            padding: 0 10px !important;
+            margin: 0 !important;
+            border-radius: 8px !important;
+            border: 1px solid #333333 !important;
+            background: #0F0F0F !important;
+            color: #F1F1F1 !important;
+            font-size: 0.84rem !important;
+            font-weight: 500 !important;
+            outline: none !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="light"] body.tvp-page #tvpWorkspace input.tvp-pp-name-input {
+            background: #FAFAFA !important;
+            border-color: #D4D4D4 !important;
+            color: #0F0F0F !important;
+        }
+        html body.tvp-page #tvpWorkspace .tvp-pp-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        html body.tvp-page #tvpWorkspace button.tvp-pp-save-btn {
+            height: 32px !important;
+            min-height: 32px !important;
+            flex: 0 0 auto !important;
+            width: auto !important;
+            padding: 0 14px !important;
+            margin: 0 !important;
+            border-radius: 8px !important;
+            border: 0 !important;
+            background: #F1F1F1 !important;
+            background-color: #F1F1F1 !important;
+            background-image: none !important;
+            color: #0F0F0F !important;
+            font-size: 0.8rem !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="light"] body.tvp-page #tvpWorkspace button.tvp-pp-save-btn {
+            background: #0F0F0F !important;
+            background-color: #0F0F0F !important;
+            color: #FFFFFF !important;
+        }
+        html body.tvp-page #tvpWorkspace button.tvp-pp-reset-btn {
+            height: 32px !important;
+            min-height: 32px !important;
+            flex: 1 1 auto !important;
+            width: auto !important;
+            padding: 0 10px !important;
+            margin: 0 !important;
+            border-radius: 8px !important;
+            border: 1px solid #333333 !important;
+            background: #242424 !important;
+            background-color: #242424 !important;
+            background-image: none !important;
+            color: #DCDCDC !important;
+            font-size: 0.78rem !important;
+            font-weight: 600 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            gap: 5px !important;
+            white-space: nowrap !important;
+            cursor: pointer !important;
+            box-shadow: none !important;
+        }
+        html body.tvp-page #tvpWorkspace button.tvp-pp-reset-btn:disabled {
+            opacity: 0.45 !important;
+            cursor: default !important;
+        }
+        html[data-theme="light"] body.tvp-page #tvpWorkspace button.tvp-pp-reset-btn {
+            background: #F4F4F4 !important;
+            background-color: #F4F4F4 !important;
+            border-color: #D4D4D4 !important;
+            color: #1A1A1A !important;
+        }
+        html body.tvp-page #tvpWorkspace button.tvp-pp-reset-btn svg {
+            width: 13px;
+            height: 13px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.1;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        html body.tvp-page #tvpWorkspace button.tvp-pp-google-btn {
+            height: 32px !important;
+            min-height: 32px !important;
+            width: 100% !important;
+            margin: 0 !important;
+            padding: 0 12px !important;
+            border-radius: 8px !important;
+            border: 1px solid #3A3A3A !important;
+            background: #141414 !important;
+            background-color: #141414 !important;
+            background-image: none !important;
+            color: #F1F1F1 !important;
+            font-size: 0.8rem !important;
+            font-weight: 600 !important;
+            cursor: pointer !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="light"] body.tvp-page #tvpWorkspace button.tvp-pp-google-btn {
+            background: #FFFFFF !important;
+            background-color: #FFFFFF !important;
+            border-color: #D4D4D4 !important;
+            color: #0F0F0F !important;
         }
 
         .tvp-page .tvp-yt-profile-name,
@@ -3859,6 +4073,6 @@
 
     <script src="../tools-menu.js?v=55"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../preview.js?v=36"></script>
+    <script src="../preview.js?v=37"></script>
 </body>
 </html>
