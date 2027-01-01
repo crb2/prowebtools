@@ -409,7 +409,7 @@ function applyAiMaskRefinement() {
             if (hasDisabled) {
                 const mx = Math.min(mw - 1, Math.floor((x / width) * mw));
                 let hitDisabled = disabledRegions.has(labels[my * mw + mx]);
-                if (!hitDisabled && a > 0 && a < 250) {
+                if (!hitDisabled && a > 0 && labels[my * mw + mx] === 0) {
                     const y0 = Math.max(0, my - 1), y1 = Math.min(mh - 1, my + 1);
                     const x0 = Math.max(0, mx - 1), x1 = Math.min(mw - 1, mx + 1);
                     for (let ny = y0; ny <= y1 && !hitDisabled; ny += 1) {
