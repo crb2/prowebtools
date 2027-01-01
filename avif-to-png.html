@@ -383,10 +383,12 @@
             border-color: #D4D4D4;
         }
         .a2p-stat {
-            padding: 10px 12px;
+            padding: 9px 14px;
             display: flex;
-            flex-direction: column;
-            gap: 3px;
+            flex-direction: row;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
             min-width: 0;
         }
         .a2p-stat + .a2p-stat {
@@ -517,6 +519,9 @@
             }
             .a2p-stat {
                 padding: 8px 8px;
+                flex-direction: column;
+                align-items: flex-start;
+                justify-content: center;
                 gap: 2px;
             }
             .a2p-stat-label {
