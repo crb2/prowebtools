@@ -633,9 +633,10 @@ function startInlineTitleEdit(titleEl, item) {
     titleEl.classList.add("is-editing");
 
     const original = getItemTitle(item);
-    const editor = document.createElement("input");
-    editor.type = "text";
+    const editor = document.createElement("textarea");
+    editor.rows = 3;
     editor.className = "tvp-inline-title-input";
+    editor.setAttribute("data-no-resize-handle", "1");
     editor.maxLength = 120;
     editor.value = original;
 
@@ -650,7 +651,7 @@ function startInlineTitleEdit(titleEl, item) {
         titleEl.classList.remove("is-editing");
         titleEl.style.display = "";
 
-        const next = (editor.value || "").trim();
+        const next = String(editor.value || "").replace(/\s+/g, " ").trim();
         editor.remove();
 
         if (save) {
