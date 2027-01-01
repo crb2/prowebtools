@@ -10,20 +10,42 @@ const a2pPreviewWrap = document.getElementById("a2pPreviewWrap");
 const a2pSinglePreview = document.getElementById("a2pSinglePreview");
 const a2pBatchGrid = document.getElementById("a2pBatchGrid");
 const a2pActions = document.getElementById("a2pActions");
+const a2pModeCompact = document.getElementById("a2pModeCompact");
+const a2pModeLossless = document.getElementById("a2pModeLossless");
+const a2pQualityBar = document.getElementById("a2pQualityBar");
 
+const UPNG_CDN = "https://cdn.jsdelivr.net/npm/upng-js@2.1.0/+esm";
 const A2P_DB_NAME = "pwt_a2p_db_v1";
 const A2P_DB_STORE = "state";
 const A2P_DB_KEY = "current";
+const A2P_SETTINGS_KEY = "pwt_a2p_settings_v1";
 
 // items: [{ id, file, name, origSize, origType, width, height, pngBlob, pngUrl }]
 let items = [];
 let nextId = 1;
+let pngMode = "compact"; // "compact" (256-color quantized PNG, ~4-5x smaller) | "lossless" (true lossless RGB/RGBA PNG)
+let upngPromise = null;
 let isConverting = false;
 let isRestoring = false;
 
 function isLightTheme() {
     return document.documentElement.getAttribute("data-theme") === "light" ||
         document.body.getAttribute("data-theme") === "light";
+}
+
+function readSettings() {
+    try {
+        const v = JSON.parse(localStorage.getItem(A2P_SETTINGS_KEY) || "{}");
+        return v && typeof v === "object" ? v : {};
+    } catch (_) { return {}; }
+}
+
+function writeSettings(patch) {
+    try {
+        const cur = readSettings();
+        Object.assign(cur, patch);
+        localStorage.setItem(A2P_SETTINGS_KEY, JSON.stringify(cur));
+    } catch (_) {}
 }
 
 function setStatus(msg = "", mode = "loading") {
@@ -72,6 +94,20 @@ function revokeAllUrls() {
     });
 }
 
+function loadUpng() {
+    if (!upngPromise) {
+        upngPromise = import(UPNG_CDN).then((mod) => {
+            const UPNG = mod?.default || mod;
+            if (!UPNG || typeof UPNG.encode !== "function") throw new Error("upng-missing");
+            return UPNG;
+        }).catch((err) => {
+            upngPromise = null;
+            throw err;
+        });
+    }
+    return upngPromise;
+}
+
 function openA2pDb() {
     return new Promise((resolve, reject) => {
         if (typeof indexedDB === "undefined") { reject(new Error("no idb")); return; }
@@ -87,11 +123,13 @@ function openA2pDb() {
 
 async function saveA2pState() {
     if (isRestoring) return;
+    writeSettings({ mode: pngMode });
     try {
         const db = await openA2pDb();
         await new Promise((resolve, reject) => {
             const tx = db.transaction(A2P_DB_STORE, "readwrite");
             tx.objectStore(A2P_DB_STORE).put({
+                mode: pngMode,
                 files: items.map((it) => ({
                     file: it.file,
                     name: it.name,
@@ -118,7 +156,15 @@ async function clearA2pState() {
     } catch (_) {}
 }
 
-async function convertFileToPng(file) {
+function syncQualityUI() {
+    const isCompact = pngMode === "compact";
+    a2pModeCompact?.classList.toggle("is-active", isCompact);
+    a2pModeCompact?.setAttribute("aria-pressed", isCompact ? "true" : "false");
+    a2pModeLossless?.classList.toggle("is-active", !isCompact);
+    a2pModeLossless?.setAttribute("aria-pressed", !isCompact ? "true" : "false");
+}
+
+async function convertFileToPng(file, mode = pngMode) {
     const srcUrl = URL.createObjectURL(file);
     try {
         const img = new Image();
@@ -130,14 +176,38 @@ async function convertFileToPng(file) {
         const w = img.naturalWidth || img.width;
         const h = img.naturalHeight || img.height;
         if (!w || !h) throw new Error("empty-image");
+
         const canvas = document.createElement("canvas");
         canvas.width = w;
         canvas.height = h;
-        const ctx = canvas.getContext("2d");
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
         if (!ctx) throw new Error("no-canvas");
         ctx.drawImage(img, 0, 0, w, h);
-        const pngBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+
+        let pngBlob = null;
+        try {
+            const UPNG = await loadUpng();
+            const imageData = ctx.getImageData(0, 0, w, h);
+            const cnum = mode === "compact" ? 256 : 0;
+            const buf = UPNG.encode([imageData.data.buffer], w, h, cnum);
+            if (buf && buf.byteLength > 0) {
+                pngBlob = new Blob([buf], { type: "image/png" });
+            }
+        } catch (_) {
+            // Clean offline fallback to native browser PNG encoder
+        }
+
+        if (!pngBlob) {
+            pngBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+        }
         if (!pngBlob) throw new Error("encode-failed");
+
+        // Keep native toBlob only if it somehow beat lossless UPNG (never worse than UPNG in compact mode)
+        if (mode === "lossless") {
+            const nativeBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+            if (nativeBlob && nativeBlob.size < pngBlob.size) pngBlob = nativeBlob;
+        }
+
         return {
             width: w,
             height: h,
@@ -170,11 +240,12 @@ function renderMeta() {
         return;
     }
     a2pMeta.classList.remove("hidden");
+    const modeLabel = pngMode === "compact" ? "Compact PNG" : "Lossless PNG";
     if (items.length === 1) {
         const it = items[0];
         const ext = formatExtLabel(it.file);
         if (it.pngBlob) {
-            a2pMeta.textContent = `${it.width}\u00d7${it.height} \u00b7 ${formatBytes(it.origSize)} ${ext} \u2192 ${formatBytes(it.pngBlob.size)} PNG`;
+            a2pMeta.textContent = `${it.width}\u00d7${it.height} \u00b7 ${formatBytes(it.origSize)} ${ext} \u2192 ${formatBytes(it.pngBlob.size)} ${modeLabel}`;
         } else {
             a2pMeta.textContent = `${it.name} \u00b7 ${formatBytes(it.origSize)} ${ext}`;
         }
@@ -182,7 +253,7 @@ function renderMeta() {
         const totalIn = items.reduce((s, it) => s + (it.origSize || 0), 0);
         const totalOut = items.reduce((s, it) => s + (it.pngBlob?.size || 0), 0);
         const ready = items.filter((it) => Boolean(it.pngBlob)).length;
-        a2pMeta.textContent = `${ready}/${items.length} converted \u00b7 ${formatBytes(totalIn)} input \u2192 ${formatBytes(totalOut)} PNG`;
+        a2pMeta.textContent = `${ready}/${items.length} converted \u00b7 ${formatBytes(totalIn)} input \u2192 ${formatBytes(totalOut)} ${modeLabel}`;
     }
 }
 
@@ -196,6 +267,7 @@ function renderUI() {
     a2pActions?.classList.toggle("hidden", false);
     a2pAddBtn?.classList.toggle("hidden", !hasItems);
     a2pClearBtn?.classList.toggle("hidden", !hasItems);
+    a2pQualityBar?.classList.toggle("hidden", false);
 
     if (a2pRunBtn) {
         a2pRunBtn.disabled = !hasItems || isConverting;
@@ -208,6 +280,7 @@ function renderUI() {
             : "Download PNG";
     }
 
+    syncQualityUI();
     renderMeta();
 
     if (!hasItems) {
@@ -314,14 +387,15 @@ async function processFiles(fileList, append = false) {
         items = [];
     }
     isConverting = true;
-    setStatus(incoming.length === 1 ? "Converting to lossless PNG..." : `Converting ${incoming.length} images to PNG...`);
+    const label = pngMode === "compact" ? "Compact PNG" : "Lossless PNG";
+    setStatus(incoming.length === 1 ? `Converting to ${label}...` : `Converting ${incoming.length} images to ${label}...`);
     renderUI();
 
     let failed = 0;
     let added = 0;
     for (const file of incoming) {
         try {
-            const res = await convertFileToPng(file);
+            const res = await convertFileToPng(file, pngMode);
             items.push({
                 id: nextId++,
                 file,
@@ -346,8 +420,8 @@ async function processFiles(fileList, append = false) {
     if (added > 0 && failed === 0) {
         setStatus(
             items.length === 1
-                ? `Converted to lossless PNG (${getCleanBaseName(items[0].name)}.png).`
-                : `Converted ${items.length} images to lossless PNG.`,
+                ? `Converted to ${label} (${getCleanBaseName(items[0].name)}.png).`
+                : `Converted ${items.length} images to ${label}.`,
             "success"
         );
         void saveA2pState();
@@ -362,11 +436,12 @@ async function processFiles(fileList, append = false) {
 async function reconvertAll() {
     if (!items.length || isConverting) return;
     isConverting = true;
-    setStatus("Re-converting to lossless PNG...");
+    const label = pngMode === "compact" ? "Compact PNG" : "Lossless PNG";
+    setStatus(`Re-converting to ${label}...`);
     renderUI();
     for (const it of items) {
         try {
-            const res = await convertFileToPng(it.file);
+            const res = await convertFileToPng(it.file, pngMode);
             if (it.pngUrl) URL.revokeObjectURL(it.pngUrl);
             it.width = res.width;
             it.height = res.height;
@@ -376,12 +451,17 @@ async function reconvertAll() {
     }
     isConverting = false;
     renderUI();
-    setStatus("Conversion complete. Ready to download PNG.", "success");
+    setStatus(`Conversion complete (${label}). Ready to download.`, "success");
+    void saveA2pState();
 }
 
 async function restoreA2pState() {
     isRestoring = true;
     try {
+        const s = readSettings();
+        if (s.mode === "compact" || s.mode === "lossless") pngMode = s.mode;
+        syncQualityUI();
+
         const db = await openA2pDb();
         const rec = await new Promise((resolve, reject) => {
             const tx = db.transaction(A2P_DB_STORE, "readonly");
@@ -391,6 +471,8 @@ async function restoreA2pState() {
         });
         db.close();
         if (!rec || !Array.isArray(rec.files) || !rec.files.length) return;
+        if (rec.mode === "compact" || rec.mode === "lossless") pngMode = rec.mode;
+        syncQualityUI();
         const files = rec.files.map((r) => r.file).filter(Boolean);
         if (!files.length) return;
         await processFiles(files, false);
@@ -430,6 +512,22 @@ a2pFile?.addEventListener("change", () => {
     a2pFile.value = "";
 });
 
+a2pModeCompact?.addEventListener("click", () => {
+    if (pngMode === "compact" || isConverting) return;
+    pngMode = "compact";
+    writeSettings({ mode: pngMode });
+    syncQualityUI();
+    if (items.length) void reconvertAll();
+});
+
+a2pModeLossless?.addEventListener("click", () => {
+    if (pngMode === "lossless" || isConverting) return;
+    pngMode = "lossless";
+    writeSettings({ mode: pngMode });
+    syncQualityUI();
+    if (items.length) void reconvertAll();
+});
+
 a2pAddBtn?.addEventListener("click", () => { addMode = true; a2pFile?.click(); });
 a2pRunBtn?.addEventListener("click", () => void reconvertAll());
 a2pClearBtn?.addEventListener("click", () => {
@@ -449,5 +547,6 @@ a2pDownloadBtn?.addEventListener("click", () => {
     });
 });
 
+syncQualityUI();
 renderUI();
 void restoreA2pState();
