@@ -224,6 +224,7 @@ const state = {
     dark: true,
     feedFilter: "all",
     mobileTab: "all",
+    customOrderKeys: [],
     feedShuffleKeys: [],
     title: DEFAULT_TITLE,
     channel: DEFAULT_CHANNEL,
@@ -237,13 +238,56 @@ const state = {
 const UI_STATE_STORAGE_KEY = "tvp_ui_state_v1";
 const likedMobileKeys = new Set();
 let uiStateReady = false;
+let draggingCardKey = "";
+const CARD_DRAG_MIME = "application/x-tvp-card-key";
+
+function isCardDragEvent(event) {
+    if (draggingCardKey) return true;
+    const dt = event && event.dataTransfer;
+    if (!dt || !dt.types) return false;
+    return Array.from(dt.types).includes(CARD_DRAG_MIME);
+}
+
+function applyCustomOrder(itemsList) {
+    const list = Array.isArray(itemsList) ? itemsList : [];
+    if (!state.customOrderKeys.length) return list.slice();
+    const byKey = new Map(list.map((item) => [getCardPersistKey(item), item]));
+    const ordered = [];
+    const seen = new Set();
+    state.customOrderKeys.forEach((k) => {
+        const match = byKey.get(k);
+        if (match && !seen.has(k)) {
+            ordered.push(match);
+            seen.add(k);
+        }
+    });
+    list.forEach((item) => {
+        const k = getCardPersistKey(item);
+        if (!seen.has(k)) ordered.push(item);
+    });
+    return ordered;
+}
+
+function moveCardInCustomOrder(dragKey, targetKey) {
+    if (!dragKey || !targetKey || dragKey === targetKey) return false;
+    const ordered = applyCustomOrder(state.creatorItems);
+    const keys = ordered.map((item) => getCardPersistKey(item)).filter(Boolean);
+    const fromIdx = keys.indexOf(dragKey);
+    const toIdx = keys.indexOf(targetKey);
+    if (fromIdx === -1 || toIdx === -1 || fromIdx === toIdx) return false;
+    const [moved] = keys.splice(fromIdx, 1);
+    keys.splice(toIdx, 0, moved);
+    state.customOrderKeys = keys;
+    saveUiState();
+    return true;
+}
 
 function saveUiState() {
     try {
         const payload = {
             feedFilter: state.feedFilter,
             mobileTab: state.mobileTab,
-            feedShuffleKeys: Array.isArray(state.feedShuffleKeys) ? state.feedShuffleKeys : [],
+            customOrderKeys: Array.isArray(state.customOrderKeys) ? state.customOrderKeys : [],
             likedMobileKeys: Array.from(likedMobileKeys),
             view: state.view,
             layout: state.layout,
@@ -268,9 +312,11 @@ function loadUiState() {
         if (typeof parsed.mobileTab === "string" && allowedTabs.has(parsed.mobileTab)) {
             state.mobileTab = parsed.mobileTab;
         }
-        if (Array.isArray(parsed.feedShuffleKeys)) {
-            state.feedShuffleKeys = parsed.feedShuffleKeys.filter((k) => typeof k === "string" && k);
+        if (Array.isArray(parsed.customOrderKeys)) {
+            state.customOrderKeys = parsed.customOrderKeys.filter((k) => typeof k === "string" && k);
         }
+        // Always start fresh on Shuffle tab so refreshing randomizes positions
+        state.feedShuffleKeys = [];
         likedMobileKeys.clear();
         if (Array.isArray(parsed.likedMobileKeys)) {
             parsed.likedMobileKeys.forEach((k) => {
@@ -292,6 +338,7 @@ function loadUiState() {
 function clearUiState() {
     likedMobileKeys.clear();
     state.mobileTab = "all";
+    state.customOrderKeys = [];
     state.feedShuffleKeys = [];
     try {
         window.localStorage.removeItem(UI_STATE_STORAGE_KEY);
@@ -364,9 +411,8 @@ function shuffle(list) {
 }
 
 function buildCreatorItems() {
-    const pinned = creatorSeed.filter((item) => item.channel === "T-Series");
-    const rest = shuffle(creatorSeed.filter((item) => item.channel !== "T-Series"));
-    return [...pinned, ...rest].map(toRuntimeItem);
+    // Keep a fixed deterministic order on load; randomization happens only on Shuffle tab
+    return creatorSeed.map(toRuntimeItem);
 }
 
 function getActiveThumb() {
@@ -1570,8 +1616,15 @@ function renderDesktopShell(items, compact = false) {
     const grid = document.createElement("div");
     grid.className = "tvp-feed tvp-feed-desktop";
     const baseItems = items.slice(1);
+    const orderedItems = applyCustomOrder(baseItems);
+    const canReorder = state.feedFilter !== "shuffle";
     const feedItems = state.feedFilter === "shuffle"
         ? (() => {
+            if (!state.feedShuffleKeys.length) {
+                const fresh = shuffle(baseItems);
+                state.feedShuffleKeys = fresh.map((item) => getCardPersistKey(item));
+                return fresh;
+            }
             const byKey = new Map(baseItems.map((item) => [getCardPersistKey(item), item]));
             const ordered = [];
             const seen = new Set();
@@ -1586,23 +1639,72 @@ function renderDesktopShell(items, compact = false) {
                 const k = getCardPersistKey(item);
                 if (!seen.has(k)) ordered.push(item);
             });
-            if (!state.feedShuffleKeys.length) {
-                const fresh = shuffle(ordered);
-                state.feedShuffleKeys = fresh.map((item) => getCardPersistKey(item));
-                saveUiState();
-                return fresh;
-            }
             return ordered;
         })()
         : state.feedFilter === "music"
-            ? baseItems.filter((item) => item.durationIcon === "music")
+            ? orderedItems.filter((item) => item.durationIcon === "music")
             : state.feedFilter === "watched"
-                ? baseItems.filter((item) => Boolean(item.customThumb || item.customTitle))
-                : baseItems;
+                ? orderedItems.filter((item) => Boolean(item.customThumb || item.customTitle))
+                : orderedItems;
 
     feedItems.forEach((item) => {
         const card = document.createElement("article");
         card.className = "tvp-card";
+        const cardKey = getCardPersistKey(item);
+        card.dataset.cardKey = cardKey;
+        if (canReorder && cardKey) {
+            card.draggable = true;
+            card.classList.add("is-reorderable");
+            card.addEventListener("dragstart", (event) => {
+                if (isEditingTarget(event.target) || (event.target instanceof Element && event.target.closest("button, input, textarea"))) {
+                    event.preventDefault();
+                    return;
+                }
+                draggingCardKey = cardKey;
+                card.classList.add("is-card-dragging");
+                try {
+                    event.dataTransfer.effectAllowed = "move";
+                    event.dataTransfer.setData(CARD_DRAG_MIME, cardKey);
+                    event.dataTransfer.setData("text/plain", cardKey);
+                } catch (_) {}
+            });
+            card.addEventListener("dragend", () => {
+                draggingCardKey = "";
+                card.classList.remove("is-card-dragging");
+                grid.querySelectorAll(".tvp-card.is-card-drop-target").forEach((el) => el.classList.remove("is-card-drop-target"));
+            });
+            card.addEventListener("dragover", (event) => {
+                if (hasDraggedFiles(event) || !isCardDragEvent(event)) return;
+                if (!draggingCardKey || draggingCardKey === cardKey) return;
+                event.preventDefault();
+                event.stopPropagation();
+                try { event.dataTransfer.dropEffect = "move"; } catch (_) {}
+                grid.querySelectorAll(".tvp-card.is-card-drop-target").forEach((el) => {
+                    if (el !== card) el.classList.remove("is-card-drop-target");
+                });
+                card.classList.add("is-card-drop-target");
+            });
+            card.addEventListener("dragleave", (event) => {
+                if (!card.contains(event.relatedTarget)) {
+                    card.classList.remove("is-card-drop-target");
+                }
+            });
+            card.addEventListener("drop", (event) => {
+                if (hasDraggedFiles(event) || !isCardDragEvent(event)) return;
+                event.preventDefault();
+                event.stopPropagation();
+                const srcKey = draggingCardKey || (event.dataTransfer ? event.dataTransfer.getData(CARD_DRAG_MIME) : "");
+                draggingCardKey = "";
+                card.classList.remove("is-card-drop-target");
+                grid.querySelectorAll(".tvp-card.is-card-dragging, .tvp-card.is-card-drop-target").forEach((el) => {
+                    el.classList.remove("is-card-dragging", "is-card-drop-target");
+                });
+                if (srcKey && srcKey !== cardKey && moveCardInCustomOrder(srcKey, cardKey)) {
+                    renderCanvas();
+                    setStatus("Video position updated and saved.");
+                }
+            });
+        }
         card.appendChild(createThumbFigure(item));
         const meta = createMetaBlock(item);
         const menu = document.createElement("button");
@@ -1812,7 +1914,7 @@ function renderMobileShell(items) {
 
     const feed = document.createElement("div");
     feed.className = "tvp-mob-feed";
-    const rawItems = items.slice(1);
+    const rawItems = applyCustomOrder(items.slice(1));
     const normalItems = rawItems.filter((it) => it.durationIcon !== "music");
     const musicItems = rawItems.filter((it) => it.durationIcon === "music");
     const baseItems = [...normalItems.slice(0, 3), ...musicItems, ...normalItems.slice(3)];

@@ -2000,6 +2000,24 @@
             stroke-linejoin: round;
             flex: 0 0 auto;
         }
+        html body.tvp-page #tvpDesktopCanvas .tvp-card.is-reorderable {
+            cursor: grab;
+            transition: opacity 0.14s ease, outline-color 0.14s ease;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-card.is-reorderable:active {
+            cursor: grabbing;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-card.is-card-dragging {
+            opacity: 0.42;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-card.is-card-drop-target {
+            outline: 2px dashed #F1F1F1;
+            outline-offset: 4px;
+            border-radius: 12px;
+        }
+        html[data-theme="light"] body.tvp-page #tvpDesktopCanvas .tvp-card.is-card-drop-target {
+            outline-color: #0F0F0F;
+        }
 
         .tvp-page .tvp-meta-text .tvp-video-channel {
             margin-top: 4px;
@@ -4207,6 +4225,6 @@
 
     <script src="../tools-menu.js?v=55"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../preview.js?v=40"></script>
+    <script src="../preview.js?v=41"></script>
 </body>
 </html>
