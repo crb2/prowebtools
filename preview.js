@@ -170,7 +170,8 @@ const creatorSeed = [
         avatar: makeThemedLogo("mech"),
         thumb: "/assets/thumbs/01-mech-suit.webp",
         duration: "28:04",
-        verified: true
+        verified: true,
+        categories: ["gaming"]
     },
     {
         title: "How Retro Game Consoles Actually Work Inside",
@@ -180,7 +181,8 @@ const creatorSeed = [
         thumb: "/assets/thumbs/02-console-cutaway.webp",
         duration: "25:00",
         verified: true,
-        autoDubbed: true
+        autoDubbed: true,
+        categories: ["tech", "gaming"]
     },
     {
         title: "I Tested Factory Sim Games on My Phone",
@@ -188,7 +190,8 @@ const creatorSeed = [
         stats: "86K views - 2 days ago",
         avatar: makeThemedLogo("pocket"),
         thumb: "/assets/thumbs/03-mobile-factory.webp",
-        duration: "13:42"
+        duration: "13:42",
+        categories: ["gaming", "tech"]
     },
     {
         title: "Realistic Car Crash Physics Test #8",
@@ -196,7 +199,8 @@ const creatorSeed = [
         stats: "1.6M views - 2 years ago",
         avatar: makeThemedLogo("apex"),
         thumb: "/assets/thumbs/04-crash-physics.webp",
-        duration: "10:04"
+        duration: "10:04",
+        categories: ["gaming"]
     },
     {
         title: "Flying an Open-World Mod Straight Into Orbit",
@@ -204,7 +208,8 @@ const creatorSeed = [
         stats: "2.5M views - 4 days ago",
         avatar: makeThemedLogo("orbit"),
         thumb: "/assets/thumbs/05-space-shuttle.webp",
-        duration: "9:19"
+        duration: "9:19",
+        categories: ["gaming"]
     },
     {
         title: "15 Hidden Clues You Missed in This Anime",
@@ -212,7 +217,8 @@ const creatorSeed = [
         stats: "11K views - 1 day ago",
         avatar: makeThemedLogo("framelore"),
         thumb: "/assets/thumbs/14-anime-lore.webp",
-        duration: "34:29"
+        duration: "34:29",
+        categories: []
     },
     {
         title: "Sands of Dawn — Epic Desert Choir Suite",
@@ -222,7 +228,8 @@ const creatorSeed = [
         thumb: "/assets/thumbs/06-desert-choir.webp",
         duration: "12:30",
         durationIcon: "music",
-        verified: true
+        verified: true,
+        categories: ["music"]
     },
     {
         title: "Before the Curtain Falls (Live Orchestra)",
@@ -231,7 +238,8 @@ const creatorSeed = [
         avatar: makeThemedLogo("orchestra"),
         thumb: "/assets/thumbs/07-orchestra-stage.webp",
         duration: "2:51",
-        durationIcon: "music"
+        durationIcon: "music",
+        categories: ["music", "live"]
     },
     {
         title: "Above the Clouds — Original Flight Score",
@@ -240,7 +248,8 @@ const creatorSeed = [
         avatar: makeThemedLogo("skyline"),
         thumb: "/assets/thumbs/08-fighter-jet.webp",
         duration: "2:29",
-        durationIcon: "music"
+        durationIcon: "music",
+        categories: ["music"]
     },
     {
         title: "Gale of the Seven Seas — Epic Sea Theme",
@@ -250,7 +259,8 @@ const creatorSeed = [
         thumb: "/assets/thumbs/09-sea-adventure.webp",
         duration: "7:02",
         durationIcon: "music",
-        autoDubbed: true
+        autoDubbed: true,
+        categories: ["music"]
     },
     {
         title: "Live: New Year 2027 Countdown & Fireworks",
@@ -258,7 +268,8 @@ const creatorSeed = [
         stats: "4.2M views - 4 hours ago",
         avatar: makeThemedLogo("metro"),
         thumb: "/assets/thumbs/10-nye-2027.webp",
-        duration: "5:15:30"
+        duration: "5:15:30",
+        categories: ["live", "news"]
     },
     {
         title: "Midnight Fireworks Over the Neon Strip",
@@ -266,7 +277,8 @@ const creatorSeed = [
         stats: "1.3K views - 3 hours ago",
         avatar: makeThemedLogo("fireworks"),
         thumb: "/assets/thumbs/13-city-fireworks.webp",
-        duration: "1:42:10"
+        duration: "1:42:10",
+        categories: ["live"]
     }
 ];
 
@@ -656,6 +668,7 @@ function toRuntimeItem(seed) {
         durationIcon: seed.durationIcon || "",
         verified: Boolean(seed.verified),
         autoDubbed: Boolean(seed.autoDubbed),
+        categories: Array.isArray(seed.categories) ? seed.categories.slice() : [],
         customTitle: "",
         customThumb: "",
         customThumbObjectUrl: "",
@@ -1690,12 +1703,12 @@ function renderDesktopShell(items, compact = false) {
             renderCanvas();
             if (chipDef.key === "shuffle") {
                 setStatus("All video cards shuffled.");
-            } else if (chipDef.key === "music") {
-                setStatus("Showing music videos only.");
             } else if (chipDef.key === "watched") {
                 setStatus("Showing videos with your custom thumbnail or title changes.");
             } else if (chipDef.key === "all") {
                 setStatus("Showing all videos.");
+            } else {
+                setStatus(`Showing ${chipDef.label.toLowerCase()} videos.`);
             }
         });
         chips.appendChild(chip);
@@ -1753,10 +1766,12 @@ function renderDesktopShell(items, compact = false) {
             return ordered;
         })()
         : state.feedFilter === "music"
-            ? orderedItems.filter((item) => item.durationIcon === "music")
+            ? orderedItems.filter((item) => item.durationIcon === "music" || (item.categories || []).includes("music"))
             : state.feedFilter === "watched"
                 ? orderedItems.filter((item) => Boolean(item.customThumb || item.customTitle))
-                : orderedItems;
+                : state.feedFilter === "all"
+                    ? orderedItems
+                    : orderedItems.filter((item) => (item.categories || []).includes(state.feedFilter));
 
     feedItems.forEach((item) => {
         const card = document.createElement("article");
