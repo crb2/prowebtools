@@ -2268,12 +2268,16 @@
         overflow-y: hidden;
         padding-bottom: 6px;
         border-radius: 8px;
-        scrollbar-width: auto;
-        scrollbar-color: #555555 transparent;
       }
-      html[data-theme="light"] main.app #trimTrackViewport,
-      body[data-theme="light"] main.app #trimTrackViewport {
-        scrollbar-color: #B5B5B5 transparent;
+      @supports not selector(::-webkit-scrollbar) {
+        main.app #trimTrackViewport {
+          scrollbar-width: auto;
+          scrollbar-color: #555555 transparent;
+        }
+        html[data-theme="light"] main.app #trimTrackViewport,
+        body[data-theme="light"] main.app #trimTrackViewport {
+          scrollbar-color: #B5B5B5 transparent;
+        }
       }
       main.app #trimTrackViewport::-webkit-scrollbar {
         height: 12px;
