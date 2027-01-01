@@ -833,14 +833,14 @@
             trimRuler.innerHTML = "";
             return;
         }
-        const steps = [0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
+        const steps = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600];
         const minLabelGap = 92;
         const pxPerSec = width / dur;
         let majorStep = steps[steps.length - 1];
         for (const st of steps) {
             if (st * pxPerSec >= minLabelGap) { majorStep = st; break; }
         }
-        const minorStep = majorStep >= 1 ? majorStep / 2 : 0.25;
+        const minorStep = majorStep / 2;
         const frag = document.createDocumentFragment();
         const maxTicks = Math.min(240, Math.floor(dur / minorStep) + 1);
         for (let i = 0; i <= maxTicks; i += 1) {
@@ -1661,7 +1661,7 @@
         event.preventDefault();
         playheadDrag = { pointerId: event.pointerId };
         trimPlayhead?.classList.add("is-dragging");
-        event.currentTarget?.setPointerCapture?.(event.pointerId);
+        try { event.currentTarget?.setPointerCapture?.(event.pointerId); } catch (_) {}
         const t = xToTime(event.clientX);
         updatePlayheadUI(t);
         requestPreviewSeek(t);
