@@ -756,7 +756,7 @@ function isCompactViewport() {
 function iconSvg(name) {
     const map = {
         menu: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 6h18M3 12h18M3 18h18'/></svg>",
-        brand: "<svg viewBox='0 0 28 20' aria-hidden='true' class='tvp-brand-mark'><rect x='1' y='1' width='26' height='18' rx='9' fill='#E11D48'/><path d='M11.5 6.4 18 10l-6.5 3.6Z' fill='#FFFFFF'/></svg>",
+        brand: "<svg viewBox='0 0 24 24' aria-hidden='true' class='tvp-brand-mark'><rect x='2' y='4' width='20' height='16' rx='5' fill='currentColor' fill-opacity='0.14' stroke='currentColor' stroke-width='1.8'/><path d='m10 8.8 5.2 3.2-5.2 3.2Z' fill='currentColor' stroke='none'/></svg>",
         home: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3.2 3.5 10.4a1 1 0 0 0-.35.76V20a1 1 0 0 0 1 1h5.5v-6.5h4.7V21h5.5a1 1 0 0 0 1-1v-8.84a1 1 0 0 0-.35-.76L12 3.2Z'/></svg>",
         shorts: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M14.6 3.9a3.1 3.1 0 0 0-3.1-.1L6.7 6.5a3.1 3.1 0 0 0-1.6 2.7c0 1.2.7 2.3 1.7 2.8l1.1.5-1.2.6a3.1 3.1 0 0 0-1.6 2.7 3.1 3.1 0 0 0 4.6 2.7l4.8-2.7a3.1 3.1 0 0 0 1.6-2.7c0-1.2-.7-2.3-1.7-2.8l-1.1-.5 1.2-.6a3.1 3.1 0 0 0 1.6-2.7 3.1 3.1 0 0 0-1.5-2.7Z'/><path d='m10.5 9.6 4.1 2.4-4.1 2.4V9.6Z'/></svg>",
         subs: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M6 4h12M4.5 7h15'/><rect x='3' y='10' width='18' height='11' rx='2.2'/><path d='m10.2 13 4.5 2.5-4.5 2.5Z'/></svg>",
@@ -782,7 +782,7 @@ function renderDesktopShell(items, compact = false) {
     if (compact) {
         top.innerHTML = `
             <button class="tvp-yt-icon-btn" type="button" aria-label="Menu">${iconSvg("menu")}</button>
-            <div class="tvp-yt-logo"><span class="yt-word">U</span><span class="yt-tail">Tube</span></div>
+            <div class="tvp-yt-logo">${iconSvg("brand")}<span class="yt-tail">VidPreview</span></div>
             <div class="tvp-yt-search">
                 <span class="tvp-yt-search-label">Search</span>
                 <span class="tvp-yt-search-btn" aria-hidden="true">${iconSvg("search")}</span>
@@ -802,7 +802,7 @@ function renderDesktopShell(items, compact = false) {
         top.innerHTML = `
             <div class="tvp-yt-top-left">
                 <button class="tvp-yt-icon-btn tvp-yt-menu-btn" type="button" aria-label="Menu">${iconSvg("menu")}</button>
-                <div class="tvp-yt-logo">${iconSvg("brand")}<span class="yt-tail">UTube</span></div>
+                <div class="tvp-yt-logo">${iconSvg("brand")}<span class="yt-tail">VidPreview</span></div>
             </div>
             <div class="tvp-yt-search-cluster">
                 <div class="tvp-yt-search">
@@ -1126,7 +1126,7 @@ function renderCanvas() {
 
         const title = document.createElement("h2");
         title.className = "tvp-canvas-title";
-        title.textContent = state.view === "youtube" ? "UTube Preview" : "Size Preview";
+        title.textContent = state.view === "youtube" ? "Feed Preview" : "Size Preview";
         canvas.appendChild(title);
 
         let content;
