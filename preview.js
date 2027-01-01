@@ -1168,6 +1168,7 @@ function createThumbFigure(item, ratioClass = "is-16-9") {
     img.src = getItemThumb(item);
     img.alt = getItemTitle(item);
     img.loading = "lazy";
+    img.draggable = false;
     img.onerror = () => {
         img.onerror = null;
         img.src = makeThumb("PREVIEW", "SAMPLE", "#1F2937", "#0F172A", "rings");
