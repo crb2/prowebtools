@@ -334,11 +334,10 @@ function getGoogleDisplayName() {
 }
 
 function hasCustomLogo() {
-    return Boolean(state.profileLogo && state.profileLogo !== defaultPrimaryLogo);
+    return false;
 }
 
 function getPrimaryLogo() {
-    if (hasCustomLogo()) return state.profileLogo;
     const gPhoto = getGooglePhotoUrl();
     if (gPhoto) return gPhoto;
     return defaultPrimaryLogo;
@@ -807,17 +806,7 @@ function createMetaBlock(item, withDescription = false) {
         text.appendChild(desc);
     }
 
-    if (item.isPrimary) {
-        const avatarBtn = document.createElement("button");
-        avatarBtn.type = "button";
-        avatarBtn.className = "tvp-logo-upload-trigger is-avatar";
-        avatarBtn.setAttribute("aria-label", "Upload channel logo");
-        avatarBtn.addEventListener("click", () => logoInput?.click());
-        avatarBtn.appendChild(avatar);
-        wrap.appendChild(avatarBtn);
-    } else {
-        wrap.appendChild(avatar);
-    }
+    wrap.appendChild(avatar);
 
     wrap.appendChild(text);
     return wrap;
@@ -1027,28 +1016,6 @@ function renderDesktopShell(items, compact = false) {
     const topProfileName = top.querySelector(".tvp-yt-profile-name");
     const topProfileWrap = top.querySelector(".tvp-yt-profile-top");
     const isSignedIn = Boolean(getGoogleUser());
-    if (topProfileWrap) {
-        if (topAvatar && hasCustomLogo()) {
-            const xLogo = document.createElement("button");
-            xLogo.type = "button";
-            xLogo.className = "tvp-top-clear-btn tvp-top-clear-logo";
-            xLogo.setAttribute("aria-label", "Remove channel logo");
-            xLogo.title = "Remove channel logo";
-            xLogo.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`;
-            xLogo.addEventListener("click", (ev) => {
-                ev.stopPropagation();
-                state.profileLogo = defaultPrimaryLogo;
-                persistProfile();
-                if (logoPreview) {
-                    logoPreview.src = getPrimaryLogo();
-                    logoPreview.classList.remove("is-empty");
-                }
-                syncProfileClearButtons();
-                renderCanvas();
-            });
-            topAvatar.appendChild(xLogo);
-        }
-    }
     if (topProfileName) {
         const displayChannel = getEffectiveChannelName();
         topProfileName.textContent = displayChannel;
@@ -1078,25 +1045,26 @@ function renderDesktopShell(items, compact = false) {
         }
     }
     if (topAvatar) {
-        topAvatar.style.cursor = "pointer";
-        topAvatar.setAttribute("role", "button");
-        topAvatar.setAttribute("tabindex", "0");
-        topAvatar.setAttribute("aria-label", isSignedIn ? "Upload profile logo" : "Sign in with Google");
-        topAvatar.title = isSignedIn ? "Upload custom profile logo" : "Sign in with Google";
-        const onAvatarActivate = () => {
-            if (!isSignedIn) {
-                triggerGoogleSignIn();
-            } else {
-                logoInput?.click();
-            }
-        };
-        topAvatar.addEventListener("click", onAvatarActivate);
-        topAvatar.addEventListener("keydown", (event) => {
-            if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                onAvatarActivate();
-            }
-        });
+        if (!isSignedIn) {
+            topAvatar.style.cursor = "pointer";
+            topAvatar.setAttribute("role", "button");
+            topAvatar.setAttribute("tabindex", "0");
+            topAvatar.setAttribute("aria-label", "Sign in with Google");
+            topAvatar.title = "Sign in with Google";
+            topAvatar.addEventListener("click", () => triggerGoogleSignIn());
+            topAvatar.addEventListener("keydown", (event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    triggerGoogleSignIn();
+                }
+            });
+        } else {
+            topAvatar.style.cursor = "default";
+            topAvatar.removeAttribute("role");
+            topAvatar.removeAttribute("tabindex");
+            topAvatar.title = getEffectiveChannelName();
+            topAvatar.setAttribute("aria-label", getEffectiveChannelName());
+        }
     }
 
     const main = document.createElement("div");
@@ -1571,8 +1539,6 @@ function renderMobileShell(items) {
         profBtn.addEventListener("click", () => {
             if (!getGoogleUser()) {
                 triggerGoogleSignIn();
-            } else {
-                logoInput?.click();
             }
         });
     }
@@ -1788,8 +1754,6 @@ function bindEvents() {
         fileInput.value = "";
     });
 
-    logoUploadBtn?.addEventListener("click", () => logoInput?.click());
-
     clearNameBtn?.addEventListener("click", () => {
         if (channelNameInput) channelNameInput.value = "";
         state.channel = DEFAULT_CHANNEL;
@@ -1808,18 +1772,6 @@ function bindEvents() {
         }
         syncProfileClearButtons();
         renderCanvas();
-    });
-
-    logoInput?.addEventListener("change", async () => {
-        const file = (logoInput.files || [])[0];
-        if (!file) return;
-        try {
-            await updateProfileLogoFromFile(file);
-            setStatus("Channel logo saved.");
-        } catch (error) {
-            setStatus("Could not update channel logo.", true);
-        }
-        logoInput.value = "";
     });
 
     viewYoutubeBtn?.addEventListener("click", () => {

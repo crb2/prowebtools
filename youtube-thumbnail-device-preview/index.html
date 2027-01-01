@@ -976,19 +976,10 @@
             position: relative;
         }
 
-        .tvp-page .tvp-yt-avatar-top::after {
-            content: "+";
-            position: absolute;
-            inset: 0;
-            display: grid;
-            place-items: center;
-            font-size: 1.02rem;
-            font-weight: 900;
-            color: #ffffff;
-            background: rgba(0, 0, 0, 0.55);
-            opacity: 0;
-            transition: opacity 0.16s ease;
-            pointer-events: none;
+        .tvp-page .tvp-yt-avatar-top::after,
+        .tvp-page .tvp-logo-upload-trigger::after {
+            content: none !important;
+            display: none !important;
         }
 
         .tvp-page .tvp-yt-avatar-top img {
@@ -3822,6 +3813,6 @@
     </button>
     <script src="../tools-menu.js?v=55"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../preview.js?v=31"></script>
+    <script src="../preview.js?v=32"></script>
 </body>
 </html>
