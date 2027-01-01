@@ -694,15 +694,35 @@ async function decodeObjectMask(obj) {
         input_labels: new transformersMod.Tensor("int64", flatLbl, [1, 1, n])
     });
     const scores = out.iou_scores.data;
-    let best = 0;
-    for (let i = 1; i < scores.length; i += 1) {
-        if (scores[i] > scores[best]) best = i;
-    }
     const stride = 256 * 256;
+    const validW = (reshW / 1024) * 256;
+    const validH = (reshH / 1024) * 256;
+    let best = 0;
+    let maxScore = -Infinity;
+    for (let i = 0; i < scores.length; i += 1) {
+        if (scores[i] > maxScore) { maxScore = scores[i]; best = i; }
+    }
+    // On single-point object selection, SAM outputs [subpart, part, whole].
+    // Avoid getting stuck on a tiny button/buckle subpart if a full-body/object mask also has strong confidence.
+    if (n === 1 && scores.length > 1) {
+        let bestArea = -1;
+        for (let i = 0; i < scores.length; i += 1) {
+            if (scores[i] < maxScore - 0.16) continue;
+            const base = i * stride;
+            let area = 0;
+            for (let y = 0; y < Math.min(256, Math.ceil(validH)); y += 2) {
+                const row = base + y * 256;
+                for (let x = 0; x < Math.min(256, Math.ceil(validW)); x += 2) {
+                    if (out.pred_masks.data[row + x] > 0) area += 1;
+                }
+            }
+            if (area > bestArea) { bestArea = area; best = i; }
+        }
+    }
     const offset = best * stride;
     obj.logits = new Float32Array(out.pred_masks.data.subarray(offset, offset + stride));
-    obj.validW = (reshW / 1024) * 256;
-    obj.validH = (reshH / 1024) * 256;
+    obj.validW = validW;
+    obj.validH = validH;
     obj.maskW = workW;
     obj.maskH = workH;
 }
