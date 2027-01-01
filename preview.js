@@ -87,82 +87,77 @@ function makeThemedLogo(kind) {
         metro: `<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#2563EB'/><stop offset='100%' stop-color='#0F172A'/></linearGradient></defs><circle cx='48' cy='48' r='48' fill='url(#g)'/><rect x='20' y='28' width='56' height='40' rx='6' fill='none' stroke='#FFFFFF' stroke-width='3'/><text x='48' y='47' text-anchor='middle' font-family='Arial, sans-serif' font-size='15' font-weight='800' fill='#FFFFFF'>METRO</text><text x='48' y='62' text-anchor='middle' font-family='Arial, sans-serif' font-size='12' font-weight='700' fill='#FDE047'>24 NEWS</text>`,
         framelore: `<defs><radialGradient id='g' cx='50%' cy='40%' r='70%'><stop offset='0%' stop-color='#991B1B'/><stop offset='100%' stop-color='#1F1215'/></radialGradient></defs><circle cx='48' cy='48' r='48' fill='url(#g)'/><path d='M26 78c4-18 12-26 22-26s18 8 22 26Z' fill='#18181B'/><circle cx='48' cy='38' r='16' fill='#F1F5F9'/><path d='M30 36c4-16 32-16 36 0l-6-4-12 6-12-6Z' fill='#0F172A'/><circle cx='42' cy='41' r='2.3' fill='#38BDF8'/><circle cx='54' cy='41' r='2.3' fill='#38BDF8'/>`,
         fireworks: `<defs><radialGradient id='g' cx='50%' cy='50%' r='70%'><stop offset='0%' stop-color='#312E81'/><stop offset='100%' stop-color='#09090B'/></radialGradient></defs><circle cx='48' cy='48' r='48' fill='url(#g)'/><g stroke-width='3.5' stroke-linecap='round'><path d='M48 20v14M48 62v14M20 48h14M62 48h14' stroke='#FDE047'/><path d='M28 28l10 10M58 58l10 10M68 28l-10 10M38 58l-10 10' stroke='#F472B6'/></g><circle cx='48' cy='48' r='6' fill='#38BDF8'/>`,
-        meridian: `<circle cx='48' cy='48' r='48' fill='#1F2937'/><path d='M52 18a30 30 0 1 1-24 48l16-14 8-34Z' fill='#FACC15'/><circle cx='34' cy='48' r='8' fill='#FACC15'/><rect x='50' y='40' width='7' height='18' rx='3' fill='#111827'/>`,
-        gnn: `<circle cx='48' cy='48' r='48' fill='#DC2626'/><rect x='16' y='32' width='64' height='32' rx='6' fill='none' stroke='#FFFFFF' stroke-width='2.5' opacity='0.35'/><text x='48' y='55' text-anchor='middle' font-family='Arial, sans-serif' font-size='21' font-weight='900' letter-spacing='-1' fill='#FFFFFF'>GNN</text>`,
-        atlas: `<circle cx='48' cy='48' r='48' fill='#7F1D1D'/><path d='M48 16c10 14 14 28 8 42-6 12-16 14-20 4 10 2 14-4 12-14-2-10-8-14-6-22 2-4 4-6 6-10Z' fill='#FEF3C7'/><circle cx='48' cy='70' r='5' fill='#F59E0B'/>`
+        worlddesk: `<circle cx='48' cy='48' r='48' fill='#FFFFFF'/><circle cx='48' cy='48' r='40' fill='#09090B'/><text x='48' y='45' text-anchor='middle' font-family='Arial, sans-serif' font-size='16' font-weight='900' letter-spacing='-0.5' fill='#FFFFFF'>WD</text><text x='48' y='61' text-anchor='middle' font-family='Arial, sans-serif' font-size='11' font-weight='700' letter-spacing='0.8' fill='#E5E7EB'>NEWS</text>`,
+        dailydispatch: `<circle cx='48' cy='48' r='48' fill='#DC2626'/><circle cx='48' cy='48' r='39' fill='none' stroke='#FFFFFF' stroke-width='2' opacity='0.28'/><text x='48' y='57' text-anchor='middle' font-family='Georgia, serif' font-size='29' font-weight='700' letter-spacing='-1' fill='#FFFFFF'>DD</text>`,
+        ch5metro: `<circle cx='48' cy='48' r='48' fill='#0F2557'/><text x='48' y='37' text-anchor='middle' font-family='Arial, sans-serif' font-size='13' font-weight='900' letter-spacing='1.5' fill='#93C5FD'>CH</text><text x='48' y='71' text-anchor='middle' font-family='Arial, sans-serif' font-size='38' font-weight='900' fill='#FFFFFF'>5</text>`
     };
-    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'>${inner[kind] || inner.metro}</svg>`;
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'>${inner[kind] || inner.worlddesk}</svg>`;
     return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
 
 function makeNewsThumb(variant) {
-    if (variant === "meridian") {
+    if (variant === "worlddesk") {
         const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360'>
-<defs><linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#1F2937'/><stop offset='100%' stop-color='#0B0F19'/></linearGradient>
-<linearGradient id='p1' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#334155'/><stop offset='100%' stop-color='#0F172A'/></linearGradient>
-<linearGradient id='p2' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#1D4ED8'/><stop offset='100%' stop-color='#0C4A6E'/></linearGradient>
-<linearGradient id='p3' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#3F3F46'/><stop offset='100%' stop-color='#18181B'/></linearGradient></defs>
-<rect width='640' height='360' fill='url(#bg)'/>
-<rect x='0' y='70' width='640' height='6' fill='#FACC15'/>
-<rect x='0' y='306' width='640' height='6' fill='#FACC15'/>
-<rect x='16' y='18' width='44' height='44' rx='22' fill='#111827'/>
-<path d='M40 24a16 16 0 1 1-12 26l8-8 4-18Z' fill='#FACC15'/>
-<circle cx='32' cy='40' r='4.5' fill='#FACC15'/>
-<rect x='74' y='16' width='290' height='46' rx='4' fill='#FACC15'/>
-<text x='219' y='49' text-anchor='middle' font-family='Arial, sans-serif' font-size='31' font-weight='900' fill='#111827' letter-spacing='1'>HEADLINES</text>
-<rect x='382' y='24' width='240' height='30' rx='4' fill='rgba(255,255,255,0.08)'/>
-<text x='502' y='44' text-anchor='middle' font-family='Arial, sans-serif' font-size='14' font-weight='700' fill='#E5E7EB' letter-spacing='1.5'>WORLD BRIEFING</text>
-<rect x='16' y='88' width='194' height='206' fill='url(#p1)'/>
-<circle cx='113' cy='168' r='34' fill='#94A3B8' opacity='0.28'/><path d='M62 294c8-46 28-68 51-68s43 22 51 68Z' fill='#CBD5E1' opacity='0.35'/>
-<rect x='223' y='88' width='194' height='206' fill='url(#p2)'/>
-<circle cx='320' cy='190' r='64' fill='none' stroke='#93C5FD' stroke-width='2' opacity='0.45'/>
-<ellipse cx='320' cy='190' rx='64' ry='26' fill='none' stroke='#93C5FD' stroke-width='2' opacity='0.45'/>
-<path d='M250 232 L292 200 L330 218 L392 148' fill='none' stroke='#FACC15' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/>
-<rect x='430' y='88' width='194' height='206' fill='url(#p3)'/>
-<rect x='474' y='136' width='106' height='74' rx='6' fill='#0F172A' stroke='#FACC15' stroke-width='2'/>
-<rect x='490' y='158' width='16' height='36' fill='#38BDF8'/><rect x='518' y='148' width='16' height='46' fill='#FACC15'/><rect x='546' y='168' width='16' height='26' fill='#F43F5E'/>
-<text x='18' y='342' font-family='Arial, sans-serif' font-size='21' font-weight='900' fill='#FACC15' letter-spacing='0.8'>08:00 UTC | GLOBAL MARKETS</text>
+<defs><radialGradient id='gb' cx='46%' cy='42%' r='62%'><stop offset='0%' stop-color='#2563EB'/><stop offset='42%' stop-color='#1E3A8A'/><stop offset='100%' stop-color='#030712'/></radialGradient>
+<linearGradient id='suit' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#1F2937'/><stop offset='100%' stop-color='#09090B'/></linearGradient></defs>
+<rect width='640' height='360' fill='url(#gb)'/>
+<circle cx='300' cy='175' r='165' fill='none' stroke='#60A5FA' stroke-width='1.5' opacity='0.28'/>
+<ellipse cx='300' cy='175' rx='165' ry='64' fill='none' stroke='#60A5FA' stroke-width='1.5' opacity='0.24'/>
+<ellipse cx='300' cy='175' rx='72' ry='165' fill='none' stroke='#60A5FA' stroke-width='1.5' opacity='0.22'/>
+<rect x='22' y='20' width='140' height='28' rx='4' fill='rgba(9,9,11,0.82)'/>
+<text x='92' y='39' text-anchor='middle' font-family='Arial, sans-serif' font-size='14' font-weight='900' letter-spacing='0.8' fill='#FFFFFF'>FULL EDITION</text>
+<ellipse cx='164' cy='128' rx='36' ry='43' fill='#CBD5E1' opacity='0.22'/>
+<path d='M52 346c12-88 46-132 112-132s100 44 112 132Z' fill='url(#suit)' stroke='#3B82F6' stroke-width='1.5' opacity='0.9'/>
+<polygon points='154,218 174,218 168,312 160,312' fill='#FFFFFF' opacity='0.82'/>
+<polygon points='158,218 170,218 166,296 162,296' fill='#1E293B'/>
+<rect x='0' y='312' width='640' height='48' fill='rgba(2,6,23,0.78)'/>
+<circle cx='366' cy='168' r='26' fill='#FFFFFF'/>
+<text x='366' y='173' text-anchor='middle' font-family='Arial, sans-serif' font-size='14' font-weight='900' fill='#09090B'>WD</text>
+<text x='404' y='158' font-family='Arial, sans-serif' font-size='34' font-weight='900' letter-spacing='-0.5' fill='#FFFFFF'>WORLD</text>
+<text x='404' y='193' font-family='Arial, sans-serif' font-size='34' font-weight='900' letter-spacing='-0.5' fill='#FFFFFF'>DESK</text>
+<rect x='404' y='204' width='202' height='2.5' fill='#FFFFFF' opacity='0.9'/>
+<text x='404' y='228' font-family='Arial, sans-serif' font-size='19' font-weight='700' letter-spacing='0.8' fill='#E2E8F0'>EVENING REPORT</text>
+<rect x='5' y='5' width='630' height='350' rx='10' fill='none' stroke='#1D4ED8' stroke-width='10' opacity='0.55'/>
 </svg>`;
         return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
     }
-    if (variant === "gnn") {
+    if (variant === "dailydispatch") {
         const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360'>
-<defs><linearGradient id='leftBg' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#334155'/><stop offset='100%' stop-color='#0F172A'/></linearGradient>
-<linearGradient id='rightBg' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#1E3A8A'/><stop offset='100%' stop-color='#0B1120'/></linearGradient></defs>
-<rect width='640' height='360' fill='#0F172A'/>
-<rect x='12' y='12' width='290' height='336' fill='url(#leftBg)'/>
-<circle cx='157' cy='140' r='52' fill='#E2E8F0' opacity='0.22'/>
-<path d='M78 348c14-72 42-112 79-112s65 40 79 112Z' fill='#CBD5E1' opacity='0.28'/>
-<rect x='12' y='262' width='118' height='46' rx='6' fill='#DC2626'/>
-<text x='71' y='294' text-anchor='middle' font-family='Arial, sans-serif' font-size='28' font-weight='900' fill='#FFFFFF'>GNN</text>
-<rect x='308' y='12' width='320' height='336' fill='url(#rightBg)'/>
-<path d='M328 242h280M328 192h280M328 142h280' stroke='rgba(255,255,255,0.12)' stroke-width='2'/>
-<path d='M352 248 L412 184 L478 212 L552 114 L596 138' fill='none' stroke='#38BDF8' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/>
-<rect x='354' y='44' width='228' height='38' rx='4' fill='#FFFFFF'/>
-<text x='468' y='70' text-anchor='middle' font-family='Arial, sans-serif' font-size='20' font-weight='900' fill='#0F172A'>TRADE ACCORD</text>
-<polygon points='294,12 316,12 296,348 274,348' fill='#FFFFFF'/>
-<rect x='6' y='6' width='628' height='348' rx='10' fill='none' stroke='#DC2626' stroke-width='12'/>
+<defs><linearGradient id='sky' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#2563EB'/><stop offset='100%' stop-color='#93C5FD'/></linearGradient>
+<linearGradient id='leftS' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#334155'/><stop offset='100%' stop-color='#0F172A'/></linearGradient></defs>
+<rect width='640' height='360' fill='#09090B'/>
+<rect x='0' y='108' width='296' height='252' fill='url(#leftS)'/>
+<path d='M0 296 L64 210 L176 210 L216 258 L254 258 L254 326 H0 Z' fill='#1E293B' stroke='#94A3B8' stroke-width='2'/>
+<circle cx='56' cy='324' r='24' fill='#09090B' stroke='#64748B' stroke-width='5'/>
+<circle cx='206' cy='324' r='24' fill='#09090B' stroke='#64748B' stroke-width='5'/>
+<rect x='304' y='108' width='336' height='252' fill='url(#sky)'/>
+<ellipse cx='480' cy='210' rx='110' ry='22' fill='#FFFFFF' opacity='0.28'/>
+<path d='M356 232 L462 198 L544 148 L560 156 L516 206 L584 218 L576 230 L494 226 L440 248 L368 244 Z' fill='#1E293B'/>
+<polygon points='288,108 312,108 294,360 270,360' fill='#FFFFFF'/>
+<rect x='0' y='0' width='640' height='58' fill='#DC2626'/>
+<text x='320' y='40' text-anchor='middle' font-family='Arial, sans-serif' font-size='28' font-weight='900' letter-spacing='0.5' fill='#FFFFFF'>COASTAL PATROLS ON ALERT</text>
+<rect x='0' y='58' width='640' height='50' fill='#09090B'/>
+<text x='320' y='92' text-anchor='middle' font-family='Arial, sans-serif' font-size='24' font-weight='900' letter-spacing='0.6' fill='#FFFFFF'>AVIATION TRACKING REPORT</text>
+<rect x='14' y='302' width='52' height='42' rx='4' fill='#DC2626'/>
+<text x='40' y='331' text-anchor='middle' font-family='Georgia, serif' font-size='22' font-weight='700' fill='#FFFFFF'>DD</text>
 </svg>`;
         return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
     }
     const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360'>
-<defs><linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#475569'/><stop offset='55%' stop-color='#1E293B'/><stop offset='100%' stop-color='#0F172A'/></linearGradient></defs>
-<rect width='640' height='360' fill='url(#bg)'/>
-<circle cx='490' cy='150' r='120' fill='none' stroke='rgba(245,158,11,0.18)' stroke-width='2'/>
-<circle cx='490' cy='150' r='74' fill='none' stroke='rgba(245,158,11,0.28)' stroke-width='2'/>
-<path d='M120 120l260 60 180-90' stroke='rgba(255,255,255,0.12)' stroke-width='2' fill='none'/>
-<path d='M40 244 L180 188 L320 220 L480 166 L610 198 L640 360 H0 Z' fill='#0B1120' opacity='0.65'/>
-<rect x='30' y='28' width='60' height='60' rx='6' fill='rgba(15,23,42,0.55)'/>
-<path d='M60 36c6 10 8 20 4 30-4 8-12 10-14 2 8 2 10-4 8-10-2-8-6-10-4-16Z' fill='#FEF3C7'/>
-<rect x='460' y='34' width='150' height='58' rx='4' fill='#F59E0B'/>
-<text x='535' y='60' text-anchor='middle' font-family='Arial, sans-serif' font-size='22' font-weight='900' fill='#0F172A' letter-spacing='2'>INSIDE</text>
-<rect x='460' y='66' width='150' height='26' fill='#FFFFFF'/>
-<text x='535' y='85' text-anchor='middle' font-family='Arial, sans-serif' font-size='18' font-weight='900' fill='#1E1B4B' letter-spacing='2'>BRIEF</text>
-<rect x='0' y='238' width='456' height='46' fill='#F59E0B'/>
-<text x='22' y='269' font-family='Arial, sans-serif' font-size='24' font-weight='900' fill='#0F172A' letter-spacing='0.6'>GLOBAL CHIP ROUTES</text>
-<rect x='0' y='288' width='456' height='44' fill='rgba(15,23,42,0.86)'/>
-<text x='22' y='317' font-family='Arial, sans-serif' font-size='19' font-weight='800' fill='#FFFFFF'>NEW SUPPLY CHAIN SHIFT?</text>
-<rect x='5' y='5' width='630' height='350' rx='10' fill='none' stroke='#F59E0B' stroke-width='10'/>
+<defs><linearGradient id='ground' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#475569'/><stop offset='50%' stop-color='#334155'/><stop offset='100%' stop-color='#1E293B'/></linearGradient>
+<linearGradient id='insetSky' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#14532D'/><stop offset='100%' stop-color='#052E16'/></linearGradient></defs>
+<rect width='640' height='360' fill='url(#ground)'/>
+<path d='M0 240 L120 190 L260 220 L380 176 L520 205 L640 168 V360 H0 Z' fill='#0F172A' opacity='0.55'/>
+<path d='M0 290 C80 250 180 270 280 230 C390 190 500 220 640 180 V360 H0 Z' fill='#14532D' opacity='0.65'/>
+<rect x='0' y='0' width='640' height='74' fill='#B91C1C'/>
+<rect x='0' y='0' width='134' height='74' fill='#0F2557'/>
+<text x='67' y='34' text-anchor='middle' font-family='Arial, sans-serif' font-size='22' font-weight='900' letter-spacing='1' fill='#FFFFFF'>CH 5</text>
+<text x='67' y='58' text-anchor='middle' font-family='Arial, sans-serif' font-size='13' font-weight='800' letter-spacing='2' fill='#93C5FD'>METRO</text>
+<polygon points='134,0 156,0 134,74' fill='#0F2557'/>
+<text x='392' y='48' text-anchor='middle' font-family='Arial, sans-serif' font-size='30' font-weight='900' letter-spacing='0.4' fill='#FFFFFF'>WHAT&apos;S NEXT?</text>
+<rect x='394' y='198' width='226' height='142' rx='4' fill='url(#insetSky)' stroke='#DC2626' stroke-width='4'/>
+<path d='M446 270 L507 242 L568 270 L526 276 L507 308 L488 276 Z' fill='#E2E8F0'/>
+<rect x='498' y='254' width='18' height='36' rx='4' fill='#94A3B8'/>
 </svg>`;
     return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }
@@ -274,28 +269,29 @@ const creatorSeed = [
         duration: "1:42:10"
     },
     {
-        title: "Global Markets & Energy Summit | Morning Headlines",
-        channel: "Meridian News",
-        stats: "30K views - 1 day ago",
-        avatar: makeThemedLogo("meridian"),
-        thumb: makeNewsThumb("meridian"),
-        duration: "3:25"
+        title: "Evening World Desk Full Broadcast - Dec. 28, 2026",
+        channel: "World Desk",
+        stats: "1.9M views - 3 days ago",
+        avatar: makeThemedLogo("worlddesk"),
+        thumb: makeNewsThumb("worlddesk"),
+        duration: "21:23",
+        verified: true
     },
     {
-        title: "Former Diplomat Reacts to New Trade Accord",
-        channel: "GNN World",
-        stats: "531K views - 2 days ago",
-        avatar: makeThemedLogo("gnn"),
-        thumb: makeNewsThumb("gnn"),
-        duration: "11:35"
+        title: "Regional Coastal Patrols & Aviation Update | Full Report",
+        channel: "Daily Dispatch",
+        stats: "63K views - 1 day ago",
+        avatar: makeThemedLogo("dailydispatch"),
+        thumb: makeNewsThumb("dailydispatch"),
+        duration: "15:02"
     },
     {
-        title: "Chip Supply Chains & Maritime Security | Deep Dive",
-        channel: "Atlas Dispatch",
-        stats: "123K views - 1 day ago",
-        avatar: makeThemedLogo("atlas"),
-        thumb: makeNewsThumb("atlas"),
-        duration: "25:11"
+        title: "What's Next for Regional Aviation? Expert Analysis",
+        channel: "Channel 5 Metro",
+        stats: "47K views - 3 days ago",
+        avatar: makeThemedLogo("ch5metro"),
+        thumb: makeNewsThumb("ch5metro"),
+        duration: "7:31"
     }
 ];
 
