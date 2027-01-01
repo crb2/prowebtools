@@ -392,6 +392,32 @@
         );
     }
 
+    function ensureSharpenKernel() {
+        let matrix = document.getElementById("trimSharpenMatrix");
+        if (matrix) return matrix;
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("width", "0");
+        svg.setAttribute("height", "0");
+        svg.setAttribute("aria-hidden", "true");
+        svg.style.position = "absolute";
+        svg.style.pointerEvents = "none";
+        const defs = document.createElementNS(svgNS, "defs");
+        const filter = document.createElementNS(svgNS, "filter");
+        filter.setAttribute("id", "trimSharpenFilter");
+        filter.setAttribute("color-interpolation-filters", "sRGB");
+        matrix = document.createElementNS(svgNS, "feConvolveMatrix");
+        matrix.setAttribute("id", "trimSharpenMatrix");
+        matrix.setAttribute("order", "3");
+        matrix.setAttribute("preserveAlpha", "true");
+        matrix.setAttribute("kernelMatrix", "0 0 0 0 1 0 0 0 0");
+        filter.appendChild(matrix);
+        defs.appendChild(filter);
+        svg.appendChild(defs);
+        document.body.appendChild(svg);
+        return matrix;
+    }
+
     function applyPreviewAdjustments() {
         const baseBrightness = getAdjustValue("brightness");
         const baseContrast = getAdjustValue("contrast");
@@ -401,22 +427,30 @@
         const vignette = getAdjustValue("vignette");
 
         const brightness = 1 + (baseBrightness / 100) + (exposure / 180);
-        const contrast = 1 + (baseContrast / 100) + (exposure / 260) + (sharpen / 380);
+        const contrast = 1 + (baseContrast / 100) + (exposure / 260);
         const saturate = 1 + (getAdjustValue("saturation") / 100);
         const hue = getAdjustValue("hue");
         const blurPx = (getAdjustValue("blur") / 100) * 3;
 
-        trimPreview.style.filter = [
+        const filterParts = [
             `brightness(${Math.max(0, brightness).toFixed(3)})`,
             `contrast(${Math.max(0, contrast).toFixed(3)})`,
             `saturate(${Math.max(0, saturate).toFixed(3)})`,
             `hue-rotate(${hue}deg)`,
             `blur(${blurPx.toFixed(2)}px)`
-        ].join(" ");
+        ];
+        if (sharpen > 0) {
+            const k = (sharpen / 100) * 1.15;
+            const center = 1 + 4 * k;
+            const matrix = ensureSharpenKernel();
+            matrix.setAttribute("kernelMatrix", `0 ${(-k).toFixed(3)} 0 ${(-k).toFixed(3)} ${center.toFixed(3)} ${(-k).toFixed(3)} 0 ${(-k).toFixed(3)} 0`);
+            filterParts.push("url(#trimSharpenFilter)");
+        }
+        trimPreview.style.filter = filterParts.join(" ");
 
         if (animZoomPreview) animZoomPreview.style.filter = trimPreview.style.filter;
-        if (trimVignetteOverlay) trimVignetteOverlay.style.opacity = String(clamp(vignette / 120, 0, 0.9));
-        if (trimNoiseOverlay) trimNoiseOverlay.style.opacity = String(clamp(noise / 260, 0, 0.55));
+        if (trimVignetteOverlay) trimVignetteOverlay.style.opacity = String(clamp(vignette / 100, 0, 0.95));
+        if (trimNoiseOverlay) trimNoiseOverlay.style.opacity = String(clamp(noise / 115, 0, 0.72));
     }
 
     function refreshAdjustmentOutputs() {
