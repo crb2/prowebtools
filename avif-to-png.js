@@ -6,6 +6,7 @@ const a2pClearBtn = document.getElementById("a2pClearBtn");
 const a2pBatchClearBtn = document.getElementById("a2pBatchClearBtn");
 const a2pBatchTitle = document.getElementById("a2pBatchTitle");
 const a2pDownloadBtn = document.getElementById("a2pDownloadBtn");
+const a2pZipBtn = document.getElementById("a2pZipBtn");
 const a2pMeta = document.getElementById("a2pMeta");
 const a2pStatus = document.getElementById("a2pStatus");
 const a2pPreviewWrap = document.getElementById("a2pPreviewWrap");
@@ -18,15 +19,18 @@ const a2pModeLossless = document.getElementById("a2pModeLossless");
 const a2pQualityBar = document.getElementById("a2pQualityBar");
 
 const UPNG_CDN = "https://cdn.jsdelivr.net/npm/upng-js@2.1.0/+esm";
+const JSZIP_CDN = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm";
 const A2P_DB_NAME = "pwt_a2p_db_v1";
 const A2P_SETTINGS_KEY = "pwt_a2p_settings_v1";
 
-// items: [{ id, file, name, origSize, origType, width, height, pngBlob, pngUrl }]
+// items: [{ id, file, name, origSize, origType, width, height, pngBlob, pngUrl, isLoading }]
 let items = [];
 let nextId = 1;
 let pngMode = "compact"; // "compact" (256-color quantized PNG, ~4-5x smaller) | "lossless" (true lossless RGB/RGBA PNG)
 let upngPromise = null;
+let jsZipPromise = null;
 let isConverting = false;
+let isZipping = false;
 
 function isLightTheme() {
     return document.documentElement.getAttribute("data-theme") === "light" ||
@@ -120,6 +124,43 @@ function loadUpng() {
         });
     }
     return upngPromise;
+}
+
+function loadJsZip() {
+    if (!jsZipPromise) {
+        jsZipPromise = import(JSZIP_CDN).then((mod) => {
+            const JSZip = mod?.default || mod;
+            if (typeof JSZip !== "function") throw new Error("jszip-missing");
+            return JSZip;
+        }).catch((err) => {
+            jsZipPromise = null;
+            throw err;
+        });
+    }
+    return jsZipPromise;
+}
+
+function getUniqueZipName(base, used) {
+    const clean = base || "image";
+    let candidate = `${clean}.png`;
+    let n = 2;
+    while (used.has(candidate.toLowerCase())) {
+        candidate = `${clean}-${n}.png`;
+        n += 1;
+    }
+    used.add(candidate.toLowerCase());
+    return candidate;
+}
+
+async function buildZipBlob(readyItems) {
+    const JSZip = await loadJsZip();
+    const zip = new JSZip();
+    const used = new Set();
+    readyItems.forEach((it) => {
+        const name = getUniqueZipName(getCleanBaseName(it.name), used);
+        zip.file(name, it.pngBlob);
+    });
+    return zip.generateAsync({ type: "blob", compression: "STORE" });
 }
 
 function clearLegacySavedImages() {
@@ -268,11 +309,19 @@ function renderUI() {
         a2pAddBtn.classList.toggle("is-disabled", isConverting);
         a2pAddBtn.setAttribute("aria-disabled", isConverting ? "true" : "false");
     }
+    const isBatch = items.length > 1;
     if (a2pDownloadBtn) {
-        a2pDownloadBtn.disabled = !hasReady || isConverting;
-        a2pDownloadBtn.textContent = readyItems.length > 1
-            ? `Download All (${readyItems.length} PNGs)`
+        a2pDownloadBtn.disabled = !hasReady || isConverting || isZipping;
+        a2pDownloadBtn.classList.toggle("is-secondary", isBatch);
+        a2pDownloadBtn.textContent = isBatch
+            ? `Download All (${readyItems.length})`
             : "Download PNG";
+    }
+    if (a2pZipBtn) {
+        a2pZipBtn.classList.toggle("hidden", !isBatch);
+        a2pZipBtn.disabled = !hasReady || isConverting || isZipping;
+        const lbl = a2pZipBtn.querySelector("span");
+        if (lbl) lbl.textContent = isZipping ? "Zipping..." : "Download ZIP";
     }
 
     syncQualityUI();
@@ -577,6 +626,32 @@ a2pDownloadBtn?.addEventListener("click", () => {
     ready.forEach((it, idx) => {
         setTimeout(() => downloadItem(it), idx * 180);
     });
+});
+
+a2pZipBtn?.addEventListener("click", async () => {
+    const ready = items.filter((it) => Boolean(it.pngBlob));
+    if (!ready.length || isZipping) return;
+    isZipping = true;
+    renderUI();
+    setStatus(`Creating ZIP with ${ready.length} PNG images...`);
+    try {
+        const zipBlob = await buildZipBlob(ready);
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `prowebtools-png-${ready.length}-images.zip`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2000);
+        setStatus(`ZIP downloaded (${ready.length} PNGs, ${formatBytes(zipBlob.size)}).`, "success");
+    } catch (err) {
+        console.error("[A2P ZIP]", err);
+        setStatus("Couldn't create ZIP (check internet). Use Download All instead.", "error");
+    } finally {
+        isZipping = false;
+        renderUI();
+    }
 });
 
 initA2pSettings();
