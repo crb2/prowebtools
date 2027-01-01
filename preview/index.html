@@ -2954,6 +2954,7 @@
         html body.tvp-page #tvpMobileCanvas .tvp-mob-card {
             display: flex;
             flex-direction: column;
+            flex: 0 0 auto;
             gap: 0;
             width: 100%;
             background: #181818;
@@ -2967,6 +2968,8 @@
         html body.tvp-page #tvpMobileCanvas .tvp-mob-thumb {
             position: relative !important;
             width: 100% !important;
+            aspect-ratio: 16 / 9 !important;
+            flex: 0 0 auto !important;
             margin: 0 !important;
             border-radius: 0 !important;
             border: 0 !important;
