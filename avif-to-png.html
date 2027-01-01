@@ -676,7 +676,7 @@
                 transform: translateY(0);
             }
         }
-        #a2pAddBtn, #a2pDownloadBtn, #a2pZipBtn {
+        #a2pAddBtn, #a2pDownloadBtn, #a2pDownloadZipBtn {
             height: 40px !important;
             display: inline-flex !important;
             align-items: center !important;
@@ -689,19 +689,19 @@
             font-size: 0.88rem !important;
             font-weight: 700 !important;
             line-height: 1 !important;
+            white-space: nowrap !important;
             cursor: pointer !important;
             user-select: none !important;
             text-decoration: none !important;
-            white-space: nowrap !important;
         }
-        #a2pZipBtn svg {
+        #a2pDownloadZipBtn svg {
             width: 15px;
             height: 15px;
             flex: 0 0 auto;
             display: block;
         }
         html body main.app #a2pAddBtn.hidden,
-        html body main.app #a2pZipBtn.hidden {
+        html body main.app #a2pDownloadZipBtn.hidden {
             display: none !important;
         }
         html body main.app #a2pAddBtn.is-disabled {
@@ -709,9 +709,7 @@
             pointer-events: none !important;
         }
         html[data-theme="dark"] body main.app #a2pDownloadBtn,
-        html[data-theme="dark"] body main.app #a2pZipBtn,
-        html:not([data-theme="light"]) body main.app #a2pDownloadBtn,
-        html:not([data-theme="light"]) body main.app #a2pZipBtn {
+        html:not([data-theme="light"]) body main.app #a2pDownloadBtn {
             background: #F1F1F1 !important;
             background-color: #F1F1F1 !important;
             background-image: none !important;
@@ -720,9 +718,7 @@
             box-shadow: none !important;
         }
         html[data-theme="light"] body main.app #a2pDownloadBtn,
-        html[data-theme="light"] body main.app #a2pZipBtn,
-        body[data-theme="light"] main.app #a2pDownloadBtn,
-        body[data-theme="light"] main.app #a2pZipBtn {
+        body[data-theme="light"] main.app #a2pDownloadBtn {
             background: #0F0F0F !important;
             background-color: #0F0F0F !important;
             background-image: none !important;
@@ -730,8 +726,36 @@
             color: #FFFFFF !important;
             box-shadow: none !important;
         }
-        html[data-theme="dark"] body main.app #a2pDownloadBtn.is-secondary,
-        html:not([data-theme="light"]) body main.app #a2pDownloadBtn.is-secondary,
+        html[data-theme="dark"] body main.app #a2pDownloadZipBtn,
+        html:not([data-theme="light"]) body main.app #a2pDownloadZipBtn {
+            background: #2C2C2C !important;
+            background-color: #2C2C2C !important;
+            background-image: none !important;
+            border: 1px solid #464646 !important;
+            color: #F5F5F5 !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="dark"] body main.app #a2pDownloadZipBtn:hover,
+        html:not([data-theme="light"]) body main.app #a2pDownloadZipBtn:hover {
+            background: #383838 !important;
+            background-color: #383838 !important;
+            border-color: #5E5E5E !important;
+        }
+        html[data-theme="light"] body main.app #a2pDownloadZipBtn,
+        body[data-theme="light"] main.app #a2pDownloadZipBtn {
+            background: #EAEAEA !important;
+            background-color: #EAEAEA !important;
+            background-image: none !important;
+            border: 1px solid #C4C4C4 !important;
+            color: #0F0F0F !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="light"] body main.app #a2pDownloadZipBtn:hover,
+        body[data-theme="light"] main.app #a2pDownloadZipBtn:hover {
+            background: #DEDEDE !important;
+            background-color: #DEDEDE !important;
+            border-color: #AFAFAF !important;
+        }
         html[data-theme="dark"] body main.app #a2pAddBtn,
         html:not([data-theme="light"]) body main.app #a2pAddBtn {
             background: #1F1F1F !important;
@@ -741,8 +765,6 @@
             color: #F1F1F1 !important;
             box-shadow: none !important;
         }
-        html[data-theme="light"] body main.app #a2pDownloadBtn.is-secondary,
-        body[data-theme="light"] main.app #a2pDownloadBtn.is-secondary,
         html[data-theme="light"] body main.app #a2pAddBtn,
         body[data-theme="light"] main.app #a2pAddBtn {
             background: #FFFFFF !important;
@@ -752,7 +774,7 @@
             color: #0F0F0F !important;
             box-shadow: none !important;
         }
-        #a2pDownloadBtn:disabled, #a2pZipBtn:disabled, #a2pAddBtn:disabled, .a2p-mini-btn:disabled {
+        #a2pDownloadBtn:disabled, #a2pDownloadZipBtn:disabled, #a2pAddBtn:disabled, .a2p-mini-btn:disabled {
             opacity: 0.4 !important;
             cursor: not-allowed !important;
         }
@@ -923,7 +945,7 @@
                 margin: 0 !important;
             }
             html body main.app #a2pActions #a2pDownloadBtn,
-            html body main.app #a2pActions #a2pZipBtn,
+            html body main.app #a2pActions #a2pDownloadZipBtn,
             html body main.app #a2pActions #a2pAddBtn {
                 width: auto !important;
                 min-width: 0 !important;
@@ -935,11 +957,8 @@
                 white-space: nowrap !important;
             }
             html body main.app #a2pActions #a2pAddBtn.hidden,
-            html body main.app #a2pActions #a2pZipBtn.hidden {
+            html body main.app #a2pActions #a2pDownloadZipBtn.hidden {
                 display: none !important;
-            }
-            html body main.app #a2pActions:has(#a2pAddBtn.hidden) {
-                grid-template-columns: 1fr !important;
             }
         }
         @media (max-width: 640px) {
@@ -964,12 +983,12 @@
             }
             html body main.app #a2pActions {
                 display: grid !important;
-                grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) !important;
                 width: 100% !important;
                 gap: 8px !important;
             }
             html body main.app #a2pActions #a2pDownloadBtn,
-            html body main.app #a2pActions #a2pZipBtn,
+            html body main.app #a2pActions #a2pDownloadZipBtn,
             html body main.app #a2pActions #a2pAddBtn {
                 width: 100% !important;
                 padding: 0 10px !important;
@@ -1052,8 +1071,8 @@
                 </div>
                 <div id="a2pMeta" class="note hidden" aria-live="polite"></div>
                 <div id="a2pActions" class="convert-actions hidden">
+                    <button id="a2pDownloadZipBtn" type="button" class="hidden" disabled aria-label="Download all PNGs as ZIP"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg><span>Download ZIP</span></button>
                     <button id="a2pDownloadBtn" type="button" class="download-btn" disabled>Download PNG</button>
-                    <button id="a2pZipBtn" type="button" class="hidden" disabled><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg><span>Download ZIP</span></button>
                     <label id="a2pAddBtn" for="a2pAddFile" class="hidden" role="button" tabindex="0" aria-label="Add more images"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span>Add More</span></label>
                 </div>
             </div>
