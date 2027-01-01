@@ -786,6 +786,9 @@
             html body main.app #a2pActions #a2pAddBtn.hidden {
                 display: none !important;
             }
+            html body main.app #a2pActions:has(#a2pAddBtn.hidden) {
+                grid-template-columns: 1fr !important;
+            }
         }
         @media (max-width: 640px) {
             .a2p-batch-grid {
@@ -963,6 +966,6 @@
     </main>
     <script src="tools-menu.js?v=58"></script>
     <script src="theme.js?v=2"></script>
-    <script src="avif-to-png.js?v=10"></script>
+    <script src="avif-to-png.js?v=11"></script>
 </body>
 </html>
