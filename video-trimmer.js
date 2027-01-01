@@ -1053,10 +1053,14 @@
             const isDel = Boolean(trimModeDelete?.checked);
             const rawLen = Math.max(0, trimEndSec - trimStartSec);
             const outLen = isDel ? Math.max(0, trimDuration - rawLen) : rawLen;
-            trimLengthFloat.textContent = isDel ? `New length: ${formatTimelineTime(outLen)}` : `Selected: ${formatTimelineTime(outLen)}`;
-            const floatW = trimLengthFloat.offsetWidth || 110;
-            const targetLeft = clamp(startLeft, 4, Math.max(4, width - floatW - 4));
-            trimLengthFloat.style.left = `${Math.round(targetLeft)}px`;
+            const hasTrim = Boolean(dragState) || trimStartSec > 0.05 || (trimDuration > 0 && trimEndSec < trimDuration - 0.05);
+            trimLengthFloat.style.display = hasTrim ? "" : "none";
+            if (hasTrim) {
+                trimLengthFloat.textContent = isDel ? `New length: ${formatTimelineTime(outLen)}` : `Selected: ${formatTimelineTime(outLen)}`;
+                const floatW = trimLengthFloat.offsetWidth || 110;
+                const targetLeft = clamp(startLeft, 4, Math.max(4, width - floatW - 4));
+                trimLengthFloat.style.left = `${Math.round(targetLeft)}px`;
+            }
         }
         drawClipWaveform(getActiveClip());
         renderTimelineRuler();
