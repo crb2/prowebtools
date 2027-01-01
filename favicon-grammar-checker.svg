@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Grammar Checker favicon">
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="#0F0F0F" stroke="#2E2E2E" stroke-width="3"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M14 21h22M14 31h14" stroke="#9A9A9A" stroke-width="3.6"/>
+    <path d="M14 43l5.5 5.5L32 36" stroke="#22C55E" stroke-width="4"/>
+    <path d="M40 24l10 10m0-10L40 34" stroke="#EF4444" stroke-width="3.2" opacity="0.9"/>
+  </g>
+</svg>
