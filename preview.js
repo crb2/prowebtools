@@ -1189,7 +1189,7 @@ function renderDesktopShell(items, compact = false) {
         showHeaderChip.setAttribute("aria-label", "Show header and controls");
         showHeaderChip.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg><span>Show header</span>`;
         showHeaderChip.addEventListener("click", () => {
-            document.body.classList.remove("tvp-clean-view", "tvp-clean-mobile");
+            setCleanViewState(false);
         });
         chipsBar.appendChild(showHeaderChip);
     }
@@ -1909,7 +1909,7 @@ function bindEvents() {
 
     window.addEventListener("keydown", (event) => {
         if (event.key === "Escape" && document.body.classList.contains("tvp-clean-view")) {
-            document.body.classList.remove("tvp-clean-view", "tvp-clean-mobile");
+            setCleanViewState(false);
             return;
         }
         if (isEditingTarget(event.target)) return;
@@ -1932,13 +1932,12 @@ function bindEvents() {
             if (parentDetails && !parentDetails.open) {
                 parentDetails.open = true;
             }
-            document.body.classList.add("tvp-clean-view");
-            document.body.classList.toggle("tvp-clean-mobile", Boolean(isMobilePanel));
+            setCleanViewState(true, isMobilePanel);
             window.scrollTo({ top: 0, behavior: "instant" });
         });
     });
     cleanExitBtn?.addEventListener("click", () => {
-        document.body.classList.remove("tvp-clean-view", "tvp-clean-mobile");
+        setCleanViewState(false);
     });
 
     // Prevent accidental tab navigation when dropping an image anywhere outside a thumbnail
@@ -1965,6 +1964,41 @@ function syncResponsivePreviewPanels() {
     }
 }
 
+const CLEAN_VIEW_STORAGE_KEY = "tvp_clean_view_v1";
+
+function setCleanViewState(enabled, isMobilePanel = false) {
+    if (enabled) {
+        document.body.classList.add("tvp-clean-view");
+        document.body.classList.toggle("tvp-clean-mobile", Boolean(isMobilePanel));
+        try {
+            window.localStorage.setItem(CLEAN_VIEW_STORAGE_KEY, JSON.stringify({ enabled: true, mobile: Boolean(isMobilePanel) }));
+        } catch (_) {}
+    } else {
+        document.body.classList.remove("tvp-clean-view", "tvp-clean-mobile");
+        try {
+            window.localStorage.removeItem(CLEAN_VIEW_STORAGE_KEY);
+        } catch (_) {}
+    }
+}
+
+function restoreCleanViewState() {
+    try {
+        const raw = window.localStorage.getItem(CLEAN_VIEW_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.enabled) {
+            const isMobilePanel = Boolean(parsed.mobile);
+            if (isMobilePanel && mobilePanel) {
+                mobilePanel.open = true;
+            } else if (!isMobilePanel && desktopPanel) {
+                desktopPanel.open = true;
+            }
+            document.body.classList.add("tvp-clean-view");
+            document.body.classList.toggle("tvp-clean-mobile", isMobilePanel);
+        }
+    } catch (_) {}
+}
+
 function init() {
     loadStoredProfile();
     seedInitial();
@@ -1976,6 +2010,7 @@ function init() {
     }
     syncProfileClearButtons();
     syncResponsivePreviewPanels();
+    restoreCleanViewState();
     applyViewButtons();
     applyLayoutButtons();
     syncCounts();
