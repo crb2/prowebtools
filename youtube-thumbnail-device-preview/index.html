@@ -2169,6 +2169,283 @@
                 display: none !important;
             }
         }
+
+        /* Modern Desktop Preview Header, Slim Icon Rail & Scrollable Chip Bar */
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-topbar {
+            display: grid !important;
+            grid-template-columns: auto minmax(260px, 680px) auto !important;
+            justify-content: space-between !important;
+            align-items: center !important;
+            height: 58px !important;
+            padding: 0 18px !important;
+            gap: 20px !important;
+            background: #0F0F0F !important;
+            border-bottom: 0 !important;
+        }
+        html[data-theme="light"] body.tvp-page #tvpDesktopCanvas .tvp-yt-topbar {
+            background: #FFFFFF !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-top-left {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            flex: 0 0 auto;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-logo {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            font-size: 1.24rem !important;
+            font-weight: 800 !important;
+            letter-spacing: -0.04em !important;
+            line-height: 1 !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-brand-mark {
+            width: 28px;
+            height: 20px;
+            display: block;
+            flex: 0 0 28px;
+        }
+        html body.tvp-page #tvpDesktopCanvas button.tvp-yt-icon-btn {
+            width: 40px !important;
+            height: 40px !important;
+            min-width: 40px !important;
+            min-height: 40px !important;
+            border-radius: 999px !important;
+            padding: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas button.tvp-yt-icon-btn svg {
+            width: 21px !important;
+            height: 21px !important;
+            stroke-width: 1.9 !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-search-cluster {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            min-width: 0;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-search {
+            flex: 1 1 auto !important;
+            max-width: 600px !important;
+            min-width: 0 !important;
+            height: 40px !important;
+            border: 1px solid #303030 !important;
+            border-radius: 999px !important;
+            background: #121212 !important;
+            padding: 0 0 0 18px !important;
+            display: flex !important;
+            align-items: center !important;
+            justify-content: space-between !important;
+            overflow: hidden !important;
+        }
+        html[data-theme="light"] body.tvp-page #tvpDesktopCanvas .tvp-yt-search {
+            background: #FFFFFF !important;
+            border-color: #C6C6C6 !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-search-label {
+            color: #888888 !important;
+            font-size: 0.94rem !important;
+            font-weight: 400 !important;
+        }
+        html[data-theme="light"] body.tvp-page #tvpDesktopCanvas .tvp-yt-search-label {
+            color: #606060 !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-search-btn {
+            width: 62px !important;
+            height: 100% !important;
+            background: #222222 !important;
+            border-left: 1px solid #303030 !important;
+            border-radius: 0 999px 999px 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            color: #F1F1F1 !important;
+        }
+        html[data-theme="light"] body.tvp-page #tvpDesktopCanvas .tvp-yt-search-btn {
+            background: #F8F8F8 !important;
+            border-left-color: #D3D3D3 !important;
+            color: #0F0F0F !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-search-btn svg {
+            width: 20px !important;
+            height: 20px !important;
+            stroke-width: 1.8 !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-top-actions {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 8px !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas button.tvp-yt-create-btn {
+            height: 36px !important;
+            min-height: 36px !important;
+            padding: 0 14px 0 11px !important;
+            border-radius: 999px !important;
+            gap: 6px !important;
+            font-size: 0.88rem !important;
+            font-weight: 600 !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas button.tvp-yt-create-btn svg {
+            width: 19px !important;
+            height: 19px !important;
+            stroke-width: 2 !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-main {
+            grid-template-columns: 72px minmax(0, 1fr) !important;
+            background: #0F0F0F !important;
+        }
+        html[data-theme="light"] body.tvp-page #tvpDesktopCanvas .tvp-yt-main {
+            background: #FFFFFF !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-nav {
+            border-right: 0 !important;
+            padding-top: 8px !important;
+            display: flex !important;
+            flex-direction: column !important;
+            align-items: center !important;
+            gap: 8px !important;
+            background: #0F0F0F !important;
+        }
+        html[data-theme="light"] body.tvp-page #tvpDesktopCanvas .tvp-yt-nav {
+            background: #FFFFFF !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas button.tvp-yt-nav-item {
+            width: 44px !important;
+            height: 44px !important;
+            min-width: 44px !important;
+            min-height: 44px !important;
+            border-radius: 999px !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            padding: 0 !important;
+            gap: 0 !important;
+        }
+        html[data-theme="dark"] body.tvp-page #tvpDesktopCanvas button.tvp-yt-nav-item.is-active {
+            background: #272727 !important;
+            background-color: #272727 !important;
+            color: #FFFFFF !important;
+        }
+        html[data-theme="light"] body.tvp-page #tvpDesktopCanvas button.tvp-yt-nav-item.is-active {
+            background: #E8E8E8 !important;
+            background-color: #E8E8E8 !important;
+            color: #0F0F0F !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-nav-icon,
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-nav-item:nth-child(2) .tvp-yt-nav-icon,
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-nav-item:nth-child(3) .tvp-yt-nav-icon {
+            width: 24px !important;
+            height: 24px !important;
+            display: grid !important;
+            place-items: center !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-nav-icon svg,
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-nav-item:nth-child(2) .tvp-yt-nav-icon svg,
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-nav-item:nth-child(3) .tvp-yt-nav-icon svg {
+            width: 22px !important;
+            height: 22px !important;
+            stroke-width: 1.85 !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-chip-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            min-width: 0;
+            position: relative;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-chip-row {
+            display: flex !important;
+            flex-wrap: nowrap !important;
+            overflow-x: auto !important;
+            scrollbar-width: none !important;
+            gap: 10px !important;
+            padding: 8px 0 12px !important;
+            flex: 1 1 auto !important;
+            min-width: 0 !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-chip-row::-webkit-scrollbar {
+            display: none !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas button.tvp-yt-chip {
+            height: 32px !important;
+            min-height: 32px !important;
+            border-radius: 8px !important;
+            padding: 0 12px !important;
+            font-size: 0.85rem !important;
+            font-weight: 500 !important;
+            white-space: nowrap !important;
+            flex: 0 0 auto !important;
+            border: 0 !important;
+        }
+        html[data-theme="dark"] body.tvp-page #tvpDesktopCanvas button.tvp-yt-chip-next {
+            width: 34px !important;
+            height: 34px !important;
+            min-width: 34px !important;
+            min-height: 34px !important;
+            margin: 0 0 4px 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            border-radius: 999px !important;
+            background: #0F0F0F !important;
+            background-color: #0F0F0F !important;
+            background-image: none !important;
+            color: #F1F1F1 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+            box-shadow: none !important;
+            flex: 0 0 34px !important;
+        }
+        html[data-theme="dark"] body.tvp-page #tvpDesktopCanvas button.tvp-yt-chip-next:hover {
+            background: #272727 !important;
+            background-color: #272727 !important;
+        }
+        html[data-theme="light"] body.tvp-page #tvpDesktopCanvas button.tvp-yt-chip-next {
+            width: 34px !important;
+            height: 34px !important;
+            min-width: 34px !important;
+            min-height: 34px !important;
+            margin: 0 0 4px 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            border-radius: 999px !important;
+            background: #FFFFFF !important;
+            background-color: #FFFFFF !important;
+            background-image: none !important;
+            color: #0F0F0F !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+            box-shadow: none !important;
+            flex: 0 0 34px !important;
+        }
+        html[data-theme="light"] body.tvp-page #tvpDesktopCanvas button.tvp-yt-chip-next:hover {
+            background: #EFEFEF !important;
+            background-color: #EFEFEF !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas button.tvp-yt-chip-next svg {
+            width: 18px !important;
+            height: 18px !important;
+            stroke: currentColor !important;
+            fill: none !important;
+            stroke-width: 2 !important;
+        }
+        html body.tvp-page #tvpDesktopCanvas .tvp-yt-content {
+            background: #0F0F0F !important;
+            padding: 2px 20px 24px 10px !important;
+        }
+        html[data-theme="light"] body.tvp-page #tvpDesktopCanvas .tvp-yt-content {
+            background: #FFFFFF !important;
+        }
     </style>
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://prowebtools.in/youtube-thumbnail-device-preview/">
@@ -2306,6 +2583,6 @@
 
     <script src="../tools-menu.js?v=51"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../preview.js?v=7"></script>
+    <script src="../preview.js?v=8"></script>
 </body>
 </html>

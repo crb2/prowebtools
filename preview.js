@@ -756,15 +756,18 @@ function isCompactViewport() {
 function iconSvg(name) {
     const map = {
         menu: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 6h18M3 12h18M3 18h18'/></svg>",
-        home: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z'/></svg>",
-        shorts: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='m15 5-6 3.5a2 2 0 0 0-1 1.7v.6a2 2 0 0 0 1 1.7l1 .6-1 .6a2 2 0 0 0-1 1.7v.6a2 2 0 0 0 2.9 1.8l6-3.5a2 2 0 0 0 1-1.7v-.6a2 2 0 0 0-1-1.7l-1-.6 1-.6a2 2 0 0 0 1-1.7v-.6A2 2 0 0 0 15 5Z'/><path d='m11 10 4 2-4 2z'/></svg>",
-        subs: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M4 6h16v12H4zM10 10l5 2-5 2z'/></svg>",
-        you: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='8' r='3.5'/><path d='M4.5 20c1.2-3.1 4-5 7.5-5s6.3 1.9 7.5 5'/></svg>",
-        search: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='11' cy='11' r='6'/><path d='m20 20-4.2-4.2'/></svg>",
-        mic: "<svg viewBox='0 0 24 24' aria-hidden='true'><rect x='9' y='4' width='6' height='10' rx='3'/><path d='M6 11a6 6 0 0 0 12 0M12 17v3'/></svg>",
+        brand: "<svg viewBox='0 0 28 20' aria-hidden='true' class='tvp-brand-mark'><rect x='1' y='1' width='26' height='18' rx='9' fill='#E11D48'/><path d='M11.5 6.4 18 10l-6.5 3.6Z' fill='#FFFFFF'/></svg>",
+        home: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3.2 3.5 10.4a1 1 0 0 0-.35.76V20a1 1 0 0 0 1 1h5.5v-6.5h4.7V21h5.5a1 1 0 0 0 1-1v-8.84a1 1 0 0 0-.35-.76L12 3.2Z'/></svg>",
+        shorts: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M14.6 3.9a3.1 3.1 0 0 0-3.1-.1L6.7 6.5a3.1 3.1 0 0 0-1.6 2.7c0 1.2.7 2.3 1.7 2.8l1.1.5-1.2.6a3.1 3.1 0 0 0-1.6 2.7 3.1 3.1 0 0 0 4.6 2.7l4.8-2.7a3.1 3.1 0 0 0 1.6-2.7c0-1.2-.7-2.3-1.7-2.8l-1.1-.5 1.2-.6a3.1 3.1 0 0 0 1.6-2.7 3.1 3.1 0 0 0-1.5-2.7Z'/><path d='m10.5 9.6 4.1 2.4-4.1 2.4V9.6Z'/></svg>",
+        subs: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M6 4h12M4.5 7h15'/><rect x='3' y='10' width='18' height='11' rx='2.2'/><path d='m10.2 13 4.5 2.5-4.5 2.5Z'/></svg>",
+        you: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='9.5' r='3'/><path d='M6.6 18.2a6.4 6.4 0 0 1 10.8 0'/></svg>",
+        more: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='5.5' cy='12' r='1.7' fill='currentColor' stroke='none'/><circle cx='12' cy='12' r='1.7' fill='currentColor' stroke='none'/><circle cx='18.5' cy='12' r='1.7' fill='currentColor' stroke='none'/></svg>",
+        search: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='10.8' cy='10.8' r='6.5'/><path d='m20 20-4.4-4.4'/></svg>",
+        mic: "<svg viewBox='0 0 24 24' aria-hidden='true'><rect x='9' y='3' width='6' height='11' rx='3'/><path d='M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7'/></svg>",
         plus: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 5v14M5 12h14'/></svg>",
-        bell: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 4a4 4 0 0 0-4 4v3.4l-1.7 2.9A1 1 0 0 0 7.2 16h9.6a1 1 0 0 0 .9-1.5L16 11.4V8a4 4 0 0 0-4-4Z'/><path d='M10 18a2 2 0 0 0 4 0'/></svg>",
-        kebab: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='6' r='1.8'/><circle cx='12' cy='12' r='1.8'/><circle cx='12' cy='18' r='1.8'/></svg>"
+        bell: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3.5a4.5 4.5 0 0 0-4.5 4.5v3.2L5.4 15a1 1 0 0 0 .88 1.5h11.44a1 1 0 0 0 .88-1.5l-2.1-3.8V8A4.5 4.5 0 0 0 12 3.5Z'/><path d='M9.7 19a2.4 2.4 0 0 0 4.6 0'/></svg>",
+        chevronRight: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='m9 6 6 6-6 6'/></svg>",
+        kebab: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='6' r='1.8' fill='currentColor' stroke='none'/><circle cx='12' cy='12' r='1.8' fill='currentColor' stroke='none'/><circle cx='12' cy='18' r='1.8' fill='currentColor' stroke='none'/></svg>"
     };
     return map[name] || "";
 }
@@ -797,14 +800,18 @@ function renderDesktopShell(items, compact = false) {
         `;
     } else {
         top.innerHTML = `
-            <button class="tvp-yt-icon-btn" type="button" aria-label="Menu">${iconSvg("menu")}</button>
-            <div class="tvp-yt-logo"><span class="yt-word">U</span><span class="yt-tail">Tube</span></div>
-            <div class="tvp-yt-search">
-                <span class="tvp-yt-search-label">Search</span>
-                <span class="tvp-yt-search-btn" aria-hidden="true">${iconSvg("search")}</span>
+            <div class="tvp-yt-top-left">
+                <button class="tvp-yt-icon-btn tvp-yt-menu-btn" type="button" aria-label="Menu">${iconSvg("menu")}</button>
+                <div class="tvp-yt-logo">${iconSvg("brand")}<span class="yt-tail">UTube</span></div>
+            </div>
+            <div class="tvp-yt-search-cluster">
+                <div class="tvp-yt-search">
+                    <span class="tvp-yt-search-label">Search</span>
+                    <span class="tvp-yt-search-btn" aria-hidden="true">${iconSvg("search")}</span>
+                </div>
+                <button class="tvp-yt-icon-btn tvp-yt-icon-mic" type="button" aria-label="Voice">${iconSvg("mic")}</button>
             </div>
             <div class="tvp-yt-top-actions">
-                <button class="tvp-yt-icon-btn tvp-yt-icon-mic" type="button" aria-label="Voice">${iconSvg("mic")}</button>
                 <button class="tvp-yt-create-btn" type="button" aria-label="Create">${iconSvg("plus")}<span>Create</span></button>
                 <button class="tvp-yt-icon-btn tvp-yt-icon-bell" type="button" aria-label="Notifications">${iconSvg("bell")}</button>
                 <div class="tvp-yt-profile-top">
@@ -882,22 +889,37 @@ function renderDesktopShell(items, compact = false) {
 
     const nav = document.createElement("aside");
     nav.className = "tvp-yt-nav";
-    [
-        { key: "home", label: "Home", active: true },
-        { key: "shorts", label: "Shorts" },
-        { key: "subs", label: "Subscriptions" },
-        { key: "you", label: "You" }
-    ].forEach((entry) => {
+    const navDefs = compact
+        ? [
+            { key: "home", label: "Home", active: true },
+            { key: "shorts", label: "Shorts" },
+            { key: "subs", label: "Subscriptions" },
+            { key: "you", label: "You" }
+        ]
+        : [
+            { key: "home", label: "Home", active: true },
+            { key: "shorts", label: "Shorts" },
+            { key: "you", label: "You" },
+            { key: "subs", label: "Subscriptions" },
+            { key: "more", label: "More" }
+        ];
+    navDefs.forEach((entry) => {
         const navItem = document.createElement("button");
         navItem.type = "button";
+        navItem.title = entry.label;
+        navItem.setAttribute("aria-label", entry.label);
         navItem.className = `tvp-yt-nav-item${entry.active ? " is-active" : ""}`;
-        navItem.innerHTML = `<span class="tvp-yt-nav-icon">${iconSvg(entry.key)}</span><span class="tvp-yt-nav-label">${entry.label}</span>`;
+        navItem.innerHTML = compact
+            ? `<span class="tvp-yt-nav-icon">${iconSvg(entry.key)}</span><span class="tvp-yt-nav-label">${entry.label}</span>`
+            : `<span class="tvp-yt-nav-icon">${iconSvg(entry.key)}</span>`;
         nav.appendChild(navItem);
     });
 
     const content = document.createElement("div");
     content.className = "tvp-yt-content";
 
+    const chipsBar = document.createElement("div");
+    chipsBar.className = "tvp-yt-chip-bar";
     const chips = document.createElement("div");
     chips.className = "tvp-yt-chip-row";
     const chipDefs = [
@@ -933,6 +955,18 @@ function renderDesktopShell(items, compact = false) {
         });
         chips.appendChild(chip);
     });
+    chipsBar.appendChild(chips);
+    if (!compact) {
+        const nextChipsBtn = document.createElement("button");
+        nextChipsBtn.type = "button";
+        nextChipsBtn.className = "tvp-yt-chip-next";
+        nextChipsBtn.setAttribute("aria-label", "Scroll categories right");
+        nextChipsBtn.innerHTML = iconSvg("chevronRight");
+        nextChipsBtn.addEventListener("click", () => {
+            chips.scrollBy({ left: 220, behavior: "smooth" });
+        });
+        chipsBar.appendChild(nextChipsBtn);
+    }
 
     const grid = document.createElement("div");
     grid.className = "tvp-feed tvp-feed-desktop";
@@ -966,7 +1000,7 @@ function renderDesktopShell(items, compact = false) {
         grid.appendChild(card);
     });
 
-    content.appendChild(chips);
+    content.appendChild(chipsBar);
     content.appendChild(grid);
     main.appendChild(nav);
     main.appendChild(content);
