@@ -2140,6 +2140,20 @@
           gap: 7px !important;
         }
       }
+      main.app #animZoomPanel.hidden,
+      main.app #animGridPanel.hidden {
+        display: none !important;
+      }
+      main.app .anim-depth-row {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 8px !important;
+      }
+      main.app .anim-depth-row .anim-card {
+        text-align: center !important;
+        padding: 9px 10px !important;
+        white-space: nowrap !important;
+      }
       html[data-theme="dark"] main.app .anim-card,
       html:not([data-theme="light"]) main.app .anim-card {
         background: #1F1F1F !important;
@@ -2148,23 +2162,92 @@
         color: #E5E5E5 !important;
         box-shadow: none !important;
       }
+      html[data-theme="dark"] main.app .anim-card:hover:not(.is-active),
+      html:not([data-theme="light"]) main.app .anim-card:hover:not(.is-active) {
+        background: #2A2A2A !important;
+        border-color: #4A4A4A !important;
+        color: #FFFFFF !important;
+      }
       html[data-theme="dark"] main.app .anim-card.is-active,
       html:not([data-theme="light"]) main.app .anim-card.is-active {
         background: #F1F1F1 !important;
         border-color: #F1F1F1 !important;
         color: #0F0F0F !important;
       }
-      html[data-theme="dark"] main.app .anim-tab,
-      html:not([data-theme="light"]) main.app .anim-tab {
-        color: #BDBDBD !important;
-        background: transparent !important;
+      html[data-theme="light"] main.app .anim-card,
+      body[data-theme="light"] main.app .anim-card {
+        background: #FFFFFF !important;
         background-image: none !important;
+        border: 1px solid #D4D4D4 !important;
+        color: #1A1A1A !important;
         box-shadow: none !important;
       }
-      html[data-theme="dark"] main.app .anim-tab.is-active,
-      html:not([data-theme="light"]) main.app .anim-tab.is-active {
+      html[data-theme="light"] main.app .anim-card.is-active,
+      body[data-theme="light"] main.app .anim-card.is-active {
+        background: #0F0F0F !important;
+        border-color: #0F0F0F !important;
         color: #FFFFFF !important;
-        border-bottom-color: #FFFFFF !important;
+      }
+      html[data-theme="dark"] main.app .anim-tabs,
+      html:not([data-theme="light"]) main.app .anim-tabs {
+        border-bottom: 1px solid #2A2A2A !important;
+        gap: 2px !important;
+      }
+      html[data-theme="light"] main.app .anim-tabs,
+      body[data-theme="light"] main.app .anim-tabs {
+        border-bottom: 1px solid #D4D4D4 !important;
+        gap: 2px !important;
+      }
+      html[data-theme="dark"] body main.app .anim-tabs button.anim-tab,
+      html:not([data-theme="light"]) body main.app .anim-tabs button.anim-tab {
+        color: #9E9E9E !important;
+        background: transparent !important;
+        background-image: none !important;
+        border: 0 !important;
+        border-bottom: 2px solid transparent !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+      html[data-theme="dark"] body main.app .anim-tabs button.anim-tab:hover,
+      html:not([data-theme="light"]) body main.app .anim-tabs button.anim-tab:hover {
+        color: #F1F1F1 !important;
+        background: transparent !important;
+      }
+      html[data-theme="dark"] body main.app .anim-tabs button.anim-tab.is-active,
+      html:not([data-theme="light"]) body main.app .anim-tabs button.anim-tab.is-active {
+        background: transparent !important;
+        background-image: none !important;
+        border: 0 !important;
+        border-bottom: 2px solid #FFFFFF !important;
+        color: #FFFFFF !important;
+        font-weight: 700 !important;
+      }
+      html[data-theme="light"] body main.app .anim-tabs button.anim-tab,
+      body[data-theme="light"] main.app .anim-tabs button.anim-tab {
+        color: #5C5C5C !important;
+        background: transparent !important;
+        background-image: none !important;
+        border: 0 !important;
+        border-bottom: 2px solid transparent !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+      }
+      html[data-theme="light"] body main.app .anim-tabs button.anim-tab.is-active,
+      body[data-theme="light"] main.app .anim-tabs button.anim-tab.is-active {
+        background: transparent !important;
+        background-image: none !important;
+        border: 0 !important;
+        border-bottom: 2px solid #0F0F0F !important;
+        color: #0F0F0F !important;
+        font-weight: 700 !important;
+      }
+      html[data-theme="light"] main.app .anim-zoom-preview,
+      body[data-theme="light"] main.app .anim-zoom-preview,
+      html[data-theme="light"] main.app .anim-speed-row,
+      body[data-theme="light"] main.app .anim-speed-row {
+        background: #FFFFFF !important;
+        border-color: #D4D4D4 !important;
+        color: #0F0F0F !important;
       }
       /* Studio-grade trim timeline handles & selection bracket */
       main.app .trim-track {
