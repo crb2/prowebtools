@@ -1586,29 +1586,48 @@ function renderDesktopShell(items, compact = false) {
         topProfileWrap.appendChild(pop);
 
         let closeTimer = null;
+        let popPinned = false;
         const openPop = () => {
             if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
             topProfileWrap.classList.add("is-pop-open");
         };
+        const closePop = () => {
+            if (closeTimer) { clearTimeout(closeTimer); closeTimer = null; }
+            popPinned = false;
+            topProfileWrap.dataset.popPinned = "0";
+            topProfileWrap.classList.remove("is-pop-open");
+        };
         const scheduleClose = () => {
+            if (popPinned || topProfileWrap.dataset.popPinned === "1") return;
             if (document.activeElement === popNameInput) return;
             if (closeTimer) clearTimeout(closeTimer);
-            closeTimer = setTimeout(() => topProfileWrap.classList.remove("is-pop-open"), 220);
+            closeTimer = setTimeout(() => {
+                if (popPinned || topProfileWrap.dataset.popPinned === "1") return;
+                topProfileWrap.classList.remove("is-pop-open");
+            }, 220);
         };
         topProfileWrap.addEventListener("mouseenter", openPop);
         topProfileWrap.addEventListener("mouseleave", scheduleClose);
         topAvatar.addEventListener("click", (ev) => {
             ev.stopPropagation();
-            if (topProfileWrap.classList.contains("is-pop-open")) {
-                topProfileWrap.classList.remove("is-pop-open");
+            if (popPinned && topProfileWrap.classList.contains("is-pop-open")) {
+                closePop();
             } else {
+                popPinned = true;
+                topProfileWrap.dataset.popPinned = "1";
                 openPop();
             }
         });
         topAvatar.addEventListener("keydown", (ev) => {
             if (ev.key === "Enter" || ev.key === " ") {
                 ev.preventDefault();
-                openPop();
+                if (popPinned && topProfileWrap.classList.contains("is-pop-open")) {
+                    closePop();
+                } else {
+                    popPinned = true;
+                    topProfileWrap.dataset.popPinned = "1";
+                    openPop();
+                }
             }
         });
         popNameInput?.addEventListener("blur", () => scheduleClose());
@@ -2553,7 +2572,10 @@ function bindEvents() {
         document.querySelectorAll(".tvp-thumb.is-drag-over").forEach((el) => el.classList.remove("is-drag-over"));
     });
     document.addEventListener("click", () => {
-        document.querySelectorAll(".tvp-yt-profile-top.is-pop-open").forEach((el) => el.classList.remove("is-pop-open"));
+        document.querySelectorAll(".tvp-yt-profile-top.is-pop-open").forEach((el) => {
+            el.dataset.popPinned = "0";
+            el.classList.remove("is-pop-open");
+        });
     });
     window.addEventListener("dragend", () => {
         document.querySelectorAll(".tvp-thumb.is-drag-over").forEach((el) => el.classList.remove("is-drag-over"));
