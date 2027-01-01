@@ -465,7 +465,7 @@
         if (studioAdjustToggle) studioAdjustToggle.setAttribute("aria-expanded", openAdjust ? "true" : "false");
         if (studioAnimToggle) studioAnimToggle.setAttribute("aria-expanded", openAnim ? "true" : "false");
         if (opts.persist !== false) {
-            saveSettings({ studioPanel: normalized });
+            writeSettings({ studioPanel: normalized });
         }
     }
 
@@ -479,13 +479,7 @@
             studioSidebarToggle.setAttribute("title", label);
         }
         if (opts.persist !== false) {
-            saveSettings({ sidebarOpen: open });
-        }
-        if (getActiveClip() && opts.redraw !== false) {
-            requestAnimationFrame(() => {
-                if (typeof drawThumbStrip === "function") drawThumbStrip();
-                else if (typeof updateTrimUI === "function") updateTrimUI();
-            });
+            writeSettings({ sidebarOpen: open });
         }
     }
 
