@@ -487,7 +487,7 @@ function createPrimaryItem() {
         id: "primary",
         isPrimary: true,
         title: state.title || DEFAULT_TITLE,
-        channel: state.channel || DEFAULT_CHANNEL,
+        channel: getEffectiveChannelName(),
         stats: "Recommended for you",
         avatar: getPrimaryLogo(),
         thumb: active ? active.url : defaultThumbs[0],
@@ -513,9 +513,9 @@ function getItemThumb(item) {
 }
 
 function getItemChannel(item) {
-    if (!item) return DEFAULT_CHANNEL;
+    if (!item) return getEffectiveChannelName();
     if (item.isPrimary) return item.channel;
-    return shouldUseProfileBrand(item) ? (state.channel || DEFAULT_CHANNEL) : item.defaultChannel;
+    return shouldUseProfileBrand(item) ? getEffectiveChannelName() : item.defaultChannel;
 }
 
 function getItemAvatar(item) {
@@ -690,12 +690,13 @@ function startInlineChannelEdit(channelEl) {
     if (!channelEl || channelEl.dataset.editing === "1") return;
     channelEl.dataset.editing = "1";
 
-    const original = state.channel || DEFAULT_CHANNEL;
+    const original = getEffectiveChannelName();
     const editor = document.createElement("input");
     editor.type = "text";
     editor.className = "tvp-inline-channel-input";
     editor.maxLength = 80;
-    editor.value = original;
+    editor.value = original === DEFAULT_CHANNEL ? "" : original;
+    editor.placeholder = DEFAULT_CHANNEL;
 
     channelEl.style.display = "none";
     channelEl.insertAdjacentElement("afterend", editor);
@@ -710,11 +711,14 @@ function startInlineChannelEdit(channelEl) {
         editor.remove();
 
         if (save) {
-            state.channel = normalizeChannelName(next);
-            if (channelNameInput) channelNameInput.value = state.channel;
+            state.channel = next ? normalizeChannelName(next) : DEFAULT_CHANNEL;
+            if (channelNameInput) {
+                channelNameInput.value = state.channel === DEFAULT_CHANNEL ? "" : state.channel;
+            }
             persistProfile();
+            syncProfileClearButtons();
             renderCanvas();
-            setStatus("Channel name updated.");
+            setStatus(next ? "Channel name saved." : "Channel name reset to account default.");
         } else {
             renderCanvas();
         }
@@ -780,6 +784,14 @@ function createMetaBlock(item, withDescription = false) {
     const channelName = document.createElement("span");
     channelName.className = "tvp-channel-name";
     channelName.textContent = getItemChannel(item);
+    if (shouldUseProfileBrand(item)) {
+        channelName.title = "Double-click to edit channel name";
+        channelName.style.cursor = "text";
+        channelName.addEventListener("dblclick", (event) => {
+            event.stopPropagation();
+            startInlineChannelEdit(channelName);
+        });
+    }
 
     channel.appendChild(channelName);
     if (!item.isPrimary && item.verified) {
@@ -1437,6 +1449,14 @@ function renderMobileShell(items) {
         const chName = getItemChannel(item);
         const chText = document.createElement("span");
         chText.textContent = chName.startsWith("@") ? chName : `@${chName.replace(/\s+/g, "")}`;
+        if (shouldUseProfileBrand(item)) {
+            chText.title = "Double-click to edit channel name";
+            chText.style.cursor = "text";
+            chText.addEventListener("dblclick", (event) => {
+                event.stopPropagation();
+                startInlineChannelEdit(chText);
+            });
+        }
         ch.appendChild(chText);
         if (!item.isPrimary && item.verified) {
             const vBadge = document.createElement("span");
