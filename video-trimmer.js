@@ -1535,6 +1535,7 @@
             trimZoomSlider.value = String(idx);
             const pct = (idx / (TIMELINE_ZOOM_LEVELS.length - 1)) * 100;
             trimZoomSlider.style.setProperty("--zoom-pct", `${pct}%`);
+            trimZoomSlider.parentElement?.style.setProperty("--zoom-pct", `${pct}%`);
             trimZoomSlider.title = `Timeline zoom: ${zoom}\u00d7`;
         }
         if (trimZoomOutBtn) trimZoomOutBtn.disabled = idx <= 0;
