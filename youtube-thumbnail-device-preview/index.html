@@ -2992,6 +2992,69 @@
                 padding-bottom: 12px !important;
             }
         }
+        /* Mobile Bottom Navigation Bar */
+        html body.tvp-page #tvpMobileCanvas .tvp-mob-bottom-nav {
+            position: sticky;
+            bottom: 0;
+            z-index: 30;
+            height: 52px;
+            flex: 0 0 52px;
+            background: #0F0F0F;
+            border-top: 1px solid #262626;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            align-items: center;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        html[data-theme="light"] body.tvp-page #tvpMobileCanvas .tvp-mob-bottom-nav {
+            background: #FFFFFF;
+            border-top-color: #E5E5E5;
+        }
+        html[data-theme="dark"] body.tvp-page #tvpMobileCanvas button.tvp-mob-bnav-btn,
+        html[data-theme="light"] body.tvp-page #tvpMobileCanvas button.tvp-mob-bnav-btn {
+            height: 100% !important;
+            min-height: 0 !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            border: 0 !important;
+            border-radius: 0 !important;
+            background: transparent !important;
+            background-color: transparent !important;
+            background-image: none !important;
+            color: #DCDCDC !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-shadow: none !important;
+            cursor: pointer !important;
+        }
+        html[data-theme="light"] body.tvp-page #tvpMobileCanvas button.tvp-mob-bnav-btn {
+            color: #1F1F1F !important;
+        }
+        html body.tvp-page #tvpMobileCanvas button.tvp-mob-bnav-btn svg {
+            width: 24px;
+            height: 24px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.85;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        html body.tvp-page #tvpMobileCanvas button.tvp-mob-bnav-btn.is-active svg {
+            fill: currentColor;
+        }
+        html body.tvp-page #tvpMobileCanvas button.tvp-mob-bnav-btn.is-profile img {
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            object-fit: cover;
+            display: block;
+            border: 1.5px solid rgba(255, 255, 255, 0.25);
+        }
+        html[data-theme="light"] body.tvp-page #tvpMobileCanvas button.tvp-mob-bnav-btn.is-profile img {
+            border-color: rgba(0, 0, 0, 0.2);
+        }
     </style>
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://prowebtools.in/youtube-thumbnail-device-preview/">
@@ -3128,6 +3191,6 @@
 
     <script src="../tools-menu.js?v=51"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../preview.js?v=11"></script>
+    <script src="../preview.js?v=12"></script>
 </body>
 </html>

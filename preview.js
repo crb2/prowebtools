@@ -772,6 +772,8 @@ function iconSvg(name) {
         thumbUp: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M7 10v11'/><path d='M14.5 5.2 13.7 10h5.4a2 2 0 0 1 1.9 2.6l-2.1 7A2 2 0 0 1 17 21H5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h2.2a2 2 0 0 0 1.8-1.1L12 3a2.6 2.6 0 0 1 2.5 2.2Z'/></svg>",
         comment: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2Z'/></svg>",
         bookmark: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='m6 3 6 0 6 0a1 1 0 0 1 1 1v17l-7-4-7 4V4a1 1 0 0 1 1-1Z'/></svg>",
+        cast: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5'/><path d='M3 7v9a2 2 0 0 0 2 2h7'/><rect x='14.5' y='13' width='6.5' height='8' rx='1.4'/></svg>",
+        plusCircle: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9'/><path d='M12 8v8M8 12h8'/></svg>",
         search: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='10.8' cy='10.8' r='6.5'/><path d='m20 20-4.4-4.4'/></svg>",
         mic: "<svg viewBox='0 0 24 24' aria-hidden='true'><rect x='9' y='3' width='6' height='11' rx='3'/><path d='M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7'/></svg>",
         plus: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 5v14M5 12h14'/></svg>",
@@ -1172,6 +1174,7 @@ function renderMobileShell(items) {
     top.innerHTML = `
         <div class="tvp-mob-logo">${iconSvg("brand")}<span>VidPreview</span></div>
         <div class="tvp-mob-actions">
+            <button type="button" class="tvp-mob-icon-btn" aria-label="Cast to device">${iconSvg("cast")}</button>
             <button type="button" class="tvp-mob-icon-btn" aria-label="Notifications">${iconSvg("bell")}</button>
             <button type="button" class="tvp-mob-icon-btn" aria-label="Search">${iconSvg("search")}</button>
         </div>
@@ -1261,9 +1264,24 @@ function renderMobileShell(items) {
         feed.appendChild(card);
     });
 
+    const bottomNav = document.createElement("nav");
+    bottomNav.className = "tvp-mob-bottom-nav";
+    bottomNav.setAttribute("aria-label", "Bottom navigation");
+    bottomNav.innerHTML = `
+        <button type="button" class="tvp-mob-bnav-btn is-active" aria-label="Home">${iconSvg("home")}</button>
+        <button type="button" class="tvp-mob-bnav-btn" aria-label="Shorts">${iconSvg("shorts")}</button>
+        <button type="button" class="tvp-mob-bnav-btn" aria-label="Create">${iconSvg("plusCircle")}</button>
+        <button type="button" class="tvp-mob-bnav-btn is-profile" aria-label="Profile"><img src="${getPrimaryLogo()}" alt="profile"></button>
+    `;
+    const profBtn = bottomNav.querySelector(".is-profile");
+    if (profBtn) {
+        profBtn.addEventListener("click", () => logoInput?.click());
+    }
+
     shell.appendChild(top);
     shell.appendChild(tabs);
     shell.appendChild(feed);
+    shell.appendChild(bottomNav);
     return shell;
 }
 
