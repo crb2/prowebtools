@@ -880,7 +880,7 @@ function iconSvg(name) {
         menu: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3 6h18M3 12h18M3 18h18'/></svg>",
         brand: "<svg viewBox='0 0 24 24' aria-hidden='true' class='tvp-brand-mark'><rect x='2' y='4' width='20' height='16' rx='5' fill='currentColor' fill-opacity='0.14' stroke='currentColor' stroke-width='1.8'/><path d='m10 8.8 5.2 3.2-5.2 3.2Z' fill='currentColor' stroke='none'/></svg>",
         home: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 3.2 3.5 10.4a1 1 0 0 0-.35.76V20a1 1 0 0 0 1 1h5.5v-6.5h4.7V21h5.5a1 1 0 0 0 1-1v-8.84a1 1 0 0 0-.35-.76L12 3.2Z'/></svg>",
-        shorts: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M14.6 3.9a3.1 3.1 0 0 0-3.1-.1L6.7 6.5a3.1 3.1 0 0 0-1.6 2.7c0 1.2.7 2.3 1.7 2.8l1.1.5-1.2.6a3.1 3.1 0 0 0-1.6 2.7 3.1 3.1 0 0 0 4.6 2.7l4.8-2.7a3.1 3.1 0 0 0 1.6-2.7c0-1.2-.7-2.3-1.7-2.8l-1.1-.5 1.2-.6a3.1 3.1 0 0 0 1.6-2.7 3.1 3.1 0 0 0-1.5-2.7Z'/><path d='m10.5 9.6 4.1 2.4-4.1 2.4V9.6Z'/></svg>",
+        shorts: "<svg viewBox='0 0 24 24' aria-hidden='true'><rect x='5.5' y='3' width='11' height='18' rx='2.8'/><path d='M19.2 6.8v10.4'/><path d='m9.6 9.2 4.2 2.8-4.2 2.8V9.2Z' fill='currentColor' stroke='none'/></svg>",
         subs: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M6 4h12M4.5 7h15'/><rect x='3' y='10' width='18' height='11' rx='2.2'/><path d='m10.2 13 4.5 2.5-4.5 2.5Z'/></svg>",
         you: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='12' cy='12' r='9'/><circle cx='12' cy='9.5' r='3'/><path d='M6.6 18.2a6.4 6.4 0 0 1 10.8 0'/></svg>",
         history: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M3.5 12a8.5 8.5 0 1 0 2.5-6L3.5 8.5'/><path d='M3.5 4v4.5H8'/><path d='M12 7.5v4.8l3.2 1.9'/></svg>",
