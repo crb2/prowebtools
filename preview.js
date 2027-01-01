@@ -18,6 +18,7 @@ const canvas = document.getElementById("tvpCanvas");
 const desktopCanvas = document.getElementById("tvpDesktopCanvas");
 const mobileCanvas = document.getElementById("tvpMobileCanvas");
 const desktopPanel = document.getElementById("tvpDesktopPanel");
+const mobilePanel = document.getElementById("tvpMobilePanel");
 const canvasWrap = document.querySelector(".tvp-canvas-wrap");
 const statusLabel = document.getElementById("tvpStatus");
 
@@ -1345,6 +1346,7 @@ function bindEvents() {
     });
 
     window.addEventListener("resize", () => {
+        syncResponsivePreviewPanels();
         if (state.view === "youtube" && state.layout === "desktop") {
             renderCanvas();
         }
@@ -1361,6 +1363,15 @@ function bindEvents() {
     });
 }
 
+function syncResponsivePreviewPanels() {
+    const isMob = window.innerWidth <= 640;
+    if (isMob && mobilePanel) {
+        mobilePanel.open = true;
+    } else if (!isMob && desktopPanel && !desktopPanel.open && (!mobilePanel || !mobilePanel.open)) {
+        desktopPanel.open = true;
+    }
+}
+
 function init() {
     loadStoredProfile();
     seedInitial();
@@ -1371,6 +1382,7 @@ function init() {
         logoPreview.classList.remove("is-empty");
     }
     syncProfileClearButtons();
+    syncResponsivePreviewPanels();
     applyViewButtons();
     applyLayoutButtons();
     syncCounts();
