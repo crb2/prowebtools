@@ -375,32 +375,34 @@
         .a2p-quality-bar {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            padding: 4px;
+            gap: 3px;
+            padding: 3px;
+            height: 40px;
+            box-sizing: border-box;
             margin: 0;
-            border: 1px solid #2A2A2A;
-            border-radius: 10px;
+            border: 1px solid #2E2E2E;
+            border-radius: 9px;
             background: #141414;
             flex: 0 0 auto;
         }
         html[data-theme="light"] .a2p-quality-bar,
         body[data-theme="light"] .a2p-quality-bar {
-            background: #F2F2F2;
-            border-color: #D4D4D4;
+            background: #ECECEC;
+            border-color: #D0D0D0;
         }
         html[data-theme="dark"] body main.app #a2pModeCompact,
         html[data-theme="dark"] body main.app #a2pModeLossless,
         html:not([data-theme="light"]) body main.app #a2pModeCompact,
         html:not([data-theme="light"]) body main.app #a2pModeLossless {
-            height: 30px !important;
-            min-height: 30px !important;
+            height: 32px !important;
+            min-height: 32px !important;
             padding: 0 12px !important;
             margin: 0 !important;
             border: 1px solid transparent !important;
-            border-radius: 7px !important;
+            border-radius: 6px !important;
             background: transparent !important;
             background-image: none !important;
-            color: #BDBDBD !important;
+            color: #9E9E9E !important;
             font-size: 0.82rem !important;
             font-weight: 600 !important;
             box-shadow: none !important;
@@ -410,25 +412,25 @@
         html[data-theme="dark"] body main.app #a2pModeLossless.is-active,
         html:not([data-theme="light"]) body main.app #a2pModeCompact.is-active,
         html:not([data-theme="light"]) body main.app #a2pModeLossless.is-active {
-            background: #F1F1F1 !important;
-            background-color: #F1F1F1 !important;
-            border-color: #F1F1F1 !important;
-            color: #0F0F0F !important;
+            background: #2C2C2C !important;
+            background-color: #2C2C2C !important;
+            border-color: #464646 !important;
+            color: #F5F5F5 !important;
             font-weight: 700 !important;
         }
         html[data-theme="light"] body main.app #a2pModeCompact,
         html[data-theme="light"] body main.app #a2pModeLossless,
         body[data-theme="light"] main.app #a2pModeCompact,
         body[data-theme="light"] main.app #a2pModeLossless {
-            height: 30px !important;
-            min-height: 30px !important;
+            height: 32px !important;
+            min-height: 32px !important;
             padding: 0 12px !important;
             margin: 0 !important;
             border: 1px solid transparent !important;
-            border-radius: 7px !important;
+            border-radius: 6px !important;
             background: transparent !important;
             background-image: none !important;
-            color: #444444 !important;
+            color: #666666 !important;
             font-size: 0.82rem !important;
             font-weight: 600 !important;
             box-shadow: none !important;
@@ -438,10 +440,10 @@
         html[data-theme="light"] body main.app #a2pModeLossless.is-active,
         body[data-theme="light"] main.app #a2pModeCompact.is-active,
         body[data-theme="light"] main.app #a2pModeLossless.is-active {
-            background: #0F0F0F !important;
-            background-color: #0F0F0F !important;
-            border-color: #0F0F0F !important;
-            color: #FFFFFF !important;
+            background: #FFFFFF !important;
+            background-color: #FFFFFF !important;
+            border-color: #C4C4C4 !important;
+            color: #0F0F0F !important;
             font-weight: 700 !important;
         }
         .a2p-item-thumb img {
