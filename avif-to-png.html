@@ -205,7 +205,7 @@
         }
         .a2p-batch-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 12px;
         }
         .a2p-add-tile {
@@ -611,6 +611,9 @@
             margin: 8px 0 0;
         }
         @media (max-width: 920px) {
+            .a2p-batch-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
             .a2p-stat {
                 padding: 8px 10px;
                 gap: 6px;
@@ -706,6 +709,9 @@
             }
         }
         @media (max-width: 640px) {
+            .a2p-batch-grid {
+                grid-template-columns: 1fr;
+            }
             .a2p-controls-row {
                 flex-direction: column !important;
                 align-items: stretch !important;
