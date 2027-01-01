@@ -291,11 +291,16 @@ function renderUI() {
         a2pBatchGrid?.classList.add("hidden");
         if (a2pSinglePreview) {
             a2pSinglePreview.innerHTML = "";
-            if (it.pngUrl) {
+            if (it.isLoading && !it.pngUrl) {
+                const sk = document.createElement("div");
+                sk.className = "a2p-skeleton a2p-skeleton-single";
+                sk.setAttribute("aria-label", "Converting image...");
+                a2pSinglePreview.appendChild(sk);
+            } else if (it.pngUrl) {
                 const img = document.createElement("img");
                 img.src = it.pngUrl;
                 img.alt = `${getCleanBaseName(it.name)} PNG preview`;
-                img.className = "a2p-preview-img";
+                img.className = `a2p-preview-img${it.isLoading ? " is-reloading" : ""}`;
                 a2pSinglePreview.appendChild(img);
             }
         }
@@ -310,14 +315,15 @@ function renderUI() {
             a2pBatchGrid.innerHTML = "";
             items.forEach((it) => {
                 const card = document.createElement("div");
-                card.className = "a2p-item-card";
+                card.className = `a2p-item-card${it.isLoading ? " is-loading" : ""}`;
 
                 const thumbWrap = document.createElement("div");
-                thumbWrap.className = "a2p-item-thumb";
+                thumbWrap.className = `a2p-item-thumb${!it.pngUrl ? " a2p-skeleton" : ""}`;
                 if (it.pngUrl) {
                     const img = document.createElement("img");
                     img.src = it.pngUrl;
                     img.alt = it.name;
+                    if (it.isLoading) img.className = "is-reloading";
                     thumbWrap.appendChild(img);
                 }
 
@@ -325,15 +331,17 @@ function renderUI() {
                 body.className = "a2p-item-body";
 
                 const name = document.createElement("div");
-                name.className = "a2p-item-name";
+                name.className = `a2p-item-name${it.isLoading && !it.pngBlob ? " a2p-skeleton-line" : ""}`;
                 name.textContent = `${getCleanBaseName(it.name)}.png`;
                 name.title = `${getCleanBaseName(it.name)}.png`;
 
                 const info = document.createElement("div");
-                info.className = "a2p-item-info";
-                info.textContent = it.pngBlob
-                    ? `${it.width}\u00d7${it.height} \u00b7 ${formatBytes(it.origSize)} \u2192 ${formatBytes(it.pngBlob.size)}`
-                    : "Converting...";
+                info.className = `a2p-item-info${it.isLoading && !it.pngBlob ? " a2p-skeleton-line is-short" : ""}`;
+                info.textContent = it.isLoading && !it.pngBlob
+                    ? "Converting..."
+                    : it.pngBlob
+                        ? `${it.width}\u00d7${it.height} \u00b7 ${formatBytes(it.origSize)} \u2192 ${formatBytes(it.pngBlob.size)}`
+                        : "Converting...";
 
                 const row = document.createElement("div");
                 row.className = "a2p-item-actions";
@@ -341,8 +349,8 @@ function renderUI() {
                 const dlBtn = document.createElement("button");
                 dlBtn.type = "button";
                 dlBtn.className = "a2p-mini-btn is-primary";
-                dlBtn.textContent = "Download";
-                dlBtn.disabled = !it.pngBlob;
+                dlBtn.textContent = it.isLoading ? "Working..." : "Download";
+                dlBtn.disabled = !it.pngBlob || it.isLoading;
                 dlBtn.addEventListener("click", () => downloadItem(it));
 
                 const rmBtn = document.createElement("button");
@@ -394,26 +402,41 @@ async function processFiles(fileList, append = false) {
     setStatus(incoming.length === 1 ? `Converting to ${label}...` : `Converting ${incoming.length} images to ${label}...`);
     renderUI();
 
+    // Immediately add ghost skeleton placeholders so users see smooth shimmer feedback right away
+    const pending = incoming.map((file) => {
+        const entry = {
+            id: nextId++,
+            file,
+            name: file.name || "image.avif",
+            origSize: file.size || 0,
+            origType: file.type || "image/avif",
+            width: 0,
+            height: 0,
+            pngBlob: null,
+            pngUrl: null,
+            isLoading: true
+        };
+        items.push(entry);
+        return entry;
+    });
+    renderUI();
+
     let failed = 0;
     let added = 0;
-    for (const file of incoming) {
+    for (const entry of pending) {
         try {
-            const res = await convertFileToPng(file, pngMode);
-            items.push({
-                id: nextId++,
-                file,
-                name: file.name || "image.avif",
-                origSize: file.size || 0,
-                origType: file.type || "image/avif",
-                width: res.width,
-                height: res.height,
-                pngBlob: res.pngBlob,
-                pngUrl: res.pngUrl
-            });
+            const res = await convertFileToPng(entry.file, pngMode);
+            entry.width = res.width;
+            entry.height = res.height;
+            entry.pngBlob = res.pngBlob;
+            entry.pngUrl = res.pngUrl;
+            entry.isLoading = false;
             added += 1;
             renderUI();
         } catch (_) {
+            items = items.filter((x) => x.id !== entry.id);
             failed += 1;
+            renderUI();
         }
     }
 
@@ -439,6 +462,7 @@ async function reconvertAll() {
     isConverting = true;
     const label = pngMode === "compact" ? "Compact PNG" : "Lossless PNG";
     setStatus(`Re-converting to ${label}...`);
+    items.forEach((it) => { it.isLoading = true; });
     renderUI();
     for (const it of items) {
         try {
@@ -449,6 +473,8 @@ async function reconvertAll() {
             it.pngBlob = res.pngBlob;
             it.pngUrl = res.pngUrl;
         } catch (_) {}
+        it.isLoading = false;
+        renderUI();
     }
     isConverting = false;
     renderUI();
