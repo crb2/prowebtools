@@ -718,47 +718,155 @@
         });
     }
 
-    async function renderTimelineThumbnails() {
-        const token = ++thumbsRenderToken;
-        const clip = getActiveClip();
-        if (!clip || !clip.url || !trimDuration || !trimThumbs || !trimTrack) return;
+    const THUMB_BANK_COUNT = 48;
+    const THUMB_TILE_H = 56;
 
-        const canvas = trimThumbs;
-        const ctx = canvas.getContext("2d");
-        if (!ctx) return;
+    function buildProgressiveOrder(total) {
+        const order = [];
+        const seen = new Set();
+        const add = (idx) => {
+            if (idx >= 0 && idx < total && !seen.has(idx)) { seen.add(idx); order.push(idx); }
+        };
+        // Pass 1: 8 evenly spaced keyframes for instant full-strip preview
+        const pass1 = 8;
+        for (let i = 0; i < pass1; i += 1) {
+            add(Math.round((i / (pass1 - 1)) * (total - 1)));
+        }
+        // Pass 2: progressively halve gaps for smooth zoom-in density
+        for (let stride = 4; stride >= 1; stride = Math.floor(stride / 2)) {
+            for (let i = 0; i < total; i += stride) add(i);
+            if (stride === 1) break;
+        }
+        return order;
+    }
+
+    function findNearestCachedFrame(frames, targetIdx) {
+        if (frames[targetIdx]) return frames[targetIdx];
+        for (let d = 1; d < frames.length; d += 1) {
+            if (targetIdx - d >= 0 && frames[targetIdx - d]) return frames[targetIdx - d];
+            if (targetIdx + d < frames.length && frames[targetIdx + d]) return frames[targetIdx + d];
+        }
+        return null;
+    }
+
+    function drawCachedThumbnails(clip) {
+        if (!trimThumbs || !trimTrack) return false;
+        const bank = clip?._thumbBank;
+        if (!bank || !bank.decodedCount) return false;
         const width = clamp(Math.max(300, trimTrack.clientWidth || 900), 300, 4096);
-        const height = 56;
-        canvas.width = width;
-        canvas.height = height;
+        const height = THUMB_TILE_H;
+        if (trimThumbs.width !== width) trimThumbs.width = width;
+        if (trimThumbs.height !== height) trimThumbs.height = height;
+        const ctx = trimThumbs.getContext("2d");
+        if (!ctx) return false;
         ctx.fillStyle = "#19191A";
         ctx.fillRect(0, 0, width, height);
 
+        const tileW = clamp(Math.round(height * (bank.aspect || (16 / 9))), 64, 120);
+        const slotCount = Math.max(6, Math.ceil(width / tileW));
+        const slotW = width / slotCount;
+        for (let i = 0; i < slotCount; i += 1) {
+            const ratio = slotCount > 1 ? i / (slotCount - 1) : 0;
+            const bankIdx = Math.round(ratio * (bank.count - 1));
+            const frame = findNearestCachedFrame(bank.frames, bankIdx);
+            if (!frame) continue;
+            const x = i * slotW;
+            ctx.drawImage(frame, x, 0, slotW + 0.8, height);
+            ctx.fillStyle = "rgba(3, 14, 32, 0.14)";
+            ctx.fillRect(x + slotW - 1, 0, 1, height);
+        }
+        return true;
+    }
+
+    async function renderTimelineThumbnails() {
+        const clip = getActiveClip();
+        if (!clip || !clip.url || !trimDuration || !trimThumbs || !trimTrack) return;
+
+        // If already cached (partially or fully), draw immediately with zero loading!
+        if (clip._thumbBank?.decodedCount) {
+            drawCachedThumbnails(clip);
+            if (clip._thumbBank.done || clip._thumbBank.running) return;
+        }
+
+        const token = ++thumbsRenderToken;
+        const existingBank = clip._thumbBank;
+        const bank = existingBank || {
+            frames: new Array(THUMB_BANK_COUNT).fill(null),
+            count: THUMB_BANK_COUNT,
+            aspect: 16 / 9,
+            decodedCount: 0,
+            done: false,
+            running: true
+        };
+        bank.running = true;
+        clip._thumbBank = bank;
+
+        const dur = Math.max(0.01, Number(clip.duration) || trimDuration);
         const sampleVideo = document.createElement("video");
         sampleVideo.preload = "auto";
         sampleVideo.muted = true;
+        sampleVideo.playsInline = true;
         sampleVideo.src = clip.url;
         try {
             await waitForEvent(sampleVideo, "loadeddata");
         } catch {
+            bank.running = false;
             return;
         }
-        const frameCount = Math.max(8, Math.min(48, Math.floor(width / 72)));
-        const frameWidth = width / frameCount;
-        for (let i = 0; i < frameCount; i += 1) {
-            if (token !== thumbsRenderToken) return;
-            const t = (i / Math.max(1, frameCount - 1)) * Math.max(0.001, trimDuration - 0.05);
+        if (token !== thumbsRenderToken || getActiveClip()?.id !== clip.id) {
+            sampleVideo.src = "";
+            bank.running = false;
+            return;
+        }
+
+        const vw = sampleVideo.videoWidth || 16;
+        const vh = sampleVideo.videoHeight || 9;
+        bank.aspect = clamp(vw / Math.max(1, vh), 0.75, 2.4);
+        const frameW = clamp(Math.round(THUMB_TILE_H * bank.aspect), 64, 128);
+        const frameH = THUMB_TILE_H;
+        const order = buildProgressiveOrder(bank.count);
+        let sincePaint = 0;
+
+        for (let step = 0; step < order.length; step += 1) {
+            if (token !== thumbsRenderToken || getActiveClip()?.id !== clip.id) {
+                sampleVideo.src = "";
+                bank.running = false;
+                return;
+            }
+            const bankIdx = order[step];
+            if (bank.frames[bankIdx]) continue;
+            const t = (bankIdx / Math.max(1, bank.count - 1)) * Math.max(0.001, dur - 0.05);
             try {
                 sampleVideo.currentTime = t;
                 await waitForEvent(sampleVideo, "seeked");
             } catch {
                 break;
             }
-            const x = i * frameWidth;
-            ctx.drawImage(sampleVideo, x, 0, frameWidth + 1, height);
-            ctx.fillStyle = "rgba(3, 14, 32, 0.14)";
-            ctx.fillRect(x + frameWidth - 1, 0, 1, height);
+            if (token !== thumbsRenderToken || getActiveClip()?.id !== clip.id) {
+                sampleVideo.src = "";
+                bank.running = false;
+                return;
+            }
+            const tile = document.createElement("canvas");
+            tile.width = frameW;
+            tile.height = frameH;
+            const tctx = tile.getContext("2d");
+            if (tctx) {
+                tctx.drawImage(sampleVideo, 0, 0, frameW, frameH);
+                bank.frames[bankIdx] = tile;
+                bank.decodedCount += 1;
+                sincePaint += 1;
+            }
+            // Paint immediately after pass 1 keyframes, then smoothly every 4 frames
+            if (bank.decodedCount <= 8 || sincePaint >= 4 || step === order.length - 1) {
+                sincePaint = 0;
+                drawCachedThumbnails(clip);
+            }
         }
+        bank.done = bank.decodedCount >= bank.count;
+        bank.running = false;
         sampleVideo.src = "";
+        drawCachedThumbnails(clip);
     }
 
     // --- Timeline & Active Clip Sync ---
@@ -1256,6 +1364,7 @@
         const removed = clips[idx];
         if (!removed) return;
         if (activeJob) { activeJob.cancel({ clearStatus: true }); activeJob = null; }
+        removed._thumbBank = null;
         try { URL.revokeObjectURL(removed.url); } catch (_) {}
         clips.splice(idx, 1);
         invalidateExport();
@@ -1275,7 +1384,7 @@
 
     function clearAllClips() {
         if (activeJob) { activeJob.cancel({ clearStatus: true }); activeJob = null; }
-        clips.forEach((c) => { try { URL.revokeObjectURL(c.url); } catch (_) {} });
+        clips.forEach((c) => { c._thumbBank = null; try { URL.revokeObjectURL(c.url); } catch (_) {} });
         clips = [];
         activeId = "";
         pendingRestoreTime = 0;
@@ -1640,10 +1749,11 @@
             trimTrackViewport.scrollLeft = Math.max(0, anchorRatio * nextWidth - trimTrackViewport.clientWidth / 2);
         }
         if (opts.rerenderThumbs !== false && trimDuration) {
-            if (zoomThumbsTimer) clearTimeout(zoomThumbsTimer);
-            zoomThumbsTimer = setTimeout(() => {
+            if (zoomThumbsTimer) { clearTimeout(zoomThumbsTimer); zoomThumbsTimer = 0; }
+            const clip = getActiveClip();
+            if (!drawCachedThumbnails(clip)) {
                 void renderTimelineThumbnails();
-            }, 160);
+            }
         }
     }
 
@@ -1715,7 +1825,10 @@
     window.addEventListener("pointerup", endHandleDrag);
     window.addEventListener("resize", () => {
         updateTimelineUI();
-        if (trimDuration) void renderTimelineThumbnails();
+        if (trimDuration) {
+            const clip = getActiveClip();
+            if (!drawCachedThumbnails(clip)) void renderTimelineThumbnails();
+        }
     });
 
     // --- Export Helpers (Single Trim OR Multi-Clip Merge) ---
@@ -2106,7 +2219,7 @@
     window.addEventListener("pagehide", () => savePlaybackTime(true));
     window.addEventListener("beforeunload", () => {
         savePlaybackTime(true);
-        clips.forEach((c) => { try { URL.revokeObjectURL(c.url); } catch (_) {} });
+        clips.forEach((c) => { c._thumbBank = null; try { URL.revokeObjectURL(c.url); } catch (_) {} });
     });
 
     // --- Restore State (including legacy Video Merger IndexedDB queue!) ---
