@@ -3073,6 +3073,61 @@
             stroke-linecap: round;
             stroke-linejoin: round;
         }
+        html body.tvp-page #tvpMobileCanvas button.tvp-mob-act-btn.is-like-btn {
+            position: relative !important;
+            overflow: visible !important;
+            transition: transform 0.14s ease, color 0.18s ease !important;
+        }
+        html body.tvp-page #tvpMobileCanvas button.tvp-mob-act-btn.is-like-btn:active {
+            transform: scale(0.86) !important;
+        }
+        html[data-theme="dark"] body.tvp-page #tvpMobileCanvas button.tvp-mob-act-btn.is-like-btn.is-liked {
+            color: #FFFFFF !important;
+        }
+        html[data-theme="light"] body.tvp-page #tvpMobileCanvas button.tvp-mob-act-btn.is-like-btn.is-liked {
+            color: #0F0F0F !important;
+        }
+        html body.tvp-page #tvpMobileCanvas button.tvp-mob-act-btn.is-like-btn.is-liked svg path:last-child {
+            fill: currentColor;
+            stroke: currentColor;
+        }
+        html[data-theme="dark"] body.tvp-page #tvpMobileCanvas button.tvp-mob-act-btn.is-like-btn.is-liked svg path:first-child {
+            stroke: #0F0F0F;
+            stroke-width: 2;
+        }
+        html[data-theme="light"] body.tvp-page #tvpMobileCanvas button.tvp-mob-act-btn.is-like-btn.is-liked svg path:first-child {
+            stroke: #FFFFFF;
+            stroke-width: 2;
+        }
+        @keyframes tvpLikePop {
+            0% { transform: scale(1) rotate(0deg); }
+            30% { transform: scale(1.28) rotate(-14deg) translateY(-2px); }
+            62% { transform: scale(0.92) rotate(5deg) translateY(0); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+        @keyframes tvpLikeBurst {
+            0% {
+                transform: scale(0.45);
+                opacity: 0.75;
+            }
+            100% {
+                transform: scale(1.55);
+                opacity: 0;
+            }
+        }
+        html body.tvp-page #tvpMobileCanvas button.tvp-mob-act-btn.is-like-btn.is-like-animating svg {
+            animation: tvpLikePop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.2) forwards;
+            transform-origin: center bottom;
+        }
+        html body.tvp-page #tvpMobileCanvas button.tvp-mob-act-btn.is-like-btn.is-like-animating::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 999px;
+            border: 2px solid currentColor;
+            pointer-events: none;
+            animation: tvpLikeBurst 0.42s ease-out forwards;
+        }
         @media (max-width: 640px) {
             html body.tvp-page main.app > section#tvpWorkspace {
                 width: 100% !important;
@@ -3354,6 +3409,6 @@
 
     <script src="../tools-menu.js?v=51"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../preview.js?v=17"></script>
+    <script src="../preview.js?v=18"></script>
 </body>
 </html>

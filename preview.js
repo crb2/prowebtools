@@ -1277,8 +1277,30 @@ function renderMobileShell(items) {
             const btn = document.createElement("button");
             btn.type = "button";
             btn.className = "tvp-mob-act-btn";
-            btn.setAttribute("aria-label", k);
+            btn.setAttribute("aria-label", k === "thumbUp" ? "Like" : k);
             btn.innerHTML = iconSvg(k);
+            if (k === "thumbUp") {
+                btn.classList.add("is-like-btn");
+                const isLiked = likedMobileIds.has(item.id);
+                btn.classList.toggle("is-liked", isLiked);
+                btn.setAttribute("aria-pressed", String(isLiked));
+                btn.setAttribute("aria-label", isLiked ? "Unlike" : "Like");
+                btn.addEventListener("click", (event) => {
+                    event.stopPropagation();
+                    const next = !likedMobileIds.has(item.id);
+                    if (next) {
+                        likedMobileIds.add(item.id);
+                    } else {
+                        likedMobileIds.delete(item.id);
+                    }
+                    btn.classList.toggle("is-liked", next);
+                    btn.setAttribute("aria-pressed", String(next));
+                    btn.setAttribute("aria-label", next ? "Unlike" : "Like");
+                    btn.classList.remove("is-like-animating");
+                    void btn.offsetWidth;
+                    if (next) btn.classList.add("is-like-animating");
+                });
+            }
             right.appendChild(btn);
         });
 
@@ -1318,6 +1340,7 @@ function renderMobileShell(items) {
 }
 
 let lastMobScrollY = 0;
+const likedMobileIds = new Set();
 function bindMobileScrollChrome() {
     if (window.__pwtMobScrollChromeBound) return;
     window.__pwtMobScrollChromeBound = true;
