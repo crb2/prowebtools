@@ -3035,6 +3035,25 @@
         html[data-theme="light"] body.tvp-page #tvpMobileCanvas .tvp-mob-stats {
             color: #606060;
         }
+        html body.tvp-page #tvpMobileCanvas .tvp-mob-stats {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        html body.tvp-page #tvpMobileCanvas .tvp-mob-stat-views {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+        }
+        html body.tvp-page #tvpMobileCanvas .tvp-mob-stat-views svg {
+            width: 11px;
+            height: 11px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9;
+            stroke-linejoin: round;
+            flex: 0 0 auto;
+        }
         html body.tvp-page #tvpMobileCanvas .tvp-mob-meta-actions {
             display: inline-flex;
             align-items: center;
@@ -3391,6 +3410,6 @@
 
     <script src="../tools-menu.js?v=51"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../preview.js?v=19"></script>
+    <script src="../preview.js?v=20"></script>
 </body>
 </html>
