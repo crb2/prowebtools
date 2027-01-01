@@ -19,7 +19,7 @@
     <link rel="stylesheet" href="style-win7.css?v=56">
     <style>
         .a2p-preview-wrap {
-            margin-top: 14px;
+            margin-top: 0;
             border: 1px solid #2A2A2A;
             border-radius: 12px;
             padding: 10px;
@@ -48,16 +48,16 @@
             max-height: 68vh;
             overflow: auto;
             border-radius: 8px;
-            padding: 8px;
-            background: repeating-conic-gradient(#1A1A1A 0% 25%, #262626 0% 50%) 50% / 16px 16px;
+            padding: 4px;
+            background: #0F0F0F;
         }
         html[data-theme="light"] .a2p-single-preview,
         body[data-theme="light"] .a2p-single-preview {
-            background: repeating-conic-gradient(#E8E8E8 0% 25%, #FFFFFF 0% 50%) 50% / 16px 16px;
+            background: #FFFFFF;
         }
         .a2p-preview-img {
             max-width: 100%;
-            max-height: calc(68vh - 20px);
+            max-height: calc(68vh - 16px);
             width: auto;
             height: auto;
             border-radius: 6px;
@@ -86,14 +86,85 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 8px;
-            background: repeating-conic-gradient(#1A1A1A 0% 25%, #262626 0% 50%) 50% / 14px 14px;
+            padding: 6px;
+            background: #0F0F0F;
             border-bottom: 1px solid #2A2A2A;
         }
         html[data-theme="light"] .a2p-item-thumb,
         body[data-theme="light"] .a2p-item-thumb {
-            background: repeating-conic-gradient(#E8E8E8 0% 25%, #FFFFFF 0% 50%) 50% / 14px 14px;
+            background: #F4F4F4;
             border-bottom-color: #E0E0E0;
+        }
+        .a2p-quality-bar {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px;
+            margin-top: 12px;
+            border: 1px solid #2A2A2A;
+            border-radius: 10px;
+            background: #141414;
+        }
+        html[data-theme="light"] .a2p-quality-bar,
+        body[data-theme="light"] .a2p-quality-bar {
+            background: #F2F2F2;
+            border-color: #D4D4D4;
+        }
+        html[data-theme="dark"] body main.app #a2pModeCompact,
+        html[data-theme="dark"] body main.app #a2pModeLossless,
+        html:not([data-theme="light"]) body main.app #a2pModeCompact,
+        html:not([data-theme="light"]) body main.app #a2pModeLossless {
+            height: 30px !important;
+            min-height: 30px !important;
+            padding: 0 12px !important;
+            margin: 0 !important;
+            border: 1px solid transparent !important;
+            border-radius: 7px !important;
+            background: transparent !important;
+            background-image: none !important;
+            color: #BDBDBD !important;
+            font-size: 0.82rem !important;
+            font-weight: 600 !important;
+            box-shadow: none !important;
+            cursor: pointer !important;
+        }
+        html[data-theme="dark"] body main.app #a2pModeCompact.is-active,
+        html[data-theme="dark"] body main.app #a2pModeLossless.is-active,
+        html:not([data-theme="light"]) body main.app #a2pModeCompact.is-active,
+        html:not([data-theme="light"]) body main.app #a2pModeLossless.is-active {
+            background: #F1F1F1 !important;
+            background-color: #F1F1F1 !important;
+            border-color: #F1F1F1 !important;
+            color: #0F0F0F !important;
+            font-weight: 700 !important;
+        }
+        html[data-theme="light"] body main.app #a2pModeCompact,
+        html[data-theme="light"] body main.app #a2pModeLossless,
+        body[data-theme="light"] main.app #a2pModeCompact,
+        body[data-theme="light"] main.app #a2pModeLossless {
+            height: 30px !important;
+            min-height: 30px !important;
+            padding: 0 12px !important;
+            margin: 0 !important;
+            border: 1px solid transparent !important;
+            border-radius: 7px !important;
+            background: transparent !important;
+            background-image: none !important;
+            color: #444444 !important;
+            font-size: 0.82rem !important;
+            font-weight: 600 !important;
+            box-shadow: none !important;
+            cursor: pointer !important;
+        }
+        html[data-theme="light"] body main.app #a2pModeCompact.is-active,
+        html[data-theme="light"] body main.app #a2pModeLossless.is-active,
+        body[data-theme="light"] main.app #a2pModeCompact.is-active,
+        body[data-theme="light"] main.app #a2pModeLossless.is-active {
+            background: #0F0F0F !important;
+            background-color: #0F0F0F !important;
+            border-color: #0F0F0F !important;
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
         }
         .a2p-item-thumb img {
             max-width: 100%;
@@ -278,6 +349,14 @@
                 <p class="drop-title">Drag and drop AVIF image(s) here</p>
                 <p class="drop-subtitle">or click to choose file(s)</p>
             </div>
+            <div id="a2pPreviewWrap" class="a2p-preview-wrap hidden">
+                <div id="a2pSinglePreview" class="a2p-single-preview hidden"></div>
+                <div id="a2pBatchGrid" class="a2p-batch-grid hidden"></div>
+            </div>
+            <div id="a2pQualityBar" class="a2p-quality-bar" role="group" aria-label="PNG compression mode">
+                <button id="a2pModeCompact" type="button" class="is-active" aria-pressed="true">Compact PNG</button>
+                <button id="a2pModeLossless" type="button" aria-pressed="false">Lossless PNG</button>
+            </div>
             <div id="a2pActions" class="convert-actions" style="margin-top:12px;">
                 <button id="a2pDownloadBtn" type="button" class="download-btn" disabled>Download PNG</button>
                 <button id="a2pRunBtn" type="button" disabled>Convert to PNG</button>
@@ -286,10 +365,6 @@
             </div>
             <p id="a2pStatus" class="status hidden" aria-live="polite"></p>
             <p id="a2pMeta" class="note hidden"></p>
-            <div id="a2pPreviewWrap" class="a2p-preview-wrap hidden">
-                <div id="a2pSinglePreview" class="a2p-single-preview hidden"></div>
-                <div id="a2pBatchGrid" class="a2p-batch-grid hidden"></div>
-            </div>
         </section>
 
         <section class="faq-section faq-section--collapsible" data-static-faq="1">
@@ -352,6 +427,6 @@
     </main>
     <script src="tools-menu.js?v=58"></script>
     <script src="theme.js?v=2"></script>
-    <script src="avif-to-png.js?v=2"></script>
+    <script src="avif-to-png.js?v=3"></script>
 </body>
 </html>
