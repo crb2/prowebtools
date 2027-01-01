@@ -1306,7 +1306,12 @@ function renderDesktopShell(items, compact = false) {
             </div>
             <label class="tvp-pp-field">
                 <span>Channel name</span>
-                <input type="text" class="tvp-pp-name-input" maxlength="80" placeholder="${gUser ? (getGoogleDisplayName() || DEFAULT_CHANNEL) : DEFAULT_CHANNEL}" value="${state.channel !== DEFAULT_CHANNEL ? state.channel.replace(/"/g, "&quot;") : (gUser ? getGoogleDisplayName().replace(/"/g, "&quot;") : "")}">
+                <div class="tvp-pp-input-wrap">
+                    <input type="text" class="tvp-pp-name-input" maxlength="80" placeholder="${gUser ? (getGoogleDisplayName() || DEFAULT_CHANNEL) : DEFAULT_CHANNEL}" value="${state.channel !== DEFAULT_CHANNEL ? state.channel.replace(/"/g, "&quot;") : (gUser ? getGoogleDisplayName().replace(/"/g, "&quot;") : "")}">
+                    <button type="button" class="tvp-pp-edit-btn" aria-label="Edit channel name" title="Edit channel name">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                    </button>
+                </div>
             </label>
             <div class="tvp-pp-actions">
                 <button type="button" class="tvp-pp-save-btn">Save</button>
@@ -1326,9 +1331,18 @@ function renderDesktopShell(items, compact = false) {
             };
         }
         const popNameInput = pop.querySelector(".tvp-pp-name-input");
+        const popEditBtn = pop.querySelector(".tvp-pp-edit-btn");
         const popSaveBtn = pop.querySelector(".tvp-pp-save-btn");
         const popResetBtn = pop.querySelector(".tvp-pp-reset-btn");
         const popGoogleBtn = pop.querySelector(".tvp-pp-google-btn");
+
+        popEditBtn?.addEventListener("click", (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (!popNameInput) return;
+            popNameInput.focus();
+            popNameInput.select();
+        });
 
         const pickNewDp = async (ev) => {
             ev.stopPropagation();

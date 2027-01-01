@@ -1123,11 +1123,17 @@
         html[data-theme="light"] body.tvp-page #tvpWorkspace .tvp-pp-field {
             color: #555555;
         }
+        html body.tvp-page #tvpWorkspace .tvp-pp-input-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
         html body.tvp-page #tvpWorkspace input.tvp-pp-name-input {
             width: 100% !important;
             height: 34px !important;
             min-height: 34px !important;
-            padding: 0 10px !important;
+            padding: 0 34px 0 10px !important;
             margin: 0 !important;
             border-radius: 8px !important;
             border: 1px solid #333333 !important;
@@ -1137,6 +1143,52 @@
             font-weight: 500 !important;
             outline: none !important;
             box-shadow: none !important;
+        }
+        html body.tvp-page #tvpWorkspace button.tvp-pp-edit-btn {
+            position: absolute !important;
+            right: 4px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            width: 26px !important;
+            height: 26px !important;
+            min-width: 26px !important;
+            min-height: 26px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border: 0 !important;
+            border-radius: 6px !important;
+            background: transparent !important;
+            background-color: transparent !important;
+            background-image: none !important;
+            color: #AAAAAA !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            cursor: pointer !important;
+            box-shadow: none !important;
+        }
+        html body.tvp-page #tvpWorkspace button.tvp-pp-edit-btn:hover {
+            background: rgba(255, 255, 255, 0.1) !important;
+            background-color: rgba(255, 255, 255, 0.1) !important;
+            color: #F1F1F1 !important;
+        }
+        html[data-theme="light"] body.tvp-page #tvpWorkspace button.tvp-pp-edit-btn {
+            color: #606060 !important;
+        }
+        html[data-theme="light"] body.tvp-page #tvpWorkspace button.tvp-pp-edit-btn:hover {
+            background: rgba(0, 0, 0, 0.08) !important;
+            background-color: rgba(0, 0, 0, 0.08) !important;
+            color: #0F0F0F !important;
+        }
+        html body.tvp-page #tvpWorkspace button.tvp-pp-edit-btn svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            pointer-events: none;
         }
         html[data-theme="light"] body.tvp-page #tvpWorkspace input.tvp-pp-name-input {
             background: #FAFAFA !important;
@@ -4073,6 +4125,6 @@
 
     <script src="../tools-menu.js?v=55"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../preview.js?v=38"></script>
+    <script src="../preview.js?v=39"></script>
 </body>
 </html>
