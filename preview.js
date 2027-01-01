@@ -255,12 +255,69 @@ function getActiveThumb() {
     return state.thumbs.find((thumb) => thumb.id === state.activeThumbId) || state.thumbs[0] || null;
 }
 
-function getPrimaryLogo() {
-    return state.profileLogo || defaultPrimaryLogo;
+function getGoogleUser() {
+    try {
+        if (window.pwtAuth && typeof window.pwtAuth.getUser === "function") {
+            const live = window.pwtAuth.getUser();
+            if (live) return live;
+        }
+    } catch (_) {}
+    try {
+        const raw = window.localStorage.getItem("pwt_auth_hint_v1");
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && (parsed.name || parsed.photoURL)) return parsed;
+    } catch (_) {}
+    return null;
+}
+
+function getGooglePhotoUrl() {
+    const u = getGoogleUser();
+    const url = u && typeof u.photoURL === "string" ? u.photoURL.trim() : "";
+    return /^https:\/\//i.test(url) ? url : "";
+}
+
+function getGoogleDisplayName() {
+    const u = getGoogleUser();
+    return u ? String(u.displayName || u.name || "").trim() : "";
 }
 
 function hasCustomLogo() {
     return Boolean(state.profileLogo && state.profileLogo !== defaultPrimaryLogo);
+}
+
+function getPrimaryLogo() {
+    if (hasCustomLogo()) return state.profileLogo;
+    const gPhoto = getGooglePhotoUrl();
+    if (gPhoto) return gPhoto;
+    return defaultPrimaryLogo;
+}
+
+function getEffectiveChannelName() {
+    if (state.channel && state.channel !== DEFAULT_CHANNEL) return state.channel;
+    const gName = getGoogleDisplayName();
+    if (gName) return gName;
+    return DEFAULT_CHANNEL;
+}
+
+async function triggerGoogleSignIn() {
+    if (window.pwtAuth && typeof window.pwtAuth.signIn === "function") {
+        await window.pwtAuth.signIn();
+        return;
+    }
+    const start = Date.now();
+    const waitAndRun = () => {
+        if (window.pwtAuth && typeof window.pwtAuth.signIn === "function") {
+            window.pwtAuth.signIn();
+            return;
+        }
+        if (Date.now() - start < 4000) {
+            setTimeout(waitAndRun, 150);
+        } else {
+            document.getElementById("pwtCommentsSection")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+    };
+    waitAndRun();
 }
 
 function syncProfileClearButtons() {
@@ -809,7 +866,7 @@ function renderDesktopShell(items, compact = false) {
                 <button class="tvp-yt-create-btn" type="button" aria-label="Create">${iconSvg("plus")}<span>Create</span></button>
                 <button class="tvp-yt-icon-btn tvp-yt-icon-bell" type="button" aria-label="Notifications">${iconSvg("bell")}</button>
                 <div class="tvp-yt-profile-top">
-                    <div class="tvp-yt-avatar-top"><img src="${getPrimaryLogo()}" alt="profile"></div>
+                    <div class="tvp-yt-avatar-top"><img src="${getPrimaryLogo()}" referrerpolicy="no-referrer" alt="profile"></div>
                     <span class="tvp-yt-profile-name"></span>
                 </div>
             </div>
@@ -832,7 +889,7 @@ function renderDesktopShell(items, compact = false) {
                 <button class="tvp-yt-create-btn" type="button" aria-label="Create">${iconSvg("plus")}<span>Create</span></button>
                 <button class="tvp-yt-icon-btn tvp-yt-icon-bell" type="button" aria-label="Notifications">${iconSvg("bell")}</button>
                 <div class="tvp-yt-profile-top">
-                    <div class="tvp-yt-avatar-top"><img src="${getPrimaryLogo()}" alt="profile"></div>
+                    <div class="tvp-yt-avatar-top"><img src="${getPrimaryLogo()}" referrerpolicy="no-referrer" alt="profile"></div>
                     <span class="tvp-yt-profile-name"></span>
                 </div>
             </div>
@@ -840,8 +897,16 @@ function renderDesktopShell(items, compact = false) {
     }
 
     const topAvatar = top.querySelector(".tvp-yt-avatar-top");
+    const topAvatarImg = topAvatar?.querySelector("img");
+    if (topAvatarImg) {
+        topAvatarImg.onerror = () => {
+            topAvatarImg.onerror = null;
+            topAvatarImg.src = defaultPrimaryLogo;
+        };
+    }
     const topProfileName = top.querySelector(".tvp-yt-profile-name");
     const topProfileWrap = top.querySelector(".tvp-yt-profile-top");
+    const isSignedIn = Boolean(getGoogleUser());
     if (topProfileWrap) {
         if (topAvatar && hasCustomLogo()) {
             const xLogo = document.createElement("button");
@@ -865,10 +930,15 @@ function renderDesktopShell(items, compact = false) {
         }
     }
     if (topProfileName) {
-        topProfileName.textContent = state.channel || DEFAULT_CHANNEL;
-        topProfileName.title = state.channel || DEFAULT_CHANNEL;
-        topProfileName.style.cursor = "text";
-        topProfileName.addEventListener("dblclick", () => startInlineChannelEdit(topProfileName));
+        const displayChannel = getEffectiveChannelName();
+        topProfileName.textContent = displayChannel;
+        topProfileName.title = isSignedIn ? `${displayChannel} (double-click to rename)` : "Sign in with Google";
+        topProfileName.style.cursor = isSignedIn ? "text" : "pointer";
+        if (isSignedIn) {
+            topProfileName.addEventListener("dblclick", () => startInlineChannelEdit(topProfileName));
+        } else {
+            topProfileName.addEventListener("click", () => triggerGoogleSignIn());
+        }
         if (topProfileWrap && state.channel && state.channel !== DEFAULT_CHANNEL) {
             const xName = document.createElement("button");
             xName.type = "button";
@@ -891,12 +961,20 @@ function renderDesktopShell(items, compact = false) {
         topAvatar.style.cursor = "pointer";
         topAvatar.setAttribute("role", "button");
         topAvatar.setAttribute("tabindex", "0");
-        topAvatar.setAttribute("aria-label", "Upload profile logo");
-        topAvatar.addEventListener("click", () => logoInput?.click());
+        topAvatar.setAttribute("aria-label", isSignedIn ? "Upload profile logo" : "Sign in with Google");
+        topAvatar.title = isSignedIn ? "Upload custom profile logo" : "Sign in with Google";
+        const onAvatarActivate = () => {
+            if (!isSignedIn) {
+                triggerGoogleSignIn();
+            } else {
+                logoInput?.click();
+            }
+        };
+        topAvatar.addEventListener("click", onAvatarActivate);
         topAvatar.addEventListener("keydown", (event) => {
             if (event.key === "Enter" || event.key === " ") {
                 event.preventDefault();
-                logoInput?.click();
+                onAvatarActivate();
             }
         });
     }
@@ -1338,11 +1416,24 @@ function renderMobileShell(items) {
         <button type="button" class="tvp-mob-bnav-btn is-active" aria-label="Home">${iconSvg("home")}</button>
         <button type="button" class="tvp-mob-bnav-btn" aria-label="Shorts">${iconSvg("shorts")}</button>
         <button type="button" class="tvp-mob-bnav-btn" aria-label="Create">${iconSvg("plusCircle")}</button>
-        <button type="button" class="tvp-mob-bnav-btn is-profile" aria-label="Profile"><img src="${getPrimaryLogo()}" alt="profile"></button>
+        <button type="button" class="tvp-mob-bnav-btn is-profile" aria-label="${getGoogleUser() ? "Profile" : "Sign in with Google"}" title="${getGoogleUser() ? "Profile" : "Sign in with Google"}"><img src="${getPrimaryLogo()}" referrerpolicy="no-referrer" alt="profile"></button>
     `;
     const profBtn = bottomNav.querySelector(".is-profile");
     if (profBtn) {
-        profBtn.addEventListener("click", () => logoInput?.click());
+        const profImg = profBtn.querySelector("img");
+        if (profImg) {
+            profImg.onerror = () => {
+                profImg.onerror = null;
+                profImg.src = defaultPrimaryLogo;
+            };
+        }
+        profBtn.addEventListener("click", () => {
+            if (!getGoogleUser()) {
+                triggerGoogleSignIn();
+            } else {
+                logoInput?.click();
+            }
+        });
     }
 
     const chromeSpacer = document.createElement("div");
@@ -1713,6 +1804,13 @@ function init() {
     renderCanvas();
     bindMobileScrollChrome();
     bindEvents();
+    window.addEventListener("pwt-auth-changed", () => {
+        if (logoPreview) {
+            logoPreview.src = getPrimaryLogo();
+            logoPreview.classList.remove("is-empty");
+        }
+        renderCanvas();
+    });
 }
 
 init();

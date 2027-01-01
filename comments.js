@@ -2243,6 +2243,9 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
     }
 
     async function signIn() {
+        if (!fb) {
+            await initFirebase();
+        }
         if (!fb) return;
         try {
             const provider = new fb.GoogleAuthProvider();
@@ -2252,6 +2255,33 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
             setStatus(err.message || "Google sign-in failed.", "error");
         }
     }
+
+    async function signOutUser() {
+        if (!fb || !fb.auth) return;
+        try {
+            await fb.signOut(fb.auth);
+        } catch (err) {
+            setStatus(err.message || "Could not sign out.", "error");
+        }
+    }
+
+    function getAuthUserSummary() {
+        if (!currentUser) return null;
+        return {
+            uid: currentUser.uid || "",
+            name: currentUser.displayName || "Account",
+            displayName: currentUser.displayName || "Account",
+            email: currentUser.email || "",
+            photoURL: currentUser.photoURL || ""
+        };
+    }
+
+    window.pwtAuth = {
+        getUser: getAuthUserSummary,
+        signIn,
+        signOut: signOutUser,
+        ensureReady: () => initFirebase()
+    };
 
     function svgIcon(pathD, filled = false) {
         return `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pathD}</svg>`;
@@ -2723,7 +2753,10 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
         }
     }
 
-    async function initFirebase() {
+    let fbInitPromise = null;
+    function initFirebase() {
+        if (fbInitPromise) return fbInitPromise;
+        fbInitPromise = (async () => {
         ensureNotoEmojiFont();
         if (!FIREBASE_CONFIG || !FIREBASE_CONFIG.apiKey || !FIREBASE_CONFIG.projectId) {
             els.list.innerHTML = `<div class="pwt-c-empty">Comments are being configured.</div>`;
@@ -2776,14 +2809,20 @@ html[data-theme="light"] body #pwtConfirmOverlay .pwt-cm-confirm:hover {
                 } catch (_) {}
                 renderAuthUI();
                 renderList();
+                try {
+                    window.dispatchEvent(new CustomEvent("pwt-auth-changed", { detail: { user: getAuthUserSummary() } }));
+                } catch (_) {}
             });
             initDirectGoogleSignIn();
             subscribeComments();
             window.addEventListener("pagehide", unsubscribeAll, { once: true });
         } catch (err) {
+            fbInitPromise = null;
             els.list.innerHTML = `<div class="pwt-c-empty">Could not connect to comments service.</div>`;
             setStatus(err.message || "Firebase failed to load.", "error");
         }
+        })();
+        return fbInitPromise;
     }
 
     // Re-render Google Sign-In button when light/dark theme toggles
