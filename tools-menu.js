@@ -3320,6 +3320,7 @@ function initModernSelects() {
 }
 
 function initGlobalDropOverlay() {
+    if (document.body?.classList.contains("tvp-page") || document.body?.hasAttribute("data-skip-global-drop")) return;
     function getPrimaryFileInput() {
         const inputs = Array.from(document.querySelectorAll('input[type="file"]')).filter((inp) => !inp.disabled);
         if (!inputs.length) return null;

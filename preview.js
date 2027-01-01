@@ -1841,19 +1841,16 @@ function bindEvents() {
         }
     });
 
-    // Prevent accidental tab navigation when dropping an image slightly outside a thumbnail
-    const canvasWrap = document.querySelector(".tvp-canvas-wrap");
-    if (canvasWrap) {
-        canvasWrap.addEventListener("dragover", (event) => {
-            if (!hasDraggedFiles(event)) return;
-            event.preventDefault();
-        });
-        canvasWrap.addEventListener("drop", (event) => {
-            if (!hasDraggedFiles(event)) return;
-            event.preventDefault();
-            document.querySelectorAll(".tvp-thumb.is-drag-over").forEach((el) => el.classList.remove("is-drag-over"));
-        });
-    }
+    // Prevent accidental tab navigation when dropping an image anywhere outside a thumbnail
+    window.addEventListener("dragover", (event) => {
+        if (!hasDraggedFiles(event)) return;
+        event.preventDefault();
+    });
+    window.addEventListener("drop", (event) => {
+        if (!hasDraggedFiles(event)) return;
+        event.preventDefault();
+        document.querySelectorAll(".tvp-thumb.is-drag-over").forEach((el) => el.classList.remove("is-drag-over"));
+    });
     window.addEventListener("dragend", () => {
         document.querySelectorAll(".tvp-thumb.is-drag-over").forEach((el) => el.classList.remove("is-drag-over"));
     });
