@@ -34,6 +34,12 @@
     const trimZoomStage = document.getElementById("trimZoomStage");
     const trimRuler = document.getElementById("trimRuler");
     const trimTrack = document.getElementById("trimTrack");
+    const trimWaveform = document.getElementById("trimWaveform");
+    const trimLengthFloat = document.getElementById("trimLengthFloat");
+    const trimHoverGuide = document.getElementById("trimHoverGuide");
+    const trimHoverTime = document.getElementById("trimHoverTime");
+    const trimUndoBtn = document.getElementById("trimUndoBtn");
+    const trimRedoBtn = document.getElementById("trimRedoBtn");
     const trimPlayhead = document.getElementById("trimPlayhead");
     const trimPlayheadKnob = document.getElementById("trimPlayheadKnob");
     const trimPlayheadTime = document.getElementById("trimPlayheadTime");
@@ -894,14 +900,29 @@
         syncClipBar(clip);
     }
 
-    function commitActiveTrimToClip({ seekTo = null, save = true } = {}) {
+    function commitActiveTrimToClip({ seekTo = null, save = true, recordHistory = true } = {}) {
         const clip = getActiveClip();
         if (!clip) return;
-        clip.trimStart = Math.round(trimStartSec * 100) / 100;
-        clip.trimEnd = Math.round(trimEndSec * 100) / 100;
-        clip.trimMode = trimModeDelete?.checked ? "delete" : "extract";
-        clip.fadeIn = Boolean(trimFadeIn?.checked);
-        clip.fadeOut = Boolean(trimFadeOut?.checked);
+        const prevSnap = getTrimSnapshot(clip);
+        const nextSnap = {
+            trimStart: Math.round(trimStartSec * 100) / 100,
+            trimEnd: Math.round(trimEndSec * 100) / 100,
+            trimMode: trimModeDelete?.checked ? "delete" : "extract",
+            fadeIn: Boolean(trimFadeIn?.checked),
+            fadeOut: Boolean(trimFadeOut?.checked)
+        };
+        if (recordHistory && !snapshotsEqual(prevSnap, nextSnap)) {
+            const h = ensureHistory(clip);
+            h.past.push(prevSnap);
+            if (h.past.length > 40) h.past.shift();
+            h.future = [];
+        }
+        clip.trimStart = nextSnap.trimStart;
+        clip.trimEnd = nextSnap.trimEnd;
+        clip.trimMode = nextSnap.trimMode;
+        clip.fadeIn = nextSnap.fadeIn;
+        clip.fadeOut = nextSnap.fadeOut;
+        syncHistoryButtons(clip);
         if (seekTo !== null) requestPreviewSeek(seekTo);
         invalidateExport();
         syncClipBar(clip);
@@ -1028,8 +1049,163 @@
         if (trimLabelStart) trimLabelStart.textContent = formatTimelineTime(trimStartSec);
         if (trimLabelDuration) trimLabelDuration.textContent = `Selected: ${formatTimelineTime(Math.max(0, trimEndSec - trimStartSec))}`;
         if (trimLabelEnd) trimLabelEnd.textContent = formatTimelineTime(trimEndSec);
+        if (trimLengthFloat) {
+            const isDel = Boolean(trimModeDelete?.checked);
+            const rawLen = Math.max(0, trimEndSec - trimStartSec);
+            const outLen = isDel ? Math.max(0, trimDuration - rawLen) : rawLen;
+            trimLengthFloat.textContent = isDel ? `New length: ${formatTimelineTime(outLen)}` : `Selected: ${formatTimelineTime(outLen)}`;
+            const floatW = trimLengthFloat.offsetWidth || 110;
+            const targetLeft = clamp(startLeft, 4, Math.max(4, width - floatW - 4));
+            trimLengthFloat.style.left = `${Math.round(targetLeft)}px`;
+        }
+        drawClipWaveform(getActiveClip());
         renderTimelineRuler();
         updatePlayheadUI();
+    }
+
+    function getTrimSnapshot(clip) {
+        return {
+            trimStart: Math.round((Number(clip.trimStart) || 0) * 100) / 100,
+            trimEnd: Math.round((Number(clip.trimEnd) || 0) * 100) / 100,
+            trimMode: clip.trimMode === "delete" ? "delete" : "extract",
+            fadeIn: Boolean(clip.fadeIn),
+            fadeOut: Boolean(clip.fadeOut)
+        };
+    }
+
+    function snapshotsEqual(a, b) {
+        return a && b && a.trimStart === b.trimStart && a.trimEnd === b.trimEnd &&
+            a.trimMode === b.trimMode && a.fadeIn === b.fadeIn && a.fadeOut === b.fadeOut;
+    }
+
+    function ensureHistory(clip) {
+        if (!clip._history) clip._history = { past: [], future: [] };
+        return clip._history;
+    }
+
+    function syncHistoryButtons(clip) {
+        const h = clip?._history;
+        if (trimUndoBtn) trimUndoBtn.disabled = !(h && h.past.length > 0);
+        if (trimRedoBtn) trimRedoBtn.disabled = !(h && h.future.length > 0);
+    }
+
+    function applyTrimSnapshot(clip, snap) {
+        if (!clip || !snap) return;
+        clip.trimStart = snap.trimStart;
+        clip.trimEnd = snap.trimEnd;
+        clip.trimMode = snap.trimMode;
+        clip.fadeIn = snap.fadeIn;
+        clip.fadeOut = snap.fadeOut;
+        trimStartSec = snap.trimStart;
+        trimEndSec = snap.trimEnd;
+        if (trimModeDelete && trimModeExtract) {
+            trimModeDelete.checked = snap.trimMode === "delete";
+            trimModeExtract.checked = snap.trimMode !== "delete";
+        }
+        if (trimFadeIn) trimFadeIn.checked = snap.fadeIn;
+        if (trimFadeOut) trimFadeOut.checked = snap.fadeOut;
+        syncInputsFromRange();
+        updateTimelineUI();
+        invalidateExport();
+        syncClipBar(clip);
+        renderQueueList();
+        void saveQueueToDb();
+        syncHistoryButtons(clip);
+    }
+
+    function undoTrimChange() {
+        const clip = getActiveClip();
+        if (!clip) return;
+        const h = ensureHistory(clip);
+        if (!h.past.length) return;
+        h.future.push(getTrimSnapshot(clip));
+        applyTrimSnapshot(clip, h.past.pop());
+    }
+
+    function redoTrimChange() {
+        const clip = getActiveClip();
+        if (!clip) return;
+        const h = ensureHistory(clip);
+        if (!h.future.length) return;
+        h.past.push(getTrimSnapshot(clip));
+        applyTrimSnapshot(clip, h.future.pop());
+    }
+
+    function drawClipWaveform(clip) {
+        if (!trimWaveform || !trimTrack) return;
+        const width = clamp(Math.max(300, trimTrack.clientWidth || 900), 300, 4096);
+        const height = 38;
+        if (trimWaveform.width !== width) trimWaveform.width = width;
+        if (trimWaveform.height !== height) trimWaveform.height = height;
+        const ctx = trimWaveform.getContext("2d");
+        if (!ctx) return;
+        ctx.clearRect(0, 0, width, height);
+
+        const isLight = document.documentElement.getAttribute("data-theme") === "light" ||
+            document.body.getAttribute("data-theme") === "light";
+        const midY = height / 2;
+        const peaks = clip?._waveformPeaks;
+        if (!peaks || peaks === "silent" || !peaks.length) {
+            ctx.fillStyle = isLight ? "rgba(0, 0, 0, 0.2)" : "rgba(255, 255, 255, 0.2)";
+            ctx.fillRect(0, midY - 0.5, width, 1);
+            return;
+        }
+        const barW = 2;
+        const gap = 1;
+        const step = barW + gap;
+        const bars = Math.max(1, Math.floor(width / step));
+        ctx.fillStyle = isLight ? "rgba(30, 30, 30, 0.55)" : "rgba(186, 186, 186, 0.72)";
+        for (let i = 0; i < bars; i += 1) {
+            const pIdx = Math.min(peaks.length - 1, Math.floor((i / bars) * peaks.length));
+            const amp = clamp(peaks[pIdx], 0.04, 1);
+            const h = Math.max(2, Math.round(amp * (height - 6)));
+            ctx.fillRect(i * step, Math.round(midY - h / 2), barW, h);
+        }
+    }
+
+    async function decodeClipWaveform(clip) {
+        if (!clip || !clip.file || clip._waveformPeaks || clip._waveformLoading) {
+            drawClipWaveform(clip);
+            return;
+        }
+        clip._waveformLoading = true;
+        try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) { clip._waveformPeaks = "silent"; drawClipWaveform(clip); return; }
+            const ab = await clip.file.arrayBuffer();
+            const ctx = new AudioCtx();
+            let decoded;
+            try {
+                decoded = await ctx.decodeAudioData(ab.slice(0));
+            } finally {
+                try { await ctx.close(); } catch (_) {}
+            }
+            const ch0 = decoded.getChannelData(0);
+            const ch1 = decoded.numberOfChannels > 1 ? decoded.getChannelData(1) : null;
+            const binCount = 512;
+            const blockSize = Math.max(1, Math.floor(ch0.length / binCount));
+            const peaks = new Float32Array(binCount);
+            let maxPeak = 0.001;
+            for (let b = 0; b < binCount; b += 1) {
+                const start = b * blockSize;
+                const end = Math.min(ch0.length, start + blockSize);
+                const stride = Math.max(1, Math.floor((end - start) / 64));
+                let sum = 0;
+                for (let j = start; j < end; j += stride) {
+                    const s = ch1 ? (Math.abs(ch0[j]) + Math.abs(ch1[j])) * 0.5 : Math.abs(ch0[j]);
+                    if (s > sum) sum = s;
+                }
+                peaks[b] = sum;
+                if (sum > maxPeak) maxPeak = sum;
+            }
+            for (let b = 0; b < binCount; b += 1) peaks[b] /= maxPeak;
+            clip._waveformPeaks = peaks;
+        } catch (_) {
+            clip._waveformPeaks = "silent";
+        } finally {
+            clip._waveformLoading = false;
+            if (getActiveClip()?.id === clip.id) drawClipWaveform(clip);
+        }
     }
 
     function updatePreviewTimeUI() {
@@ -1182,7 +1358,9 @@
             applyPreviewAdjustments();
             if (clip.duration > 0) {
                 syncActiveTrimFromClip(clip);
+                syncHistoryButtons(clip);
                 void renderTimelineThumbnails();
+                void decodeClipWaveform(clip);
             }
         } else {
             syncActiveTrimFromClip(clip);
@@ -1793,9 +1971,36 @@
 
     trimRuler?.addEventListener("pointerdown", beginPlayheadScrub);
     trimPlayheadKnob?.addEventListener("pointerdown", beginPlayheadScrub);
+    trimUndoBtn?.addEventListener("click", undoTrimChange);
+    trimRedoBtn?.addEventListener("click", redoTrimChange);
+    trimZoomStage?.addEventListener("pointermove", (e) => {
+        if (!trimHoverGuide || !trimTrack || !trimDuration || e.pointerType === "touch" || playheadDrag || dragState) {
+            trimHoverGuide?.classList.remove("is-visible");
+            return;
+        }
+        const rect = trimTrack.getBoundingClientRect();
+        const px = clamp(e.clientX - rect.left, 0, rect.width || 1);
+        const t = (px / Math.max(1, rect.width)) * trimDuration;
+        trimHoverGuide.style.left = `${px.toFixed(1)}px`;
+        if (trimHoverTime) trimHoverTime.textContent = formatRulerTime(t);
+        trimHoverGuide.classList.toggle("align-left", px < 42);
+        trimHoverGuide.classList.toggle("align-right", rect.width - px < 42);
+        trimHoverGuide.classList.add("is-visible");
+    });
+    trimZoomStage?.addEventListener("pointerleave", () => {
+        trimHoverGuide?.classList.remove("is-visible");
+    });
     window.addEventListener("pointermove", movePlayheadScrub);
     window.addEventListener("pointerup", endPlayheadScrub);
     window.addEventListener("pointercancel", endPlayheadScrub);
+    window.addEventListener("keydown", (event) => {
+        if (!getActiveClip() || shouldIgnoreGlobalTrimHotkey(event)) return;
+        const mod = event.ctrlKey || event.metaKey;
+        if (!mod) return;
+        const k = event.key.toLowerCase();
+        if (k === "z" && !event.shiftKey) { event.preventDefault(); undoTrimChange(); }
+        else if ((k === "z" && event.shiftKey) || k === "y") { event.preventDefault(); redoTrimChange(); }
+    });
 
     // Timeline handle dragging & keyboard shortcuts
     trimHandleStart?.addEventListener("pointerdown", (e) => beginHandleDrag("start", e));
