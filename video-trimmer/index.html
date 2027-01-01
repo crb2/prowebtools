@@ -1414,12 +1414,76 @@
       }
     
 
+      main.app .trim-live-layout {
+        grid-template-columns: minmax(280px, 340px) minmax(0, 1fr);
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+      }
+      @media (max-width: 1100px) {
+        main.app .trim-live-layout {
+          grid-template-columns: minmax(0, 1fr) !important;
+        }
+      }
       main.app .trim-live-left,
       main.app .trim-live-right {
         min-width: 0;
+        max-width: 100%;
       }
-      main.app .trimmer-app > .card {
+      main.app .trim-live-right {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 12px;
+        align-content: start;
+        width: 100%;
+      }
+      main.app .trim-live-right > * {
+        min-width: 0;
+        max-width: 100%;
+      }
+      main.app .trim-track,
+      main.app .trim-timeline-shell,
+      main.app .trim-time-cards,
+      main.app .trim-time-box,
+      main.app .trim-option-bars,
+      main.app .trim-option-row,
+      main.app .vm-queue-section,
+      main.app .vm-vp-shell,
+      main.app .vm-vp-frame,
+      main.app .vm-vp-header,
+      main.app .vm-actions-row {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      main.app .trim-thumbs {
+        width: 100% !important;
+        max-width: 100% !important;
+        display: block;
+      }
+      main.app .trim-clip-bar {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+        flex-wrap: nowrap !important;
+      }
+      main.app .trim-clip-bar-title {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+      main.app .trim-clip-bar-right {
+        flex: 0 0 auto;
+        white-space: nowrap;
+      }
+      main.app .trimmer-app {
+        max-width: 100%;
+        overflow-x: clip;
+      }
+      main.app .trimmer-app > section.card {
         min-height: auto;
+        max-width: 100%;
+        box-sizing: border-box;
+        overflow-x: clip;
       }
       main.app #trimPreviewWrap.hidden,
       main.app #trimDrop.hidden,
