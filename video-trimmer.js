@@ -761,8 +761,8 @@
         const startLeft = clamp(startX, 0, Math.max(0, width - hw * 2));
         const endLeft = clamp(endX - hw, Math.min(width - hw, startLeft + hw), Math.max(0, width - hw));
 
-        if (trimMaskLeft) trimMaskLeft.style.width = `${Math.max(0, startLeft)}px`;
-        if (trimMaskRight) trimMaskRight.style.width = `${Math.max(0, width - (endLeft + hw))}px`;
+        if (trimMaskLeft) trimMaskLeft.style.width = `${Math.max(0, startLeft + 6)}px`;
+        if (trimMaskRight) trimMaskRight.style.width = `${Math.max(0, width - (endLeft + hw) + 6)}px`;
         if (trimSelection) {
             trimSelection.style.left = `${Math.max(0, startLeft + hw)}px`;
             trimSelection.style.width = `${Math.max(0, endLeft - (startLeft + hw))}px`;
