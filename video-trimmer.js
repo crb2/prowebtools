@@ -1926,6 +1926,9 @@
         }
         if (trimZoomOutBtn) trimZoomOutBtn.disabled = idx <= 0;
         if (trimZoomInBtn) trimZoomInBtn.disabled = idx >= TIMELINE_ZOOM_LEVELS.length - 1;
+        if (opts.persist !== false) {
+            writeSettings({ timelineZoomIdx: idx });
+        }
         updateTimelineUI();
         if (trimTrackViewport && trimTrack && opts.keepCenter !== false) {
             const nextWidth = trimTrack.clientWidth || trimTrackViewport.clientWidth;
@@ -2508,12 +2511,15 @@
         ? initialSettings.studioPanel
         : "adjust";
     const initialSidebarOpen = initialSettings.sidebarOpen !== false;
+    const initialZoomIdx = Number.isFinite(Number(initialSettings.timelineZoomIdx))
+        ? clamp(Math.round(Number(initialSettings.timelineZoomIdx)), 0, TIMELINE_ZOOM_LEVELS.length - 1)
+        : 0;
     switchAnimationTab("in");
     renderAnimationCards();
     refreshAdjustmentOutputs();
     setStudioPanel(initialPanel, { persist: false });
     setSidebarOpen(initialSidebarOpen, { persist: false });
-    setTimelineZoom(0, { rerenderThumbs: false, keepCenter: false });
+    setTimelineZoom(initialZoomIdx, { rerenderThumbs: false, keepCenter: false, persist: false });
     syncVisibility();
     void restoreState();
 })();
