@@ -108,7 +108,8 @@ const creatorSeed = [
         avatar: makeLogo("OG", "#15803D"),
         thumb: makeThumb("100 DAYS", "SURVIVAL RUN", "#15803D", "#052E16", "grid"),
         duration: "28:41",
-        verified: true
+        verified: true,
+        autoDubbed: true
     },
     {
         title: "Precision Trick Shots & Camera Breakdown",
@@ -197,7 +198,8 @@ const creatorSeed = [
         avatar: makeLogo("WO", "#713F12"),
         thumb: makeThumb("SOURDOUGH", "BAKING GUIDE", "#A16207", "#1C1917", "rings"),
         duration: "21:14",
-        verified: true
+        verified: true,
+        autoDubbed: true
     }
 ];
 
@@ -540,6 +542,7 @@ function toRuntimeItem(seed) {
         duration: seed.duration || "14:57",
         durationIcon: seed.durationIcon || "",
         verified: Boolean(seed.verified),
+        autoDubbed: Boolean(seed.autoDubbed),
         customTitle: "",
         customThumb: "",
         customThumbObjectUrl: "",
@@ -981,6 +984,17 @@ function startInlineChannelEdit(channelEl) {
     });
 }
 
+function formatCompactStats(rawStats) {
+    const match = String(rawStats || "").match(/^\s*([\d.,]+[KMB]?)\s+views?\s*[-•·]\s*(\d+)\s*(seconds?|minutes?|hours?|days?|weeks?|months?|years?)\s+ago\s*$/i);
+    if (!match) return null;
+    const unitMap = { second: "s", minute: "m", hour: "h", day: "d", week: "w", month: "mo", year: "y" };
+    const unitKey = match[3].toLowerCase().replace(/s$/, "");
+    return {
+        views: match[1],
+        age: `${match[2]}${unitMap[unitKey] || match[3]} ago`
+    };
+}
+
 function createMetaBlock(item, withDescription = false) {
     const wrap = document.createElement("div");
     wrap.className = "tvp-meta";
@@ -1049,13 +1063,43 @@ function createMetaBlock(item, withDescription = false) {
     }
     channelWrap.appendChild(channel);
 
-    const stats = document.createElement("p");
-    stats.className = "tvp-video-stats";
-    stats.textContent = getItemStats(item);
+    const rawStats = getItemStats(item);
+    const compactStats = !withDescription ? formatCompactStats(rawStats) : null;
 
-    text.appendChild(titleWrap);
-    text.appendChild(channelWrap);
-    text.appendChild(stats);
+    if (!withDescription && compactStats) {
+        const statsInline = document.createElement("span");
+        statsInline.className = "tvp-video-stats tvp-inline-stats";
+        const viewsSpan = document.createElement("span");
+        viewsSpan.className = "tvp-stat-views";
+        viewsSpan.innerHTML = iconSvg("playOutline");
+        const viewsText = document.createElement("span");
+        viewsText.textContent = compactStats.views;
+        viewsSpan.appendChild(viewsText);
+        const ageSpan = document.createElement("span");
+        ageSpan.className = "tvp-stat-age";
+        ageSpan.textContent = compactStats.age;
+        statsInline.appendChild(viewsSpan);
+        statsInline.appendChild(ageSpan);
+        channelWrap.classList.add("is-inline-meta");
+        channelWrap.appendChild(statsInline);
+
+        text.appendChild(titleWrap);
+        text.appendChild(channelWrap);
+
+        if (!item.isPrimary && item.autoDubbed) {
+            const dubbedRow = document.createElement("div");
+            dubbedRow.className = "tvp-desk-badge-row";
+            dubbedRow.innerHTML = `<span class="tvp-desk-badge-item">${iconSvg("dubbed")}<span>Auto-dubbed</span></span>`;
+            text.appendChild(dubbedRow);
+        }
+    } else {
+        const stats = document.createElement("p");
+        stats.className = "tvp-video-stats";
+        stats.textContent = rawStats;
+        text.appendChild(titleWrap);
+        text.appendChild(channelWrap);
+        text.appendChild(stats);
+    }
 
     if (withDescription) {
         const desc = document.createElement("p");
@@ -1836,20 +1880,17 @@ function renderMobileShell(items) {
         const st = document.createElement("span");
         st.className = "tvp-mob-stats";
         const rawStats = getItemStats(item);
-        const match = rawStats.match(/^\s*([\d.,]+[KMB]?)\s+views?\s*[-•·]\s*(\d+)\s*(seconds?|minutes?|hours?|days?|weeks?|months?|years?)\s+ago\s*$/i);
-        if (match) {
-            const unitMap = { second: "s", minute: "m", hour: "h", day: "d", week: "w", month: "mo", year: "y" };
-            const unitKey = match[3].toLowerCase().replace(/s$/, "");
-            const shortAge = `${match[2]}${unitMap[unitKey] || match[3]} ago`;
+        const compactStats = formatCompactStats(rawStats);
+        if (compactStats) {
             const viewsSpan = document.createElement("span");
             viewsSpan.className = "tvp-mob-stat-views";
             viewsSpan.innerHTML = iconSvg("playOutline");
             const viewsText = document.createElement("span");
-            viewsText.textContent = match[1];
+            viewsText.textContent = compactStats.views;
             viewsSpan.appendChild(viewsText);
             const ageSpan = document.createElement("span");
             ageSpan.className = "tvp-mob-stat-age";
-            ageSpan.textContent = shortAge;
+            ageSpan.textContent = compactStats.age;
             st.appendChild(viewsSpan);
             st.appendChild(ageSpan);
         } else {
