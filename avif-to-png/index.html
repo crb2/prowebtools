@@ -306,9 +306,79 @@
             cursor: not-allowed !important;
         }
         #a2pMeta {
-            margin: 10px 0 0;
-            font-size: 0.82rem;
-            line-height: 1.35;
+            margin: 12px 0 0;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            border: 1px solid #2A2A2A;
+            border-radius: 10px;
+            background: #141414;
+            overflow: hidden;
+        }
+        html[data-theme="light"] #a2pMeta,
+        body[data-theme="light"] #a2pMeta {
+            background: #F4F4F4;
+            border-color: #D4D4D4;
+        }
+        .a2p-stat {
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+            min-width: 0;
+        }
+        .a2p-stat + .a2p-stat {
+            border-left: 1px solid #2A2A2A;
+        }
+        html[data-theme="light"] .a2p-stat + .a2p-stat,
+        body[data-theme="light"] .a2p-stat + .a2p-stat {
+            border-left-color: #DCDCDC;
+        }
+        .a2p-stat-label {
+            font-size: 0.68rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #8E8E8E;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        html[data-theme="light"] .a2p-stat-label,
+        body[data-theme="light"] .a2p-stat-label {
+            color: #666666;
+        }
+        .a2p-stat-value {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: #F1F1F1;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        html[data-theme="light"] .a2p-stat-value,
+        body[data-theme="light"] .a2p-stat-value {
+            color: #0F0F0F;
+        }
+        .a2p-stat-badge {
+            padding: 1px 6px;
+            border-radius: 5px;
+            border: 1px solid #3A3A3A;
+            background: #222222;
+            color: #D4D4D4;
+            font-size: 0.66rem;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            line-height: 1.4;
+        }
+        html[data-theme="light"] .a2p-stat-badge,
+        body[data-theme="light"] .a2p-stat-badge {
+            border-color: #CFCFCF;
+            background: #FFFFFF;
+            color: #333333;
         }
         #a2pStatus {
             margin: 8px 0 0;
@@ -372,11 +442,21 @@
                 grid-column: 1 / -1 !important;
             }
             #a2pMeta {
-                margin-top: 8px;
-                font-size: 0.75rem;
-                white-space: nowrap;
-                overflow: hidden;
-                text-overflow: ellipsis;
+                margin-top: 10px;
+            }
+            .a2p-stat {
+                padding: 8px 8px;
+                gap: 2px;
+            }
+            .a2p-stat-label {
+                font-size: 0.62rem;
+            }
+            .a2p-stat-value {
+                font-size: 0.78rem;
+                gap: 4px;
+            }
+            .a2p-stat-badge {
+                display: none;
             }
         }
     </style>
@@ -432,7 +512,7 @@
                 <button id="a2pClearBtn" type="button" class="hidden">Clear</button>
             </div>
             <p id="a2pStatus" class="status hidden" aria-live="polite"></p>
-            <p id="a2pMeta" class="note hidden"></p>
+            <div id="a2pMeta" class="note hidden" aria-live="polite"></div>
         </section>
 
         <section class="faq-section faq-section--collapsible" data-static-faq="1">
@@ -495,6 +575,6 @@
     </main>
     <script src="../tools-menu.js?v=58"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../avif-to-png.js?v=4"></script>
+    <script src="../avif-to-png.js?v=5"></script>
 </body>
 </html>
