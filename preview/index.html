@@ -1056,13 +1056,14 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            width: 100%;
         }
         html body.tvp-page #tvpWorkspace button.tvp-pp-avatar-btn {
             position: relative !important;
-            width: 48px !important;
-            height: 48px !important;
-            min-width: 48px !important;
-            min-height: 48px !important;
+            width: 40px !important;
+            height: 40px !important;
+            min-width: 40px !important;
+            min-height: 40px !important;
             padding: 0 !important;
             margin: 0 !important;
             border-radius: 999px !important;
@@ -1072,7 +1073,7 @@
             overflow: hidden !important;
             cursor: pointer !important;
             box-shadow: none !important;
-            flex: 0 0 48px !important;
+            flex: 0 0 40px !important;
         }
         html body.tvp-page #tvpWorkspace button.tvp-pp-avatar-btn img {
             width: 100%;
@@ -1156,7 +1157,8 @@
             position: relative;
             display: flex;
             align-items: center;
-            width: 100%;
+            flex: 1 1 auto;
+            min-width: 0;
         }
         html body.tvp-page #tvpWorkspace input.tvp-pp-name-input {
             width: 100% !important;
@@ -4326,6 +4328,6 @@
 
     <script src="../tools-menu.js?v=56"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../preview.js?v=49"></script>
+    <script src="../preview.js?v=50"></script>
 </body>
 </html>

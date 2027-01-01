@@ -1489,19 +1489,13 @@ function renderDesktopShell(items, compact = false) {
                         <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
                     </span>
                 </button>
-                <div class="tvp-pp-info">
-                    <div class="tvp-pp-title">Channel Profile</div>
-                </div>
-            </div>
-            <label class="tvp-pp-field">
-                <span>Channel name</span>
                 <div class="tvp-pp-input-wrap">
-                    <input type="text" class="tvp-pp-name-input" maxlength="80" placeholder="${gUser ? (getGoogleDisplayName() || DEFAULT_CHANNEL) : DEFAULT_CHANNEL}" value="${state.channel !== DEFAULT_CHANNEL ? state.channel.replace(/"/g, "&quot;") : (gUser ? getGoogleDisplayName().replace(/"/g, "&quot;") : "")}">
+                    <input type="text" class="tvp-pp-name-input" aria-label="Channel name" maxlength="80" placeholder="${gUser ? (getGoogleDisplayName() || DEFAULT_CHANNEL) : DEFAULT_CHANNEL}" value="${state.channel !== DEFAULT_CHANNEL ? state.channel.replace(/"/g, "&quot;") : (gUser ? getGoogleDisplayName().replace(/"/g, "&quot;") : "")}">
                     <button type="button" class="tvp-pp-edit-btn" aria-label="Edit channel name" title="Edit channel name">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"/></svg>
                     </button>
                 </div>
-            </label>
+            </div>
             <div class="tvp-pp-actions">
                 <button type="button" class="tvp-pp-save-btn">Save</button>
                 <button type="button" class="tvp-pp-reset-btn"${hasCustomProfile ? "" : " disabled"}>
