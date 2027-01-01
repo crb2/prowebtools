@@ -1576,6 +1576,8 @@
         color: #1A1A1A;
       }
       html main.app .trim-set-btn,
+      html main.app #vmSetStartBtn,
+      html main.app #vmSetEndBtn,
       html main.app #vmTrimResetBtn {
         height: 28px !important;
         min-height: 28px !important;
@@ -1590,18 +1592,38 @@
         box-shadow: none !important;
         white-space: nowrap !important;
         cursor: pointer !important;
+        transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
       }
       html main.app .trim-set-btn:hover,
+      html main.app #vmSetStartBtn:hover,
+      html main.app #vmSetEndBtn:hover,
       html main.app #vmTrimResetBtn:hover {
         background: #2C2C2C !important;
         border-color: #525252 !important;
+        color: #FFFFFF !important;
       }
       html[data-theme="light"] main.app .trim-set-btn,
+      html[data-theme="light"] main.app #vmSetStartBtn,
+      html[data-theme="light"] main.app #vmSetEndBtn,
       html[data-theme="light"] main.app #vmTrimResetBtn,
       body[data-theme="light"] main.app .trim-set-btn,
+      body[data-theme="light"] main.app #vmSetStartBtn,
+      body[data-theme="light"] main.app #vmSetEndBtn,
       body[data-theme="light"] main.app #vmTrimResetBtn {
         background: #FFFFFF !important;
         border-color: #CFCFCF !important;
+        color: #0F0F0F !important;
+      }
+      html[data-theme="light"] main.app .trim-set-btn:hover,
+      html[data-theme="light"] main.app #vmSetStartBtn:hover,
+      html[data-theme="light"] main.app #vmSetEndBtn:hover,
+      html[data-theme="light"] main.app #vmTrimResetBtn:hover,
+      body[data-theme="light"] main.app .trim-set-btn:hover,
+      body[data-theme="light"] main.app #vmSetStartBtn:hover,
+      body[data-theme="light"] main.app #vmSetEndBtn:hover,
+      body[data-theme="light"] main.app #vmTrimResetBtn:hover {
+        background: #EFEFEF !important;
+        border-color: #B3B3B3 !important;
         color: #0F0F0F !important;
       }
       main.app .trim-time-box input[type="text"] {
