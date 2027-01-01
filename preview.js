@@ -267,31 +267,6 @@ const creatorSeed = [
         avatar: makeThemedLogo("fireworks"),
         thumb: "/assets/thumbs/13-city-fireworks.webp",
         duration: "1:42:10"
-    },
-    {
-        title: "Evening World Desk Full Broadcast - Dec. 28, 2026",
-        channel: "World Desk",
-        stats: "1.9M views - 3 days ago",
-        avatar: makeThemedLogo("worlddesk"),
-        thumb: makeNewsThumb("worlddesk"),
-        duration: "21:23",
-        verified: true
-    },
-    {
-        title: "Regional Coastal Patrols & Aviation Update | Full Report",
-        channel: "Daily Dispatch",
-        stats: "63K views - 1 day ago",
-        avatar: makeThemedLogo("dailydispatch"),
-        thumb: makeNewsThumb("dailydispatch"),
-        duration: "15:02"
-    },
-    {
-        title: "What's Next for Regional Aviation? Expert Analysis",
-        channel: "Channel 5 Metro",
-        stats: "47K views - 3 days ago",
-        avatar: makeThemedLogo("ch5metro"),
-        thumb: makeNewsThumb("ch5metro"),
-        duration: "7:31"
     }
 ];
 
