@@ -73,12 +73,106 @@ function makeLogo(label, bg, fg = "#ffffff") {
 
 const defaultPrimaryLogo = makeLogo("DP", "#2A2A2A");
 
+function makeThemedLogo(kind) {
+    const inner = {
+        mech: `<defs><radialGradient id='g' cx='30%' cy='25%' r='80%'><stop offset='0%' stop-color='#8B5CF6'/><stop offset='100%' stop-color='#1E1B4B'/></radialGradient></defs><circle cx='48' cy='48' r='48' fill='url(#g)'/><path d='M30 34h36l-4 28-14 10-14-10Z' fill='#E11D48' stroke='#FFFFFF' stroke-width='2.5' stroke-linejoin='round'/><rect x='34' y='44' width='11' height='5' rx='2' fill='#67E8F9'/><rect x='51' y='44' width='11' height='5' rx='2' fill='#67E8F9'/><path d='M48 34v-8' stroke='#FFFFFF' stroke-width='3' stroke-linecap='round'/><circle cx='48' cy='24' r='3.5' fill='#FDE047'/>`,
+        circuit: `<rect width='96' height='96' rx='48' fill='#0284C7'/><rect x='20' y='20' width='56' height='56' rx='10' fill='#38BDF8' stroke='#E0F2FE' stroke-width='2.5'/><path d='M48 76V46M48 52 32 36M48 46l18-16M34 58h-8M62 56h8' stroke='#0F172A' stroke-width='4.5' stroke-linecap='round'/><circle cx='32' cy='36' r='4' fill='#0F172A'/><circle cx='66' cy='30' r='4' fill='#0F172A'/><circle cx='48' cy='34' r='4' fill='#FFFFFF'/>`,
+        pocket: `<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#3F3F46'/><stop offset='100%' stop-color='#09090B'/></linearGradient></defs><circle cx='48' cy='48' r='48' fill='url(#g)'/><path d='M62 28c-16-6-28 2-26 14 2 10 26 8 28 20 2 12-14 18-30 10' fill='none' stroke='#F4F4F5' stroke-width='9' stroke-linecap='round'/><circle cx='62' cy='28' r='3' fill='#F59E0B'/><circle cx='34' cy='72' r='3' fill='#F59E0B'/>`,
+        apex: `<circle cx='48' cy='48' r='48' fill='#111111'/><circle cx='48' cy='48' r='42' fill='none' stroke='#EF4444' stroke-width='5'/><path d='M24 62a26 26 0 1 1 48 0' fill='none' stroke='#FFFFFF' stroke-width='5' stroke-linecap='round'/><path d='M48 52l16-18' stroke='#EF4444' stroke-width='5' stroke-linecap='round'/><circle cx='48' cy='52' r='6' fill='#FFFFFF'/><path d='M32 70h32' stroke='#EF4444' stroke-width='4' stroke-linecap='round'/>`,
+        orbit: `<defs><radialGradient id='g' cx='50%' cy='20%' r='85%'><stop offset='0%' stop-color='#312E81'/><stop offset='100%' stop-color='#09090B'/></radialGradient></defs><circle cx='48' cy='48' r='48' fill='url(#g)'/><ellipse cx='48' cy='52' rx='34' ry='14' fill='none' stroke='#A5B4FC' stroke-width='3' transform='rotate(-24 48 52)'/><path d='M48 18c8 12 10 24 8 36H40c-2-12 0-24 8-36Z' fill='#FFFFFF'/><path d='M42 54l-6 12 12-4 12 4-6-12Z' fill='#EC4899'/><circle cx='69' cy='27' r='3' fill='#FDE047'/>`,
+        desert: `<defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#27272A'/><stop offset='100%' stop-color='#09090B'/></linearGradient></defs><circle cx='48' cy='48' r='48' fill='url(#g)'/><circle cx='48' cy='42' r='18' fill='#F59E0B'/><circle cx='54' cy='38' r='14' fill='#18181B'/><path d='M10 66 Q32 48 54 62 T86 58 L96 96 H0 Z' fill='#D97706' opacity='0.88'/>`,
+        orchestra: `<defs><radialGradient id='g' cx='50%' cy='40%' r='65%'><stop offset='0%' stop-color='#FDBA74'/><stop offset='100%' stop-color='#9A3412'/></radialGradient></defs><circle cx='48' cy='48' r='48' fill='url(#g)'/><ellipse cx='48' cy='68' rx='28' ry='9' fill='#FFFFFF' opacity='0.85'/><circle cx='48' cy='31' r='9' fill='#18181B'/><path d='M41 42h14l6 24H35Z' fill='#18181B'/>`,
+        skyline: `<circle cx='48' cy='48' r='48' fill='#09090B'/><path d='M48 16l26 52-26-10-26 10Z' fill='#FFFFFF'/><path d='M48 16v42' stroke='#09090B' stroke-width='2.5'/><path d='M26 74h44' stroke='#F59E0B' stroke-width='4' stroke-linecap='round'/>`,
+        harbor: `<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#C084FC'/><stop offset='100%' stop-color='#581C87'/></linearGradient></defs><circle cx='48' cy='48' r='48' fill='url(#g)'/><path d='M14 40h68M14 50h68M14 60h68' stroke='#F3E8FF' stroke-width='2.2' opacity='0.55'/><path d='M52 24v34a9 9 0 1 1-5-8V31l18-5v10Z' fill='#FFFFFF'/>`,
+        metro: `<defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#2563EB'/><stop offset='100%' stop-color='#0F172A'/></linearGradient></defs><circle cx='48' cy='48' r='48' fill='url(#g)'/><rect x='20' y='28' width='56' height='40' rx='6' fill='none' stroke='#FFFFFF' stroke-width='3'/><text x='48' y='47' text-anchor='middle' font-family='Arial, sans-serif' font-size='15' font-weight='800' fill='#FFFFFF'>METRO</text><text x='48' y='62' text-anchor='middle' font-family='Arial, sans-serif' font-size='12' font-weight='700' fill='#FDE047'>24 NEWS</text>`,
+        framelore: `<defs><radialGradient id='g' cx='50%' cy='40%' r='70%'><stop offset='0%' stop-color='#991B1B'/><stop offset='100%' stop-color='#1F1215'/></radialGradient></defs><circle cx='48' cy='48' r='48' fill='url(#g)'/><path d='M26 78c4-18 12-26 22-26s18 8 22 26Z' fill='#18181B'/><circle cx='48' cy='38' r='16' fill='#F1F5F9'/><path d='M30 36c4-16 32-16 36 0l-6-4-12 6-12-6Z' fill='#0F172A'/><circle cx='42' cy='41' r='2.3' fill='#38BDF8'/><circle cx='54' cy='41' r='2.3' fill='#38BDF8'/>`,
+        fireworks: `<defs><radialGradient id='g' cx='50%' cy='50%' r='70%'><stop offset='0%' stop-color='#312E81'/><stop offset='100%' stop-color='#09090B'/></radialGradient></defs><circle cx='48' cy='48' r='48' fill='url(#g)'/><g stroke-width='3.5' stroke-linecap='round'><path d='M48 20v14M48 62v14M20 48h14M62 48h14' stroke='#FDE047'/><path d='M28 28l10 10M58 58l10 10M68 28l-10 10M38 58l-10 10' stroke='#F472B6'/></g><circle cx='48' cy='48' r='6' fill='#38BDF8'/>`,
+        meridian: `<circle cx='48' cy='48' r='48' fill='#1F2937'/><path d='M52 18a30 30 0 1 1-24 48l16-14 8-34Z' fill='#FACC15'/><circle cx='34' cy='48' r='8' fill='#FACC15'/><rect x='50' y='40' width='7' height='18' rx='3' fill='#111827'/>`,
+        gnn: `<circle cx='48' cy='48' r='48' fill='#DC2626'/><rect x='16' y='32' width='64' height='32' rx='6' fill='none' stroke='#FFFFFF' stroke-width='2.5' opacity='0.35'/><text x='48' y='55' text-anchor='middle' font-family='Arial, sans-serif' font-size='21' font-weight='900' letter-spacing='-1' fill='#FFFFFF'>GNN</text>`,
+        atlas: `<circle cx='48' cy='48' r='48' fill='#7F1D1D'/><path d='M48 16c10 14 14 28 8 42-6 12-16 14-20 4 10 2 14-4 12-14-2-10-8-14-6-22 2-4 4-6 6-10Z' fill='#FEF3C7'/><circle cx='48' cy='70' r='5' fill='#F59E0B'/>`
+    };
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'>${inner[kind] || inner.metro}</svg>`;
+    return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
+function makeNewsThumb(variant) {
+    if (variant === "meridian") {
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360'>
+<defs><linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#1F2937'/><stop offset='100%' stop-color='#0B0F19'/></linearGradient>
+<linearGradient id='p1' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#334155'/><stop offset='100%' stop-color='#0F172A'/></linearGradient>
+<linearGradient id='p2' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#1D4ED8'/><stop offset='100%' stop-color='#0C4A6E'/></linearGradient>
+<linearGradient id='p3' x1='0' y1='0' x2='0' y2='1'><stop offset='0%' stop-color='#3F3F46'/><stop offset='100%' stop-color='#18181B'/></linearGradient></defs>
+<rect width='640' height='360' fill='url(#bg)'/>
+<rect x='0' y='70' width='640' height='6' fill='#FACC15'/>
+<rect x='0' y='306' width='640' height='6' fill='#FACC15'/>
+<rect x='16' y='18' width='44' height='44' rx='22' fill='#111827'/>
+<path d='M40 24a16 16 0 1 1-12 26l8-8 4-18Z' fill='#FACC15'/>
+<circle cx='32' cy='40' r='4.5' fill='#FACC15'/>
+<rect x='74' y='16' width='290' height='46' rx='4' fill='#FACC15'/>
+<text x='219' y='49' text-anchor='middle' font-family='Arial, sans-serif' font-size='31' font-weight='900' fill='#111827' letter-spacing='1'>HEADLINES</text>
+<rect x='382' y='24' width='240' height='30' rx='4' fill='rgba(255,255,255,0.08)'/>
+<text x='502' y='44' text-anchor='middle' font-family='Arial, sans-serif' font-size='14' font-weight='700' fill='#E5E7EB' letter-spacing='1.5'>WORLD BRIEFING</text>
+<rect x='16' y='88' width='194' height='206' fill='url(#p1)'/>
+<circle cx='113' cy='168' r='34' fill='#94A3B8' opacity='0.28'/><path d='M62 294c8-46 28-68 51-68s43 22 51 68Z' fill='#CBD5E1' opacity='0.35'/>
+<rect x='223' y='88' width='194' height='206' fill='url(#p2)'/>
+<circle cx='320' cy='190' r='64' fill='none' stroke='#93C5FD' stroke-width='2' opacity='0.45'/>
+<ellipse cx='320' cy='190' rx='64' ry='26' fill='none' stroke='#93C5FD' stroke-width='2' opacity='0.45'/>
+<path d='M250 232 L292 200 L330 218 L392 148' fill='none' stroke='#FACC15' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/>
+<rect x='430' y='88' width='194' height='206' fill='url(#p3)'/>
+<rect x='474' y='136' width='106' height='74' rx='6' fill='#0F172A' stroke='#FACC15' stroke-width='2'/>
+<rect x='490' y='158' width='16' height='36' fill='#38BDF8'/><rect x='518' y='148' width='16' height='46' fill='#FACC15'/><rect x='546' y='168' width='16' height='26' fill='#F43F5E'/>
+<text x='18' y='342' font-family='Arial, sans-serif' font-size='21' font-weight='900' fill='#FACC15' letter-spacing='0.8'>08:00 UTC | GLOBAL MARKETS</text>
+</svg>`;
+        return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+    }
+    if (variant === "gnn") {
+        const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360'>
+<defs><linearGradient id='leftBg' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#334155'/><stop offset='100%' stop-color='#0F172A'/></linearGradient>
+<linearGradient id='rightBg' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#1E3A8A'/><stop offset='100%' stop-color='#0B1120'/></linearGradient></defs>
+<rect width='640' height='360' fill='#0F172A'/>
+<rect x='12' y='12' width='290' height='336' fill='url(#leftBg)'/>
+<circle cx='157' cy='140' r='52' fill='#E2E8F0' opacity='0.22'/>
+<path d='M78 348c14-72 42-112 79-112s65 40 79 112Z' fill='#CBD5E1' opacity='0.28'/>
+<rect x='12' y='262' width='118' height='46' rx='6' fill='#DC2626'/>
+<text x='71' y='294' text-anchor='middle' font-family='Arial, sans-serif' font-size='28' font-weight='900' fill='#FFFFFF'>GNN</text>
+<rect x='308' y='12' width='320' height='336' fill='url(#rightBg)'/>
+<path d='M328 242h280M328 192h280M328 142h280' stroke='rgba(255,255,255,0.12)' stroke-width='2'/>
+<path d='M352 248 L412 184 L478 212 L552 114 L596 138' fill='none' stroke='#38BDF8' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/>
+<rect x='354' y='44' width='228' height='38' rx='4' fill='#FFFFFF'/>
+<text x='468' y='70' text-anchor='middle' font-family='Arial, sans-serif' font-size='20' font-weight='900' fill='#0F172A'>TRADE ACCORD</text>
+<polygon points='294,12 316,12 296,348 274,348' fill='#FFFFFF'/>
+<rect x='6' y='6' width='628' height='348' rx='10' fill='none' stroke='#DC2626' stroke-width='12'/>
+</svg>`;
+        return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+    }
+    const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='640' height='360' viewBox='0 0 640 360'>
+<defs><linearGradient id='bg' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='#475569'/><stop offset='55%' stop-color='#1E293B'/><stop offset='100%' stop-color='#0F172A'/></linearGradient></defs>
+<rect width='640' height='360' fill='url(#bg)'/>
+<circle cx='490' cy='150' r='120' fill='none' stroke='rgba(245,158,11,0.18)' stroke-width='2'/>
+<circle cx='490' cy='150' r='74' fill='none' stroke='rgba(245,158,11,0.28)' stroke-width='2'/>
+<path d='M120 120l260 60 180-90' stroke='rgba(255,255,255,0.12)' stroke-width='2' fill='none'/>
+<path d='M40 244 L180 188 L320 220 L480 166 L610 198 L640 360 H0 Z' fill='#0B1120' opacity='0.65'/>
+<rect x='30' y='28' width='60' height='60' rx='6' fill='rgba(15,23,42,0.55)'/>
+<path d='M60 36c6 10 8 20 4 30-4 8-12 10-14 2 8 2 10-4 8-10-2-8-6-10-4-16Z' fill='#FEF3C7'/>
+<rect x='460' y='34' width='150' height='58' rx='4' fill='#F59E0B'/>
+<text x='535' y='60' text-anchor='middle' font-family='Arial, sans-serif' font-size='22' font-weight='900' fill='#0F172A' letter-spacing='2'>INSIDE</text>
+<rect x='460' y='66' width='150' height='26' fill='#FFFFFF'/>
+<text x='535' y='85' text-anchor='middle' font-family='Arial, sans-serif' font-size='18' font-weight='900' fill='#1E1B4B' letter-spacing='2'>BRIEF</text>
+<rect x='0' y='238' width='456' height='46' fill='#F59E0B'/>
+<text x='22' y='269' font-family='Arial, sans-serif' font-size='24' font-weight='900' fill='#0F172A' letter-spacing='0.6'>GLOBAL CHIP ROUTES</text>
+<rect x='0' y='288' width='456' height='44' fill='rgba(15,23,42,0.86)'/>
+<text x='22' y='317' font-family='Arial, sans-serif' font-size='19' font-weight='800' fill='#FFFFFF'>NEW SUPPLY CHAIN SHIFT?</text>
+<rect x='5' y='5' width='630' height='350' rx='10' fill='none' stroke='#F59E0B' stroke-width='10'/>
+</svg>`;
+    return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
+}
+
 const creatorSeed = [
     {
         title: "New Mech Suit Roster Revealed! Full Breakdown",
         channel: "MechByte",
         stats: "59K views - 1 day ago",
-        avatar: makeLogo("MB", "#991B1B"),
+        avatar: makeThemedLogo("mech"),
         thumb: "/assets/thumbs/01-mech-suit.webp",
         duration: "28:04",
         verified: true
@@ -87,7 +181,7 @@ const creatorSeed = [
         title: "How Retro Game Consoles Actually Work Inside",
         channel: "Circuit Logic",
         stats: "526K views - 7 days ago",
-        avatar: makeLogo("CL", "#0369A1"),
+        avatar: makeThemedLogo("circuit"),
         thumb: "/assets/thumbs/02-console-cutaway.webp",
         duration: "25:00",
         verified: true,
@@ -97,7 +191,7 @@ const creatorSeed = [
         title: "I Tested Factory Sim Games on My Phone",
         channel: "PocketBuild",
         stats: "86K views - 2 days ago",
-        avatar: makeLogo("PB", "#B45309"),
+        avatar: makeThemedLogo("pocket"),
         thumb: "/assets/thumbs/03-mobile-factory.webp",
         duration: "13:42"
     },
@@ -105,7 +199,7 @@ const creatorSeed = [
         title: "Realistic Car Crash Physics Test #8",
         channel: "ApexSim Lab",
         stats: "1.6M views - 2 years ago",
-        avatar: makeLogo("AS", "#DC2626"),
+        avatar: makeThemedLogo("apex"),
         thumb: "/assets/thumbs/04-crash-physics.webp",
         duration: "10:04"
     },
@@ -113,7 +207,7 @@ const creatorSeed = [
         title: "Flying an Open-World Mod Straight Into Orbit",
         channel: "StarDrift",
         stats: "2.5M views - 4 days ago",
-        avatar: makeLogo("SD", "#4338CA"),
+        avatar: makeThemedLogo("orbit"),
         thumb: "/assets/thumbs/05-space-shuttle.webp",
         duration: "9:19"
     },
@@ -121,7 +215,7 @@ const creatorSeed = [
         title: "15 Hidden Clues You Missed in This Anime",
         channel: "FrameLore",
         stats: "11K views - 1 day ago",
-        avatar: makeLogo("FL", "#1E3A8A"),
+        avatar: makeThemedLogo("framelore"),
         thumb: "/assets/thumbs/14-anime-lore.webp",
         duration: "34:29"
     },
@@ -129,7 +223,7 @@ const creatorSeed = [
         title: "Sands of Dawn — Epic Desert Choir Suite",
         channel: "Kaelen Score",
         stats: "1.4M views - 9 months ago",
-        avatar: makeLogo("KS", "#92400E"),
+        avatar: makeThemedLogo("desert"),
         thumb: "/assets/thumbs/06-desert-choir.webp",
         duration: "12:30",
         durationIcon: "music",
@@ -139,7 +233,7 @@ const creatorSeed = [
         title: "Before the Curtain Falls (Live Orchestra)",
         channel: "Nora Vance",
         stats: "34M views - 4 weeks ago",
-        avatar: makeLogo("NV", "#3F3F46"),
+        avatar: makeThemedLogo("orchestra"),
         thumb: "/assets/thumbs/07-orchestra-stage.webp",
         duration: "2:51",
         durationIcon: "music"
@@ -148,7 +242,7 @@ const creatorSeed = [
         title: "Above the Clouds — Original Flight Score",
         channel: "Skyline Sound",
         stats: "6.3M views - 4 years ago",
-        avatar: makeLogo("SS", "#A16207"),
+        avatar: makeThemedLogo("skyline"),
         thumb: "/assets/thumbs/08-fighter-jet.webp",
         duration: "2:29",
         durationIcon: "music"
@@ -157,7 +251,7 @@ const creatorSeed = [
         title: "Gale of the Seven Seas — Epic Sea Theme",
         channel: "Harbor Themes",
         stats: "35M views - 7 years ago",
-        avatar: makeLogo("HT", "#7C2D12"),
+        avatar: makeThemedLogo("harbor"),
         thumb: "/assets/thumbs/09-sea-adventure.webp",
         duration: "7:02",
         durationIcon: "music",
@@ -167,7 +261,7 @@ const creatorSeed = [
         title: "Live: New Year 2027 Countdown & Fireworks",
         channel: "Metro News 24",
         stats: "4.2M views - 4 hours ago",
-        avatar: makeLogo("MN", "#1D4ED8"),
+        avatar: makeThemedLogo("metro"),
         thumb: "/assets/thumbs/10-nye-2027.webp",
         duration: "5:15:30"
     },
@@ -175,33 +269,33 @@ const creatorSeed = [
         title: "Midnight Fireworks Over the Neon Strip",
         channel: "Maya & Leo",
         stats: "1.3K views - 3 hours ago",
-        avatar: makeLogo("ML", "#BE123C"),
+        avatar: makeThemedLogo("fireworks"),
         thumb: "/assets/thumbs/13-city-fireworks.webp",
         duration: "1:42:10"
     },
     {
-        title: "No. 10 vs No. 7 — Greatest Striker Debate",
-        channel: "PitchTalk Live",
-        stats: "1.4K views - 1 hour ago",
-        avatar: makeLogo("PT", "#0F766E"),
-        thumb: makeThumb("10 VS 7", "STRIKER DEBATE", "#0F766E", "#1E3A8A", "rings"),
-        duration: "48:20"
+        title: "Global Markets & Energy Summit | Morning Headlines",
+        channel: "Meridian News",
+        stats: "30K views - 1 day ago",
+        avatar: makeThemedLogo("meridian"),
+        thumb: makeNewsThumb("meridian"),
+        duration: "3:25"
     },
     {
-        title: "New Year Countdown & Best Games of 2026",
-        channel: "TurboRex",
-        stats: "5.3K views - 2 hours ago",
-        avatar: makeLogo("TR", "#6D28D9"),
-        thumb: makeThumb("2027 LIVE", "GAME AWARDS", "#4338CA", "#0F172A", "bars"),
-        duration: "2:14:05"
+        title: "Former Diplomat Reacts to New Trade Accord",
+        channel: "GNN World",
+        stats: "531K views - 2 days ago",
+        avatar: makeThemedLogo("gnn"),
+        thumb: makeNewsThumb("gnn"),
+        duration: "11:35"
     },
     {
-        title: "How Storm Drains Actually Move Floodwater",
-        channel: "BuildCut 3D",
-        stats: "55K views - 3 days ago",
-        avatar: makeLogo("BC", "#047857"),
-        thumb: makeThumb("STORM DRAIN", "3D CUTAWAY", "#0284C7", "#082F49", "grid"),
-        duration: "21:47"
+        title: "Chip Supply Chains & Maritime Security | Deep Dive",
+        channel: "Atlas Dispatch",
+        stats: "123K views - 1 day ago",
+        avatar: makeThemedLogo("atlas"),
+        thumb: makeNewsThumb("atlas"),
+        duration: "25:11"
     }
 ];
 
