@@ -65,7 +65,19 @@
             align-items: center !important;
             justify-content: center !important;
             cursor: pointer !important;
-            transition: transform 0.12s ease, background-color 0.12s ease !important;
+            opacity: 1;
+            transition: opacity 0.16s ease, transform 0.12s ease, background-color 0.12s ease !important;
+        }
+        @media (hover: hover) and (pointer: fine) {
+            html body main.app #a2pPreviewWrap #a2pClearBtn {
+                opacity: 0 !important;
+                pointer-events: none !important;
+            }
+            html body main.app #a2pPreviewWrap:hover #a2pClearBtn,
+            html body main.app #a2pPreviewWrap:focus-within #a2pClearBtn {
+                opacity: 1 !important;
+                pointer-events: auto !important;
+            }
         }
         html body main.app #a2pPreviewWrap #a2pClearBtn:hover {
             background: rgba(220, 38, 38, 0.92) !important;
@@ -523,6 +535,15 @@
         }
         #a2pStatus {
             margin: 8px 0 0;
+        }
+        @media (max-width: 920px) {
+            .a2p-stat {
+                padding: 8px 10px;
+                gap: 6px;
+            }
+            .a2p-stat-badge {
+                display: none !important;
+            }
         }
         @media (max-width: 768px) {
             main.app > section.card {
