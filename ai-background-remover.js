@@ -7,6 +7,7 @@ const abrFeatherText = document.getElementById("abrFeatherText");
 const abrThresholdLabel = document.getElementById("abrThresholdLabel");
 const abrRunBtn = document.getElementById("abrRunBtn");
 const abrChangeBtn = document.getElementById("abrChangeBtn");
+const abrClearBtn = document.getElementById("abrClearBtn");
 const abrCompareBtn = document.getElementById("abrCompareBtn");
 const abrDownloadBtn = document.getElementById("abrDownloadBtn");
 const abrStatus = document.getElementById("abrStatus");
@@ -20,15 +21,165 @@ const abrModeColorBtn = document.getElementById("abrModeColor");
 const abrSlidersWrap = document.getElementById("abrSlidersWrap");
 
 const IMGLY_CDN = "https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm";
+const ABR_DB_NAME = "pwt_abr_db_v1";
+const ABR_DB_STORE = "state";
+const ABR_DB_KEY = "current";
+const ABR_SETTINGS_KEY = "pwt_abr_settings_v1";
 
 let sourceFile = null;
 let sourceImage = null;
 let outputBlob = null;
+let aiRawBlob = null;
 let aiRawImageData = null;
 let aiLibPromise = null;
 let activeMode = "ai"; // "ai" | "color"
 let showingOriginal = false;
 let isProcessing = false;
+let isRestoring = false;
+
+function readAbrSettings() {
+    try {
+        const v = JSON.parse(localStorage.getItem(ABR_SETTINGS_KEY) || "{}");
+        return v && typeof v === "object" ? v : {};
+    } catch (_) { return {}; }
+}
+
+function writeAbrSettings(patch) {
+    try {
+        const cur = readAbrSettings();
+        Object.assign(cur, patch);
+        localStorage.setItem(ABR_SETTINGS_KEY, JSON.stringify(cur));
+    } catch (_) {}
+}
+
+function openAbrDb() {
+    return new Promise((resolve, reject) => {
+        if (typeof indexedDB === "undefined") { reject(new Error("no idb")); return; }
+        const req = indexedDB.open(ABR_DB_NAME, 1);
+        req.onupgradeneeded = () => {
+            const db = req.result;
+            if (!db.objectStoreNames.contains(ABR_DB_STORE)) db.createObjectStore(ABR_DB_STORE);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+    });
+}
+
+async function saveAbrState() {
+    if (isRestoring || !sourceFile) return;
+    writeAbrSettings({
+        mode: activeMode,
+        threshold: Number(abrThreshold?.value ?? (activeMode === "ai" ? 128 : 42)),
+        feather: Number(abrFeather?.value ?? 18)
+    });
+    try {
+        const db = await openAbrDb();
+        await new Promise((resolve, reject) => {
+            const tx = db.transaction(ABR_DB_STORE, "readwrite");
+            tx.objectStore(ABR_DB_STORE).put({
+                file: sourceFile,
+                name: sourceFile.name || "image.png",
+                type: sourceFile.type || "image/png",
+                aiRawBlob: aiRawBlob || null,
+                mode: activeMode,
+                threshold: Number(abrThreshold?.value ?? 128),
+                feather: Number(abrFeather?.value ?? 18)
+            }, ABR_DB_KEY);
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+    } catch (_) {}
+}
+
+async function clearAbrState() {
+    try {
+        const db = await openAbrDb();
+        await new Promise((resolve, reject) => {
+            const tx = db.transaction(ABR_DB_STORE, "readwrite");
+            tx.objectStore(ABR_DB_STORE).delete(ABR_DB_KEY);
+            tx.oncomplete = resolve;
+            tx.onerror = () => reject(tx.error);
+        });
+        db.close();
+    } catch (_) {}
+}
+
+async function restoreAbrState() {
+    isRestoring = true;
+    try {
+        const s = readAbrSettings();
+        if (s.mode === "ai" || s.mode === "color") activeMode = s.mode;
+        syncModeUI();
+        const db = await openAbrDb();
+        const rec = await new Promise((resolve, reject) => {
+            const tx = db.transaction(ABR_DB_STORE, "readonly");
+            const req = tx.objectStore(ABR_DB_STORE).get(ABR_DB_KEY);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+        });
+        db.close();
+        if (!rec || !rec.file) return;
+
+        activeMode = rec.mode === "color" ? "color" : "ai";
+        syncModeUI();
+        if (abrThreshold && Number.isFinite(Number(rec.threshold))) {
+            abrThreshold.value = String(rec.threshold);
+            if (abrThresholdText) abrThresholdText.textContent = String(rec.threshold);
+        }
+        if (abrFeather && Number.isFinite(Number(rec.feather))) {
+            abrFeather.value = String(rec.feather);
+            if (abrFeatherText) abrFeatherText.textContent = String(rec.feather);
+        }
+        sourceFile = rec.file;
+        aiRawBlob = rec.aiRawBlob || null;
+
+        const img = await new Promise((resolve, reject) => {
+            const url = URL.createObjectURL(rec.file);
+            const el = new Image();
+            el.onload = () => { URL.revokeObjectURL(url); resolve(el); };
+            el.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+            el.src = url;
+        });
+        sourceImage = img;
+        abrDrop?.classList.add("hidden");
+        abrChangeBtn?.classList.remove("hidden");
+        abrClearBtn?.classList.remove("hidden");
+        abrSlidersWrap?.classList.remove("hidden");
+        abrPreviewWrap?.classList.remove("hidden");
+
+        if (aiRawBlob) {
+            const cutImg = await new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(aiRawBlob);
+                const el = new Image();
+                el.onload = () => { URL.revokeObjectURL(url); resolve(el); };
+                el.onerror = (e) => { URL.revokeObjectURL(url); reject(e); };
+                el.src = url;
+            });
+            const temp = document.createElement("canvas");
+            temp.width = cutImg.naturalWidth || img.naturalWidth;
+            temp.height = cutImg.naturalHeight || img.naturalHeight;
+            const tctx = temp.getContext("2d", { willReadFrequently: true });
+            tctx.drawImage(cutImg, 0, 0, temp.width, temp.height);
+            aiRawImageData = tctx.getImageData(0, 0, temp.width, temp.height);
+        }
+
+        if (activeMode === "ai" && aiRawImageData) {
+            applyAiMaskRefinement();
+            if (abrMeta) abrMeta.textContent = `Image: ${aiRawImageData.width}\u00d7${aiRawImageData.height} \u00b7 AI Smart Cutout (Restored)`;
+            setStatus("Restored your saved image and AI cutout.", "success");
+        } else if (activeMode === "color") {
+            processSolidColor();
+        } else {
+            drawOriginalToCanvas();
+            if (abrMeta) abrMeta.textContent = `Image: ${img.naturalWidth}\u00d7${img.naturalHeight}`;
+            setStatus("Restored your saved image. Click Remove Background to process.");
+        }
+    } catch (_) {
+    } finally {
+        isRestoring = false;
+    }
+}
 
 function isLightTheme() {
     return document.documentElement.getAttribute("data-theme") === "light" ||
@@ -293,6 +444,7 @@ async function processAiRemoval() {
         temp.height = height;
         const tctx = temp.getContext("2d", { willReadFrequently: true });
         tctx.drawImage(cutoutImg, 0, 0, width, height);
+        aiRawBlob = blob;
         aiRawImageData = tctx.getImageData(0, 0, width, height);
 
         if (abrThreshold) abrThreshold.value = "128";
@@ -305,6 +457,7 @@ async function processAiRemoval() {
         if (abrMeta) abrMeta.textContent = `Image: ${width}\u00d7${height} \u00b7 AI Smart Cutout (Local Browser)`;
         setProgress(100, false);
         setStatus("Background removed with AI. Tune Edge Cutoff / Feather if needed.", "success");
+        void saveAbrState();
     } catch (err) {
         console.error("[ABR AI]", err);
         setProgress(0, false);
@@ -326,6 +479,7 @@ function loadFile(file) {
         return;
     }
     sourceFile = file;
+    aiRawBlob = null;
     aiRawImageData = null;
     outputBlob = null;
     showingOriginal = false;
@@ -340,11 +494,13 @@ function loadFile(file) {
             drawOriginalToCanvas();
             abrDrop?.classList.add("hidden");
             abrChangeBtn?.classList.remove("hidden");
+            abrClearBtn?.classList.remove("hidden");
             abrPreviewWrap?.classList.remove("hidden");
             if (abrSlidersWrap) abrSlidersWrap.classList.remove("hidden");
             if (abrMeta) abrMeta.textContent = `Image: ${image.naturalWidth}\u00d7${image.naturalHeight}`;
             const clean = window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, "");
             setStatus(`Loaded: ${clean}`);
+            void saveAbrState();
             runActiveMode();
         };
         image.onerror = () => setStatus("Could not load this image.", "error");
@@ -380,7 +536,9 @@ abrModeAiBtn?.addEventListener("click", () => {
     if (activeMode === "ai") return;
     activeMode = "ai";
     syncModeUI();
+    writeAbrSettings({ mode: "ai" });
     if (sourceImage) {
+        void saveAbrState();
         if (aiRawImageData) applyAiMaskRefinement();
         else void processAiRemoval();
     }
@@ -389,9 +547,14 @@ abrModeColorBtn?.addEventListener("click", () => {
     if (activeMode === "color") return;
     activeMode = "color";
     syncModeUI();
-    if (sourceImage) processSolidColor();
+    writeAbrSettings({ mode: "color" });
+    if (sourceImage) {
+        processSolidColor();
+        void saveAbrState();
+    }
 });
 
+let saveSliderTimer = 0;
 [abrThreshold, abrFeather].forEach((input) => {
     input?.addEventListener("input", () => {
         if (abrThresholdText) abrThresholdText.textContent = abrThreshold.value;
@@ -399,11 +562,32 @@ abrModeColorBtn?.addEventListener("click", () => {
         if (!sourceImage) return;
         if (activeMode === "ai" && aiRawImageData) applyAiMaskRefinement();
         else if (activeMode === "color") processSolidColor();
+        if (saveSliderTimer) clearTimeout(saveSliderTimer);
+        saveSliderTimer = setTimeout(() => { void saveAbrState(); }, 250);
     });
 });
 
 abrRunBtn?.addEventListener("click", runActiveMode);
 abrChangeBtn?.addEventListener("click", () => abrFile?.click());
+abrClearBtn?.addEventListener("click", () => {
+    sourceFile = null;
+    sourceImage = null;
+    outputBlob = null;
+    aiRawBlob = null;
+    aiRawImageData = null;
+    showingOriginal = false;
+    if (abrFile) abrFile.value = "";
+    abrDrop?.classList.remove("hidden");
+    abrChangeBtn?.classList.add("hidden");
+    abrClearBtn?.classList.add("hidden");
+    abrPreviewWrap?.classList.add("hidden");
+    if (activeMode === "ai") abrSlidersWrap?.classList.add("hidden");
+    if (abrCompareBtn) { abrCompareBtn.disabled = true; abrCompareBtn.textContent = "Show Original"; }
+    if (abrDownloadBtn) abrDownloadBtn.disabled = true;
+    if (abrMeta) abrMeta.textContent = "Image: --";
+    setStatus("");
+    void clearAbrState();
+});
 abrPreviewWrap?.addEventListener("dragover", (e) => e.preventDefault());
 abrPreviewWrap?.addEventListener("drop", (e) => {
     e.preventDefault();
@@ -436,3 +620,4 @@ abrDownloadBtn?.addEventListener("click", () => {
 });
 
 syncModeUI();
+void restoreAbrState();
