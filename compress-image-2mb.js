@@ -483,10 +483,10 @@ function renderMeta() {
     if (items.length === 1) {
         const it = items[0];
         c2Meta.classList.remove("is-two-col");
-        c2Meta.appendChild(createStatCell("Dimensions", it.outW && it.outH ? `${it.outW}\u00d7${it.outH}` : "--"));
-        c2Meta.appendChild(createStatCell("Original", formatBytes(it.origSize)));
-        const badge = it.outBlob ? (it.hitLimit ? "Under 2MB" : "Best effort") : "";
-        c2Meta.appendChild(createStatCell(`Output (${fmt})`, it.outBlob ? formatBytes(it.outBlob.size) : "...", badge));
+        c2Meta.appendChild(createStatCell("Size", it.outW && it.outH ? `${it.outW}\u00d7${it.outH}` : "--"));
+        c2Meta.appendChild(createStatCell("Input", formatBytes(it.origSize)));
+        const badge = it.outBlob ? (it.hitLimit ? "\u22642MB" : "Closest") : "";
+        c2Meta.appendChild(createStatCell("Output", it.outBlob ? formatBytes(it.outBlob.size) : "...", badge));
     } else {
         const totalIn = items.reduce((s, it) => s + (it.origSize || 0), 0);
         const totalOut = items.reduce((s, it) => s + (it.outBlob?.size || 0), 0);
