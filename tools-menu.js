@@ -134,6 +134,10 @@ const TOOL_LINKS = [
     {
         "label":  "QR Code Generator",
         "file":  "qr-code-generator.html"
+    },
+    {
+        "label":  "Grammar Checker",
+        "file":  "grammar-checker.html"
     }
 ];
 
@@ -166,7 +170,7 @@ const TOOL_DRAWER_GROUPS = [
         key: "text-dev",
         title: "Text and Developer",
         icon: '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-code-2"><path d="m18 16 4-4-4-4"/><path d="m6 8-4 4 4 4"/><path d="m14.5 4-5 16"/></svg>',
-        test: (label) => /(json|regex|base64|case|find and replace|tags finder)/i.test(label)
+        test: (label) => /(json|regex|base64|case|find and replace|tags finder|grammar)/i.test(label)
     },
     {
         key: "utility",
@@ -1175,6 +1179,14 @@ const FAQ_SHORTCUTS_BY_TOOL = {
         "<code>W / S</code>: Move end trim handle right or left.",
         "<code>Shift + A/D/W/S</code>: Use a bigger trim step."
     ],
+    "grammar-checker.html": [
+        { q: "Is this online grammar checker free to use?", a: "<p>Yes. You can check grammar, spelling, punctuation, and clarity issues for free with no sign-up or subscription required.</p>" },
+        { q: "What kinds of mistakes does the Grammar Checker catch?", a: "<p>It highlights spelling typos, subject-verb agreement errors, missing apostrophes, capitalization mistakes, duplicate words, spacing issues, punctuation errors, and wordy phrases.</p>" },
+        { q: "Can I fix all detected mistakes at once?", a: "<p>Yes. Click <strong>Fix All</strong> to apply the top recommended correction for each non-overlapping issue, or click individual suggestion chips to review changes one by one.</p>" },
+        { q: "Which languages and English variants are supported?", a: "<p>You can switch between English (US, UK, Canada, Australia), Auto-detect, Spanish, French, German, Portuguese, Italian, Dutch, Polish, Russian, and Hindi.</p>" },
+        { q: "Is my text saved or stored anywhere?", a: "<p>Your draft is saved only inside your own browser <code>localStorage</code> so you do not lose work on refresh. ProwebTools does not store your text on any server. Deep checks are sent securely over HTTPS to LanguageTool's public checking service, with automatic offline fallback rules.</p>" },
+        { q: "Does it work if I go offline?", a: "<p>Yes. If the online grammar engine is unreachable or busy, the tool automatically switches to built-in local rules for common typos, capitalization, duplicate words, and agreement errors.</p>" }
+    ],
     "speed.html": [
         "<code>Enter</code>: Start speed test when no input field is focused."
     ],
@@ -1421,6 +1433,14 @@ const FAQ_CONTENT_BY_TOOL = {
         { q: "What corner radius looks best for thumbnails, cards, and UI mockups?", a: "<p>Use <strong>12px–24px</strong> for subtle modern cards and screenshots, <strong>32px–64px</strong> for app icons and bold YouTube graphics, or full radius on square photos for circular profile pictures.</p>" },
         { q: "Are my images uploaded anywhere?", a: "<p>No. Clipping and PNG export run 100% locally inside your browser, zero uploads, zero watermarks, and instant downloads.</p>" },
         { q: "Does Round Corners Image work on mobile?", a: "<p>Yes. Quickly round screenshots, wallpapers, and avatars right inside your mobile browser.</p>" }
+    ],
+    "grammar-checker.html": [
+        { q: "Is this online grammar checker free to use?", a: "<p>Yes. You can check grammar, spelling, punctuation, and clarity issues for free with no sign-up or subscription required.</p>" },
+        { q: "What kinds of mistakes does the Grammar Checker catch?", a: "<p>It highlights spelling typos, subject-verb agreement errors, missing apostrophes, capitalization mistakes, duplicate words, spacing issues, punctuation errors, and wordy phrases.</p>" },
+        { q: "Can I fix all detected mistakes at once?", a: "<p>Yes. Click <strong>Fix All</strong> to apply the top recommended correction for each non-overlapping issue, or click individual suggestion chips to review changes one by one.</p>" },
+        { q: "Which languages and English variants are supported?", a: "<p>You can switch between English (US, UK, Canada, Australia), Auto-detect, Spanish, French, German, Portuguese, Italian, Dutch, Polish, Russian, and Hindi.</p>" },
+        { q: "Is my text saved or stored anywhere?", a: "<p>Your draft is saved only inside your own browser <code>localStorage</code> so you do not lose work on refresh. ProwebTools does not store your text on any server. Deep checks are sent securely over HTTPS to LanguageTool's public checking service, with automatic offline fallback rules.</p>" },
+        { q: "Does it work if I go offline?", a: "<p>Yes. If the online grammar engine is unreachable or busy, the tool automatically switches to built-in local rules for common typos, capitalization, duplicate words, and agreement errors.</p>" }
     ],
     "speed.html": [
         { q: "How do I check my internet speed accurately online?", a: "<p>Click <strong>Start</strong> (or press <code>Enter</code>) to measure your live <strong>ping (latency)</strong>, <strong>download speed</strong>, and <strong>upload speed</strong>. For the most accurate reading, pause active downloads, close streaming tabs, and stay close to your Wi-Fi router or use Ethernet.</p>" },
@@ -3568,7 +3588,7 @@ function initPersistentResizeHandles() {
         if (ta.classList.contains("file-stats-box")) return;
         if (ta.hidden || ta.getAttribute("aria-hidden") === "true") return;
         const computedResize = (window.getComputedStyle(ta).resize || "").toLowerCase();
-        const isTextTool = /base64|case-converter|favicon-generator|find-replace|json-formatter|password-generator|regex-tester|uuid-generator/i.test(pageKey);
+        const isTextTool = /base64|case-converter|favicon-generator|find-replace|grammar-checker|json-formatter|password-generator|regex-tester|uuid-generator/i.test(pageKey);
         if (computedResize === "vertical" || computedResize === "both" || isTextTool) {
             const cssMin = parseFloat(getComputedStyle(ta).minHeight) || 0;
             const attrMin = parseFloat(ta.getAttribute("data-resize-min") || "") || 0;
@@ -4087,6 +4107,15 @@ function initGlobalKeyboardShortcuts() {
             actions: [
                 { key: "s", altKey: "r", label: "Start speed test", kbd: "S / R", sel: "#startSpeedBtn" },
                 { key: "c", label: "Copy results", kbd: "C", sel: "#copySpeedBtn" }
+            ]
+        },
+        "grammar-checker": {
+            title: "Grammar Checker",
+            actions: [
+                { key: "g", label: "Check grammar", kbd: "G", sel: "#gcCheckBtn" },
+                { key: "f", label: "Fix all issues", kbd: "F", sel: "#gcFixAllBtn" },
+                { key: "c", label: "Copy text", kbd: "C", sel: "#gcCopyBtn" },
+                { key: "d", label: "Download TXT", kbd: "D", sel: "#gcDownloadBtn" }
             ]
         },
         "qr-code-generator": {
