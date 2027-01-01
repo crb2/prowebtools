@@ -18,18 +18,21 @@
     <link rel="icon" type="image/svg+xml" href="favicon-avif-to-png.svg?v=2">
     <link rel="stylesheet" href="style-win7.css?v=56">
     <style>
+        main.app > section.card {
+            padding: 10px !important;
+        }
         .a2p-preview-wrap {
             position: relative;
             margin-top: 0;
             border: 1px solid #2A2A2A;
-            border-radius: 12px;
-            padding: 10px;
+            border-radius: 10px;
+            padding: 2px;
             background: #141414;
         }
         html body main.app #a2pPreviewWrap #a2pClearBtn {
             position: absolute !important;
-            top: 16px !important;
-            right: 16px !important;
+            top: 10px !important;
+            right: 10px !important;
             z-index: 5 !important;
             width: 34px !important;
             height: 34px !important;
@@ -92,11 +95,11 @@
             display: flex;
             justify-content: center;
             align-items: center;
-            min-height: 180px;
+            min-height: 0;
             max-height: 68vh;
             overflow: auto;
             border-radius: 8px;
-            padding: 4px;
+            padding: 0;
             background: #0F0F0F;
         }
         html[data-theme="light"] .a2p-single-preview,
@@ -449,8 +452,11 @@
             margin: 8px 0 0;
         }
         @media (max-width: 768px) {
+            main.app > section.card {
+                padding: 8px !important;
+            }
             .a2p-preview-wrap {
-                padding: 6px;
+                padding: 2px;
                 border-radius: 10px;
             }
             .a2p-single-preview {
@@ -481,8 +487,8 @@
                 white-space: nowrap !important;
             }
             html body main.app #a2pPreviewWrap #a2pClearBtn {
-                top: 12px !important;
-                right: 12px !important;
+                top: 8px !important;
+                right: 8px !important;
                 width: 32px !important;
                 height: 32px !important;
                 min-width: 32px !important;
