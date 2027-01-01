@@ -3,6 +3,8 @@ const a2pAddFile = document.getElementById("a2pAddFile");
 const a2pDrop = document.getElementById("a2pDrop");
 const a2pAddBtn = document.getElementById("a2pAddBtn");
 const a2pClearBtn = document.getElementById("a2pClearBtn");
+const a2pBatchClearBtn = document.getElementById("a2pBatchClearBtn");
+const a2pBatchTitle = document.getElementById("a2pBatchTitle");
 const a2pDownloadBtn = document.getElementById("a2pDownloadBtn");
 const a2pMeta = document.getElementById("a2pMeta");
 const a2pStatus = document.getElementById("a2pStatus");
@@ -342,6 +344,7 @@ function renderUI() {
         if (a2pBatchGrid) a2pBatchGrid.innerHTML = "";
     } else {
         a2pPreviewWrap?.classList.add("is-batch");
+        if (a2pBatchTitle) a2pBatchTitle.textContent = `${items.length} Images`;
         a2pSinglePreview?.classList.add("hidden");
         a2pBatchGrid?.classList.remove("hidden");
         if (a2pSinglePreview) a2pSinglePreview.innerHTML = "";
@@ -606,14 +609,18 @@ a2pModeLossless?.addEventListener("click", () => {
     syncQualityUI();
     if (items.length) void reconvertAll();
 });
-a2pClearBtn?.addEventListener("click", () => {
+function clearAllItems() {
     revokeAllUrls();
     items = [];
     if (a2pFile) a2pFile.value = "";
+    if (a2pAddFile) a2pAddFile.value = "";
     renderUI();
     setStatus("");
     void clearA2pState();
-});
+}
+
+a2pClearBtn?.addEventListener("click", clearAllItems);
+a2pBatchClearBtn?.addEventListener("click", clearAllItems);
 
 a2pDownloadBtn?.addEventListener("click", () => {
     const ready = items.filter((it) => Boolean(it.pngBlob));
