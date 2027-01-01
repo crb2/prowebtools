@@ -582,6 +582,22 @@ a2pAddBtn?.addEventListener("click", (e) => {
     if (isConverting) { e.preventDefault(); return; }
     if (a2pAddFile) a2pAddFile.value = "";
 });
+
+a2pModeCompact?.addEventListener("click", () => {
+    if (pngMode === "compact" || isConverting) return;
+    pngMode = "compact";
+    writeSettings({ mode: pngMode });
+    syncQualityUI();
+    if (items.length) void reconvertAll();
+});
+
+a2pModeLossless?.addEventListener("click", () => {
+    if (pngMode === "lossless" || isConverting) return;
+    pngMode = "lossless";
+    writeSettings({ mode: pngMode });
+    syncQualityUI();
+    if (items.length) void reconvertAll();
+});
 a2pClearBtn?.addEventListener("click", () => {
     revokeAllUrls();
     items = [];
