@@ -1597,27 +1597,46 @@
         }
 
         .tvp-page .tvp-channel-verify {
-            width: 13px;
-            height: 13px;
-            border-radius: 999px;
-            background: #2A2A2A;
-            color: #ffffff;
-            font-size: 0.62rem;
-            line-height: 1;
-            font-weight: 700;
+            width: 14px;
+            height: 14px;
+            border-radius: 0;
+            background: transparent;
+            color: #AAAAAA;
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            flex: 0 0 auto;
+            flex: 0 0 14px;
             transform: translateY(-0.5px);
         }
-
+        .tvp-page .tvp-channel-verify svg {
+            width: 14px;
+            height: 14px;
+            display: block;
+        }
+        .tvp-page .tvp-channel-verify .tvp-verify-tick {
+            stroke: #0F0F0F;
+        }
+        html body.tvp-page #tvpMobileCanvas .tvp-channel-verify .tvp-verify-tick {
+            stroke: #181818;
+        }
         [data-theme="dark"] .tvp-page .tvp-channel-verify {
-            width: 12px;
-            height: 12px;
-            background: #2A2A2A;
-            color: #000000;
-            font-size: 0.56rem;
+            width: 14px;
+            height: 14px;
+            background: transparent;
+            color: #AAAAAA;
+        }
+        [data-theme="light"] .tvp-page .tvp-channel-verify {
+            background: transparent;
+            color: #606060;
+        }
+        [data-theme="light"] .tvp-page .tvp-channel-verify .tvp-verify-tick,
+        html[data-theme="light"] body.tvp-page #tvpMobileCanvas .tvp-channel-verify .tvp-verify-tick {
+            stroke: #FFFFFF;
+        }
+        html body.tvp-page #tvpMobileCanvas .tvp-mob-channel {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
         }
 
         .tvp-page .tvp-meta-text .tvp-video-channel {
@@ -3802,6 +3821,6 @@
     </button>
     <script src="../tools-menu.js?v=55"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../preview.js?v=28"></script>
+    <script src="../preview.js?v=29"></script>
 </body>
 </html>
