@@ -30,8 +30,12 @@
     const setEndBtn = document.getElementById("vmSetEndBtn");
     const trimStart = document.getElementById("trimStart");
     const trimEnd = document.getElementById("trimEnd");
+    const trimTrackViewport = document.getElementById("trimTrackViewport");
     const trimTrack = document.getElementById("trimTrack");
     const trimThumbs = document.getElementById("trimThumbs");
+    const trimZoomSlider = document.getElementById("trimZoomSlider");
+    const trimZoomOutBtn = document.getElementById("trimZoomOutBtn");
+    const trimZoomInBtn = document.getElementById("trimZoomInBtn");
     const trimMaskLeft = document.getElementById("trimMaskLeft");
     const trimMaskRight = document.getElementById("trimMaskRight");
     const trimSelection = document.getElementById("trimSelection");
@@ -147,6 +151,9 @@
     let trimToastTimer = 0;
     let draggedIdx = null;
     let dropInsertBeforeIdx = null;
+    const TIMELINE_ZOOM_LEVELS = [1, 2, 4, 8, 12];
+    let timelineZoomIdx = 0;
+    let zoomThumbsTimer = 0;
 
     let activeAnimTab = "in";
     const animationState = {
@@ -712,7 +719,7 @@
         const canvas = trimThumbs;
         const ctx = canvas.getContext("2d");
         if (!ctx) return;
-        const width = Math.max(300, trimTrack.clientWidth || 900);
+        const width = clamp(Math.max(300, trimTrack.clientWidth || 900), 300, 4096);
         const height = 56;
         canvas.width = width;
         canvas.height = height;
@@ -728,7 +735,7 @@
         } catch {
             return;
         }
-        const frameCount = Math.max(8, Math.min(24, Math.floor(width / 72)));
+        const frameCount = Math.max(8, Math.min(48, Math.floor(width / 72)));
         const frameWidth = width / frameCount;
         for (let i = 0; i < frameCount; i += 1) {
             if (token !== thumbsRenderToken) return;
@@ -1506,6 +1513,54 @@
         setSidebarOpen(!isOpen);
     });
 
+    function setTimelineZoom(nextIdx, opts = {}) {
+        const idx = clamp(Math.round(Number(nextIdx) || 0), 0, TIMELINE_ZOOM_LEVELS.length - 1);
+        const zoom = TIMELINE_ZOOM_LEVELS[idx];
+        const prevDur = Math.max(0.001, trimDuration || 1);
+        let anchorRatio = 0.5;
+        if (trimTrackViewport && trimTrack && trimTrack.clientWidth > 0 && trimDuration > 0) {
+            const curT = Number(trimPreview?.currentTime) || 0;
+            if (curT > 0 && curT <= trimDuration) {
+                anchorRatio = clamp(curT / prevDur, 0, 1);
+            } else {
+                const centerPx = trimTrackViewport.scrollLeft + trimTrackViewport.clientWidth / 2;
+                anchorRatio = clamp(centerPx / trimTrack.clientWidth, 0, 1);
+            }
+        }
+        timelineZoomIdx = idx;
+        if (trimTrack) {
+            trimTrack.style.width = zoom === 1 ? "100%" : `${zoom * 100}%`;
+        }
+        if (trimZoomSlider) {
+            trimZoomSlider.value = String(idx);
+            const pct = (idx / (TIMELINE_ZOOM_LEVELS.length - 1)) * 100;
+            trimZoomSlider.style.setProperty("--zoom-pct", `${pct}%`);
+            trimZoomSlider.title = `Timeline zoom: ${zoom}\u00d7`;
+        }
+        if (trimZoomOutBtn) trimZoomOutBtn.disabled = idx <= 0;
+        if (trimZoomInBtn) trimZoomInBtn.disabled = idx >= TIMELINE_ZOOM_LEVELS.length - 1;
+        updateTimelineUI();
+        if (trimTrackViewport && trimTrack && opts.keepCenter !== false) {
+            const nextWidth = trimTrack.clientWidth || trimTrackViewport.clientWidth;
+            trimTrackViewport.scrollLeft = Math.max(0, anchorRatio * nextWidth - trimTrackViewport.clientWidth / 2);
+        }
+        if (opts.rerenderThumbs !== false && trimDuration) {
+            if (zoomThumbsTimer) clearTimeout(zoomThumbsTimer);
+            zoomThumbsTimer = setTimeout(() => {
+                void renderTimelineThumbnails();
+            }, 160);
+        }
+    }
+
+    trimZoomSlider?.addEventListener("input", () => setTimelineZoom(trimZoomSlider.value));
+    trimZoomOutBtn?.addEventListener("click", () => setTimelineZoom(timelineZoomIdx - 1));
+    trimZoomInBtn?.addEventListener("click", () => setTimelineZoom(timelineZoomIdx + 1));
+    trimTrackViewport?.addEventListener("wheel", (e) => {
+        if (!e.ctrlKey && !e.altKey) return;
+        e.preventDefault();
+        setTimelineZoom(timelineZoomIdx + (e.deltaY < 0 ? 1 : -1));
+    }, { passive: false });
+
     // Timeline handle dragging & keyboard shortcuts
     trimHandleStart?.addEventListener("pointerdown", (e) => beginHandleDrag("start", e));
     trimHandleEnd?.addEventListener("pointerdown", (e) => beginHandleDrag("end", e));
@@ -2004,7 +2059,8 @@
     renderAnimationCards();
     refreshAdjustmentOutputs();
     setStudioPanel(initialPanel, { persist: false });
-    setSidebarOpen(initialSidebarOpen, { persist: false, redraw: false });
+    setSidebarOpen(initialSidebarOpen, { persist: false });
+    setTimelineZoom(0, { rerenderThumbs: false, keepCenter: false });
     syncVisibility();
     void restoreState();
 })();

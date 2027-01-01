@@ -2259,6 +2259,225 @@
         background: #FFFFFF !important;
         opacity: 0.9 !important;
       }
+      /* Timeline zoom viewport & slider (minus / dots / plus) */
+      main.app #trimTrackViewport {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        border-radius: 8px;
+        scrollbar-width: thin;
+        scrollbar-color: #444444 transparent;
+      }
+      html[data-theme="light"] main.app #trimTrackViewport,
+      body[data-theme="light"] main.app #trimTrackViewport {
+        scrollbar-color: #B8B8B8 transparent;
+      }
+      main.app #trimTrackViewport::-webkit-scrollbar {
+        height: 6px;
+      }
+      main.app #trimTrackViewport::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      main.app #trimTrackViewport::-webkit-scrollbar-thumb {
+        background: #3F3F3F;
+        border-radius: 999px;
+      }
+      html[data-theme="light"] main.app #trimTrackViewport::-webkit-scrollbar-thumb,
+      body[data-theme="light"] main.app #trimTrackViewport::-webkit-scrollbar-thumb {
+        background: #C2C2C2;
+      }
+      main.app #trimTrackViewport > #trimTrack {
+        min-width: 100%;
+        box-sizing: border-box;
+      }
+      main.app .trim-zoom-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 8px;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        width: 100%;
+        max-width: 300px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      html[data-theme="light"] main.app .trim-zoom-bar,
+      body[data-theme="light"] main.app .trim-zoom-bar {
+        border-top-color: rgba(0, 0, 0, 0.08);
+      }
+      html[data-theme="dark"] body main.app #trimZoomOutBtn,
+      html[data-theme="dark"] body main.app #trimZoomInBtn,
+      html:not([data-theme="light"]) body main.app #trimZoomOutBtn,
+      html:not([data-theme="light"]) body main.app #trimZoomInBtn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 0 0 28px !important;
+        width: 28px !important;
+        min-width: 28px !important;
+        height: 28px !important;
+        min-height: 28px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        border-radius: 999px !important;
+        background: transparent !important;
+        background-image: none !important;
+        color: #9A9A9A !important;
+        box-shadow: none !important;
+        cursor: pointer !important;
+        transition: color 0.14s ease, background-color 0.14s ease, opacity 0.14s ease !important;
+      }
+      html[data-theme="dark"] body main.app #trimZoomOutBtn:hover:not(:disabled),
+      html[data-theme="dark"] body main.app #trimZoomInBtn:hover:not(:disabled),
+      html:not([data-theme="light"]) body main.app #trimZoomOutBtn:hover:not(:disabled),
+      html:not([data-theme="light"]) body main.app #trimZoomInBtn:hover:not(:disabled) {
+        background: #242424 !important;
+        color: #F1F1F1 !important;
+      }
+      html[data-theme="light"] body main.app #trimZoomOutBtn,
+      html[data-theme="light"] body main.app #trimZoomInBtn,
+      body[data-theme="light"] main.app #trimZoomOutBtn,
+      body[data-theme="light"] main.app #trimZoomInBtn {
+        display: inline-flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        flex: 0 0 28px !important;
+        width: 28px !important;
+        min-width: 28px !important;
+        height: 28px !important;
+        min-height: 28px !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: 0 !important;
+        border-radius: 999px !important;
+        background: transparent !important;
+        background-image: none !important;
+        color: #666666 !important;
+        box-shadow: none !important;
+        cursor: pointer !important;
+        transition: color 0.14s ease, background-color 0.14s ease, opacity 0.14s ease !important;
+      }
+      html[data-theme="light"] body main.app #trimZoomOutBtn:hover:not(:disabled),
+      html[data-theme="light"] body main.app #trimZoomInBtn:hover:not(:disabled),
+      body[data-theme="light"] main.app #trimZoomOutBtn:hover:not(:disabled),
+      body[data-theme="light"] main.app #trimZoomInBtn:hover:not(:disabled) {
+        background: #E6E6E6 !important;
+        color: #0F0F0F !important;
+      }
+      html body main.app #trimZoomOutBtn:disabled,
+      html body main.app #trimZoomInBtn:disabled {
+        opacity: 0.35 !important;
+        cursor: not-allowed !important;
+      }
+      main.app .trim-zoom-slider-wrap {
+        position: relative;
+        flex: 1 1 auto;
+        min-width: 0;
+        height: 24px;
+        display: flex;
+        align-items: center;
+      }
+      main.app .trim-zoom-ticks {
+        position: absolute;
+        left: 7px;
+        right: 7px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        pointer-events: none;
+        z-index: 2;
+      }
+      main.app .trim-zoom-ticks span {
+        width: 3.5px;
+        height: 3.5px;
+        border-radius: 50%;
+        background: #FFFFFF;
+        opacity: 0.92;
+      }
+      html[data-theme="light"] main.app .trim-zoom-ticks span,
+      body[data-theme="light"] main.app .trim-zoom-ticks span {
+        background: #FFFFFF;
+        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+      }
+      html[data-theme="dark"] body main.app #trimZoomSlider,
+      html:not([data-theme="light"]) body main.app #trimZoomSlider {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        position: relative;
+        z-index: 3;
+        width: 100% !important;
+        height: 3px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 999px !important;
+        background: linear-gradient(90deg, #F1F1F1 0%, #F1F1F1 var(--zoom-pct, 0%), #8C8C8C var(--zoom-pct, 0%), #8C8C8C 100%) !important;
+        outline: none !important;
+        box-shadow: none !important;
+        cursor: pointer !important;
+      }
+      html[data-theme="light"] body main.app #trimZoomSlider,
+      body[data-theme="light"] main.app #trimZoomSlider {
+        appearance: none !important;
+        -webkit-appearance: none !important;
+        position: relative;
+        z-index: 3;
+        width: 100% !important;
+        height: 3px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 999px !important;
+        background: linear-gradient(90deg, #0F0F0F 0%, #0F0F0F var(--zoom-pct, 0%), #BDBDBD var(--zoom-pct, 0%), #BDBDBD 100%) !important;
+        outline: none !important;
+        box-shadow: none !important;
+        cursor: pointer !important;
+      }
+      html body main.app #trimZoomSlider::-webkit-slider-thumb {
+        -webkit-appearance: none !important;
+        appearance: none !important;
+        width: 14px !important;
+        height: 14px !important;
+        border-radius: 50% !important;
+        background: #F1F1F1 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        cursor: pointer !important;
+        transition: transform 0.12s ease !important;
+      }
+      html[data-theme="light"] body main.app #trimZoomSlider::-webkit-slider-thumb,
+      body[data-theme="light"] main.app #trimZoomSlider::-webkit-slider-thumb {
+        background: #0F0F0F !important;
+      }
+      html body main.app #trimZoomSlider::-webkit-slider-thumb:hover {
+        transform: scale(1.12);
+      }
+      html body main.app #trimZoomSlider::-moz-range-thumb {
+        width: 14px !important;
+        height: 14px !important;
+        border-radius: 50% !important;
+        background: #F1F1F1 !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        cursor: pointer !important;
+      }
+      html[data-theme="light"] body main.app #trimZoomSlider::-moz-range-thumb,
+      body[data-theme="light"] main.app #trimZoomSlider::-moz-range-thumb {
+        background: #0F0F0F !important;
+      }
+      html body main.app #trimZoomSlider:focus-visible::-webkit-slider-thumb {
+        outline: 2px solid #FFFFFF !important;
+        outline-offset: 2px !important;
+      }
+      html[data-theme="light"] body main.app #trimZoomSlider:focus-visible::-webkit-slider-thumb {
+        outline-color: #0F0F0F !important;
+      }
       /* Collapsible studio sidebar + toggle button */
       main.app .trim-live-layout.is-sidebar-collapsed {
         grid-template-columns: minmax(0, 1fr) !important;
@@ -2506,18 +2725,34 @@
                         <!-- Thumbnail Timeline with Draggable Handles -->
                         <div class="trim-timeline-shell">
                             <span id="trimStartPill" class="trim-start-pill">00:00.0</span>
-                            <div id="trimTrack" class="trim-track">
-                                <canvas id="trimThumbs" class="trim-thumbs" width="900" height="56" aria-label="Video thumbnail timeline"></canvas>
-                                <div id="trimMaskLeft" class="trim-mask left"></div>
-                                <div id="trimMaskRight" class="trim-mask right"></div>
-                                <div id="trimSelection" class="trim-selection"></div>
-                                <button id="trimHandleStart" type="button" class="trim-handle" aria-label="Trim start handle" title="Start handle: use A and D keys"></button>
-                                <button id="trimHandleEnd" type="button" class="trim-handle" aria-label="Trim end handle" title="End handle: use W and S keys"></button>
+                            <div id="trimTrackViewport" class="trim-track-viewport">
+                                <div id="trimTrack" class="trim-track">
+                                    <canvas id="trimThumbs" class="trim-thumbs" width="900" height="56" aria-label="Video thumbnail timeline"></canvas>
+                                    <div id="trimMaskLeft" class="trim-mask left"></div>
+                                    <div id="trimMaskRight" class="trim-mask right"></div>
+                                    <div id="trimSelection" class="trim-selection"></div>
+                                    <button id="trimHandleStart" type="button" class="trim-handle" aria-label="Trim start handle" title="Start handle: use A and D keys"></button>
+                                    <button id="trimHandleEnd" type="button" class="trim-handle" aria-label="Trim end handle" title="End handle: use W and S keys"></button>
+                                </div>
                             </div>
                             <div class="trim-labels">
                                 <span id="trimLabelStart">00:00.0</span>
                                 <span id="trimLabelDuration" class="mid">Selected: 00:00.0</span>
                                 <span id="trimLabelEnd">00:00.0</span>
+                            </div>
+                            <div class="trim-zoom-bar" aria-label="Timeline zoom controls">
+                                <button id="trimZoomOutBtn" type="button" class="trim-zoom-btn" aria-label="Zoom out timeline" title="Zoom out timeline" disabled>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                                </button>
+                                <div class="trim-zoom-slider-wrap">
+                                    <div class="trim-zoom-ticks" aria-hidden="true">
+                                        <span></span><span></span><span></span><span></span><span></span>
+                                    </div>
+                                    <input id="trimZoomSlider" type="range" min="0" max="4" step="1" value="0" aria-label="Timeline zoom level" title="Timeline zoom: 1×">
+                                </div>
+                                <button id="trimZoomInBtn" type="button" class="trim-zoom-btn" aria-label="Zoom in timeline" title="Zoom in timeline">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                                </button>
                             </div>
                         </div>
 
@@ -2647,6 +2882,6 @@
     <script src="theme.js?v=2"></script>
     <script src="media-ffmpeg.js?v=3"></script>
     <script src="media-gpu-engine.js?v=1"></script>
-    <script src="video-trimmer.js?v=7"></script>
+    <script src="video-trimmer.js?v=8"></script>
 </body>
 </html>
