@@ -565,23 +565,27 @@
             color: #555555;
         }
         .a2p-item-actions {
-            display: flex;
-            gap: 6px;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
             margin-top: 4px;
         }
         html[data-theme="dark"] body main.app #a2pBatchGrid button.a2p-mini-btn,
         html:not([data-theme="light"]) body main.app #a2pBatchGrid button.a2p-mini-btn {
-            flex: 1;
-            height: 30px !important;
-            min-height: 30px !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
+            height: 36px !important;
+            min-height: 36px !important;
             padding: 0 10px !important;
+            margin: 0 !important;
             border: 1px solid #303030 !important;
             border-radius: 7px !important;
             background: #161616 !important;
             background-color: #161616 !important;
             background-image: none !important;
             color: #C8C8C8 !important;
-            font-size: 0.78rem !important;
+            font-size: 0.8rem !important;
             font-weight: 600 !important;
             box-shadow: none !important;
             cursor: pointer !important;
@@ -592,7 +596,7 @@
             background-color: #303030 !important;
             border-color: #4A4A4A !important;
             color: #F5F5F5 !important;
-            font-weight: 700 !important;
+            font-weight: 600 !important;
         }
         html[data-theme="dark"] body main.app #a2pBatchGrid button.a2p-mini-btn.is-primary:hover,
         html:not([data-theme="light"]) body main.app #a2pBatchGrid button.a2p-mini-btn.is-primary:hover {
@@ -602,17 +606,20 @@
         }
         html[data-theme="light"] body main.app #a2pBatchGrid button.a2p-mini-btn,
         body[data-theme="light"] main.app #a2pBatchGrid button.a2p-mini-btn {
-            flex: 1;
-            height: 30px !important;
-            min-height: 30px !important;
+            width: 100% !important;
+            min-width: 0 !important;
+            box-sizing: border-box !important;
+            height: 36px !important;
+            min-height: 36px !important;
             padding: 0 10px !important;
+            margin: 0 !important;
             border: 1px solid #D4D4D4 !important;
             border-radius: 7px !important;
             background: #FFFFFF !important;
             background-color: #FFFFFF !important;
             background-image: none !important;
             color: #444444 !important;
-            font-size: 0.78rem !important;
+            font-size: 0.8rem !important;
             font-weight: 600 !important;
             box-shadow: none !important;
             cursor: pointer !important;
@@ -623,7 +630,7 @@
             background-color: #E5E5E5 !important;
             border-color: #BDBDBD !important;
             color: #0F0F0F !important;
-            font-weight: 700 !important;
+            font-weight: 600 !important;
         }
         html[data-theme="light"] body main.app #a2pBatchGrid button.a2p-mini-btn.is-primary:hover,
         body[data-theme="light"] main.app #a2pBatchGrid button.a2p-mini-btn.is-primary:hover {
