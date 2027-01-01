@@ -2383,28 +2383,7 @@
         align-items: center;
       }
       main.app .trim-zoom-ticks {
-        position: absolute;
-        left: 7px;
-        right: 7px;
-        top: 50%;
-        transform: translateY(-50%);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        pointer-events: none;
-        z-index: 2;
-      }
-      main.app .trim-zoom-ticks span {
-        width: 3.5px;
-        height: 3.5px;
-        border-radius: 50%;
-        background: #FFFFFF;
-        opacity: 0.92;
-      }
-      html[data-theme="light"] main.app .trim-zoom-ticks span,
-      body[data-theme="light"] main.app .trim-zoom-ticks span {
-        background: #FFFFFF;
-        box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.25);
+        display: none !important;
       }
       html[data-theme="dark"] body main.app #trimZoomSlider,
       html:not([data-theme="light"]) body main.app #trimZoomSlider {
@@ -2414,11 +2393,19 @@
         z-index: 3;
         width: 100% !important;
         height: 3px !important;
+        min-height: 3px !important;
+        max-height: 3px !important;
         margin: 0 !important;
         padding: 0 !important;
         border: 0 !important;
         border-radius: 999px !important;
-        background: linear-gradient(90deg, #F1F1F1 0%, #F1F1F1 var(--zoom-pct, 0%), #8C8C8C var(--zoom-pct, 0%), #8C8C8C 100%) !important;
+        background:
+          radial-gradient(circle, #FFFFFF 0 1.6px, transparent 1.9px) calc(7px + 0 * (100% - 14px)) 50% / 4px 4px no-repeat,
+          radial-gradient(circle, #FFFFFF 0 1.6px, transparent 1.9px) calc(7px + 0.25 * (100% - 14px)) 50% / 4px 4px no-repeat,
+          radial-gradient(circle, #FFFFFF 0 1.6px, transparent 1.9px) calc(7px + 0.5 * (100% - 14px)) 50% / 4px 4px no-repeat,
+          radial-gradient(circle, #FFFFFF 0 1.6px, transparent 1.9px) calc(7px + 0.75 * (100% - 14px)) 50% / 4px 4px no-repeat,
+          radial-gradient(circle, #FFFFFF 0 1.6px, transparent 1.9px) calc(7px + 1 * (100% - 14px)) 50% / 4px 4px no-repeat,
+          linear-gradient(90deg, #F1F1F1 0%, #F1F1F1 var(--zoom-pct, 0%), #8C8C8C var(--zoom-pct, 0%), #8C8C8C 100%) !important;
         outline: none !important;
         box-shadow: none !important;
         cursor: pointer !important;
@@ -2431,11 +2418,19 @@
         z-index: 3;
         width: 100% !important;
         height: 3px !important;
+        min-height: 3px !important;
+        max-height: 3px !important;
         margin: 0 !important;
         padding: 0 !important;
         border: 0 !important;
         border-radius: 999px !important;
-        background: linear-gradient(90deg, #0F0F0F 0%, #0F0F0F var(--zoom-pct, 0%), #BDBDBD var(--zoom-pct, 0%), #BDBDBD 100%) !important;
+        background:
+          radial-gradient(circle, #0F0F0F 0 1.6px, transparent 1.9px) calc(7px + 0 * (100% - 14px)) 50% / 4px 4px no-repeat,
+          radial-gradient(circle, #0F0F0F 0 1.6px, transparent 1.9px) calc(7px + 0.25 * (100% - 14px)) 50% / 4px 4px no-repeat,
+          radial-gradient(circle, #0F0F0F 0 1.6px, transparent 1.9px) calc(7px + 0.5 * (100% - 14px)) 50% / 4px 4px no-repeat,
+          radial-gradient(circle, #0F0F0F 0 1.6px, transparent 1.9px) calc(7px + 0.75 * (100% - 14px)) 50% / 4px 4px no-repeat,
+          radial-gradient(circle, #0F0F0F 0 1.6px, transparent 1.9px) calc(7px + 1 * (100% - 14px)) 50% / 4px 4px no-repeat,
+          linear-gradient(90deg, #0F0F0F 0%, #0F0F0F var(--zoom-pct, 0%), #BDBDBD var(--zoom-pct, 0%), #BDBDBD 100%) !important;
         outline: none !important;
         box-shadow: none !important;
         cursor: pointer !important;
