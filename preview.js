@@ -1092,7 +1092,7 @@ function renderCanvas() {
 
         const title = document.createElement("h2");
         title.className = "tvp-canvas-title";
-        title.textContent = state.view === "youtube" ? "YouTube Preview" : "Size Preview";
+        title.textContent = state.view === "youtube" ? "UTube Preview" : "Size Preview";
         canvas.appendChild(title);
 
         let content;
