@@ -2266,27 +2266,45 @@
         max-width: 100%;
         overflow-x: auto;
         overflow-y: hidden;
+        padding-bottom: 6px;
         border-radius: 8px;
-        scrollbar-width: thin;
-        scrollbar-color: #444444 transparent;
+        scrollbar-width: auto;
+        scrollbar-color: #555555 transparent;
       }
       html[data-theme="light"] main.app #trimTrackViewport,
       body[data-theme="light"] main.app #trimTrackViewport {
-        scrollbar-color: #B8B8B8 transparent;
+        scrollbar-color: #B5B5B5 transparent;
       }
       main.app #trimTrackViewport::-webkit-scrollbar {
-        height: 6px;
+        height: 12px;
       }
       main.app #trimTrackViewport::-webkit-scrollbar-track {
-        background: transparent;
+        background: rgba(255, 255, 255, 0.05);
+        border-radius: 999px;
+      }
+      html[data-theme="light"] main.app #trimTrackViewport::-webkit-scrollbar-track,
+      body[data-theme="light"] main.app #trimTrackViewport::-webkit-scrollbar-track {
+        background: rgba(0, 0, 0, 0.06);
       }
       main.app #trimTrackViewport::-webkit-scrollbar-thumb {
-        background: #3F3F3F;
+        background: #555555;
         border-radius: 999px;
+        border: 2px solid transparent;
+        background-clip: content-box;
+      }
+      main.app #trimTrackViewport::-webkit-scrollbar-thumb:hover {
+        background: #777777;
+        background-clip: content-box;
       }
       html[data-theme="light"] main.app #trimTrackViewport::-webkit-scrollbar-thumb,
       body[data-theme="light"] main.app #trimTrackViewport::-webkit-scrollbar-thumb {
-        background: #C2C2C2;
+        background: #B5B5B5;
+        background-clip: content-box;
+      }
+      html[data-theme="light"] main.app #trimTrackViewport::-webkit-scrollbar-thumb:hover,
+      body[data-theme="light"] main.app #trimTrackViewport::-webkit-scrollbar-thumb:hover {
+        background: #8E8E8E;
+        background-clip: content-box;
       }
       main.app #trimTrackViewport > #trimTrack {
         min-width: 100%;
