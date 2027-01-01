@@ -48,14 +48,28 @@ function writeSettings(patch) {
     } catch (_) {}
 }
 
+let statusHideTimer = 0;
+
 function setStatus(msg = "", mode = "loading") {
     if (!a2pStatus) return;
+    if (statusHideTimer) {
+        clearTimeout(statusHideTimer);
+        statusHideTimer = 0;
+    }
     a2pStatus.textContent = msg;
     a2pStatus.classList.toggle("hidden", !msg);
     if (!msg) return;
     if (mode === "error") a2pStatus.style.color = "#ef4444";
-    else if (mode === "success") a2pStatus.style.color = "#22c55e";
-    else a2pStatus.style.color = isLightTheme() ? "#1A1A1A" : "#F1F1F1";
+    else if (mode === "success") {
+        a2pStatus.style.color = "#22c55e";
+        statusHideTimer = setTimeout(() => {
+            if (a2pStatus) {
+                a2pStatus.textContent = "";
+                a2pStatus.classList.add("hidden");
+            }
+            statusHideTimer = 0;
+        }, 3500);
+    } else a2pStatus.style.color = isLightTheme() ? "#1A1A1A" : "#F1F1F1";
 }
 
 function formatBytes(bytes) {
