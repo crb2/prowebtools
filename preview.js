@@ -147,6 +147,54 @@ const creatorSeed = [
         avatar: makeLogo("DK", "#6D28D9"),
         thumb: makeThumb("QUICK RAMEN", "RECIPE GUIDE", "#5B21B6", "#18102A", "wave"),
         duration: "10:38"
+    },
+    {
+        title: "How Modern Solar Panels Work in Cloudy Weather",
+        channel: "Clear Science",
+        stats: "1.1M views - 2 days ago",
+        avatar: makeLogo("CS", "#0369A1"),
+        thumb: makeThumb("SOLAR TECH", "EXPLAINER", "#0284C7", "#082F49", "grid"),
+        duration: "14:05"
+    },
+    {
+        title: "Beginner Woodworking: Simple Floating Shelf Build",
+        channel: "Shop Craft",
+        stats: "430K views - 3 weeks ago",
+        avatar: makeLogo("SC", "#92400E"),
+        thumb: makeThumb("SHELF BUILD", "DIY WORKSHOP", "#B45309", "#1C1917", "bars"),
+        duration: "17:52"
+    },
+    {
+        title: "Late Night Street Photography in the Rain",
+        channel: "Lens Craft",
+        stats: "890K views - 9 hours ago",
+        avatar: makeLogo("LC", "#4338CA"),
+        thumb: makeThumb("NIGHT SHOTS", "PHOTO WALK", "#4F46E5", "#0F172A", "rings"),
+        duration: "11:18"
+    },
+    {
+        title: "Inside a Quiet Coastal Town Off-Season",
+        channel: "Roam Atlas",
+        stats: "2.6M views - 4 months ago",
+        avatar: makeLogo("RA", "#047857"),
+        thumb: makeThumb("COAST TOWN", "SHORT FILM", "#059669", "#022C22", "wave"),
+        duration: "24:36"
+    },
+    {
+        title: "5 Clean CSS Layout Tricks Every Dev Uses",
+        channel: "Code Sketch",
+        stats: "510K views - 2 weeks ago",
+        avatar: makeLogo("CK", "#BE123C"),
+        thumb: makeThumb("CSS TRICKS", "WEB DESIGN", "#E11D48", "#1F1215", "grid"),
+        duration: "9:47"
+    },
+    {
+        title: "Making Sourdough Bread From Scratch at Home",
+        channel: "Warm Oven",
+        stats: "3.7M views - 7 months ago",
+        avatar: makeLogo("WO", "#713F12"),
+        thumb: makeThumb("SOURDOUGH", "BAKING GUIDE", "#A16207", "#1C1917", "rings"),
+        duration: "21:14"
     }
 ];
 
