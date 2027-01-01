@@ -618,73 +618,8 @@
             .a2p-stat-badge {
                 display: none !important;
             }
-        }
-        @media (max-width: 768px) {
-            main.app > section.card {
-                padding: 8px !important;
-            }
-            .a2p-preview-wrap {
-                padding: 2px;
-                border-radius: 10px;
-            }
-            .a2p-single-preview {
-                min-height: 0;
-                padding: 0;
-                background: transparent !important;
-            }
-            .a2p-controls-row {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 10px;
-                margin-top: 10px;
-            }
-            .a2p-quality-bar {
-                display: flex;
-                width: 100%;
-                box-sizing: border-box;
-                margin: 0;
-            }
-            html body main.app #a2pQualityBar #a2pModeCompact,
-            html body main.app #a2pQualityBar #a2pModeLossless {
-                flex: 1 1 0;
-                min-width: 0;
-                height: 32px !important;
-                min-height: 32px !important;
-                padding: 0 8px !important;
-                font-size: 0.8rem !important;
-                white-space: nowrap !important;
-            }
-            html body main.app #a2pPreviewWrap #a2pClearBtn {
-                top: 8px !important;
-                right: 8px !important;
-                width: 32px !important;
-                height: 32px !important;
-                min-width: 32px !important;
-                min-height: 32px !important;
-            }
-            html body main.app #a2pActions {
-                display: grid !important;
-                grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) !important;
-                gap: 8px !important;
-                margin-top: 0 !important;
-            }
-            html body main.app #a2pActions #a2pDownloadBtn,
-            html body main.app #a2pActions #a2pAddBtn {
-                width: 100% !important;
-                min-width: 0 !important;
-                height: 40px !important;
-                min-height: 40px !important;
-                padding: 0 10px !important;
-                margin: 0 !important;
-                font-size: 0.84rem !important;
-                white-space: nowrap !important;
-            }
-            html body main.app #a2pActions #a2pAddBtn.hidden {
-                display: none !important;
-            }
-        }
-        @media (max-width: 640px) {
             .a2p-add-tile {
+                grid-column: 1 / -1;
                 min-height: 0;
                 height: 54px;
                 flex-direction: row;
@@ -698,8 +633,105 @@
             .a2p-add-tile-sub {
                 display: none;
             }
+        }
+        @media (max-width: 768px) {
+            main.app > section.card {
+                padding: 8px !important;
+            }
+            .a2p-preview-wrap {
+                padding: 2px;
+                border-radius: 10px;
+            }
+            .a2p-preview-wrap.is-batch {
+                padding: 10px;
+            }
+            .a2p-single-preview {
+                min-height: 0;
+                padding: 0;
+                background: transparent !important;
+            }
+            .a2p-controls-row {
+                flex-direction: row !important;
+                align-items: center !important;
+                justify-content: space-between !important;
+                flex-wrap: nowrap !important;
+                gap: 8px !important;
+                margin-top: 10px;
+            }
+            .a2p-quality-bar {
+                display: inline-flex !important;
+                width: auto !important;
+                flex: 0 0 auto !important;
+                margin: 0 !important;
+            }
+            html body main.app #a2pQualityBar #a2pModeCompact,
+            html body main.app #a2pQualityBar #a2pModeLossless {
+                flex: 0 0 auto !important;
+                min-width: 0;
+                height: 32px !important;
+                min-height: 32px !important;
+                padding: 0 10px !important;
+                font-size: 0.8rem !important;
+                white-space: nowrap !important;
+            }
+            html body main.app #a2pPreviewWrap #a2pClearBtn {
+                top: 8px !important;
+                right: 8px !important;
+                width: 32px !important;
+                height: 32px !important;
+                min-width: 32px !important;
+                min-height: 32px !important;
+            }
+            html body main.app #a2pActions {
+                display: flex !important;
+                flex-direction: row !important;
+                align-items: center !important;
+                width: auto !important;
+                gap: 8px !important;
+                margin: 0 !important;
+            }
             html body main.app #a2pActions #a2pDownloadBtn,
             html body main.app #a2pActions #a2pAddBtn {
+                width: auto !important;
+                min-width: 0 !important;
+                height: 40px !important;
+                min-height: 40px !important;
+                padding: 0 12px !important;
+                margin: 0 !important;
+                font-size: 0.84rem !important;
+                white-space: nowrap !important;
+            }
+            html body main.app #a2pActions #a2pAddBtn.hidden {
+                display: none !important;
+            }
+        }
+        @media (max-width: 640px) {
+            .a2p-controls-row {
+                flex-direction: column !important;
+                align-items: stretch !important;
+                flex-wrap: nowrap !important;
+                gap: 10px !important;
+            }
+            .a2p-quality-bar {
+                display: flex !important;
+                width: 100% !important;
+                box-sizing: border-box !important;
+            }
+            html body main.app #a2pQualityBar #a2pModeCompact,
+            html body main.app #a2pQualityBar #a2pModeLossless {
+                flex: 1 1 0 !important;
+                padding: 0 8px !important;
+            }
+            html body main.app #a2pActions {
+                display: grid !important;
+                grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) !important;
+                width: 100% !important;
+                gap: 8px !important;
+            }
+            html body main.app #a2pActions #a2pDownloadBtn,
+            html body main.app #a2pActions #a2pAddBtn {
+                width: 100% !important;
+                padding: 0 10px !important;
                 font-size: 0.8rem !important;
             }
             #a2pMeta {
