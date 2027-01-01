@@ -1,4 +1,5 @@
 const a2pFile = document.getElementById("a2pFile");
+const a2pAddFile = document.getElementById("a2pAddFile");
 const a2pDrop = document.getElementById("a2pDrop");
 const a2pAddBtn = document.getElementById("a2pAddBtn");
 const a2pClearBtn = document.getElementById("a2pClearBtn");
@@ -304,7 +305,8 @@ function renderUI() {
     a2pClearBtn?.classList.toggle("hidden", !hasItems);
 
     if (a2pAddBtn) {
-        a2pAddBtn.disabled = isConverting;
+        a2pAddBtn.classList.toggle("is-disabled", isConverting);
+        a2pAddBtn.setAttribute("aria-disabled", isConverting ? "true" : "false");
     }
     if (a2pDownloadBtn) {
         a2pDownloadBtn.disabled = !hasReady || isConverting;
@@ -324,6 +326,7 @@ function renderUI() {
 
     if (items.length === 1) {
         const it = items[0];
+        a2pPreviewWrap?.classList.remove("is-batch");
         a2pSinglePreview?.classList.remove("hidden");
         a2pBatchGrid?.classList.add("hidden");
         if (a2pSinglePreview) {
@@ -338,6 +341,7 @@ function renderUI() {
         }
         if (a2pBatchGrid) a2pBatchGrid.innerHTML = "";
     } else {
+        a2pPreviewWrap?.classList.add("is-batch");
         a2pSinglePreview?.classList.add("hidden");
         a2pBatchGrid?.classList.remove("hidden");
         if (a2pSinglePreview) a2pSinglePreview.innerHTML = "";
@@ -405,6 +409,14 @@ function renderUI() {
                 card.appendChild(body);
                 a2pBatchGrid.appendChild(card);
             });
+
+            // Native "+ Add Images" tile right inside the batch grid (always clickable & drag-drop target)
+            const addTile = document.createElement("label");
+            addTile.setAttribute("for", "a2pAddFile");
+            addTile.className = "a2p-add-tile";
+            addTile.setAttribute("aria-label", "Add more images");
+            addTile.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span class="a2p-add-tile-title">Add More Images</span><span class="a2p-add-tile-sub">Click or drop files</span>`;
+            a2pBatchGrid.appendChild(addTile);
         }
     }
 }
@@ -523,49 +535,52 @@ async function restoreA2pState() {
     }
 }
 
-let addMode = false;
-a2pDrop?.addEventListener("click", () => { addMode = false; a2pFile?.click(); });
+a2pDrop?.addEventListener("click", () => {
+    if (a2pFile) a2pFile.value = "";
+    a2pFile?.click();
+});
 a2pDrop?.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); addMode = false; a2pFile?.click(); }
+    if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (a2pFile) a2pFile.value = "";
+        a2pFile?.click();
+    }
 });
 ["dragenter", "dragover"].forEach((n) => {
     a2pDrop?.addEventListener(n, (e) => { e.preventDefault(); a2pDrop.classList.add("is-dragover"); });
-    a2pPreviewWrap?.addEventListener(n, (e) => { e.preventDefault(); });
+    a2pPreviewWrap?.addEventListener(n, (e) => { e.preventDefault(); a2pPreviewWrap.classList.add("is-dragover"); });
 });
-["dragleave", "dragend", "drop"].forEach((n) => {
+["dragleave", "dragend"].forEach((n) => {
     a2pDrop?.addEventListener(n, (e) => { e.preventDefault(); a2pDrop.classList.remove("is-dragover"); });
+    a2pPreviewWrap?.addEventListener(n, (e) => { e.preventDefault(); a2pPreviewWrap.classList.remove("is-dragover"); });
 });
-a2pDrop?.addEventListener("drop", (e) => void processFiles(e.dataTransfer?.files, false));
-a2pPreviewWrap?.addEventListener("drop", (e) => { e.preventDefault(); void processFiles(e.dataTransfer?.files, true); });
+a2pDrop?.addEventListener("drop", (e) => {
+    e.preventDefault();
+    a2pDrop.classList.remove("is-dragover");
+    void processFiles(e.dataTransfer?.files, false);
+});
+a2pPreviewWrap?.addEventListener("drop", (e) => {
+    e.preventDefault();
+    a2pPreviewWrap.classList.remove("is-dragover");
+    void processFiles(e.dataTransfer?.files, true);
+});
 
 a2pFile?.addEventListener("change", () => {
     const files = a2pFile.files;
-    if (files?.length) void processFiles(files, addMode);
-    addMode = false;
+    if (files?.length) void processFiles(files, false);
     a2pFile.value = "";
 });
 
-a2pModeCompact?.addEventListener("click", () => {
-    if (pngMode === "compact" || isConverting) return;
-    pngMode = "compact";
-    writeSettings({ mode: pngMode });
-    syncQualityUI();
-    if (items.length) void reconvertAll();
+// Dedicated native multi-file input for "+ Add More" (label & batch tile ALWAYS append cleanly!)
+a2pAddFile?.addEventListener("change", () => {
+    const files = a2pAddFile.files;
+    if (files?.length) void processFiles(files, true);
+    a2pAddFile.value = "";
 });
 
-a2pModeLossless?.addEventListener("click", () => {
-    if (pngMode === "lossless" || isConverting) return;
-    pngMode = "lossless";
-    writeSettings({ mode: pngMode });
-    syncQualityUI();
-    if (items.length) void reconvertAll();
-});
-
-a2pAddBtn?.addEventListener("click", () => {
-    if (isConverting || !a2pFile) return;
-    addMode = items.length > 0;
-    a2pFile.value = "";
-    a2pFile.click();
+a2pAddBtn?.addEventListener("click", (e) => {
+    if (isConverting) { e.preventDefault(); return; }
+    if (a2pAddFile) a2pAddFile.value = "";
 });
 a2pClearBtn?.addEventListener("click", () => {
     revokeAllUrls();
