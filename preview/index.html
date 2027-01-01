@@ -2830,10 +2830,14 @@
         html body.tvp-page #tvpMobileCanvas .tvp-mob-feed {
             display: flex;
             flex-direction: column;
-            gap: 18px;
+            gap: 10px;
             overflow-y: auto;
             padding-bottom: 20px;
+            background: #000000;
             scrollbar-width: none;
+        }
+        html[data-theme="light"] body.tvp-page #tvpMobileCanvas .tvp-mob-feed {
+            background: #EFEFEF;
         }
         html body.tvp-page #tvpMobileCanvas .tvp-mob-feed::-webkit-scrollbar {
             display: none;
@@ -2843,6 +2847,11 @@
             flex-direction: column;
             gap: 0;
             width: 100%;
+            background: #0F0F0F;
+            padding-bottom: 10px;
+        }
+        html[data-theme="light"] body.tvp-page #tvpMobileCanvas .tvp-mob-card {
+            background: #FFFFFF;
         }
         html body.tvp-page #tvpMobileCanvas .tvp-mob-thumb {
             width: 100% !important;
@@ -2974,8 +2983,13 @@
                 max-width: 100% !important;
                 width: 100% !important;
                 max-height: none !important;
+                overflow: visible !important;
                 border: 0 !important;
                 border-radius: 0 !important;
+            }
+            html body.tvp-page #tvpMobileCanvas .tvp-mob-feed {
+                overflow-y: visible !important;
+                padding-bottom: 12px !important;
             }
         }
     </style>
