@@ -1543,6 +1543,7 @@
         if (!removed) return;
         if (activeJob) { activeJob.cancel({ clearStatus: true }); activeJob = null; }
         removed._thumbBank = null;
+        removed._waveformPeaks = null;
         try { URL.revokeObjectURL(removed.url); } catch (_) {}
         clips.splice(idx, 1);
         invalidateExport();
@@ -1562,7 +1563,7 @@
 
     function clearAllClips() {
         if (activeJob) { activeJob.cancel({ clearStatus: true }); activeJob = null; }
-        clips.forEach((c) => { c._thumbBank = null; try { URL.revokeObjectURL(c.url); } catch (_) {} });
+        clips.forEach((c) => { c._thumbBank = null; c._waveformPeaks = null; try { URL.revokeObjectURL(c.url); } catch (_) {} });
         clips = [];
         activeId = "";
         pendingRestoreTime = 0;
@@ -2424,7 +2425,7 @@
     window.addEventListener("pagehide", () => savePlaybackTime(true));
     window.addEventListener("beforeunload", () => {
         savePlaybackTime(true);
-        clips.forEach((c) => { c._thumbBank = null; try { URL.revokeObjectURL(c.url); } catch (_) {} });
+        clips.forEach((c) => { c._thumbBank = null; c._waveformPeaks = null; try { URL.revokeObjectURL(c.url); } catch (_) {} });
     });
 
     // --- Restore State (including legacy Video Merger IndexedDB queue!) ---
@@ -2493,6 +2494,10 @@
         }
     }
 
+    if (typeof MutationObserver !== "undefined") {
+        new MutationObserver(() => drawClipWaveform(getActiveClip()))
+            .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    }
     // Init UI (restore persisted sidebar & studio panel choices)
     const initialSettings = readSettings();
     const initialPanel = (initialSettings.studioPanel === "adjust" || initialSettings.studioPanel === "anim" || initialSettings.studioPanel === "none")
