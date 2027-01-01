@@ -8998,115 +8998,115 @@ textarea[readonly]:focus {
         --nav-pill-2: #181818;
     }
 
-    html:not([data-theme="light"]) body .card,
-    html:not([data-theme="light"]) body .result,
-    html:not([data-theme="light"]) body .faq-section,
-    html:not([data-theme="light"]) body .hero-card,
-    html:not([data-theme="light"]) body .tool-section,
-    html:not([data-theme="light"]) body .home-empty,
-    html:not([data-theme="light"]) body .legal-shell,
-    html:not([data-theme="light"]) body .platform-card,
-    html:not([data-theme="light"]) body .yt-media-summary,
-    html:not([data-theme="light"]) body .yt-card,
-    html:not([data-theme="light"]) body .tvp-sidebar,
-    html:not([data-theme="light"]) body .nav-drawer,
-    html:not([data-theme="light"]) body .nav-drawer-header,
-    html:not([data-theme="light"]) body .tools-menu-panel,
-    html:not([data-theme="light"]) body .language-menu-panel,
-    html:not([data-theme="light"]) body .tools-footer-group,
-    html:not([data-theme="light"]) body .fb-job,
-    html:not([data-theme="light"]) body .yt-job,
-    html:not([data-theme="light"]) body .convert-info,
-    html:not([data-theme="light"]) body .audio-preview,
-    html:not([data-theme="light"]) body .drop-zone,
-    html:not([data-theme="light"]) body .player-inline,
-    html:not([data-theme="light"]) body .player-setting,
-    html:not([data-theme="light"]) body .file-details,
-    html:not([data-theme="light"]) body .preview-panel,
-    html:not([data-theme="light"]) body .video-card,
-    html:not([data-theme="light"]) body main.app > .pwt-mobile-about,
-    html:not([data-theme="light"]) body main.app > .abb-mobile-about,
-    html:not([data-theme="light"]) body #pwtCommentsSection,
-    html:not([data-theme="light"]) body #ipCard,
-    html:not([data-theme="light"]) body #gcAppCard,
-    html[data-theme="dark"] body .card,
-    html[data-theme="dark"] body .result,
-    html[data-theme="dark"] body .faq-section,
-    html[data-theme="dark"] body .hero-card,
-    html[data-theme="dark"] body .tool-section,
-    html[data-theme="dark"] body .home-empty,
-    html[data-theme="dark"] body .legal-shell,
-    html[data-theme="dark"] body .platform-card,
-    html[data-theme="dark"] body .yt-media-summary,
-    html[data-theme="dark"] body .yt-card,
-    html[data-theme="dark"] body .tvp-sidebar,
-    html[data-theme="dark"] body .nav-drawer,
-    html[data-theme="dark"] body .nav-drawer-header,
-    html[data-theme="dark"] body .tools-menu-panel,
-    html[data-theme="dark"] body .language-menu-panel,
-    html[data-theme="dark"] body .tools-footer-group,
-    html[data-theme="dark"] body .fb-job,
-    html[data-theme="dark"] body .yt-job,
-    html[data-theme="dark"] body .convert-info,
-    html[data-theme="dark"] body .audio-preview,
-    html[data-theme="dark"] body .drop-zone,
-    html[data-theme="dark"] body .player-inline,
-    html[data-theme="dark"] body .player-setting,
-    html[data-theme="dark"] body .file-details,
-    html[data-theme="dark"] body .preview-panel,
-    html[data-theme="dark"] body .video-card,
-    html[data-theme="dark"] body main.app > .pwt-mobile-about,
-    html[data-theme="dark"] body main.app > .abb-mobile-about,
-    html[data-theme="dark"] body #pwtCommentsSection,
-    html[data-theme="dark"] body #ipCard,
-    html[data-theme="dark"] body #gcAppCard {
+    :root:not([data-theme="light"]) body .card,
+    :root:not([data-theme="light"]) body .result,
+    :root:not([data-theme="light"]) body .faq-section,
+    :root:not([data-theme="light"]) body .hero-card,
+    :root:not([data-theme="light"]) body .tool-section,
+    :root:not([data-theme="light"]) body .home-empty,
+    :root:not([data-theme="light"]) body .legal-shell,
+    :root:not([data-theme="light"]) body .platform-card,
+    :root:not([data-theme="light"]) body .yt-media-summary,
+    :root:not([data-theme="light"]) body .yt-card,
+    :root:not([data-theme="light"]) body .tvp-sidebar,
+    :root:not([data-theme="light"]) body .nav-drawer,
+    :root:not([data-theme="light"]) body .nav-drawer-header,
+    :root:not([data-theme="light"]) body .tools-menu-panel,
+    :root:not([data-theme="light"]) body .language-menu-panel,
+    :root:not([data-theme="light"]) body .tools-footer-group,
+    :root:not([data-theme="light"]) body .fb-job,
+    :root:not([data-theme="light"]) body .yt-job,
+    :root:not([data-theme="light"]) body .convert-info,
+    :root:not([data-theme="light"]) body .audio-preview,
+    :root:not([data-theme="light"]) body .drop-zone,
+    :root:not([data-theme="light"]) body .player-inline,
+    :root:not([data-theme="light"]) body .player-setting,
+    :root:not([data-theme="light"]) body .file-details,
+    :root:not([data-theme="light"]) body .preview-panel,
+    :root:not([data-theme="light"]) body .video-card,
+    :root:not([data-theme="light"]) body main.app > .pwt-mobile-about,
+    :root:not([data-theme="light"]) body main.app > .abb-mobile-about,
+    :root:not([data-theme="light"]) body #pwtCommentsSection,
+    :root:not([data-theme="light"]) body #ipCard,
+    :root:not([data-theme="light"]) body #gcAppCard,
+    :root[data-theme="dark"] body .card,
+    :root[data-theme="dark"] body .result,
+    :root[data-theme="dark"] body .faq-section,
+    :root[data-theme="dark"] body .hero-card,
+    :root[data-theme="dark"] body .tool-section,
+    :root[data-theme="dark"] body .home-empty,
+    :root[data-theme="dark"] body .legal-shell,
+    :root[data-theme="dark"] body .platform-card,
+    :root[data-theme="dark"] body .yt-media-summary,
+    :root[data-theme="dark"] body .yt-card,
+    :root[data-theme="dark"] body .tvp-sidebar,
+    :root[data-theme="dark"] body .nav-drawer,
+    :root[data-theme="dark"] body .nav-drawer-header,
+    :root[data-theme="dark"] body .tools-menu-panel,
+    :root[data-theme="dark"] body .language-menu-panel,
+    :root[data-theme="dark"] body .tools-footer-group,
+    :root[data-theme="dark"] body .fb-job,
+    :root[data-theme="dark"] body .yt-job,
+    :root[data-theme="dark"] body .convert-info,
+    :root[data-theme="dark"] body .audio-preview,
+    :root[data-theme="dark"] body .drop-zone,
+    :root[data-theme="dark"] body .player-inline,
+    :root[data-theme="dark"] body .player-setting,
+    :root[data-theme="dark"] body .file-details,
+    :root[data-theme="dark"] body .preview-panel,
+    :root[data-theme="dark"] body .video-card,
+    :root[data-theme="dark"] body main.app > .pwt-mobile-about,
+    :root[data-theme="dark"] body main.app > .abb-mobile-about,
+    :root[data-theme="dark"] body #pwtCommentsSection,
+    :root[data-theme="dark"] body #ipCard,
+    :root[data-theme="dark"] body #gcAppCard {
         background: #181818 !important;
         background-image: none !important;
         border-color: #2A2A2A !important;
     }
 
     /* Inner nested cards & items stay slightly darker with crisp border for hierarchy */
-    html:not([data-theme="light"]) body .tool-link,
-    html:not([data-theme="light"]) body .faq-item,
-    html:not([data-theme="light"]) body .yt-format-card,
-    html:not([data-theme="light"]) body .nav-drawer-item,
-    html:not([data-theme="light"]) body .nav-drawer-category,
-    html:not([data-theme="light"]) body #ipCard .ip-panel,
-    html:not([data-theme="light"]) body #ipCard .ip-device-bar,
-    html[data-theme="dark"] body .tool-link,
-    html[data-theme="dark"] body .faq-item,
-    html[data-theme="dark"] body .yt-format-card,
-    html[data-theme="dark"] body .nav-drawer-item,
-    html[data-theme="dark"] body .nav-drawer-category,
-    html[data-theme="dark"] body #ipCard .ip-panel,
-    html[data-theme="dark"] body #ipCard .ip-device-bar {
+    :root:not([data-theme="light"]) body .tool-link,
+    :root:not([data-theme="light"]) body .faq-item,
+    :root:not([data-theme="light"]) body .yt-format-card,
+    :root:not([data-theme="light"]) body .nav-drawer-item,
+    :root:not([data-theme="light"]) body .nav-drawer-category,
+    :root:not([data-theme="light"]) body #ipCard .ip-panel,
+    :root:not([data-theme="light"]) body #ipCard .ip-device-bar,
+    :root[data-theme="dark"] body .tool-link,
+    :root[data-theme="dark"] body .faq-item,
+    :root[data-theme="dark"] body .yt-format-card,
+    :root[data-theme="dark"] body .nav-drawer-item,
+    :root[data-theme="dark"] body .nav-drawer-category,
+    :root[data-theme="dark"] body #ipCard .ip-panel,
+    :root[data-theme="dark"] body #ipCard .ip-device-bar {
         background: #101010 !important;
         border-color: #2C2C2C !important;
     }
 
-    html:not([data-theme="light"]) body .tool-link:hover,
-    html:not([data-theme="light"]) body .yt-format-card:hover,
-    html[data-theme="dark"] body .tool-link:hover,
-    html[data-theme="dark"] body .yt-format-card:hover {
+    :root:not([data-theme="light"]) body .tool-link:hover,
+    :root:not([data-theme="light"]) body .yt-format-card:hover,
+    :root[data-theme="dark"] body .tool-link:hover,
+    :root[data-theme="dark"] body .yt-format-card:hover {
         background: #222222 !important;
         border-color: #3A3A3A !important;
     }
 
-    html:not([data-theme="light"]) body .faq-accordion-summary:hover,
-    html[data-theme="dark"] body .faq-accordion-summary:hover {
+    :root:not([data-theme="light"]) body .faq-accordion-summary:hover,
+    :root[data-theme="dark"] body .faq-accordion-summary:hover {
         background: #222222 !important;
     }
 
-    html:not([data-theme="light"]) body .faq-accordion[open] > .faq-accordion-summary,
-    html[data-theme="dark"] body .faq-accordion[open] > .faq-accordion-summary {
+    :root:not([data-theme="light"]) body .faq-accordion[open] > .faq-accordion-summary,
+    :root[data-theme="dark"] body .faq-accordion[open] > .faq-accordion-summary {
         border-bottom-color: #2A2A2A !important;
     }
 
     /* Keep TVP mobile feed outer background true OLED black so curved #181818 cards pop */
-    html:not([data-theme="light"]) body.tvp-page .tvp-canvas-wrap,
-    html:not([data-theme="light"]) body.tvp-page #tvpMobileCanvas,
-    html[data-theme="dark"] body.tvp-page .tvp-canvas-wrap,
-    html[data-theme="dark"] body.tvp-page #tvpMobileCanvas {
+    :root:not([data-theme="light"]) body.tvp-page .tvp-canvas-wrap,
+    :root:not([data-theme="light"]) body.tvp-page #tvpMobileCanvas,
+    :root[data-theme="dark"] body.tvp-page .tvp-canvas-wrap,
+    :root[data-theme="dark"] body.tvp-page #tvpMobileCanvas {
         background: #000000 !important;
     }
 }
