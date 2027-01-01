@@ -2856,10 +2856,66 @@
             background: #FFFFFF;
         }
         html body.tvp-page #tvpMobileCanvas .tvp-mob-thumb {
+            position: relative !important;
             width: 100% !important;
             margin: 0 !important;
             border-radius: 0 !important;
             border: 0 !important;
+        }
+        html body.tvp-page #tvpMobileCanvas .tvp-mob-commission-badge {
+            position: absolute;
+            right: 52px;
+            bottom: 8px;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            height: 20px;
+            padding: 0 7px;
+            border-radius: 4px;
+            background: rgba(0, 0, 0, 0.78);
+            color: #FFFFFF;
+            font-size: 0.68rem;
+            font-weight: 500;
+            line-height: 1;
+            white-space: nowrap;
+            pointer-events: none;
+        }
+        html body.tvp-page #tvpMobileCanvas .tvp-mob-commission-badge svg {
+            width: 11px;
+            height: 11px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        html body.tvp-page #tvpMobileCanvas .tvp-mob-badges {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 2px;
+            font-size: 0.72rem;
+            color: #AAAAAA;
+            line-height: 1.2;
+        }
+        html[data-theme="light"] body.tvp-page #tvpMobileCanvas .tvp-mob-badges {
+            color: #555555;
+        }
+        html body.tvp-page #tvpMobileCanvas .tvp-mob-badge-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            white-space: nowrap;
+        }
+        html body.tvp-page #tvpMobileCanvas .tvp-mob-badge-item svg {
+            width: 12px;
+            height: 12px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
         }
         html body.tvp-page #tvpMobileCanvas .tvp-mob-thumb img {
             width: 100%;
@@ -3225,6 +3281,6 @@
 
     <script src="../tools-menu.js?v=51"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../preview.js?v=13"></script>
+    <script src="../preview.js?v=14"></script>
 </body>
 </html>
