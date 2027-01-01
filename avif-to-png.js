@@ -259,7 +259,8 @@ function renderUI() {
 
     a2pDrop?.classList.toggle("hidden", hasItems);
     a2pPreviewWrap?.classList.toggle("hidden", !hasItems);
-    a2pControlsRow?.classList.toggle("hidden", !hasItems);
+    a2pControlsRow?.classList.remove("hidden");
+    a2pActions?.classList.toggle("hidden", !hasItems);
     a2pAddBtn?.classList.toggle("hidden", items.length !== 1);
     a2pClearBtn?.classList.toggle("hidden", !hasItems);
 
