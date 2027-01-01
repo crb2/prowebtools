@@ -1832,6 +1832,10 @@ function bindEvents() {
     });
 
     window.addEventListener("keydown", (event) => {
+        if (event.key === "Escape" && document.body.classList.contains("tvp-clean-view")) {
+            document.body.classList.remove("tvp-clean-view");
+            return;
+        }
         if (isEditingTarget(event.target)) return;
         if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "f") {
             event.preventDefault();
@@ -1839,6 +1843,24 @@ function bindEvents() {
                 setStatus("Could not toggle fullscreen.", true);
             });
         }
+    });
+
+    // Clean View toggle (hide global header, title, subtitle & accordion bar)
+    const cleanExitBtn = document.getElementById("tvpCleanExitBtn");
+    document.querySelectorAll(".tvp-clean-toggle-btn").forEach((btn) => {
+        btn.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            const parentDetails = btn.closest("details");
+            if (parentDetails && !parentDetails.open) {
+                parentDetails.open = true;
+            }
+            document.body.classList.add("tvp-clean-view");
+            window.scrollTo({ top: 0, behavior: "instant" });
+        });
+    });
+    cleanExitBtn?.addEventListener("click", () => {
+        document.body.classList.remove("tvp-clean-view");
     });
 
     // Prevent accidental tab navigation when dropping an image anywhere outside a thumbnail
