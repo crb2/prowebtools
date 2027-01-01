@@ -187,8 +187,27 @@
         body[data-theme="light"] .abr-progress-fill {
             background: #0F0F0F;
         }
-        .abr-progress-wrap.hidden, #abrSlidersWrap.hidden, #abrDrop.hidden, #abrChangeBtn.hidden {
+        .abr-progress-wrap.hidden, #abrSlidersWrap.hidden, #abrDrop.hidden, #abrChangeBtn.hidden, #abrClearBtn.hidden {
             display: none !important;
+        }
+        #abrClearBtn {
+            height: 40px !important;
+        }
+        html[data-theme="dark"] body main.app #abrClearBtn,
+        html:not([data-theme="light"]) body main.app #abrClearBtn {
+            background: #1F1F1F !important;
+            background-image: none !important;
+            border: 1px solid #363636 !important;
+            color: #F1F1F1 !important;
+            box-shadow: none !important;
+        }
+        html[data-theme="light"] body main.app #abrClearBtn,
+        body[data-theme="light"] main.app #abrClearBtn {
+            background: #FFFFFF !important;
+            background-image: none !important;
+            border: 1px solid #CFCFCF !important;
+            color: #0F0F0F !important;
+            box-shadow: none !important;
         }
         #abrChangeBtn {
             height: 40px !important;
@@ -270,6 +289,7 @@
             <div class="convert-actions" style="margin-top:12px;">
                 <button id="abrRunBtn" type="button">Remove Background</button>
                 <button id="abrChangeBtn" type="button" class="hidden">Change Image</button>
+                <button id="abrClearBtn" type="button" class="hidden">Clear</button>
                 <button id="abrCompareBtn" type="button" disabled>Show Original</button>
                 <button id="abrDownloadBtn" type="button" class="download-btn" disabled>Download PNG</button>
             </div>
@@ -352,6 +372,6 @@
 
     <script src="tools-menu.js?v=58"></script>
     <script src="theme.js?v=2"></script>
-    <script src="ai-background-remover.js?v=4"></script>
+    <script src="ai-background-remover.js?v=5"></script>
 </body>
 </html>
