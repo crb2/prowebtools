@@ -40,12 +40,8 @@ const TOOL_LINKS = [
         "file":  "audio-bass-booster.html"
     },
     {
-        "label":  "Video Trimmer",
+        "label":  "Video Trimmer & Merger",
         "file":  "video-trimmer.html"
-    },
-    {
-        "label":  "Video Merger",
-        "file":  "video-merger.html"
     },
     {
         "label":  "Media Speed Changer",
@@ -4157,21 +4153,13 @@ function initGlobalKeyboardShortcuts() {
                 { key: "v", label: "Validate", kbd: "V", sel: "#uuidCheck" }
             ]
         },
-        "video-merger": {
-            title: "Video Merger",
-            actions: [
-                { key: "u", label: "Upload videos", kbd: "U", sel: "#mergeFiles", type: "file" },
-                { key: "r", label: "Merge videos", kbd: "R", sel: "#mergeRunBtn" },
-                { key: "d", label: "Download video", kbd: "D", sel: "#mergeDownloadBtn" }
-            ]
-        },
         "video-trimmer": {
-            title: "Video Trimmer",
+            title: "Video Trimmer & Merger",
             actions: [
-                { key: "u", label: "Upload video", kbd: "U", sel: "#trimFile", type: "file" },
-                { key: " ", code: "Space", altKey: "k", label: "Play / Pause preview", kbd: "Space / K", sel: "#trimPlayBtn" },
-                { key: "r", label: "Trim video", kbd: "R", sel: "#trimRunBtn" },
-                { key: "d", label: "Download trimmed video", kbd: "D", sel: "#trimDownloadBtn" }
+                { key: "u", label: "Upload video(s)", kbd: "U", sel: "#trimFile", type: "file" },
+                { key: " ", code: "Space", altKey: "k", label: "Play / Pause preview", kbd: "Space / K", sel: "#vmVideoPlayBtn" },
+                { key: "r", label: "Trim / Merge video", kbd: "R", sel: "#trimRunBtn" },
+                { key: "d", label: "Download video", kbd: "D", sel: "#trimDownloadBtn" }
             ]
         }
     };
