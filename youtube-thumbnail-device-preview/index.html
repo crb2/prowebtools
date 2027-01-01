@@ -2992,14 +2992,52 @@
                 padding-bottom: 12px !important;
             }
         }
+        /* Mobile Chrome Wrapper (hide on scroll down, reappear instantly on scroll up) */
+        html body.tvp-page #tvpMobileCanvas .tvp-mob-chrome-spacer {
+            flex: 0 0 auto;
+        }
+        html body.tvp-page #tvpMobileCanvas .tvp-mob-chrome-top {
+            background: #0F0F0F;
+        }
+        html[data-theme="light"] body.tvp-page #tvpMobileCanvas .tvp-mob-chrome-top {
+            background: #FFFFFF;
+        }
         /* Mobile Bottom Navigation Bar */
         @media (max-width: 640px) {
+            html body.tvp-page #tvpMobileCanvas .tvp-mob-chrome-spacer {
+                min-height: 92px;
+            }
+            html body.tvp-page #tvpMobileCanvas .tvp-mob-chrome-top {
+                transition: transform 0.16s ease;
+                will-change: transform;
+            }
+            html body.tvp-page #tvpMobileCanvas .tvp-mob-shell.is-mob-header-pinned .tvp-mob-chrome-top {
+                position: fixed !important;
+                top: 0 !important;
+                left: 0 !important;
+                right: 0 !important;
+                z-index: 900 !important;
+                border-bottom: 1px solid #1F1F1F;
+            }
+            html[data-theme="light"] body.tvp-page #tvpMobileCanvas .tvp-mob-shell.is-mob-header-pinned .tvp-mob-chrome-top {
+                border-bottom-color: #E5E5E5;
+            }
+            html body.tvp-page #tvpMobileCanvas .tvp-mob-shell.is-mob-chrome-hidden .tvp-mob-chrome-top {
+                transform: translateY(-100%) !important;
+                pointer-events: none;
+            }
             html body.tvp-page #tvpMobileCanvas .tvp-mob-bottom-nav {
                 position: fixed !important;
                 left: 0 !important;
                 right: 0 !important;
                 bottom: 0 !important;
                 z-index: 900 !important;
+                transition: transform 0.16s ease;
+                will-change: transform;
+            }
+            html body.tvp-page #tvpMobileCanvas .tvp-mob-shell.is-mob-chrome-hidden .tvp-mob-bottom-nav {
+                transform: translateY(100%) !important;
+                pointer-events: none;
             }
             html body.tvp-page {
                 padding-bottom: 56px !important;
@@ -3203,6 +3241,6 @@
 
     <script src="../tools-menu.js?v=51"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../preview.js?v=12"></script>
+    <script src="../preview.js?v=13"></script>
 </body>
 </html>

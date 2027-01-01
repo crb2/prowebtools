@@ -1278,11 +1278,53 @@ function renderMobileShell(items) {
         profBtn.addEventListener("click", () => logoInput?.click());
     }
 
-    shell.appendChild(top);
-    shell.appendChild(tabs);
+    const chromeSpacer = document.createElement("div");
+    chromeSpacer.className = "tvp-mob-chrome-spacer";
+    const chromeTop = document.createElement("div");
+    chromeTop.className = "tvp-mob-chrome-top";
+    chromeTop.appendChild(top);
+    chromeTop.appendChild(tabs);
+    chromeSpacer.appendChild(chromeTop);
+
+    shell.appendChild(chromeSpacer);
     shell.appendChild(feed);
     shell.appendChild(bottomNav);
     return shell;
+}
+
+let lastMobScrollY = 0;
+function bindMobileScrollChrome() {
+    if (window.__pwtMobScrollChromeBound) return;
+    window.__pwtMobScrollChromeBound = true;
+    lastMobScrollY = window.scrollY || 0;
+    let ticking = false;
+    window.addEventListener("scroll", () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+            ticking = false;
+            const shell = document.querySelector("#tvpMobileCanvas .tvp-mob-shell");
+            if (!shell) return;
+            if (window.innerWidth > 640) {
+                shell.classList.remove("is-mob-chrome-hidden", "is-mob-header-pinned");
+                return;
+            }
+            const y = Math.max(0, window.scrollY || 0);
+            const delta = y - lastMobScrollY;
+            const headerEl = document.querySelector(".headline-bar");
+            const pinThreshold = headerEl ? Math.max(56, headerEl.offsetHeight) : 64;
+
+            if (y <= pinThreshold) {
+                shell.classList.remove("is-mob-header-pinned", "is-mob-chrome-hidden");
+            } else if (delta > 6) {
+                shell.classList.add("is-mob-header-pinned", "is-mob-chrome-hidden");
+            } else if (delta < -3) {
+                shell.classList.add("is-mob-header-pinned");
+                shell.classList.remove("is-mob-chrome-hidden");
+            }
+            lastMobScrollY = y;
+        });
+    }, { passive: true });
 }
 
 function renderCanvas() {
@@ -1601,6 +1643,7 @@ function init() {
     syncCounts();
     renderThumbList();
     renderCanvas();
+    bindMobileScrollChrome();
     bindEvents();
 }
 
