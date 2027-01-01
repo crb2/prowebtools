@@ -6,6 +6,7 @@ const a2pClearBtn = document.getElementById("a2pClearBtn");
 const a2pBatchClearBtn = document.getElementById("a2pBatchClearBtn");
 const a2pBatchTitle = document.getElementById("a2pBatchTitle");
 const a2pDownloadBtn = document.getElementById("a2pDownloadBtn");
+const a2pDownloadZipBtn = document.getElementById("a2pDownloadZipBtn");
 const a2pMeta = document.getElementById("a2pMeta");
 const a2pStatus = document.getElementById("a2pStatus");
 const a2pPreviewWrap = document.getElementById("a2pPreviewWrap");
@@ -206,6 +207,139 @@ function downloadItem(it) {
     setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
+// Lightweight zero-dependency ZIP builder (STORE method — PNGs are already zlib-compressed)
+const CRC32_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i += 1) {
+        let c = i;
+        for (let k = 0; k < 8; k += 1) {
+            c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        }
+        t[i] = c >>> 0;
+    }
+    return t;
+})();
+
+function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i += 1) {
+        c = CRC32_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    }
+    return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+function getDosDateTime(d = new Date()) {
+    const year = Math.max(1980, d.getFullYear());
+    const dosDate = ((year - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+    const dosTime = (d.getHours() << 11) | (d.getMinutes() << 5) | Math.floor(d.getSeconds() / 2);
+    return { dosDate, dosTime };
+}
+
+function buildZipBlob(entries) {
+    const enc = new TextEncoder();
+    const { dosDate, dosTime } = getDosDateTime();
+    const locals = [];
+    const centrals = [];
+    let offset = 0;
+
+    entries.forEach(({ name, data }) => {
+        const nameBytes = enc.encode(name);
+        const crc = crc32(data);
+        const size = data.byteLength;
+
+        const lh = new Uint8Array(30 + nameBytes.length);
+        const lv = new DataView(lh.buffer);
+        lv.setUint32(0, 0x04034B50, true); // Local file header signature
+        lv.setUint16(4, 20, true);         // Version needed
+        lv.setUint16(6, 0x0800, true);     // UTF-8 filename flag
+        lv.setUint16(8, 0, true);          // Method: STORE
+        lv.setUint16(10, dosTime, true);
+        lv.setUint16(12, dosDate, true);
+        lv.setUint32(14, crc, true);
+        lv.setUint32(18, size, true);
+        lv.setUint32(22, size, true);
+        lv.setUint16(26, nameBytes.length, true);
+        lv.setUint16(28, 0, true);
+        lh.set(nameBytes, 30);
+        locals.push(lh, data);
+
+        const ch = new Uint8Array(46 + nameBytes.length);
+        const cv = new DataView(ch.buffer);
+        cv.setUint32(0, 0x02014B50, true); // Central directory signature
+        cv.setUint16(4, 20, true);         // Version made by
+        cv.setUint16(6, 20, true);         // Version needed
+        cv.setUint16(8, 0x0800, true);     // UTF-8 filename flag
+        cv.setUint16(10, 0, true);         // Method: STORE
+        cv.setUint16(12, dosTime, true);
+        cv.setUint16(14, dosDate, true);
+        cv.setUint32(16, crc, true);
+        cv.setUint32(20, size, true);
+        cv.setUint32(24, size, true);
+        cv.setUint16(28, nameBytes.length, true);
+        cv.setUint16(30, 0, true);
+        cv.setUint16(32, 0, true);
+        cv.setUint16(34, 0, true);
+        cv.setUint16(36, 0, true);
+        cv.setUint32(38, 0, true);
+        cv.setUint32(42, offset, true);
+        ch.set(nameBytes, 46);
+        centrals.push(ch);
+
+        offset += lh.byteLength + size;
+    });
+
+    const cdSize = centrals.reduce((s, c) => s + c.byteLength, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054B50, true);     // End of central directory signature
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, cdSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...locals, ...centrals, eocd], { type: "application/zip" });
+}
+
+let isZipping = false;
+async function downloadAllAsZip() {
+    const ready = items.filter((it) => Boolean(it.pngBlob));
+    if (!ready.length || isZipping || isConverting) return;
+    isZipping = true;
+    if (a2pDownloadZipBtn) a2pDownloadZipBtn.disabled = true;
+    setStatus(`Creating ZIP with ${ready.length} PNG file(s)...`);
+    try {
+        const used = new Map();
+        const entries = [];
+        for (const it of ready) {
+            const rawBase = getCleanBaseName(it.name) || "image";
+            const key = rawBase.toLowerCase();
+            const count = (used.get(key) || 0) + 1;
+            used.set(key, count);
+            const filename = count === 1 ? `${rawBase}.png` : `${rawBase} (${count}).png`;
+            const data = new Uint8Array(await it.pngBlob.arrayBuffer());
+            entries.push({ name: filename, data });
+        }
+        const zipBlob = buildZipBlob(entries);
+        const url = URL.createObjectURL(zipBlob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `converted-pngs-${ready.length}.zip`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 2500);
+        setStatus(`Downloaded ZIP (${ready.length} PNGs, ${formatBytes(zipBlob.size)}).`, "success");
+    } catch (_) {
+        setStatus("Could not create ZIP file. Try downloading individually.", "error");
+    } finally {
+        isZipping = false;
+        renderUI();
+    }
+}
+
 function createStatCell(label, value, badge = "") {
     const cell = document.createElement("div");
     cell.className = "a2p-stat";
@@ -268,11 +402,16 @@ function renderUI() {
         a2pAddBtn.classList.toggle("is-disabled", isConverting);
         a2pAddBtn.setAttribute("aria-disabled", isConverting ? "true" : "false");
     }
+    const isBatch = items.length > 1;
     if (a2pDownloadBtn) {
-        a2pDownloadBtn.disabled = !hasReady || isConverting;
-        a2pDownloadBtn.textContent = readyItems.length > 1
-            ? `Download All (${readyItems.length} PNGs)`
+        a2pDownloadBtn.disabled = !hasReady || isConverting || isZipping;
+        a2pDownloadBtn.textContent = isBatch
+            ? `Download All (${readyItems.length})`
             : "Download PNG";
+    }
+    if (a2pDownloadZipBtn) {
+        a2pDownloadZipBtn.classList.toggle("hidden", !isBatch);
+        a2pDownloadZipBtn.disabled = !hasReady || isConverting || isZipping;
     }
 
     syncQualityUI();
@@ -578,6 +717,7 @@ a2pDownloadBtn?.addEventListener("click", () => {
         setTimeout(() => downloadItem(it), idx * 180);
     });
 });
+a2pDownloadZipBtn?.addEventListener("click", () => { void downloadAllAsZip(); });
 
 initA2pSettings();
 renderUI();
