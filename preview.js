@@ -777,6 +777,7 @@ function iconSvg(name) {
         bag: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M6 8h12l1 12H5L6 8Z'/><path d='M9 8V6a3 3 0 0 1 6 0v2'/></svg>",
         hype: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='m12 2.8 2.4 5.4 5.8.6-4.4 3.9 1.3 5.8L12 15.6l-5.1 2.9 1.3-5.8L3.8 8.8l5.8-.6L12 2.8Z' fill='currentColor' stroke='none'/></svg>",
         dubbed: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='10' cy='8.5' r='3.5'/><path d='M4 19.5c.8-3 3.2-4.8 6-4.8s5.2 1.8 6 4.8'/><path d='M17.5 8.5a4 4 0 0 1 0 5M20 6a7.2 7.2 0 0 1 0 10'/></svg>",
+        playOutline: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M7 5.5v13l11-6.5L7 5.5Z'/></svg>",
         search: "<svg viewBox='0 0 24 24' aria-hidden='true'><circle cx='10.8' cy='10.8' r='6.5'/><path d='m20 20-4.4-4.4'/></svg>",
         mic: "<svg viewBox='0 0 24 24' aria-hidden='true'><rect x='9' y='3' width='6' height='11' rx='3'/><path d='M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7'/></svg>",
         plus: "<svg viewBox='0 0 24 24' aria-hidden='true'><path d='M12 5v14M5 12h14'/></svg>",
@@ -1259,7 +1260,26 @@ function renderMobileShell(items) {
         ch.textContent = chName.startsWith("@") ? chName : `@${chName.replace(/\s+/g, "")}`;
         const st = document.createElement("span");
         st.className = "tvp-mob-stats";
-        st.textContent = getItemStats(item);
+        const rawStats = getItemStats(item);
+        const match = rawStats.match(/^\s*([\d.,]+[KMB]?)\s+views?\s*[-•·]\s*(\d+)\s*(seconds?|minutes?|hours?|days?|weeks?|months?|years?)\s+ago\s*$/i);
+        if (match) {
+            const unitMap = { second: "s", minute: "m", hour: "h", day: "d", week: "w", month: "mo", year: "y" };
+            const unitKey = match[3].toLowerCase().replace(/s$/, "");
+            const shortAge = `${match[2]}${unitMap[unitKey] || match[3]} ago`;
+            const viewsSpan = document.createElement("span");
+            viewsSpan.className = "tvp-mob-stat-views";
+            viewsSpan.innerHTML = iconSvg("playOutline");
+            const viewsText = document.createElement("span");
+            viewsText.textContent = match[1];
+            viewsSpan.appendChild(viewsText);
+            const ageSpan = document.createElement("span");
+            ageSpan.className = "tvp-mob-stat-age";
+            ageSpan.textContent = shortAge;
+            st.appendChild(viewsSpan);
+            st.appendChild(ageSpan);
+        } else {
+            st.textContent = rawStats;
+        }
         textWrap.appendChild(ch);
         textWrap.appendChild(st);
         if (idx === hypedIdx) {
