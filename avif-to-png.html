@@ -397,7 +397,7 @@
         #a2pStatus {
             margin: 8px 0 0;
         }
-        @media (max-width: 640px) {
+        @media (max-width: 768px) {
             .a2p-preview-wrap {
                 padding: 6px;
                 border-radius: 10px;
@@ -445,7 +445,7 @@
                 min-height: 36px !important;
                 padding: 0 6px !important;
                 margin: 0 !important;
-                font-size: 0.76rem !important;
+                font-size: 0.8rem !important;
                 white-space: nowrap !important;
             }
             html body main.app #a2pActions #a2pAddBtn.hidden,
@@ -454,6 +454,13 @@
             }
             html body main.app #a2pActions:has(#a2pAddBtn.hidden) #a2pRunBtn {
                 grid-column: 1 / -1 !important;
+            }
+        }
+        @media (max-width: 640px) {
+            html body main.app #a2pActions #a2pRunBtn,
+            html body main.app #a2pActions #a2pAddBtn,
+            html body main.app #a2pActions #a2pClearBtn {
+                font-size: 0.76rem !important;
             }
             #a2pMeta {
                 margin-top: 10px;
