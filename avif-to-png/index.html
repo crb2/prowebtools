@@ -351,6 +351,60 @@
             background: #F4F4F4;
             border-bottom-color: #E0E0E0;
         }
+        @keyframes a2pShimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+        .a2p-skeleton,
+        .a2p-skeleton-single {
+            background: linear-gradient(90deg, #181818 25%, #272727 50%, #181818 75%) !important;
+            background-size: 200% 100% !important;
+            animation: a2pShimmer 1.35s ease-in-out infinite !important;
+        }
+        html[data-theme="light"] .a2p-skeleton,
+        html[data-theme="light"] .a2p-skeleton-single,
+        body[data-theme="light"] .a2p-skeleton,
+        body[data-theme="light"] .a2p-skeleton-single {
+            background: linear-gradient(90deg, #E8E8E8 25%, #F7F7F7 50%, #E8E8E8 75%) !important;
+            background-size: 200% 100% !important;
+        }
+        .a2p-skeleton-single {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            max-height: calc(68vh - 16px);
+            border-radius: 8px;
+        }
+        .a2p-skeleton-line {
+            color: transparent !important;
+            border-radius: 5px;
+            background: linear-gradient(90deg, #1F1F1F 25%, #303030 50%, #1F1F1F 75%);
+            background-size: 200% 100%;
+            animation: a2pShimmer 1.35s ease-in-out infinite;
+            user-select: none;
+        }
+        .a2p-skeleton-line.is-short {
+            width: 62%;
+        }
+        html[data-theme="light"] .a2p-skeleton-line,
+        body[data-theme="light"] .a2p-skeleton-line {
+            background: linear-gradient(90deg, #E4E4E4 25%, #F3F3F3 50%, #E4E4E4 75%);
+            background-size: 200% 100%;
+        }
+        .a2p-item-card.is-loading .a2p-item-thumb {
+            position: relative;
+        }
+        .a2p-preview-img.is-reloading,
+        .a2p-item-thumb img.is-reloading {
+            opacity: 0.45;
+            transition: opacity 0.2s ease;
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .a2p-skeleton,
+            .a2p-skeleton-single,
+            .a2p-skeleton-line {
+                animation: none !important;
+            }
+        }
         .a2p-item-thumb img {
             width: 100%;
             height: 100%;
@@ -449,13 +503,6 @@
             border-color: #C4C4C4 !important;
             color: #0F0F0F !important;
             font-weight: 700 !important;
-        }
-        .a2p-item-thumb img {
-            max-width: 100%;
-            max-height: 100%;
-            object-fit: contain;
-            border-radius: 4px;
-            display: block;
         }
         .a2p-item-body {
             padding: 10px;
@@ -1017,6 +1064,6 @@
     </main>
     <script src="../tools-menu.js?v=58"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../avif-to-png.js?v=12"></script>
+    <script src="../avif-to-png.js?v=13"></script>
 </body>
 </html>
