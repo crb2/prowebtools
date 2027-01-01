@@ -2962,11 +2962,15 @@
         html body.tvp-page #tvpMobileCanvas .tvp-mob-badge-item svg {
             width: 12px;
             height: 12px;
+            color: #AAAAAA;
             stroke: currentColor;
             fill: none;
             stroke-width: 1.9;
             stroke-linecap: round;
             stroke-linejoin: round;
+        }
+        html[data-theme="light"] body.tvp-page #tvpMobileCanvas .tvp-mob-badge-item svg {
+            color: #555555;
         }
         html body.tvp-page #tvpMobileCanvas .tvp-mob-thumb img {
             width: 100%;
