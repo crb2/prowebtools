@@ -87,6 +87,8 @@
         mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
     };
 
+    const FG_SETTINGS_KEY = "pwt_fg_settings_v1";
+
     const state = {
         mode: "empty", // "empty" | "image" | "text"
         sourceImage: null,
@@ -102,7 +104,7 @@
         autoTrim: false,
         shape: "square",
         padding: 0,
-        bgMode: "transparent", // "transparent" | "white" | "black" | "dominant" | "custom"
+        bgMode: "transparent", // "transparent" | "white" | "black" | "preset" | "dominant" | "custom"
         customColor: "#2563EB",
         adaptiveSvg: false,
 
@@ -119,8 +121,87 @@
         manifestBgColor: "#181818",
         manifestThemeManual: false,
         manifestBgManual: false,
-        display: "standalone"
+        display: "standalone",
+        phoneShape: "circle",
+        phoneTheme: "dark"
     };
+
+    function saveSettings() {
+        try {
+            const payload = {
+                fit: state.fit,
+                shape: state.shape,
+                padding: state.padding,
+                bgMode: state.bgMode === "dominant" ? "custom" : state.bgMode,
+                customColor: state.customColor,
+                adaptiveSvg: state.adaptiveSvg,
+                text: state.text,
+                font: state.font,
+                textColor: state.textColor,
+                textScale: state.textScale,
+                siteName: state.siteName,
+                basePath: state.basePath,
+                cacheBust: state.cacheBust,
+                snippetTab: state.snippetTab,
+                manifestThemeColor: state.manifestThemeColor,
+                manifestBgColor: state.manifestBgColor,
+                manifestThemeManual: state.manifestThemeManual,
+                manifestBgManual: state.manifestBgManual,
+                display: state.display,
+                phoneShape: state.phoneShape,
+                phoneTheme: state.phoneTheme
+            };
+            localStorage.setItem(FG_SETTINGS_KEY, JSON.stringify(payload));
+        } catch {}
+    }
+
+    function loadSettings() {
+        try {
+            const raw = localStorage.getItem(FG_SETTINGS_KEY);
+            if (!raw) return;
+            const s = JSON.parse(raw);
+            if (!s || typeof s !== "object") return;
+            if (s.fit === "cover" || s.fit === "contain") state.fit = s.fit;
+            if (s.shape === "square" || s.shape === "rounded" || s.shape === "circle") state.shape = s.shape;
+            if (Number.isFinite(Number(s.padding))) state.padding = Math.max(0, Math.min(35, Number(s.padding)));
+            if (["transparent", "white", "black", "preset", "custom"].includes(s.bgMode)) state.bgMode = s.bgMode;
+            if (typeof s.customColor === "string" && /^#[0-9a-f]{6}$/i.test(s.customColor)) state.customColor = s.customColor.toUpperCase();
+            if (typeof s.adaptiveSvg === "boolean") state.adaptiveSvg = s.adaptiveSvg;
+            if (typeof s.text === "string") state.text = s.text.slice(0, 4);
+            if (["sans", "serif", "mono"].includes(s.font)) state.font = s.font;
+            if (typeof s.textColor === "string" && /^#[0-9a-f]{6}$/i.test(s.textColor)) state.textColor = s.textColor.toUpperCase();
+            if (Number.isFinite(Number(s.textScale))) state.textScale = Math.max(45, Math.min(100, Number(s.textScale)));
+            if (typeof s.siteName === "string") state.siteName = s.siteName.slice(0, 40);
+            if (typeof s.basePath === "string") state.basePath = s.basePath;
+            if (typeof s.cacheBust === "boolean") state.cacheBust = s.cacheBust;
+            if (["html", "next", "astro", "manifest"].includes(s.snippetTab)) state.snippetTab = s.snippetTab;
+            if (typeof s.manifestThemeColor === "string" && /^#[0-9a-f]{6}$/i.test(s.manifestThemeColor)) state.manifestThemeColor = s.manifestThemeColor.toUpperCase();
+            if (typeof s.manifestBgColor === "string" && /^#[0-9a-f]{6}$/i.test(s.manifestBgColor)) state.manifestBgColor = s.manifestBgColor.toUpperCase();
+            if (typeof s.manifestThemeManual === "boolean") state.manifestThemeManual = s.manifestThemeManual;
+            if (typeof s.manifestBgManual === "boolean") state.manifestBgManual = s.manifestBgManual;
+            if (["standalone", "minimal-ui", "browser"].includes(s.display)) state.display = s.display;
+            if (["circle", "squircle", "rounded"].includes(s.phoneShape)) state.phoneShape = s.phoneShape;
+            if (s.phoneTheme === "dark" || s.phoneTheme === "light") state.phoneTheme = s.phoneTheme;
+        } catch {}
+    }
+
+    function applyInputsFromState() {
+        if (fgSiteNameInput) fgSiteNameInput.value = state.siteName;
+        if (fgPathInput) fgPathInput.value = state.basePath;
+        if (fgTextInput) fgTextInput.value = state.text;
+        if (fgDisplaySelect) fgDisplaySelect.value = state.display;
+        if (fgBgColor && /^#[0-9a-f]{6}$/i.test(state.customColor)) fgBgColor.value = state.customColor;
+        if (fgTextColor && /^#[0-9a-f]{6}$/i.test(state.textColor)) fgTextColor.value = state.textColor;
+        if (fgPhoneFrame) {
+            fgPhoneFrame.setAttribute("data-icon-shape", state.phoneShape);
+            fgPhoneFrame.classList.toggle("is-light", state.phoneTheme === "light");
+        }
+        fgPhoneDarkBtn?.classList.toggle("is-active", state.phoneTheme !== "light");
+        fgPhoneLightBtn?.classList.toggle("is-active", state.phoneTheme === "light");
+        document.querySelectorAll("button[data-phone-shape]").forEach((b) => {
+            b.classList.toggle("is-active", b.dataset.phoneShape === state.phoneShape);
+        });
+    }
 
     let outputMap = new Map();
     let icoBlob = null;
@@ -1270,24 +1351,28 @@
 
     fgTextInput?.addEventListener("input", () => {
         state.text = fgTextInput.value.slice(0, 4);
+        saveSettings();
         scheduleGen();
     });
     fgFontGroup?.addEventListener("click", (event) => {
         const btn = event.target.closest("button[data-font]");
         if (!btn) return;
         state.font = btn.dataset.font || "sans";
+        saveSettings();
         syncControlButtons();
         scheduleGen();
     });
     fgTextColorBtn?.addEventListener("click", () => fgTextColor?.click());
     fgTextColor?.addEventListener("input", () => {
         state.textColor = fgTextColor.value || "#FFFFFF";
+        saveSettings();
         syncControlButtons();
         scheduleGen();
     });
     fgTextScale?.addEventListener("input", () => {
         state.textScale = Number(fgTextScale.value) || 72;
         if (fgTextScaleVal) fgTextScaleVal.textContent = `${state.textScale}%`;
+        saveSettings();
         scheduleGen();
     });
 
@@ -1296,6 +1381,7 @@
         const btn = event.target.closest("button[data-fit]");
         if (!btn) return;
         state.fit = btn.dataset.fit === "cover" ? "cover" : "contain";
+        saveSettings();
         syncControlButtons();
         scheduleGen();
     });
@@ -1304,12 +1390,14 @@
         if (!btn) return;
         const val = btn.dataset.shape;
         state.shape = val === "rounded" || val === "circle" ? val : "square";
+        saveSettings();
         syncControlButtons();
         scheduleGen();
     });
     fgPadding?.addEventListener("input", () => {
         state.padding = Number(fgPadding.value) || 0;
         if (fgPaddingVal) fgPaddingVal.textContent = `${state.padding}%`;
+        saveSettings();
         scheduleGen();
     });
     fgBgGroup?.addEventListener("click", (event) => {
@@ -1323,12 +1411,14 @@
             if (state.mode === "text") {
                 state.textColor = hexLuminance(hex) > 0.6 ? "#111111" : "#FFFFFF";
             }
+            saveSettings();
             syncControlButtons();
             scheduleGen();
             return;
         }
         if (mode === "custom") {
             state.bgMode = "custom";
+            saveSettings();
             syncControlButtons();
             fgBgColor?.click();
             scheduleGen();
@@ -1340,65 +1430,80 @@
         } else if (state.mode === "text" && state.bgMode === "black" && state.textColor.toUpperCase() === "#111111") {
             state.textColor = "#FFFFFF";
         }
+        saveSettings();
         syncControlButtons();
         scheduleGen();
     });
     fgBgColor?.addEventListener("input", () => {
-        state.customColor = fgBgColor.value || "#2563EB";
+        state.customColor = (fgBgColor.value || "#2563EB").toUpperCase();
         state.bgMode = "custom";
+        saveSettings();
         syncControlButtons();
         scheduleGen();
     });
     fgAdaptiveSvg?.addEventListener("change", () => {
         state.adaptiveSvg = Boolean(fgAdaptiveSvg.checked);
+        saveSettings();
         scheduleGen();
     });
 
     // Live preview / snippet options
     fgSiteNameInput?.addEventListener("input", () => {
         state.siteName = fgSiteNameInput.value;
+        saveSettings();
         updatePreviews();
         renderSnippet();
     });
     fgPhoneDarkBtn?.addEventListener("click", () => {
+        state.phoneTheme = "dark";
         fgPhoneFrame?.classList.remove("is-light");
         fgPhoneDarkBtn.classList.add("is-active");
         fgPhoneLightBtn?.classList.remove("is-active");
+        saveSettings();
     });
     fgPhoneLightBtn?.addEventListener("click", () => {
+        state.phoneTheme = "light";
         fgPhoneFrame?.classList.add("is-light");
         fgPhoneLightBtn.classList.add("is-active");
         fgPhoneDarkBtn?.classList.remove("is-active");
+        saveSettings();
     });
     document.querySelectorAll("button[data-phone-shape]").forEach((btn) => {
         btn.addEventListener("click", () => {
             const shape = btn.dataset.phoneShape || "circle";
+            state.phoneShape = shape;
             fgPhoneFrame?.setAttribute("data-icon-shape", shape);
             document.querySelectorAll("button[data-phone-shape]").forEach((b) => {
                 b.classList.toggle("is-active", b === btn);
             });
+            saveSettings();
         });
     });
     fgPathInput?.addEventListener("input", () => {
         state.basePath = fgPathInput.value;
+        saveSettings();
         renderSnippet();
     });
     fgCacheBustBtn?.addEventListener("click", () => {
         state.cacheBust = !state.cacheBust;
+        saveSettings();
         renderSnippet();
     });
     fgThemeColor?.addEventListener("input", () => {
         state.manifestThemeManual = true;
-        state.manifestThemeColor = fgThemeColor.value;
+        state.manifestThemeColor = fgThemeColor.value.toUpperCase();
+        saveSettings();
         renderSnippet();
     });
     fgManifestBg?.addEventListener("input", () => {
         state.manifestBgManual = true;
-        state.manifestBgColor = fgManifestBg.value;
+        state.manifestBgColor = fgManifestBg.value.toUpperCase();
+        saveSettings();
         scheduleGen();
     });
     fgDisplaySelect?.addEventListener("change", () => {
         state.display = fgDisplaySelect.value || "standalone";
+        saveSettings();
         renderSnippet();
     });
 
@@ -1410,6 +1515,7 @@
     ].forEach(([el, key]) => {
         el?.addEventListener("click", () => {
             state.snippetTab = key;
+            saveSettings();
             renderSnippet();
         });
     });
@@ -1476,5 +1582,7 @@
         }, 1800);
     });
 
+    loadSettings();
+    applyInputsFromState();
     syncControlButtons();
 })();
