@@ -348,6 +348,14 @@ function getCleanBaseName(name) {
   return String(name || "image").replace(/\.[a-z0-9]{2,5}$/i, "") || "image";
 }
 
+function getOriginalFmt(file) {
+  if (file && /png/i.test(file.type || "")) return "png";
+  if (file && /\.png$/i.test(file.name || "")) return "png";
+  if (file && /jpe?g/i.test(file.type || "")) return "jpg";
+  if (file && /\.jpe?g$/i.test(file.name || "")) return "jpg";
+  return "other";
+}
+
 function resolveFmtForFile(file) {
   if (ciFormatPref === "jpg" || ciFormatPref === "png") return ciFormatPref;
   if (file && /png/i.test(file.type || "")) return "png";
@@ -895,7 +903,14 @@ async function compressSingleItem(item, qVal, scalePct) {
     blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", q));
   }
   if (!blob) throw new Error("encode-failed");
-  return { blob, w, h, fmt };
+  const sameFmt = getOriginalFmt(item.file) === fmt;
+  const sameDims = w === item.origW && h === item.origH;
+  let keptOriginal = false;
+  if (sameFmt && sameDims && blob.size >= item.origSize) {
+    blob = item.file;
+    keptOriginal = true;
+  }
+  return { blob, w, h, fmt, keptOriginal };
 }
 
 async function recompressOneItem(item, msgAfter = "") {
@@ -915,6 +930,7 @@ async function recompressOneItem(item, msgAfter = "") {
     item.outW = res.w;
     item.outH = res.h;
     item.outFmt = res.fmt;
+    item.keptOriginal = Boolean(res.keptOriginal);
     item.outUrl = nextUrl;
     item.isLoading = false;
     if (ciItems.length === 1) {
@@ -1206,8 +1222,13 @@ function renderBatchView() {
       appendEditableSize(line2, it);
       line2.appendChild(document.createTextNode(" "));
       const deltaSpan = document.createElement("span");
-      deltaSpan.className = diffPct >= 0 ? "cmp-saved" : "cmp-larger";
-      deltaSpan.textContent = diffPct >= 0 ? `-${diffPct.toFixed(1)}%` : `+${Math.abs(diffPct).toFixed(1)}%`;
+      if (it.keptOriginal) {
+        deltaSpan.className = "cmp-kept";
+        deltaSpan.textContent = "Original kept";
+      } else {
+        deltaSpan.className = diffPct >= 0 ? "cmp-saved" : "cmp-larger";
+        deltaSpan.textContent = diffPct >= 0 ? `-${diffPct.toFixed(1)}%` : `+${Math.abs(diffPct).toFixed(1)}%`;
+      }
       line2.appendChild(deltaSpan);
 
       info.appendChild(line1);
@@ -1317,13 +1338,20 @@ function updateSingleReadout(it) {
     dimRow.appendChild(document.createTextNode(`${it.origW}×${it.origH} → `));
     appendEditableDims(dimRow, it);
     const deltaEl = document.createElement("span");
-    deltaEl.className = diffPct >= 0 ? "cmp-saved" : "cmp-larger";
-    deltaEl.textContent = diffPct >= 0 ? `Saved ${diffPct.toFixed(1)}%` : `+${Math.abs(diffPct).toFixed(1)}% larger`;
+    if (it.keptOriginal) {
+      deltaEl.className = "cmp-kept";
+      deltaEl.textContent = "Already optimized · original kept";
+    } else {
+      deltaEl.className = diffPct >= 0 ? "cmp-saved" : "cmp-larger";
+      deltaEl.textContent = diffPct >= 0 ? `Saved ${diffPct.toFixed(1)}%` : `+${Math.abs(diffPct).toFixed(1)}% larger`;
+    }
     ciStats.appendChild(dimRow);
     ciStats.appendChild(deltaEl);
   }
   if (ciMeta) {
-    ciMeta.textContent = `Output (${fmt.toUpperCase()}): ${it.outW}×${it.outH} | ${formatBytes(it.outBlob.size)} | ${diffPct >= 0 ? `Saved: ${diffPct.toFixed(1)}%` : `${Math.abs(diffPct).toFixed(1)}% larger`}`;
+    ciMeta.textContent = it.keptOriginal
+      ? `Output (${fmt.toUpperCase()}): ${it.outW}×${it.outH} | ${formatBytes(it.outBlob.size)} | Already optimized (original kept)`
+      : `Output (${fmt.toUpperCase()}): ${it.outW}×${it.outH} | ${formatBytes(it.outBlob.size)} | ${diffPct >= 0 ? `Saved: ${diffPct.toFixed(1)}%` : `${Math.abs(diffPct).toFixed(1)}% larger`}`;
   }
   if (ciLiveState) {
     if (isPng) {
@@ -1360,6 +1388,7 @@ async function runCompress(showSuccessMsg = false) {
       it.outW = res.w;
       it.outH = res.h;
       it.outFmt = res.fmt;
+      it.keptOriginal = Boolean(res.keptOriginal);
       it.outUrl = nextUrl;
       it.isLoading = false;
       ciOutBlob = res.blob;
@@ -1400,6 +1429,7 @@ async function runCompress(showSuccessMsg = false) {
       it.outW = res.w;
       it.outH = res.h;
       it.outFmt = res.fmt;
+      it.keptOriginal = Boolean(res.keptOriginal);
       it.outUrl = URL.createObjectURL(res.blob);
       done++;
     } catch (_) {}
