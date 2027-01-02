@@ -298,6 +298,41 @@ html[data-theme="light"] body main.app section.card button.ci-fmt-btn.is-active 
         flex: 1 1 140px;
     }
 }
+@media (max-width: 640px) {
+    .ci-toolbar {
+        flex-wrap: nowrap;
+        gap: 6px;
+    }
+    .ci-fmt-group {
+        gap: 4px;
+    }
+    .ci-fmt-label {
+        font-size: 0.68rem;
+        margin-right: 2px;
+    }
+    html[data-theme="dark"] body main.app section.card button.ci-fmt-btn,
+    html[data-theme="light"] body main.app section.card button.ci-fmt-btn,
+    html body main.app section.card button.ci-fmt-btn {
+        height: 32px !important;
+        min-height: 32px !important;
+        padding: 0 9px !important;
+        font-size: 0.76rem !important;
+    }
+    html[data-theme="dark"] body main.app section.card button.ci-action-btn,
+    html[data-theme="light"] body main.app section.card button.ci-action-btn,
+    html body main.app section.card button.ci-action-btn {
+        width: 32px !important;
+        min-width: 32px !important;
+        height: 32px !important;
+        min-height: 32px !important;
+        padding: 0 !important;
+        justify-content: center !important;
+        gap: 0 !important;
+    }
+    .ci-action-btn span {
+        display: none !important;
+    }
+}
 </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I compress a JPG or PNG image online for free?","acceptedAnswer":{"@type":"Answer","text":"Upload your JPG, JPEG, or PNG image, leave Output Format on Auto (or switch between JPG and PNG), drag Quality or Scale sliders to preview compression in real time with the split comparison slider, and download your smaller image instantly."}},{"@type":"Question","name":"Does compressing PNG preserve transparent backgrounds?","acceptedAnswer":{"@type":"Answer","text":"Yes. When output format is PNG (or Auto with a PNG upload), full alpha transparency is preserved and displayed over a checkerboard preview. Switching output format to JPG fills transparent areas with clean white."}},{"@type":"Question","name":"What is the best JPG quality setting for websites and SEO?","acceptedAnswer":{"@type":"Answer","text":"For web pages and Core Web Vitals, 75–82 quality typically cuts file size by 50–75% with almost no visible difference. Use the draggable split slider to inspect sharpness side-by-side before downloading."}},{"@type":"Question","name":"Why can a re-encoded PNG be larger than the original file?","acceptedAnswer":{"@type":"Answer","text":"PNG is lossless, so photos or gradients with millions of colors naturally stay large in PNG format. Switch output format to JPG or lower the Scale slider to reduce file size dramatically."}},{"@type":"Question","name":"Are my images uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. All compression and preview rendering run 100% locally inside your browser on your own device with zero uploads and zero watermarks."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
