@@ -1006,6 +1006,23 @@
             .fg-top-pair { grid-template-columns: minmax(0, 1fr); }
         }
         @media (max-width: 580px) {
+            section.card:has(#fgWorkspace:not(.hidden)) {
+                padding: 0 !important;
+                border: 0 !important;
+                background: transparent !important;
+                box-shadow: none !important;
+            }
+            .fg-toolbar {
+                padding: 8px 10px;
+                border-radius: 12px;
+                border: 1px solid #262626;
+                background: #121212;
+            }
+            [data-theme="light"] .fg-toolbar {
+                border-color: #DCDCDC;
+                background: #F7F7F7;
+            }
+            .fg-workspace { gap: 12px; margin-top: 12px; }
             .fg-source-name { display: none; }
             .fg-action-btn .fg-btn-label { display: none; }
             #fgToolbar button.fg-action-btn,
