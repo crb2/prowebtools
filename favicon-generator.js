@@ -44,9 +44,7 @@
     const fgPhoneFrame = document.getElementById("fgPhoneFrame");
     const fgPhoneDarkBtn = document.getElementById("fgPhoneDarkBtn");
     const fgPhoneLightBtn = document.getElementById("fgPhoneLightBtn");
-    const fgPrevAndroidCircle = document.getElementById("fgPrevAndroidCircle");
-    const fgPrevAndroidSquircle = document.getElementById("fgPrevAndroidSquircle");
-    const fgPrevAndroidRounded = document.getElementById("fgPrevAndroidRounded");
+    const fgPrevAndroidMain = document.getElementById("fgPrevAndroidMain");
     const fgPrevAndroidDock = document.getElementById("fgPrevAndroidDock");
 
     const fgDownloadZipBtn = document.getElementById("fgDownloadZipBtn");
@@ -865,9 +863,7 @@
         paintTarget(fgPrevTabLight, c16);
         paintTarget(fgPrevGoogle, c48);
         paintTarget(fgPrevBookmark1, c16);
-        paintTarget(fgPrevAndroidCircle, cMask);
-        paintTarget(fgPrevAndroidSquircle, cMask);
-        paintTarget(fgPrevAndroidRounded, cMask);
+        paintTarget(fgPrevAndroidMain, cMask);
         paintTarget(fgPrevAndroidDock, cMask);
 
         const site = getSafeSiteName();
@@ -1358,6 +1354,15 @@
         fgPhoneFrame?.classList.add("is-light");
         fgPhoneLightBtn.classList.add("is-active");
         fgPhoneDarkBtn?.classList.remove("is-active");
+    });
+    document.querySelectorAll("button[data-phone-shape]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            const shape = btn.dataset.phoneShape || "circle";
+            fgPhoneFrame?.setAttribute("data-icon-shape", shape);
+            document.querySelectorAll("button[data-phone-shape]").forEach((b) => {
+                b.classList.toggle("is-active", b === btn);
+            });
+        });
     });
     fgPathInput?.addEventListener("input", () => {
         state.basePath = fgPathInput.value;
