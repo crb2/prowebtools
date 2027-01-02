@@ -21,8 +21,22 @@ const icoLeft = document.getElementById("icoLeft");
 const icoTop = document.getElementById("icoTop");
 const icoWidth = document.getElementById("icoWidth");
 const icoHeight = document.getElementById("icoHeight");
+const icoToolbar = document.getElementById("icoToolbar");
+const icoWorkspace = document.getElementById("icoWorkspace");
+const icoQueuePanel = document.getElementById("icoQueuePanel");
+const icoQueueCount = document.getElementById("icoQueueCount");
+const icoSourceThumb = document.getElementById("icoSourceThumb");
+const icoSourceName = document.getElementById("icoSourceName");
+const icoSourceMeta = document.getElementById("icoSourceMeta");
+const icoAddBtn = document.getElementById("icoAddBtn");
+const icoClearBtn = document.getElementById("icoClearBtn");
+const icoClearLabel = document.getElementById("icoClearLabel");
+const icoSizePills = document.getElementById("icoSizePills");
+const icoCropPills = document.getElementById("icoCropPills");
+const icoRunLabel = document.getElementById("icoRunLabel");
+const icoLiveBadge = document.getElementById("icoLiveBadge");
 
-const HANDLE_SIZE = 9;
+const HANDLE_SIZE = 10;
 const DRAG_THRESHOLD = 8;
 
 const appState = {
@@ -31,10 +45,88 @@ const appState = {
   dragging: null
 };
 
+function isDarkTheme() {
+  return document.documentElement.getAttribute("data-theme") !== "light";
+}
+
 function statusColor(mode) {
-  if (mode === "error") return "#ef4444";
-  if (mode === "success") return "#22c55e";
-  return document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
+  if (mode === "error") return isDarkTheme() ? "#F87171" : "#DC2626";
+  if (mode === "success") return isDarkTheme() ? "#4ADE80" : "#15803D";
+  return isDarkTheme() ? "#D4D4D4" : "#333333";
+}
+
+function syncStudioUi() {
+  const count = appState.items.length;
+  const hasItems = count > 0;
+  icoDrop?.classList.toggle("hidden", hasItems);
+  icoToolbar?.classList.toggle("hidden", !hasItems);
+  icoWorkspace?.classList.toggle("hidden", !hasItems);
+  icoQueuePanel?.classList.toggle("hidden", !hasItems);
+  icoRunAllBtn?.classList.toggle("hidden", count < 2);
+  if (icoClearLabel) icoClearLabel.textContent = count > 1 ? "Clear All" : "Clear";
+  if (icoRunLabel) icoRunLabel.textContent = count > 1 ? "Convert Selected" : "Convert to ICO";
+  if (icoQueueCount) icoQueueCount.textContent = `${count} ${count === 1 ? "item" : "items"}`;
+
+  const item = activeItem();
+  if (item) {
+    const clean = window.pwtCleanFileName
+      ? window.pwtCleanFileName(item.name)
+      : String(item.name || "image").replace(/\.[a-z0-9]{2,5}$/i, "");
+    if (icoSourceThumb) icoSourceThumb.src = item.image.src;
+    if (icoSourceName) icoSourceName.textContent = clean;
+    if (icoSourceMeta) {
+      icoSourceMeta.textContent = count > 1
+        ? `${item.image.width}×${item.image.height} · ${count} files`
+        : `${item.image.width}×${item.image.height}`;
+    }
+    if (icoLiveBadge) icoLiveBadge.textContent = `${item.size || 256}×${item.size || 256} ICO`;
+  }
+  syncPillStates();
+}
+
+function syncPillStates() {
+  const sizeVal = String(icoSize?.value || 256);
+  const cropVal = String(icoCropMode?.value || "square");
+  icoSizePills?.querySelectorAll("button[data-size]").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.dataset.size === sizeVal);
+  });
+  icoCropPills?.querySelectorAll("button[data-crop]").forEach((btn) => {
+    btn.classList.toggle("is-active", btn.dataset.crop === cropVal);
+  });
+}
+
+function removeItemById(id) {
+  const idx = appState.items.findIndex((entry) => entry.id === id);
+  if (idx === -1) return;
+  const [removed] = appState.items.splice(idx, 1);
+  if (removed?.convertedPreviewUrl) {
+    URL.revokeObjectURL(removed.convertedPreviewUrl);
+  }
+  if (appState.activeId === id) {
+    appState.activeId = appState.items[Math.max(0, idx - 1)]?.id || "";
+  }
+  const current = activeItem();
+  if (current) {
+    syncControlsFromItem(current);
+  }
+  syncStudioUi();
+  drawEditor();
+  renderQueue();
+  setMeta("");
+  if (!appState.items.length) setStatus("");
+}
+
+function clearAllItems() {
+  appState.items.forEach((item) => {
+    if (item.convertedPreviewUrl) URL.revokeObjectURL(item.convertedPreviewUrl);
+  });
+  appState.items = [];
+  appState.activeId = "";
+  appState.dragging = null;
+  setMeta("");
+  setStatus("");
+  syncStudioUi();
+  renderQueue();
 }
 
 function setStatus(message, mode = "loading") {
@@ -127,6 +219,7 @@ function syncControlsFromItem(item) {
   icoCropMode.value = item.cropMode || "square";
   icoStretch.checked = Boolean(item.stretch);
   syncCoordInputs(item);
+  syncStudioUi();
   resizePreviewFrame(item);
 }
 
@@ -154,8 +247,11 @@ function setActiveItem(id) {
 }
 
 function queueEmptyState() {
-  icoQueue.className = "ico-queue empty";
-  icoQueue.textContent = "No images loaded yet.";
+  if (icoQueue) {
+    icoQueue.className = "ico-queue";
+    icoQueue.innerHTML = "";
+  }
+  syncStudioUi();
   syncPreviewFrameState(null);
 }
 
@@ -166,6 +262,7 @@ function renderQueue() {
     return;
   }
 
+  syncStudioUi();
   icoQueue.className = "ico-queue";
   icoQueue.innerHTML = "";
   appState.items.forEach((item) => {
@@ -173,6 +270,19 @@ function renderQueue() {
     card.className = `ico-item${item.id === appState.activeId ? " active" : ""}`;
     const main = document.createElement("div");
     main.className = "ico-item-main";
+
+    const row = document.createElement("div");
+    row.className = "ico-item-row";
+
+    const thumb = document.createElement("img");
+    thumb.className = "ico-item-thumb";
+    thumb.alt = "";
+    thumb.decoding = "async";
+    thumb.loading = "lazy";
+    thumb.src = item.showConverted && item.convertedPreviewUrl ? item.convertedPreviewUrl : item.image.src;
+
+    const info = document.createElement("div");
+    info.className = "ico-item-info";
 
     const top = document.createElement("div");
     top.className = "ico-item-top";
@@ -182,25 +292,17 @@ function renderQueue() {
     const state = document.createElement("p");
     state.className = "ico-item-state";
     state.textContent = item.state === "done"
-      ? `Done${item.meta ? ` | ${item.meta}` : ""}`
+      ? `Done${item.meta ? ` · ${item.meta}` : ""}`
       : item.state === "processing"
       ? `Processing ${Math.round(item.progress)}%`
       : item.state === "error"
       ? "Failed"
-      : "Pending";
+      : `${item.size || 256}×${item.size || 256} · Pending`;
     top.appendChild(name);
     top.appendChild(state);
 
     const progressRow = document.createElement("div");
     progressRow.className = "ico-item-progress-row";
-
-    const thumb = document.createElement("img");
-    thumb.className = "ico-item-thumb";
-    thumb.alt = "";
-    thumb.decoding = "async";
-    thumb.loading = "lazy";
-    thumb.src = item.showConverted && item.convertedPreviewUrl ? item.convertedPreviewUrl : item.image.src;
-
     const progress = document.createElement("div");
     progress.className = "ico-progress";
     const fill = document.createElement("span");
@@ -209,21 +311,25 @@ function renderQueue() {
     const progressText = document.createElement("p");
     progressText.className = "ico-progress-text";
     progressText.textContent = `${Math.round(clamp(item.progress, 0, 100))}%`;
-    progressRow.appendChild(thumb);
     progressRow.appendChild(progress);
     progressRow.appendChild(progressText);
+
+    info.appendChild(top);
+    info.appendChild(progressRow);
 
     const actions = document.createElement("div");
     actions.className = "ico-item-actions";
 
     const selectBtn = document.createElement("button");
     selectBtn.type = "button";
+    selectBtn.className = `ico-qbtn${item.id === appState.activeId ? " is-active" : ""}`;
     selectBtn.textContent = item.id === appState.activeId ? "Editing" : "Edit";
     selectBtn.addEventListener("click", () => setActiveItem(item.id));
     actions.appendChild(selectBtn);
 
     const convertBtn = document.createElement("button");
     convertBtn.type = "button";
+    convertBtn.className = "ico-qbtn";
     convertBtn.textContent = "Convert";
     convertBtn.disabled = item.state === "processing";
     convertBtn.addEventListener("click", async () => {
@@ -233,29 +339,37 @@ function renderQueue() {
 
     const dlBtn = document.createElement("button");
     dlBtn.type = "button";
-    dlBtn.className = item.convertedIcoBlob ? "" : "hidden";
+    dlBtn.className = `ico-qbtn ico-qbtn--dl${item.convertedIcoBlob ? "" : " hidden"}`;
     dlBtn.textContent = "Download";
     dlBtn.addEventListener("click", () => downloadItemIco(item));
     actions.appendChild(dlBtn);
 
-    main.appendChild(top);
-    main.appendChild(progressRow);
-    main.appendChild(actions);
+    const rmBtn = document.createElement("button");
+    rmBtn.type = "button";
+    rmBtn.className = "ico-qbtn ico-qbtn--rm";
+    rmBtn.title = "Remove image";
+    rmBtn.setAttribute("aria-label", "Remove image");
+    rmBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+    rmBtn.addEventListener("click", () => removeItemById(item.id));
+    actions.appendChild(rmBtn);
+
+    row.appendChild(thumb);
+    row.appendChild(info);
+    row.appendChild(actions);
+    main.appendChild(row);
     card.appendChild(main);
     icoQueue.appendChild(card);
   });
 }
 
 function getPreviewSize(item) {
-  const dropRect = icoDrop?.getBoundingClientRect();
-  const fallbackWidth = Math.min(window.innerWidth - 48, 900);
-  const base = Math.max(220, Math.round(dropRect?.width || fallbackWidth));
-  let ratio = 16 / 9;
-
+  const stageRect = icoPreviewFrame?.parentElement?.getBoundingClientRect();
+  const stageW = stageRect && stageRect.width > 120 ? stageRect.width : 0;
+  const fallbackWidth = Math.min(window.innerWidth - 48, 720);
+  const base = Math.max(220, Math.round(stageW || fallbackWidth));
   const source = getTransformedSource(item);
-  if (item.cropMode === "original") {
-    ratio = source.width / Math.max(1, source.height);
-  } else if (item.cropMode === "free") {
+  let ratio = source.width / Math.max(1, source.height);
+  if (item.cropMode === "free") {
     ratio = item.crop.width / Math.max(1, item.crop.height);
   }
 
@@ -344,13 +458,13 @@ function cropToScreen(item, geometry) {
 }
 
 function drawGrid(ctx, rect) {
-  const dark = document.body.classList.contains("dark-mode");
-  const strongLine = dark ? "rgba(11, 22, 40, 0.75)" : "rgba(21, 78, 136, 0.5)";
-  const softLine = dark ? "rgba(195, 220, 255, 0.48)" : "rgba(255, 255, 255, 0.85)";
+  const dark = isDarkTheme();
+  const strongLine = dark ? "rgba(0, 0, 0, 0.55)" : "rgba(0, 0, 0, 0.35)";
+  const softLine = "rgba(255, 255, 255, 0.72)";
   const xThird = rect.w / 3;
   const yThird = rect.h / 3;
   ctx.save();
-  ctx.lineWidth = 1.8;
+  ctx.lineWidth = 1.6;
   ctx.strokeStyle = strongLine;
   for (let i = 1; i <= 2; i += 1) {
     const vx = rect.x + xThird * i;
@@ -404,11 +518,10 @@ function handleRects(rect) {
 }
 
 function drawHandles(ctx, rect) {
-  const dark = document.body.classList.contains("dark-mode") || document.documentElement.getAttribute("data-theme") === "dark";
   ctx.save();
-  ctx.fillStyle = dark ? "#2A2A2A" : "#ffffff";
-  ctx.strokeStyle = dark ? "#2A2A2A" : "#2A2A2A";
-  ctx.lineWidth = 1;
+  ctx.fillStyle = "#FFFFFF";
+  ctx.strokeStyle = "#111111";
+  ctx.lineWidth = 1.5;
   handleRects(rect).forEach((h) => {
     ctx.beginPath();
     ctx.rect(h.x, h.y, h.w, h.h);
@@ -447,10 +560,12 @@ function drawEditor() {
     const converted = new Image();
     converted.onload = () => {
       ctx.clearRect(0, 0, icoEditorCanvas.width, icoEditorCanvas.height);
-      const isDarkTheme = document.body.classList.contains("dark-mode") || document.documentElement.getAttribute("data-theme") === "dark";
-      ctx.fillStyle = isDarkTheme ? "#19191A" : "#ffffff";
-      ctx.fillRect(0, 0, icoEditorCanvas.width, icoEditorCanvas.height);
-      ctx.drawImage(converted, 0, 0, icoEditorCanvas.width, icoEditorCanvas.height);
+      const cw = icoEditorCanvas.width;
+      const ch = icoEditorCanvas.height;
+      const side = Math.min(cw, ch) * 0.84;
+      const dx = (cw - side) / 2;
+      const dy = (ch - side) / 2;
+      ctx.drawImage(converted, dx, dy, side, side);
     };
     converted.src = item.convertedPreviewUrl;
     return;
@@ -459,9 +574,6 @@ function drawEditor() {
 
   const source = getTransformedSource(item);
   const geometry = imageFitGeometry(source);
-  const isDarkCanvas = document.body.classList.contains("dark-mode") || document.documentElement.getAttribute("data-theme") === "dark";
-  ctx.fillStyle = isDarkCanvas ? "#19191A" : "#ffffff";
-  ctx.fillRect(0, 0, icoEditorCanvas.width, icoEditorCanvas.height);
   ctx.drawImage(source, geometry.offsetX, geometry.offsetY, geometry.drawW, geometry.drawH);
 
   const rect = cropToScreen(item, geometry);
@@ -470,18 +582,16 @@ function drawEditor() {
   const frameH = icoEditorCanvas.height;
   const right = rect.x + rect.w;
   const bottom = rect.y + rect.h;
-  const dark = document.body.classList.contains("dark-mode");
-  ctx.fillStyle = dark ? "rgba(3, 9, 19, 0.48)" : "rgba(11, 42, 77, 0.25)";
+  const dark = isDarkTheme();
+  ctx.fillStyle = dark ? "rgba(0, 0, 0, 0.62)" : "rgba(0, 0, 0, 0.42)";
   ctx.fillRect(0, 0, frameW, Math.max(0, rect.y));
   ctx.fillRect(0, rect.y, Math.max(0, rect.x), rect.h);
   ctx.fillRect(right, rect.y, Math.max(0, frameW - right), rect.h);
   ctx.fillRect(0, bottom, frameW, Math.max(0, frameH - bottom));
 
   ctx.save();
-  ctx.strokeStyle = dark ? "rgba(160, 205, 255, 0.95)" : "rgba(41, 120, 205, 0.97)";
+  ctx.strokeStyle = "#FFFFFF";
   ctx.lineWidth = 2;
-  ctx.shadowColor = dark ? "rgba(4, 10, 20, 0.8)" : "rgba(255, 255, 255, 0.45)";
-  ctx.shadowBlur = 1;
   ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
   ctx.restore();
 
@@ -1184,8 +1294,39 @@ icoFile?.addEventListener("change", async () => {
   icoFile.value = "";
 });
 
-icoSize?.addEventListener("change", applyControlChanges);
-icoCropMode?.addEventListener("change", applyControlChanges);
+icoAddBtn?.addEventListener("click", () => icoFile?.click());
+icoClearBtn?.addEventListener("click", clearAllItems);
+icoSizePills?.addEventListener("click", (event) => {
+  const btn = event.target.closest("button[data-size]");
+  if (!btn || !icoSize) return;
+  icoSize.value = btn.dataset.size || "256";
+  syncPillStates();
+  applyControlChanges();
+  syncStudioUi();
+});
+icoCropPills?.addEventListener("click", (event) => {
+  const btn = event.target.closest("button[data-crop]");
+  if (!btn || !icoCropMode) return;
+  icoCropMode.value = btn.dataset.crop || "square";
+  syncPillStates();
+  applyControlChanges();
+  syncStudioUi();
+});
+
+icoSize?.addEventListener("change", () => {
+  syncPillStates();
+  applyControlChanges();
+  syncStudioUi();
+});
+icoCropMode?.addEventListener("change", () => {
+  syncPillStates();
+  applyControlChanges();
+  syncStudioUi();
+});
+
+new MutationObserver(() => {
+  if (activeItem()) drawEditor();
+}).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 icoStretch?.addEventListener("change", applyControlChanges);
 icoShowGrid?.addEventListener("change", drawEditor);
 icoPreviewReset?.addEventListener("click", () => {
