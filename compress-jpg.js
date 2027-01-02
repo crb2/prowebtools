@@ -8,13 +8,26 @@ const cjpgRunBtn = document.getElementById("cjpgRunBtn");
 const cjpgDownloadBtn = document.getElementById("cjpgDownloadBtn");
 const cjpgStatus = document.getElementById("cjpgStatus");
 const cjpgMeta = document.getElementById("cjpgMeta");
-let cjpgImage = null; let cjpgFileObj = null; let cjpgOutBlob = null;
+const cjpgPreviewWrap = document.getElementById("cjpgPreviewWrap");
+const cjpgPreviewLabel = document.getElementById("cjpgPreviewLabel");
+const cjpgPreview = document.getElementById("cjpgPreview");
+let cjpgImage = null; let cjpgFileObj = null; let cjpgOutBlob = null; let cjpgPreviewUrl = "";
+
+function setCjpgPreviewSrc(url, labelText) {
+  if (cjpgPreviewUrl && cjpgPreviewUrl !== url && cjpgPreviewUrl.startsWith("blob:")) {
+    URL.revokeObjectURL(cjpgPreviewUrl);
+  }
+  cjpgPreviewUrl = url || "";
+  if (cjpgPreview) cjpgPreview.src = url || "";
+  if (cjpgPreviewLabel && labelText) cjpgPreviewLabel.textContent = labelText;
+  if (cjpgPreviewWrap) cjpgPreviewWrap.classList.toggle("hidden", !url);
+}
 
 function cjpgStatusSet(msg, mode = "loading") {
   cjpgStatus.textContent = msg;
   if (mode === "error") cjpgStatus.style.color = "#ef4444";
   else if (mode === "success") cjpgStatus.style.color = "#22c55e";
-  else cjpgStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
+  else cjpgStatus.style.color = document.documentElement.getAttribute("data-theme") === "light" ? "#2A2A2A" : "#D4D4D4";
 }
 
 cjpgQuality.addEventListener("input",()=>{cjpgQualityText.textContent=cjpgQuality.value;});
@@ -23,7 +36,7 @@ cjpgScale.addEventListener("input",()=>{cjpgScaleText.textContent=`${cjpgScale.v
 function setCjpgFile(file){
   if(!file || !file.type.startsWith("image/")){cjpgStatusSet("Please choose an image file.","error");return;}
   cjpgFileObj=file; cjpgOutBlob=null; cjpgDownloadBtn.classList.add("hidden");
-  const r=new FileReader(); r.onload=()=>{const img=new Image(); img.onload=()=>{cjpgImage=img; cjpgMeta.textContent=`Original: ${img.width}x${img.height} | ${(file.size/1024).toFixed(1)} KB`; cjpgStatusSet(`Loaded: ${(window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}`);}; img.src=String(r.result||"");}; r.readAsDataURL(file);
+  const r=new FileReader(); r.onload=()=>{const dataUrl=String(r.result||""); const img=new Image(); img.onload=()=>{cjpgImage=img; cjpgMeta.textContent=`Original: ${img.width}x${img.height} | ${(file.size/1024).toFixed(1)} KB`; setCjpgPreviewSrc(dataUrl, "Original preview"); cjpgStatusSet(`Loaded: ${(window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}`);}; img.src=dataUrl;}; r.readAsDataURL(file);
 }
 
 cjpgDrop.addEventListener("click",()=>cjpgFile.click());
@@ -47,6 +60,7 @@ cjpgRunBtn.addEventListener("click", async ()=>{
  cjpgOutBlob=blob; cjpgDownloadBtn.classList.remove("hidden");
  const saved=((cjpgFileObj.size-blob.size)/cjpgFileObj.size)*100;
  cjpgMeta.textContent=`Output: ${w}x${h} | ${(blob.size/1024).toFixed(1)} KB | Saved: ${Math.max(0,saved).toFixed(1)}%`;
+ setCjpgPreviewSrc(URL.createObjectURL(blob), "Compressed preview");
  cjpgStatusSet("JPG compression complete.","success");
 });
 
