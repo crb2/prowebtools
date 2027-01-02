@@ -203,7 +203,7 @@ function resolveTargetDims(item, scalePct) {
   }
   const preset = CI_RES_PRESETS[ciResPreset];
   if (preset) {
-    const factor = Math.min(1, preset.w / Math.max(1, item.origW), preset.h / Math.max(1, item.origH));
+    const factor = Math.min(preset.w / Math.max(1, item.origW), preset.h / Math.max(1, item.origH));
     return {
       w: Math.max(1, Math.round(item.origW * factor)),
       h: Math.max(1, Math.round(item.origH * factor))
@@ -1708,14 +1708,14 @@ function syncScaleFromPreset() {
     }
   } else if (CI_RES_PRESETS[ciResPreset]) {
     const p = CI_RES_PRESETS[ciResPreset];
-    pct = Math.round(Math.min(1, p.w / ref.w, p.h / ref.h) * 100);
+    pct = Math.round(Math.min(p.w / ref.w, p.h / ref.h) * 100);
   }
-  const clamped = Math.max(20, Math.min(100, pct));
-  ciScale.value = String(clamped);
-  if (ciScaleText) ciScaleText.textContent = String(clamped);
+  const sliderVal = Math.max(20, Math.min(100, pct));
+  ciScale.value = String(sliderVal);
+  if (ciScaleText) ciScaleText.textContent = String(Math.max(1, pct));
   syncSliderFill(ciScale);
   syncResInputsFromState();
-  saveCiSettings({ scale: clamped });
+  saveCiSettings({ scale: sliderVal });
 }
 
 function matchPresetForScale(pct) {
