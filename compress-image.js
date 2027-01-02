@@ -1760,9 +1760,9 @@ function renderBatchView() {
     const card = document.createElement("div");
     card.className = `ci-item-card${it.isLoading ? " is-loading" : ""}`;
 
-    const isPng = (it.outFmt || resolveFmtForFile(it.file)) === "png";
+    const outFmtResolved = it.outFmt || resolveFmtForFile(it.file);
     const thumb = document.createElement("div");
-    thumb.className = `ci-item-thumb${isPng ? " is-checker" : ""}`;
+    thumb.className = `ci-item-thumb${outFmtResolved === "png" || outFmtResolved === "gif" ? " is-checker" : ""}`;
     if (it.outUrl || it.origUrl) {
       const img = document.createElement("img");
       img.src = it.outUrl || it.origUrl;
