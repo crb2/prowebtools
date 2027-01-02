@@ -225,6 +225,9 @@
         #fgBgGroup button.fg-swatch--black,
         html[data-theme="dark"] #fgBgGroup button.fg-swatch--black,
         html[data-theme="light"] #fgBgGroup button.fg-swatch--black { background: #000000 !important; }
+        #fgBgGroup button.fg-swatch--preset,
+        html[data-theme="dark"] #fgBgGroup button.fg-swatch--preset,
+        html[data-theme="light"] #fgBgGroup button.fg-swatch--preset { background: var(--fg-preset-color, #2563EB) !important; }
         #fgBgGroup button.fg-swatch--dominant,
         html[data-theme="dark"] #fgBgGroup button.fg-swatch--dominant,
         html[data-theme="light"] #fgBgGroup button.fg-swatch--dominant { background: var(--fg-dom-color, #2563EB) !important; }
@@ -783,8 +786,15 @@
                                 <span class="fg-ctrl-label">Background</span>
                                 <div id="fgBgGroup" class="fg-swatches" role="group" aria-label="Icon background">
                                     <button type="button" class="fg-swatch fg-swatch--transparent is-active" data-bg="transparent" title="Transparent" aria-label="Transparent background"></button>
-                                    <button type="button" class="fg-swatch fg-swatch--white" data-bg="white" title="White" aria-label="White background"></button>
-                                    <button type="button" class="fg-swatch fg-swatch--black" data-bg="black" title="Black" aria-label="Black background"></button>
+                                    <button type="button" class="fg-swatch fg-swatch--white" data-bg="white" title="White (#FFFFFF)" aria-label="White background"></button>
+                                    <button type="button" class="fg-swatch fg-swatch--black" data-bg="black" title="Black (#000000)" aria-label="Black background"></button>
+                                    <button type="button" class="fg-swatch fg-swatch--preset" data-bg="preset" data-color="#1E293B" style="--fg-preset-color:#1E293B;" title="Slate (#1E293B)" aria-label="Slate background"></button>
+                                    <button type="button" class="fg-swatch fg-swatch--preset" data-bg="preset" data-color="#2563EB" style="--fg-preset-color:#2563EB;" title="Blue (#2563EB)" aria-label="Blue background"></button>
+                                    <button type="button" class="fg-swatch fg-swatch--preset" data-bg="preset" data-color="#6366F1" style="--fg-preset-color:#6366F1;" title="Indigo (#6366F1)" aria-label="Indigo background"></button>
+                                    <button type="button" class="fg-swatch fg-swatch--preset" data-bg="preset" data-color="#10B981" style="--fg-preset-color:#10B981;" title="Emerald (#10B981)" aria-label="Emerald background"></button>
+                                    <button type="button" class="fg-swatch fg-swatch--preset" data-bg="preset" data-color="#EF4444" style="--fg-preset-color:#EF4444;" title="Red (#EF4444)" aria-label="Red background"></button>
+                                    <button type="button" class="fg-swatch fg-swatch--preset" data-bg="preset" data-color="#F59E0B" style="--fg-preset-color:#F59E0B;" title="Amber (#F59E0B)" aria-label="Amber background"></button>
+                                    <button type="button" class="fg-swatch fg-swatch--preset" data-bg="preset" data-color="#EC4899" style="--fg-preset-color:#EC4899;" title="Pink (#EC4899)" aria-label="Pink background"></button>
                                     <span id="fgDominantSwatches" class="fg-dominant-swatches" aria-label="Detected logo colors"></span>
                                     <button id="fgBgCustomBtn" type="button" class="fg-swatch fg-swatch--custom" data-bg="custom" title="Custom color" aria-label="Custom background color">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/></svg>
@@ -1144,6 +1154,6 @@
 
     <script src="../tools-menu.js?v=72"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../favicon-generator.js?v=10"></script>
+    <script src="../favicon-generator.js?v=11"></script>
 </body>
 </html>

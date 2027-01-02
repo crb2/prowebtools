@@ -202,7 +202,7 @@
     function getBackgroundHex() {
         if (state.bgMode === "white") return "#FFFFFF";
         if (state.bgMode === "black") return "#000000";
-        if (state.bgMode === "custom" || state.bgMode === "dominant") return state.customColor || "#2563EB";
+        if (state.bgMode === "custom" || state.bgMode === "dominant" || state.bgMode === "preset") return state.customColor || "#2563EB";
         return null;
     }
 
@@ -1122,7 +1122,11 @@
             btn.classList.toggle("is-active", btn.dataset.font === state.font);
         });
         fgBgGroup?.querySelectorAll("button[data-bg]").forEach((btn) => {
-            btn.classList.toggle("is-active", btn.dataset.bg === state.bgMode);
+            if (btn.dataset.bg === "preset") {
+                btn.classList.toggle("is-active", state.bgMode === "preset" && (btn.dataset.color || "").toUpperCase() === (state.customColor || "").toUpperCase());
+            } else {
+                btn.classList.toggle("is-active", btn.dataset.bg === state.bgMode);
+            }
         });
         if (fgPadding) fgPadding.value = String(state.padding);
         if (fgPaddingVal) fgPaddingVal.textContent = `${state.padding}%`;
@@ -1312,6 +1316,17 @@
         const btn = event.target.closest("button[data-bg]");
         if (!btn) return;
         const mode = btn.dataset.bg;
+        if (mode === "preset") {
+            const hex = (btn.dataset.color || "#2563EB").toUpperCase();
+            state.bgMode = "preset";
+            state.customColor = hex;
+            if (state.mode === "text") {
+                state.textColor = hexLuminance(hex) > 0.6 ? "#111111" : "#FFFFFF";
+            }
+            syncControlButtons();
+            scheduleGen();
+            return;
+        }
         if (mode === "custom") {
             state.bgMode = "custom";
             syncControlButtons();
