@@ -115,7 +115,7 @@ function syncPresetTip() {
     const tip = document.getElementById("arPresetTip");
     const mobileTip = document.getElementById("arPresetMobileTip");
     const badge = document.getElementById("arPresetBadge");
-    const isTouch = (window.matchMedia && window.matchMedia("(hover: none)").matches) || window.innerWidth <= 1120;
+    const isTouch = (window.matchMedia && window.matchMedia("(hover: none)").matches) || window.innerWidth <= 899;
     if (tip) {
         if (selectedPresetValue) {
             tip.textContent = isTouch
