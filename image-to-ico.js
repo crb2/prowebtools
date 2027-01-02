@@ -644,32 +644,35 @@ function drawEditor() {
   const geometry = imageFitGeometry(source);
   ctx.drawImage(source, geometry.offsetX, geometry.offsetY, geometry.drawW, geometry.drawH);
 
-  const rect = cropToScreen(item, geometry);
+  const rawRect = cropToScreen(item, geometry);
+  const rx = Math.round(rawRect.x);
+  const ry = Math.round(rawRect.y);
+  const rr = Math.round(rawRect.x + rawRect.w);
+  const rb = Math.round(rawRect.y + rawRect.h);
+  const rect = { x: rx, y: ry, w: Math.max(1, rr - rx), h: Math.max(1, rb - ry) };
 
-  // Dim only the image area outside the crop frame (keeps checkerboard margins clean)
-  const imgX = geometry.offsetX;
-  const imgY = geometry.offsetY;
-  const imgR = geometry.offsetX + geometry.drawW;
-  const imgB = geometry.offsetY + geometry.drawH;
-  const right = rect.x + rect.w;
-  const bottom = rect.y + rect.h;
+  // Dim only the image area outside the crop frame using a single even-odd path (zero subpixel seams)
+  const imgX = Math.floor(geometry.offsetX);
+  const imgY = Math.floor(geometry.offsetY);
+  const imgW = Math.ceil(geometry.drawW) + 1;
+  const imgH = Math.ceil(geometry.drawH) + 1;
   const dark = isDarkTheme();
   ctx.save();
   ctx.fillStyle = dark ? "rgba(0, 0, 0, 0.58)" : "rgba(0, 0, 0, 0.36)";
-  ctx.fillRect(imgX, imgY, geometry.drawW, Math.max(0, rect.y - imgY));
-  ctx.fillRect(imgX, rect.y, Math.max(0, rect.x - imgX), rect.h);
-  ctx.fillRect(right, rect.y, Math.max(0, imgR - right), rect.h);
-  ctx.fillRect(imgX, bottom, geometry.drawW, Math.max(0, imgB - bottom));
+  ctx.beginPath();
+  ctx.rect(imgX, imgY, imgW, imgH);
+  ctx.rect(rect.x, rect.y, rect.w, rect.h);
+  ctx.fill("evenodd");
   ctx.restore();
 
   // Crisp hairline outer border snapped to device pixels
   ctx.save();
   ctx.strokeStyle = "rgba(0, 0, 0, 0.35)";
   ctx.lineWidth = 2;
-  ctx.strokeRect(Math.round(rect.x) + 0.5, Math.round(rect.y) + 0.5, Math.round(rect.w) - 1, Math.round(rect.h) - 1);
+  ctx.strokeRect(rect.x + 0.5, rect.y + 0.5, Math.max(0, rect.w - 1), Math.max(0, rect.h - 1));
   ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
   ctx.lineWidth = 1;
-  ctx.strokeRect(Math.round(rect.x) + 0.5, Math.round(rect.y) + 0.5, Math.round(rect.w) - 1, Math.round(rect.h) - 1);
+  ctx.strokeRect(rect.x + 0.5, rect.y + 0.5, Math.max(0, rect.w - 1), Math.max(0, rect.h - 1));
   ctx.restore();
 
   if (icoShowGrid?.checked) {
