@@ -7,21 +7,32 @@ const cpngDownloadBtn = document.getElementById("cpngDownloadBtn");
 const cpngStatus = document.getElementById("cpngStatus");
 const cpngMeta = document.getElementById("cpngMeta");
 const cpngPreviewWrap = document.getElementById("cpngPreviewWrap");
+const cpngPreviewLabel = document.getElementById("cpngPreviewLabel");
 const cpngPreview = document.getElementById("cpngPreview");
-let cpngImage = null; let cpngFileObj = null; let cpngOutBlob = null;
+let cpngImage = null; let cpngFileObj = null; let cpngOutBlob = null; let cpngPreviewUrl = "";
+
+function setCpngPreviewSrc(url, labelText) {
+  if (cpngPreviewUrl && cpngPreviewUrl !== url && cpngPreviewUrl.startsWith("blob:")) {
+    URL.revokeObjectURL(cpngPreviewUrl);
+  }
+  cpngPreviewUrl = url || "";
+  if (cpngPreview) cpngPreview.src = url || "";
+  if (cpngPreviewLabel && labelText) cpngPreviewLabel.textContent = labelText;
+  if (cpngPreviewWrap) cpngPreviewWrap.classList.toggle("hidden", !url);
+}
 
 function cpngStatusSet(msg, mode = "loading") {
   cpngStatus.textContent = msg;
   if (mode === "error") cpngStatus.style.color = "#ef4444";
   else if (mode === "success") cpngStatus.style.color = "#22c55e";
-  else cpngStatus.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
+  else cpngStatus.style.color = document.documentElement.getAttribute("data-theme") === "light" ? "#2A2A2A" : "#D4D4D4";
 }
 
 cpngScale.addEventListener("input",()=>{cpngScaleText.textContent=`${cpngScale.value}%`;});
 function setCpngFile(file){
   if(!file || !file.type.startsWith("image/")){cpngStatusSet("Please choose an image file.","error");return;}
   cpngFileObj=file; cpngOutBlob=null; cpngDownloadBtn.classList.add("hidden");
-  const r=new FileReader(); r.onload=()=>{const img=new Image(); img.onload=()=>{cpngImage=img; cpngMeta.textContent=`Original: ${img.width}x${img.height} | ${(file.size/1024).toFixed(1)} KB`; if(cpngPreview){cpngPreview.src=String(r.result||"");} if(cpngPreviewWrap){cpngPreviewWrap.classList.remove("hidden");} cpngStatusSet(`Loaded: ${(window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}`);}; img.src=String(r.result||"");}; r.readAsDataURL(file);
+  const r=new FileReader(); r.onload=()=>{const dataUrl=String(r.result||""); const img=new Image(); img.onload=()=>{cpngImage=img; cpngMeta.textContent=`Original: ${img.width}x${img.height} | ${(file.size/1024).toFixed(1)} KB`; setCpngPreviewSrc(dataUrl, "Original preview"); cpngStatusSet(`Loaded: ${(window.pwtCleanFileName ? window.pwtCleanFileName(file.name) : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, ""))}`);}; img.src=dataUrl;}; r.readAsDataURL(file);
 }
 
 cpngDrop.addEventListener("click",()=>cpngFile.click());
@@ -44,7 +55,7 @@ cpngRunBtn.addEventListener("click", async ()=>{
  cpngOutBlob=blob; cpngDownloadBtn.classList.remove("hidden");
  const saved=((cpngFileObj.size-blob.size)/cpngFileObj.size)*100;
  cpngMeta.textContent=`Output: ${w}x${h} | ${(blob.size/1024).toFixed(1)} KB | Saved: ${Math.max(0,saved).toFixed(1)}%`;
- if(cpngPreview){cpngPreview.src = URL.createObjectURL(blob);} if(cpngPreviewWrap){cpngPreviewWrap.classList.remove("hidden");}
+ setCpngPreviewSrc(URL.createObjectURL(blob), "Compressed preview");
  cpngStatusSet("PNG compression complete.","success");
 });
 

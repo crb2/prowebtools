@@ -14,7 +14,36 @@
 <title>Compress JPG Online Free | Pro Web Tools</title>
 <meta name="description" content="Compress JPG images with quality control and optional resizing.">
 <link rel="icon" type="image/svg+xml" href="favicon-compress-jpg.svg?v=2">
-<link rel="stylesheet" href="style-win7.css?v=61">
+<link rel="stylesheet" href="style-win7.css?v=62">
+<style>
+#cjpgPreviewWrap.hidden { display: none !important; }
+#cjpgPreviewWrap {
+    margin-top: 12px;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+#cjpgPreviewLabel {
+    margin: 0 0 6px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #9A9A9A;
+}
+[data-theme="light"] #cjpgPreviewLabel { color: #666666; }
+#cjpgPreview {
+    display: block;
+    width: 100%;
+    max-height: 400px;
+    object-fit: contain;
+    border: 1px solid #2A2A2A;
+    border-radius: 10px;
+    background: #0A0A0A;
+}
+[data-theme="light"] #cjpgPreview { border-color: #D0D0D0; background: #F2F2F2; }
+</style>
     
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I compress a JPG image online without losing quality?","acceptedAnswer":{"@type":"Answer","text":"Upload your JPEG/JPG photo, drag the Quality slider (75–85% is the sweet spot), optionally cap width/height for web use, preview the estimated output size, and download your smaller JPG instantly."}},{"@type":"Question","name":"What is the best JPG quality setting for websites and SEO?","acceptedAnswer":{"@type":"Answer","text":"For web pages, blogs, and Core Web Vitals (LCP speed), 75%–82% quality typically cuts file size by 50–75% with almost no visible difference. Use 85%–92% for photography portfolios or print-bound exports."}},{"@type":"Question","name":"Why does JPG compression improve SEO and page load speed?","acceptedAnswer":{"@type":"Answer","text":"Smaller images transfer dramatically faster on mobile networks, improving Largest Contentful Paint (LCP), reducing bounce rates, saving bandwidth, and helping pages rank better in Google search."}},{"@type":"Question","name":"Does resizing help shrink large JPG photos even more?","acceptedAnswer":{"@type":"Answer","text":"Yes. A 4000×3000 phone photo rarely needs full width on a blog or website. Resizing it to 1200–1920px wide combined with moderate JPG compression often reduces file size by 80–90%."}},{"@type":"Question","name":"Are EXIF metadata and GPS location stripped?","acceptedAnswer":{"@type":"Answer","text":"Browser re-encoding naturally strips unnecessary camera metadata and GPS tags, both trimming extra kilobytes and protecting your location privacy when sharing photos publicly."}},{"@type":"Question","name":"Are my JPG files uploaded to a remote server?","acceptedAnswer":{"@type":"Answer","text":"No. Compression executes entirely in your browser on your own device, zero uploads, zero watermarks, and instant downloads."}},{"@type":"Question","name":"Should I use JPG or PNG for a photo?","acceptedAnswer":{"@type":"Answer","text":"Use JPG for photographs, real-world scenes, and gradients. Use PNG only for screenshots, sharp UI graphics, text overlays, logos, or images that need transparent backgrounds."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
@@ -39,6 +68,7 @@
 <div id="cjpgDrop" class="drop-zone" role="button" tabindex="0"><p class="drop-title">Drag and drop image here</p><p class="drop-subtitle">or click to choose file</p></div>
 <div class="convert-grid fixed-two-col" style="margin-top:12px;"><div><label for="cjpgQuality">Quality: <span id="cjpgQualityText">80</span></label><input id="cjpgQuality" type="range" min="30" max="95" step="1" value="80"></div><div><label for="cjpgScale">Scale: <span id="cjpgScaleText">100%</span></label><input id="cjpgScale" type="range" min="20" max="100" step="1" value="100"></div></div>
 <div class="convert-actions" style="margin-top:12px;"><button id="cjpgRunBtn" type="button">Compress JPG</button><button id="cjpgDownloadBtn" type="button" class="download-btn hidden">Download JPG</button></div>
+<div id="cjpgPreviewWrap" class="hidden"><p id="cjpgPreviewLabel">Original preview</p><img id="cjpgPreview" alt="JPG preview"></div>
 <p id="cjpgMeta" class="note"></p><p id="cjpgStatus" class="status" aria-live="polite"></p>
 </section>    <section class="faq-section faq-section--collapsible" data-static-faq="1">
         <details class="faq-accordion">
@@ -98,5 +128,5 @@
         <p><strong>Helpful Tip &amp; Privacy:</strong> All photo compression happens locally on your own phone, tablet, or computer, your personal pictures are never uploaded anywhere and come with zero watermarks.</p>
     </section>
 </main>
-<script src="tools-menu.js?v=66"></script><script src="theme.js?v=2"></script><script src="compress-jpg.js"></script>
+<script src="tools-menu.js?v=66"></script><script src="theme.js?v=2"></script><script src="compress-jpg.js?v=2"></script>
 </body></html>

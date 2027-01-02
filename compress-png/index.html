@@ -16,12 +16,29 @@
 <title>Compress PNG Online Free | Pro Web Tools</title>
 <meta name="description" content="Compress PNG images by resizing and metadata-free re-encoding.">
 <link rel="icon" type="image/svg+xml" href="../favicon-compress-png.svg?v=2">
-<link rel="stylesheet" href="../style-win7.css?v=61">
+<link rel="stylesheet" href="../style-win7.css?v=62">
 <style>
 
 
 
-#cpngPreview { width:100%; max-height:360px; object-fit:contain; border:1px solid #2A2A2A; border-radius:10px; background: repeating-conic-gradient(#171717 0% 25%, #222222 0% 50%) 50% / 16px 16px; }
+#cpngPreviewWrap.hidden { display: none !important; }
+#cpngPreviewWrap {
+    margin-top: 12px;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+#cpngPreviewLabel {
+    margin: 0 0 6px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #9A9A9A;
+}
+[data-theme="light"] #cpngPreviewLabel { color: #666666; }
+#cpngPreview { display:block; width:100%; max-height:400px; object-fit:contain; border:1px solid #2A2A2A; border-radius:10px; background: repeating-conic-gradient(#171717 0% 25%, #222222 0% 50%) 50% / 16px 16px; }
 [data-theme="light"] #cpngPreview { border-color:#D0D0D0; background: repeating-conic-gradient(#ECECEC 0% 25%, #FFFFFF 0% 50%) 50% / 16px 16px; }
 </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I compress a PNG image online for free?","acceptedAnswer":{"@type":"Answer","text":"Upload your .png file, optionally scale down width/height for web display, run metadata-free re-encoding, and download your optimized PNG while keeping sharp edges and transparency."}},{"@type":"Question","name":"Does Compress PNG preserve transparent backgrounds?","acceptedAnswer":{"@type":"Answer","text":"Yes. Unlike JPG conversion, PNG preserves full alpha-channel transparency so logos, icons, stickers, UI assets, and cutouts stay cleanly transparent."}},{"@type":"Question","name":"Why is my PNG still large after compressing?","acceptedAnswer":{"@type":"Answer","text":"PNG is lossless, so complex photographs or gradients with millions of colors naturally stay large in PNG format. For photos without transparency, switching to JPG or WebP shrinks file size dramatically."}},{"@type":"Question","name":"When should I use PNG instead of JPG?","acceptedAnswer":{"@type":"Answer","text":"Choose PNG for logos, app icons, screenshots with crisp text, diagrams, flat illustrations, and any image requiring a transparent background."}},{"@type":"Question","name":"Does metadata stripping help reduce PNG size?","acceptedAnswer":{"@type":"Answer","text":"Yes. Removing embedded software chunks, color profiles, and extra metadata shaves unnecessary bytes without altering a single visible pixel."}},{"@type":"Question","name":"Are my PNG designs uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Everything runs locally inside your browser, unreleased logos, UI mockups, and client screenshots stay completely private."}},{"@type":"Question","name":"Does Compress PNG work on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. You can quickly optimize screenshots and saved graphics directly from your phone or tablet browser."}}]}</script>
@@ -47,7 +64,7 @@
 <input id="cpngFile" class="sr-only-input" type="file" accept="image/png,image/*">
 <div id="cpngDrop" class="drop-zone" role="button" tabindex="0"><p class="drop-title">Drag and drop image here</p><p class="drop-subtitle">or click to choose file</p></div>
 <div style="margin-top:12px;"><label for="cpngScale">Scale: <span id="cpngScaleText">100%</span></label><input id="cpngScale" type="range" min="20" max="100" step="1" value="100"></div>
-<div id="cpngPreviewWrap" class="audio-preview hidden" style="margin-top:12px;"><img id="cpngPreview" alt="PNG preview"></div>
+<div id="cpngPreviewWrap" class="hidden"><p id="cpngPreviewLabel">Original preview</p><img id="cpngPreview" alt="PNG preview"></div>
 <div class="convert-actions" style="margin-top:12px;"><button id="cpngRunBtn" type="button">Compress PNG</button><button id="cpngDownloadBtn" type="button" class="download-btn hidden">Download PNG</button></div>
 <p id="cpngMeta" class="note"></p><p id="cpngStatus" class="status" aria-live="polite"></p>
 </section>
@@ -111,7 +128,7 @@
 </main>
 <script src="../tools-menu.js?v=66"></script>
 <script src="../theme.js?v=2"></script>
-<script src="../compress-png.js"></script>
+<script src="../compress-png.js?v=2"></script>
 </body>
 </html>
 
