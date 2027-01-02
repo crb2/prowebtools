@@ -161,9 +161,27 @@ async function idbLoadAll() {
   }
 }
 
+function canUsePreset(key) {
+  if (key === "orig" || key === "custom") return true;
+  const p = CI_RES_PRESETS[key];
+  if (!p) return true;
+  if (!ciItems.length) return true;
+  // Enabled if at least one uploaded image is larger than the preset (avoids confusing "4K" on 2688×1512)
+  return ciItems.some((it) => it.origW > p.w + 8 || it.origH > p.h + 8);
+}
+
 function syncResUI() {
+  if (CI_RES_PRESETS[ciResPreset] && !canUsePreset(ciResPreset)) {
+    ciResPreset = "orig";
+  }
   ciResBtns.forEach((btn) => {
-    const active = btn.dataset.ciRes === ciResPreset;
+    const key = btn.dataset.ciRes;
+    const enabled = canUsePreset(key);
+    btn.disabled = !enabled;
+    btn.title = enabled
+      ? ""
+      : "Image is already smaller than this preset (type width/height to upscale)";
+    const active = enabled && key === ciResPreset;
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
