@@ -56,12 +56,8 @@ const TOOL_LINKS = [
         "file":  "compress-pdf.html"
     },
     {
-        "label":  "Compress PNG",
-        "file":  "compress-png.html"
-    },
-    {
-        "label":  "Compress JPG",
-        "file":  "compress-jpg.html"
+        "label":  "Compress JPG & PNG",
+        "file":  "compress-image.html"
     },
     {
         "label":  "Merge PDF",
@@ -1276,17 +1272,15 @@ const FAQ_CONTENT_BY_TOOL = {
         { q: "Will compressing an image to 2MB noticeably reduce quality?", a: "<p>Usually no. A 2MB file easily holds crisp, high-resolution photos. Smart iterative compression trims invisible redundancy first so faces, text, and fine details stay clear and readable.</p>" },
         { q: "What if my image is already smaller than 2MB?", a: "<p>You can still export a clean, optimized copy or keep your original file untouched if it already meets the website's upload limit.</p>" },
         { q: "Are my ID documents, photos, or certificates uploaded to a server?", a: "<p>No. Compression runs 100% locally inside your browser, private documents, signatures, and portraits never leave your device.</p>" },
-        { q: "What if the output still misses a stricter limit like 500KB or 200KB?", a: "<p>For smaller targets, resize the image dimensions down first with our Image Resizer or lower quality inside our Compress JPG tool until it matches the portal's exact KB requirement.</p>" },
+        { q: "What if the output still misses a stricter limit like 500KB or 200KB?", a: "<p>For smaller targets, resize the image dimensions down first with our Image Resizer or lower quality inside our Compress JPG &amp; PNG tool until it matches the portal's exact KB requirement.</p>" },
         { q: "Does it work on Android and iPhone cameras?", a: "<p>Yes. Modern phone photos are often 4–12 MB; upload directly from your gallery to shrink them under 2MB on mobile in seconds.</p>" }
     ],
-    "compress-jpg.html": [
-        { q: "How do I compress a JPG image online without losing quality?", a: "<p>Upload your JPEG/JPG photo, drag the <strong>Quality</strong> slider (75–85% is the sweet spot), optionally cap width/height for web use, preview the estimated output size, and download your smaller JPG instantly.</p>" },
-        { q: "What is the best JPG quality setting for websites and SEO?", a: "<p>For web pages, blogs, and Core Web Vitals (LCP speed), <strong>75%–82% quality</strong> typically cuts file size by 50–75% with almost no visible difference. Use <strong>85%–92%</strong> for photography portfolios or print-bound exports.</p>" },
-        { q: "Why does JPG compression improve SEO and page load speed?", a: "<p>Smaller images transfer dramatically faster on mobile networks, improving Largest Contentful Paint (LCP), reducing bounce rates, saving bandwidth, and helping pages rank better in Google search.</p>" },
-        { q: "Does resizing help shrink large JPG photos even more?", a: "<p>Yes. A 4000×3000 phone photo rarely needs full width on a blog or website. Resizing it to <code>1200–1920px</code> wide combined with moderate JPG compression often reduces file size by 80–90%.</p>" },
-        { q: "Are EXIF metadata and GPS location stripped?", a: "<p>Browser re-encoding naturally strips unnecessary camera metadata and GPS tags, both trimming extra kilobytes and protecting your location privacy when sharing photos publicly.</p>" },
-        { q: "Are my JPG files uploaded to a remote server?", a: "<p>No. Compression executes entirely in your browser on your own device, zero uploads, zero watermarks, and instant downloads.</p>" },
-        { q: "Should I use JPG or PNG for a photo?", a: "<p>Use <strong>JPG</strong> for photographs, real-world scenes, and gradients. Use <strong>PNG</strong> only for screenshots, sharp UI graphics, text overlays, logos, or images that need transparent backgrounds.</p>" }
+    "compress-image.html": [
+        { q: "How do I compress a JPG or PNG image online for free?", a: "<p>Upload your JPG, JPEG, or PNG image, leave Output on <strong>Auto</strong> (or switch between <strong>JPG</strong> and <strong>PNG</strong>), adjust Quality and Scale while inspecting the live split slider, and download your smaller image instantly.</p>" },
+        { q: "Does compressing PNG preserve transparent backgrounds?", a: "<p>Yes. When output format is PNG (or Auto with a PNG upload), full alpha transparency is preserved and previewed over a checkerboard. Converting to JPG fills transparent pixels with clean white.</p>" },
+        { q: "What is the best JPG quality setting for websites and SEO?", a: "<p>For web pages and Core Web Vitals, <strong>75–82 quality</strong> typically cuts file size by 50–75% with almost no visible difference. Drag the split slider to inspect detail side-by-side before downloading.</p>" },
+        { q: "Why can a re-encoded PNG be larger than the original file?", a: "<p>PNG is lossless, so photos or gradients with millions of colors naturally stay large in PNG format. Switch output format to <strong>JPG</strong> or lower the <strong>Scale</strong> slider to shrink the file dramatically.</p>" },
+        { q: "Are my images uploaded to a server?", a: "<p>No. Everything runs locally inside your browser on your own device with zero uploads and zero watermarks.</p>" }
     ],
     "compress-pdf.html": [
         { q: "How do I compress a PDF file online for free?", a: "<p>Upload your PDF document, select a compression level or quality setting, run optimization, compare the before/after file size, and download your smaller PDF ready for email or portal uploads.</p>" },
@@ -1296,15 +1290,6 @@ const FAQ_CONTENT_BY_TOOL = {
         { q: "Why didn't my PDF get much smaller?", a: "<p>PDFs that are already mostly vector text, fonts, or previously compressed images have very little extra data to strip. Scanned documents and photo-heavy slide decks see the largest reductions.</p>" },
         { q: "Can I merge and compress PDFs together?", a: "<p>Yes. Use our Merge PDF tool first to combine pages in the exact reading order, then compress the final combined PDF so it stays under your email or portal limit.</p>" },
         { q: "Does PDF compression work on mobile phones?", a: "<p>Yes. Modern Android and iOS browsers can compress standard-sized PDFs directly. For very large 50+ page scanned files, desktop browsers provide smoother performance.</p>" }
-    ],
-    "compress-png.html": [
-        { q: "How do I compress a PNG image online for free?", a: "<p>Upload your <code>.png</code> file, optionally scale down width/height for web display, run metadata-free re-encoding, and download your optimized PNG while keeping sharp edges and transparency.</p>" },
-        { q: "Does Compress PNG preserve transparent backgrounds?", a: "<p>Yes. Unlike JPG conversion, PNG preserves full alpha-channel transparency so logos, icons, stickers, UI assets, and cutouts stay cleanly transparent.</p>" },
-        { q: "Why is my PNG still large after compressing?", a: "<p>PNG is lossless, so complex photographs or gradients with millions of colors naturally stay large in PNG format. For photos without transparency, switching to <strong>JPG</strong> or <strong>WebP</strong> shrinks file size dramatically.</p>" },
-        { q: "When should I use PNG instead of JPG?", a: "<p>Choose PNG for logos, app icons, screenshots with crisp text, diagrams, flat illustrations, and any image requiring a transparent background.</p>" },
-        { q: "Does metadata stripping help reduce PNG size?", a: "<p>Yes. Removing embedded software chunks, color profiles, and extra metadata shaves unnecessary bytes without altering a single visible pixel.</p>" },
-        { q: "Are my PNG designs uploaded to a server?", a: "<p>No. Everything runs locally inside your browser, unreleased logos, UI mockups, and client screenshots stay completely private.</p>" },
-        { q: "Does Compress PNG work on mobile?", a: "<p>Yes. You can quickly optimize screenshots and saved graphics directly from your phone or tablet browser.</p>" }
     ],
     "convert.html": [
         { q: "How do I convert video to audio (MP3, WAV, M4A) online for free?", a: "<p>Drag and drop your video file (MP4, MKV, MOV, WebM, AVI, and more), pick your output format (<strong>MP3</strong>, <strong>WAV</strong>, <strong>M4A</strong>, <strong>AAC</strong>, <strong>OGG</strong>, or <strong>FLAC</strong>), optionally tweak volume or bitrate, and click Convert to extract and download your audio.</p>" },
@@ -4129,12 +4114,12 @@ function initGlobalKeyboardShortcuts() {
                 { key: "d", label: "Download image", kbd: "D", sel: "#c2DownloadBtn" }
             ]
         },
-        "compress-jpg": {
-            title: "JPG Compressor",
+        "compress-image": {
+            title: "Compress JPG & PNG",
             actions: [
-                { key: "u", label: "Upload JPG", kbd: "U", sel: "#cjpgFile", type: "file" },
-                { key: "r", label: "Compress JPG", kbd: "R", sel: "#cjpgRunBtn" },
-                { key: "d", label: "Download JPG", kbd: "D", sel: "#cjpgDownloadBtn" }
+                { key: "u", label: "Upload image", kbd: "U", sel: "#ciFile", type: "file" },
+                { key: "r", label: "Compress image", kbd: "R", sel: "#ciRunBtn" },
+                { key: "d", label: "Download image", kbd: "D", sel: "#ciDownloadBtn" }
             ]
         },
         "compress-pdf": {
@@ -4143,14 +4128,6 @@ function initGlobalKeyboardShortcuts() {
                 { key: "u", label: "Upload PDF", kbd: "U", sel: "#pdfFile", type: "file" },
                 { key: "r", label: "Compress PDF", kbd: "R", sel: "#pdfRunBtn" },
                 { key: "d", label: "Download PDF", kbd: "D", sel: "#pdfDownloadBtn" }
-            ]
-        },
-        "compress-png": {
-            title: "PNG Compressor",
-            actions: [
-                { key: "u", label: "Upload PNG", kbd: "U", sel: "#cpngFile", type: "file" },
-                { key: "r", label: "Compress PNG", kbd: "R", sel: "#cpngRunBtn" },
-                { key: "d", label: "Download PNG", kbd: "D", sel: "#cpngDownloadBtn" }
             ]
         },
         "convert": {
