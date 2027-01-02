@@ -45,6 +45,34 @@ const appState = {
   dragging: null
 };
 
+const ICO_SETTINGS_KEY = "pwt_ico_settings_v1";
+const VALID_SIZES = new Set(["16", "24", "32", "48", "64", "96", "128", "256", "512"]);
+const VALID_CROPS = new Set(["square", "original", "free"]);
+
+function saveSettings() {
+  try {
+    localStorage.setItem(ICO_SETTINGS_KEY, JSON.stringify({
+      size: icoSize ? String(icoSize.value || "256") : "256",
+      cropMode: icoCropMode ? String(icoCropMode.value || "square") : "square",
+      stretch: Boolean(icoStretch?.checked),
+      showGrid: Boolean(icoShowGrid?.checked)
+    }));
+  } catch {}
+}
+
+function loadSettings() {
+  try {
+    const raw = localStorage.getItem(ICO_SETTINGS_KEY);
+    if (!raw) return;
+    const s = JSON.parse(raw);
+    if (!s || typeof s !== "object") return;
+    if (icoSize && VALID_SIZES.has(String(s.size))) icoSize.value = String(s.size);
+    if (icoCropMode && VALID_CROPS.has(String(s.cropMode))) icoCropMode.value = String(s.cropMode);
+    if (icoStretch && typeof s.stretch === "boolean") icoStretch.checked = s.stretch;
+    if (icoShowGrid && typeof s.showGrid === "boolean") icoShowGrid.checked = s.showGrid;
+  } catch {}
+}
+
 function isDarkTheme() {
   return document.documentElement.getAttribute("data-theme") !== "light";
 }
@@ -258,7 +286,8 @@ function queueEmptyState() {
 function renderQueue() {
   if (!icoQueue) return;
   if (!appState.items.length) {
-    queueEmptyState();
+    loadSettings();
+queueEmptyState();
     return;
   }
 
@@ -1402,6 +1431,7 @@ icoSizePills?.addEventListener("click", (event) => {
   const btn = event.target.closest("button[data-size]");
   if (!btn || !icoSize) return;
   icoSize.value = btn.dataset.size || "256";
+  saveSettings();
   syncPillStates();
   applyControlChanges();
   syncStudioUi();
@@ -1410,17 +1440,20 @@ icoCropPills?.addEventListener("click", (event) => {
   const btn = event.target.closest("button[data-crop]");
   if (!btn || !icoCropMode) return;
   icoCropMode.value = btn.dataset.crop || "square";
+  saveSettings();
   syncPillStates();
   applyControlChanges();
   syncStudioUi();
 });
 
 icoSize?.addEventListener("change", () => {
+  saveSettings();
   syncPillStates();
   applyControlChanges();
   syncStudioUi();
 });
 icoCropMode?.addEventListener("change", () => {
+  saveSettings();
   syncPillStates();
   applyControlChanges();
   syncStudioUi();
@@ -1429,8 +1462,14 @@ icoCropMode?.addEventListener("change", () => {
 new MutationObserver(() => {
   if (activeItem()) drawEditor();
 }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-icoStretch?.addEventListener("change", applyControlChanges);
-icoShowGrid?.addEventListener("change", drawEditor);
+icoStretch?.addEventListener("change", () => {
+  saveSettings();
+  applyControlChanges();
+});
+icoShowGrid?.addEventListener("change", () => {
+  saveSettings();
+  drawEditor();
+});
 icoPreviewReset?.addEventListener("click", () => {
   const item = activeItem();
   if (!item) return;
@@ -1509,6 +1548,7 @@ icoZipBtn?.addEventListener("click", async () => {
   await downloadZipAll();
 });
 
+loadSettings();
 queueEmptyState();
 window.addEventListener("resize", () => {
   if (!activeItem()) return;
