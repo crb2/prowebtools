@@ -4382,10 +4382,10 @@ function initGlobalRangeSliders() {
         sst.id = "pwt-global-slider-style";
         sst.textContent = `
             input[type="range"]:not(.rci-color-hue) {
-                --pwt-s-fill: #0F0F0F;
-                --pwt-s-rest: #DCDCDC;
-                --pwt-s-border: #C4C4C4;
-                --pwt-s-thumb: #0F0F0F;
+                --pwt-s-fill: #525252;
+                --pwt-s-rest: #D4D4D4;
+                --pwt-s-border: transparent;
+                --pwt-s-thumb: #1A1A1A;
                 --pwt-s-thumb-border: #FFFFFF;
                 -webkit-appearance: none !important;
                 appearance: none !important;
@@ -4397,29 +4397,29 @@ function initGlobalRangeSliders() {
                 box-shadow: none !important;
                 outline: none !important;
                 padding: 0 !important;
-                height: 26px !important;
+                height: 22px !important;
                 cursor: pointer;
                 vertical-align: middle;
-                accent-color: #0F0F0F;
+                accent-color: #525252;
             }
             html[data-theme="dark"] input[type="range"]:not(.rci-color-hue),
             body[data-theme="dark"] input[type="range"]:not(.rci-color-hue),
             html:not([data-theme="light"]) input[type="range"]:not(.rci-color-hue) {
-                --pwt-s-fill: #F1F1F1;
-                --pwt-s-rest: #1B1B1B;
-                --pwt-s-border: #2E2E2E;
-                --pwt-s-thumb: #F1F1F1;
-                --pwt-s-thumb-border: #0F0F0F;
-                accent-color: #F1F1F1;
+                --pwt-s-fill: #7A7A7A;
+                --pwt-s-rest: #2A2A2A;
+                --pwt-s-border: transparent;
+                --pwt-s-thumb: #E5E5E5;
+                --pwt-s-thumb-border: #141414;
+                accent-color: #7A7A7A;
             }
             html[data-theme="light"] input[type="range"]:not(.rci-color-hue),
             body[data-theme="light"] input[type="range"]:not(.rci-color-hue) {
-                --pwt-s-fill: #0F0F0F;
-                --pwt-s-rest: #DCDCDC;
-                --pwt-s-border: #C4C4C4;
-                --pwt-s-thumb: #0F0F0F;
+                --pwt-s-fill: #525252;
+                --pwt-s-rest: #D4D4D4;
+                --pwt-s-border: transparent;
+                --pwt-s-thumb: #1A1A1A;
                 --pwt-s-thumb-border: #FFFFFF;
-                accent-color: #0F0F0F;
+                accent-color: #525252;
             }
             input[type="range"]:not(.rci-color-hue):focus,
             input[type="range"]:not(.rci-color-hue):focus-visible {
@@ -4431,24 +4431,24 @@ function initGlobalRangeSliders() {
                 outline: none !important;
             }
             input[type="range"]:not(.rci-color-hue)::-webkit-slider-runnable-track {
-                height: 9px !important;
+                height: 5px !important;
                 border-radius: 999px !important;
                 background-color: var(--pwt-s-rest) !important;
                 background-image: linear-gradient(var(--pwt-s-fill), var(--pwt-s-fill)) !important;
                 background-repeat: no-repeat !important;
                 background-size: var(--progress, 0%) 100% !important;
-                border: 1px solid var(--pwt-s-border) !important;
+                border: 0 !important;
                 box-shadow: none !important;
             }
             input[type="range"]:not(.rci-color-hue)::-webkit-slider-thumb {
                 -webkit-appearance: none !important;
                 appearance: none !important;
-                width: 19px !important;
-                height: 19px !important;
-                margin-top: -6px !important;
+                width: 16px !important;
+                height: 16px !important;
+                margin-top: -5.5px !important;
                 border-radius: 50% !important;
                 background: var(--pwt-s-thumb) !important;
-                border: 1.5px solid var(--pwt-s-thumb-border) !important;
+                border: 2px solid var(--pwt-s-thumb-border) !important;
                 box-shadow: none !important;
                 cursor: pointer !important;
                 transition: transform 0.12s ease !important;

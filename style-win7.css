@@ -9254,20 +9254,91 @@ main.app > section.card .ico-actions > button {
 :root:not([data-theme="light"]) main.app > section.card .ico-actions > button:not(:first-child),
 [data-theme="dark"] main.app > section.card .convert-actions > button.download-btn:not(:first-child),
 [data-theme="dark"] main.app > section.card .fg-actions > button:not(:first-child),
-[data-theme="dark"] main.app > section.card .ico-actions > button:not(:first-child) {
-    background: #1E1E1E !important;
-    border-color: #363636 !important;
-    color: #E0E0E0 !important;
+[data-theme="dark"] main.app > section.card .ico-actions > button:not(:first-child),
+html:not([data-theme="light"]) body main.app #b64Decode,
+html:not([data-theme="light"]) body main.app #b64Swap,
+html:not([data-theme="light"]) body main.app #b64Copy,
+html:not([data-theme="light"]) body main.app #jsonMinify,
+html:not([data-theme="light"]) body main.app #jsonValidate,
+html:not([data-theme="light"]) body main.app #jsonCopy,
+html:not([data-theme="light"]) body main.app #jsonDownload,
+html:not([data-theme="light"]) body main.app #rtCopy,
+html:not([data-theme="light"]) body main.app #frCopyBtn,
+html:not([data-theme="light"]) body main.app #fgDownloadAllBtn,
+html:not([data-theme="light"]) body main.app #fgDownloadIcoBtn,
+html:not([data-theme="light"]) body main.app #fgCopyCodeBtn,
+html:not([data-theme="light"]) body main.app #icoRunAllBtn,
+html:not([data-theme="light"]) body main.app #icoZipBtn,
+html:not([data-theme="light"]) body main.app #icoRotateLeft,
+html:not([data-theme="light"]) body main.app #icoRotateRight,
+html:not([data-theme="light"]) body main.app #icoFlipH,
+html:not([data-theme="light"]) body main.app #icoFlipV {
+    background: #1C1C1C !important;
+    background-image: none !important;
+    border: 1px solid #343434 !important;
+    color: #DFDFDF !important;
 }
-:root:not([data-theme="light"]) main.app > section.card .convert-actions > button.download-btn:not(:first-child):hover:not(:disabled),
-:root:not([data-theme="light"]) main.app > section.card .fg-actions > button:not(:first-child):hover:not(:disabled),
-:root:not([data-theme="light"]) main.app > section.card .ico-actions > button:not(:first-child):hover:not(:disabled),
-[data-theme="dark"] main.app > section.card .convert-actions > button.download-btn:not(:first-child):hover:not(:disabled),
-[data-theme="dark"] main.app > section.card .fg-actions > button:not(:first-child):hover:not(:disabled),
-[data-theme="dark"] main.app > section.card .ico-actions > button:not(:first-child):hover:not(:disabled) {
-    background: #2A2A2A !important;
-    border-color: #525252 !important;
+html:not([data-theme="light"]) body main.app #b64Decode:hover:not(:disabled),
+html:not([data-theme="light"]) body main.app #b64Swap:hover:not(:disabled),
+html:not([data-theme="light"]) body main.app #b64Copy:hover:not(:disabled),
+html:not([data-theme="light"]) body main.app #jsonMinify:hover:not(:disabled),
+html:not([data-theme="light"]) body main.app #jsonValidate:hover:not(:disabled),
+html:not([data-theme="light"]) body main.app #jsonCopy:hover:not(:disabled),
+html:not([data-theme="light"]) body main.app #jsonDownload:hover:not(:disabled),
+html:not([data-theme="light"]) body main.app #rtCopy:hover:not(:disabled),
+html:not([data-theme="light"]) body main.app #frCopyBtn:hover:not(:disabled),
+html:not([data-theme="light"]) body main.app #fgDownloadAllBtn:hover:not(:disabled),
+html:not([data-theme="light"]) body main.app #fgDownloadIcoBtn:hover:not(:disabled),
+html:not([data-theme="light"]) body main.app #fgCopyCodeBtn:hover:not(:disabled),
+html:not([data-theme="light"]) body main.app #icoRunAllBtn:hover:not(:disabled),
+html:not([data-theme="light"]) body main.app #icoZipBtn:hover:not(:disabled),
+html:not([data-theme="light"]) body main.app #icoRotateLeft:hover:not(:disabled),
+html:not([data-theme="light"]) body main.app #icoRotateRight:hover:not(:disabled),
+html:not([data-theme="light"]) body main.app #icoFlipH:hover:not(:disabled),
+html:not([data-theme="light"]) body main.app #icoFlipV:hover:not(:disabled) {
+    background: #282828 !important;
+    border-color: #4E4E4E !important;
     color: #FFFFFF !important;
+}
+html[data-theme="light"] body main.app #rciRunBtn,
+html[data-theme="light"] body main.app #cjpgRunBtn,
+html[data-theme="light"] body main.app #cpngRunBtn,
+html[data-theme="light"] body main.app #irRunBtn,
+html[data-theme="light"] body main.app #pdfRunBtn,
+html[data-theme="light"] body main.app #mpdfRunBtn,
+html[data-theme="light"] body main.app #b64Encode,
+html[data-theme="light"] body main.app #jsonBeautify,
+html[data-theme="light"] body main.app #rtRun,
+html[data-theme="light"] body main.app #frRunBtn,
+html[data-theme="light"] body main.app #fgGenerateBtn,
+html[data-theme="light"] body main.app #icoRunBtn {
+    background: #E2E2E2 !important;
+    background-image: none !important;
+    border: 1px solid #B8B8B8 !important;
+    color: #0F0F0F !important;
+}
+html[data-theme="light"] body main.app #b64Decode,
+html[data-theme="light"] body main.app #b64Swap,
+html[data-theme="light"] body main.app #b64Copy,
+html[data-theme="light"] body main.app #jsonMinify,
+html[data-theme="light"] body main.app #jsonValidate,
+html[data-theme="light"] body main.app #jsonCopy,
+html[data-theme="light"] body main.app #jsonDownload,
+html[data-theme="light"] body main.app #rtCopy,
+html[data-theme="light"] body main.app #frCopyBtn,
+html[data-theme="light"] body main.app #fgDownloadAllBtn,
+html[data-theme="light"] body main.app #fgDownloadIcoBtn,
+html[data-theme="light"] body main.app #fgCopyCodeBtn,
+html[data-theme="light"] body main.app #icoRunAllBtn,
+html[data-theme="light"] body main.app #icoZipBtn,
+html[data-theme="light"] body main.app #icoRotateLeft,
+html[data-theme="light"] body main.app #icoRotateRight,
+html[data-theme="light"] body main.app #icoFlipH,
+html[data-theme="light"] body main.app #icoFlipV {
+    background: #F4F4F4 !important;
+    background-image: none !important;
+    border: 1px solid #CFCFCF !important;
+    color: #1A1A1A !important;
 }
 [data-theme="light"] main.app > section.card .convert-actions > button:not(.download-btn),
 [data-theme="light"] main.app > section.card .fg-actions > button:first-child,
