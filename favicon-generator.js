@@ -1213,7 +1213,10 @@
         if (fgPaddingVal) fgPaddingVal.textContent = `${state.padding}%`;
         if (fgTextScale) fgTextScale.value = String(state.textScale);
         if (fgTextScaleVal) fgTextScaleVal.textContent = `${state.textScale}%`;
-        if (fgBgCustomBtn) fgBgCustomBtn.style.setProperty("--fg-custom-color", state.customColor);
+        if (fgBgCustomBtn) {
+            fgBgCustomBtn.style.setProperty("--fg-custom-color", state.customColor);
+            fgBgCustomBtn.style.setProperty("color", hexLuminance(state.customColor) > 0.62 ? "#111111" : "#FFFFFF", "important");
+        }
         if (fgTextColorBtn) fgTextColorBtn.style.setProperty("--fg-txt-color", state.textColor);
         if (fgAdaptiveSvg) fgAdaptiveSvg.checked = state.adaptiveSvg;
         fgAutoTrimBtn?.classList.toggle("is-active", state.autoTrim);
@@ -1634,6 +1637,8 @@
             return;
         }
         state.bgMode = mode === "white" || mode === "black" ? mode : "transparent";
+        if (state.bgMode === "white") state.customColor = "#FFFFFF";
+        else if (state.bgMode === "black") state.customColor = "#000000";
         if (state.mode === "text" && state.bgMode === "white" && state.textColor.toUpperCase() === "#FFFFFF") {
             state.textColor = "#111111";
         } else if (state.mode === "text" && state.bgMode === "black" && state.textColor.toUpperCase() === "#111111") {
