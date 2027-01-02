@@ -533,15 +533,23 @@
         }
         #fgPhoneWeatherBtn:hover { opacity: 0.95; text-decoration: underline; }
         .fg-phone-hero-clock {
-            padding: 6px 0 0;
-            margin: 0;
+            padding: 8px 0 0;
+            margin: 0 0 0 -0.04em;
+            display: inline-flex;
+            align-items: center;
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", "Inter", system-ui, sans-serif;
-            font-size: 3.35rem;
-            font-weight: 600;
-            line-height: 1;
-            letter-spacing: -0.045em;
+            font-size: 3.4rem;
+            font-weight: 700;
+            line-height: 0.96;
+            letter-spacing: -0.04em;
             opacity: 0.96;
             font-variant-numeric: tabular-nums;
+        }
+        .fg-ck-sep {
+            display: inline-block;
+            transform: translateY(-0.085em);
+            margin: 0 0.02em;
+            opacity: 0.9;
         }
         .fg-phone-dots {
             display: flex; align-items: center; justify-content: center; gap: 5px; margin-bottom: -4px;
@@ -1492,6 +1500,6 @@
 
     <script src="tools-menu.js?v=72"></script>
     <script src="theme.js?v=2"></script>
-    <script src="favicon-generator.js?v=18"></script>
+    <script src="favicon-generator.js?v=19"></script>
 </body>
 </html>
