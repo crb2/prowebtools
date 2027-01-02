@@ -173,12 +173,24 @@
         [data-theme="light"] #gcAppCard .gc-auto-label {
             color: #4A4A4A;
         }
-        #gcAppCard .gc-auto-label input {
-            width: 14px;
-            height: 14px;
-            margin: 0;
-            accent-color: #525252;
+        #gcAppCard .gc-auto-label input#gcAutoToggle {
+            width: 15px !important;
+            height: 15px !important;
+            min-width: 15px !important;
+            min-height: 15px !important;
+            margin: 0 !important;
+            border-radius: 4.5px !important;
             cursor: pointer;
+        }
+        #gcAppCard .gc-auto-label input#gcAutoToggle:checked {
+            background-color: #22C55E !important;
+            border-color: #22C55E !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23052E16' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.2 8.4l3 3 6.6-6.8'/%3E%3C/svg%3E") !important;
+        }
+        [data-theme="light"] #gcAppCard .gc-auto-label input#gcAutoToggle:checked {
+            background-color: #16A34A !important;
+            border-color: #16A34A !important;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23FFFFFF' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.2 8.4l3 3 6.6-6.8'/%3E%3C/svg%3E") !important;
         }
 
         /* Action buttons */
@@ -318,7 +330,7 @@
             font-family: inherit !important;
             font-size: 0.97rem !important;
             line-height: 1.65 !important;
-            resize: vertical !important;
+            resize: none !important;
             outline: none !important;
             box-shadow: none !important;
             box-sizing: border-box !important;
