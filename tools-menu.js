@@ -2940,6 +2940,68 @@ function initNavDrawer() {
     headerTools.appendChild(mobileThemeBtn);
     headerTools.appendChild(triggerBtn);
 
+    // Persist menu scroll position across reloads, navigation, and reopened tabs
+    const NAV_SCROLL_KEY = "pwt_nav_drawer_scroll_v1";
+    let savedNavScroll = 0;
+    try {
+        const raw = Number(localStorage.getItem(NAV_SCROLL_KEY));
+        if (Number.isFinite(raw) && raw > 0) savedNavScroll = Math.round(raw);
+    } catch (_) {}
+
+    function persistNavScroll(forceValue) {
+        const val = typeof forceValue === "number" ? forceValue : drawerBody.scrollTop;
+        if (!Number.isFinite(val) || val < 0) return;
+        const rounded = Math.round(val);
+        savedNavScroll = rounded;
+        try { localStorage.setItem(NAV_SCROLL_KEY, String(rounded)); } catch (_) {}
+    }
+
+    function restoreNavScroll() {
+        if (savedNavScroll <= 0) return;
+        const maxScroll = Math.max(0, drawerBody.scrollHeight - drawerBody.clientHeight);
+        if (maxScroll <= 0) return;
+        const target = Math.min(savedNavScroll, maxScroll);
+        if (Math.abs(drawerBody.scrollTop - target) > 1) {
+            drawerBody.scrollTop = target;
+        }
+    }
+
+    let navScrollRaf = 0;
+    drawerBody.addEventListener("scroll", () => {
+        if (navScrollRaf) return;
+        navScrollRaf = requestAnimationFrame(() => {
+            navScrollRaf = 0;
+            // Ignore spurious 0-scroll events while drawer is hidden on mobile
+            if (drawerBody.clientHeight > 0) persistNavScroll();
+        });
+    }, { passive: true });
+
+    drawerBody.addEventListener("click", (e) => {
+        if (e.target && e.target.closest("a")) {
+            if (drawerBody.clientHeight > 0) persistNavScroll();
+        }
+    }, true);
+
+    window.addEventListener("pagehide", () => {
+        if (drawerBody.clientHeight > 0) persistNavScroll();
+    });
+    window.addEventListener("beforeunload", () => {
+        if (drawerBody.clientHeight > 0) persistNavScroll();
+    });
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "hidden" && drawerBody.clientHeight > 0) {
+            persistNavScroll();
+        }
+    });
+
+    // Restore immediately and once layout/fonts finish settling
+    restoreNavScroll();
+    requestAnimationFrame(() => {
+        restoreNavScroll();
+        requestAnimationFrame(restoreNavScroll);
+    });
+    window.addEventListener("load", restoreNavScroll, { once: true });
+
     function openDrawer() {
         drawer.classList.add("is-open");
         overlay.classList.add("is-open");
@@ -2947,9 +3009,12 @@ function initNavDrawer() {
         drawer.setAttribute("aria-hidden", "false");
         overlay.setAttribute("aria-hidden", "false");
         document.body.style.overflow = "hidden";
+        restoreNavScroll();
+        requestAnimationFrame(restoreNavScroll);
     }
 
     function closeDrawer() {
+        if (drawerBody.clientHeight > 0) persistNavScroll();
         drawer.classList.remove("is-open");
         overlay.classList.remove("is-open");
         triggerBtn.setAttribute("aria-expanded", "false");
