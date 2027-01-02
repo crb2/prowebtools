@@ -889,9 +889,29 @@
             html[data-theme="dark"] #fgToolbar button.fg-action-btn {
                 width: 32px !important; min-width: 32px !important; height: 32px !important; min-height: 32px !important; padding: 0 !important;
             }
-            .fg-actions { width: 100%; }
-            #fgWorkspace button.fg-btn-primary { flex: 1 1 100% !important; }
-            #fgWorkspace button.fg-btn-secondary { flex: 1 1 calc(50% - 4px) !important; min-width: 0 !important; }
+            .fg-actions {
+                display: flex !important;
+                flex-direction: row !important;
+                flex-wrap: wrap !important;
+                align-items: center !important;
+                gap: 7px !important;
+                width: 100% !important;
+            }
+            #fgWorkspace button.fg-btn-primary {
+                flex: 1 1 100% !important;
+                width: 100% !important;
+                height: 38px !important;
+                min-height: 38px !important;
+                max-height: 38px !important;
+            }
+            #fgWorkspace button.fg-btn-secondary {
+                flex: 1 1 calc(50% - 4px) !important;
+                width: auto !important;
+                min-width: 0 !important;
+                height: 36px !important;
+                min-height: 36px !important;
+                max-height: 36px !important;
+            }
             .fg-status { flex: 1 1 100%; margin: 2px 0 0; }
             .fg-pack-meta { margin-left: 0; flex: 1 1 100%; }
             .fg-win-dots { display: none; }
