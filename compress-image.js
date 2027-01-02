@@ -1667,11 +1667,71 @@ function applySavedSettings() {
   syncResUI();
 }
 
+function getRefDims() {
+  const ref = ciItems[0];
+  if (ref && ref.origW > 0 && ref.origH > 0) return { w: ref.origW, h: ref.origH };
+  return { w: 3840, h: 2160 };
+}
+
+function syncScaleFromPreset() {
+  if (!ciScale) return;
+  const ref = getRefDims();
+  let pct = 100;
+  if (ciResPreset === "orig") {
+    pct = 100;
+  } else if (ciResPreset === "custom") {
+    if (ciCustomResW && ciCustomResH) {
+      pct = Math.round(Math.min(ciCustomResW / ref.w, ciCustomResH / ref.h) * 100);
+    } else if (ciCustomResW) {
+      pct = Math.round((ciCustomResW / ref.w) * 100);
+    } else if (ciCustomResH) {
+      pct = Math.round((ciCustomResH / ref.h) * 100);
+    } else {
+      pct = Number(ciScale.value) || 100;
+    }
+  } else if (CI_RES_PRESETS[ciResPreset]) {
+    const p = CI_RES_PRESETS[ciResPreset];
+    pct = Math.round(Math.min(1, p.w / ref.w, p.h / ref.h) * 100);
+  }
+  const clamped = Math.max(20, Math.min(100, pct));
+  ciScale.value = String(clamped);
+  if (ciScaleText) ciScaleText.textContent = String(clamped);
+  syncSliderFill(ciScale);
+  saveCiSettings({ scale: clamped });
+}
+
+function matchPresetForScale(pct) {
+  if (pct >= 100) return "orig";
+  const ref = getRefDims();
+  const tw = Math.round((ref.w * pct) / 100);
+  const th = Math.round((ref.h * pct) / 100);
+  const keys = ["720", "1080", "1440", "2160"];
+  for (const k of keys) {
+    const p = CI_RES_PRESETS[k];
+    const pf = Math.min(1, p.w / ref.w, p.h / ref.h);
+    const pw = Math.round(ref.w * pf);
+    const ph = Math.round(ref.h * pf);
+    if (pf < 0.99 && Math.abs(tw - pw) <= 24 && Math.abs(th - ph) <= 16) {
+      return k;
+    }
+  }
+  return "custom";
+}
+
 ciResBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
     ciResPreset = btn.dataset.ciRes || "orig";
-    saveCiSettings({ resPreset: ciResPreset });
+    if (ciResPreset === "custom" && !ciCustomResW && !ciCustomResH) {
+      const ref = getRefDims();
+      const sc = (Number(ciScale?.value) || 100) / 100;
+      ciCustomResW = Math.max(16, Math.round(ref.w * sc));
+      ciCustomResH = Math.max(16, Math.round(ref.h * sc));
+      if (ciCustomW) ciCustomW.value = String(ciCustomResW);
+      if (ciCustomH) ciCustomH.value = String(ciCustomResH);
+    }
     syncResUI();
+    syncScaleFromPreset();
+    saveCiSettings({ resPreset: ciResPreset, customResW: ciCustomResW, customResH: ciCustomResH });
     ciItems.forEach((it) => { it.customW = null; it.customH = null; void idbPutItem(it); });
     scheduleCompress();
   });
@@ -1682,6 +1742,9 @@ function handleCustomResInput() {
   const hVal = parseInt(ciCustomH?.value || "", 10);
   ciCustomResW = Number.isFinite(wVal) && wVal >= 16 ? Math.min(12000, wVal) : null;
   ciCustomResH = Number.isFinite(hVal) && hVal >= 16 ? Math.min(12000, hVal) : null;
+  ciResPreset = "custom";
+  syncResUI();
+  syncScaleFromPreset();
   saveCiSettings({ resPreset: "custom", customResW: ciCustomResW, customResH: ciCustomResH });
   ciItems.forEach((it) => { it.customW = null; it.customH = null; });
   scheduleCompress();
@@ -1705,14 +1768,22 @@ ciQuality.addEventListener("input", () => {
   scheduleCompress();
 });
 ciScale.addEventListener("input", () => {
+  const sc = Number(ciScale.value) || 100;
   ciItems.forEach((it) => { it.customW = null; it.customH = null; void idbPutItem(it); });
-  if (ciResPreset !== "orig") {
-    ciResPreset = "orig";
-    saveCiSettings({ resPreset: "orig" });
-    syncResUI();
+  if (ciScaleText) ciScaleText.textContent = String(sc);
+  syncSliderFill(ciScale);
+
+  const matched = matchPresetForScale(sc);
+  ciResPreset = matched;
+  if (matched === "custom") {
+    const ref = getRefDims();
+    ciCustomResW = Math.max(16, Math.round((ref.w * sc) / 100));
+    ciCustomResH = Math.max(16, Math.round((ref.h * sc) / 100));
+    if (ciCustomW) ciCustomW.value = String(ciCustomResW);
+    if (ciCustomH) ciCustomH.value = String(ciCustomResH);
   }
-  saveCiSettings({ scale: Number(ciScale.value) || 100 });
-  if (ciScaleText) ciScaleText.textContent = String(ciScale.value);
+  syncResUI();
+  saveCiSettings({ scale: sc, resPreset: ciResPreset, customResW: ciCustomResW, customResH: ciCustomResH });
   scheduleCompress();
 });
 
@@ -1839,6 +1910,7 @@ async function addFiles(fileList, append = false) {
   }
 
   syncFormatUI();
+  if (ciResPreset !== "orig") syncScaleFromPreset();
   syncLoadedVisibility(true);
 
   if (ciItems.length === 1) {
@@ -1929,6 +2001,7 @@ async function restoreSavedImages() {
   if (maxId >= ciNextId) ciNextId = maxId + 1;
   if (!ciItems.length) return;
   syncFormatUI();
+  if (ciResPreset !== "orig") syncScaleFromPreset();
   syncLoadedVisibility(true);
   if (ciItems.length === 1) {
     enterSingleMode(ciItems[0]);
