@@ -21,8 +21,34 @@
         
         
         
-        .tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+        .tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;align-items:start}
         .tool-grid textarea{min-height:280px;resize:vertical}
+        .jf-output-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:4px}
+        html[data-theme="dark"] body button#jsonCopy,
+        html[data-theme="dark"] body button#jsonDownload,
+        body button#jsonCopy,
+        body button#jsonDownload{
+            width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;
+            padding:0!important;margin:0!important;border-radius:7px!important;
+            border:1px solid #2A2A2A!important;background:transparent!important;background-color:transparent!important;background-image:none!important;
+            color:#D4D4D4!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+            box-shadow:none!important;cursor:pointer!important;
+            transition:background-color .12s ease,border-color .12s ease,color .12s ease!important
+        }
+        html[data-theme="dark"] body button#jsonCopy:hover,
+        html[data-theme="dark"] body button#jsonDownload:hover,
+        body button#jsonCopy:hover,
+        body button#jsonDownload:hover{
+            background:#1C1C1C!important;background-color:#1C1C1C!important;border-color:#4A4A4A!important;color:#FFFFFF!important
+        }
+        html[data-theme="light"] body button#jsonCopy,
+        html[data-theme="light"] body button#jsonDownload{
+            border-color:#D4D4D4!important;background:transparent!important;background-color:transparent!important;color:#444444!important
+        }
+        html[data-theme="light"] body button#jsonCopy:hover,
+        html[data-theme="light"] body button#jsonDownload:hover{
+            background:#EAEAEA!important;background-color:#EAEAEA!important;border-color:#A8A8A8!important;color:#0F0F0F!important
+        }
         @media (max-width:900px){.tool-grid{grid-template-columns:1fr}}
     </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I format and validate JSON online?","acceptedAnswer":{"@type":"Answer","text":"Paste raw or minified JSON into the editor to beautify (pretty-print with indentation), minify into a compact single line, or validate syntax. Any syntax error is flagged with its location so you can fix it immediately."}},{"@type":"Question","name":"What are the most common JSON syntax errors?","acceptedAnswer":{"@type":"Answer","text":"Trailing commas after the last item in an object or array. Using single quotes ( 'key' ) instead of double quotes ( \"key\" ). Missing quotes around object keys. Unescaped line breaks or quotes inside strings. Comments ( // or /* */ ), which standard JSON does not allow."}},{"@type":"Question","name":"When should I minify JSON vs beautify JSON?","acceptedAnswer":{"@type":"Answer","text":"Beautify JSON for human reading, debugging API responses, and reviewing config files. Minify JSON to strip whitespace for production payloads, network transfers, and storage size reduction."}},{"@type":"Question","name":"Is my sensitive API response or config JSON uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Parsing, validation, formatting, and minifying execute purely in your browser tab. Still, avoid pasting live production API keys or secrets into any shared browser window."}},{"@type":"Question","name":"Can it validate large nested JSON files?","acceptedAnswer":{"@type":"Answer","text":"Yes. Modern browser JSON engines parse multi-megabyte API responses and nested arrays quickly with clean indentation and fast copy output."}},{"@type":"Question","name":"Why does JSON reject JavaScript objects?","acceptedAnswer":{"@type":"Answer","text":"JavaScript object syntax is looser than strict RFC 8259 JSON. Keys must always be wrapped in double quotes, strings cannot use single quotes, and values like undefined or trailing commas are invalid in JSON."}},{"@type":"Question","name":"Does JSON Formatter work on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. You can inspect, format, and copy API snippets comfortably from tablets and phones as well as desktops."}}]}</script>
@@ -55,8 +81,6 @@
             <button id="jsonBeautify" type="button">Beautify</button>
             <button id="jsonMinify" type="button" class="download-btn">Minify</button>
             <button id="jsonValidate" type="button" class="download-btn">Validate</button>
-            <button id="jsonCopy" type="button" class="download-btn">Copy Output</button>
-            <button id="jsonDownload" type="button" class="download-btn">Download .json</button>
         </div>
         <div class="tool-grid">
             <div>
@@ -66,6 +90,14 @@
             <div>
                 <label for="jsonOutput">Output</label>
                 <textarea id="jsonOutput" readonly placeholder="Formatted output appears here"></textarea>
+                <div class="jf-output-actions">
+                    <button id="jsonCopy" type="button" title="Copy output" aria-label="Copy output">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                    </button>
+                    <button id="jsonDownload" type="button" title="Download .json" aria-label="Download .json">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                    </button>
+                </div>
             </div>
         </div>
         <p id="jsonStatus" class="status" aria-live="polite"></p>
