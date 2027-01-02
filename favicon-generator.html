@@ -1006,6 +1006,23 @@
             .fg-top-pair { grid-template-columns: minmax(0, 1fr); }
         }
         @media (max-width: 580px) {
+            section.card:has(#fgWorkspace:not(.hidden)) {
+                padding: 0 !important;
+                border: 0 !important;
+                background: transparent !important;
+                box-shadow: none !important;
+            }
+            .fg-toolbar {
+                padding: 8px 10px;
+                border-radius: 12px;
+                border: 1px solid #262626;
+                background: #121212;
+            }
+            [data-theme="light"] .fg-toolbar {
+                border-color: #DCDCDC;
+                background: #F7F7F7;
+            }
+            .fg-workspace { gap: 12px; margin-top: 12px; }
             .fg-source-name { display: none; }
             .fg-action-btn .fg-btn-label { display: none; }
             #fgToolbar button.fg-action-btn,
@@ -1044,7 +1061,7 @@
             .fg-file-size-label { min-width: 48px; }
         }
     </style>
-    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I generate a favicon pack (ICO and PNG) from one image?","acceptedAnswer":{"@type":"Answer","text":"Upload a clean square logo or icon image (PNG, JPG, WebP, or SVG) or switch to Text / Emoji mode. The tool generates standard multi-size favicon PNG files, maskable Android icon, adaptive favicon.svg, and a combined favicon.ico directly in your browser."}},{"@type":"Question","name":"Which favicon sizes are best for modern websites and browsers?","acceptedAnswer":{"@type":"Answer","text":"16Ã—16 & 32Ã—32 : Desktop browser tabs and bookmarks. 48Ã—48 : Windows shortcuts and Google search results favicon display. 180Ã—180 : Apple Touch Icon (iPhone/iPad home screen). 192Ã—192 & 512Ã—512 : Android Chrome, PWAs, and app manifests."}},{"@type":"Question","name":"How do I add generated favicons to my HTML website?","acceptedAnswer":{"@type":"Answer","text":"Upload the files to your site root and add <link rel=\"icon\" href=\"/favicon.ico\"> plus SVG/PNG/Apple touch icon links inside your <head> tag. Toggle ?v=2 when replacing an old icon."}},{"@type":"Question","name":"Should I upload a square logo with padding?","acceptedAnswer":{"@type":"Answer","text":"Yes. Start with a high-resolution square source (at least 512Ã—512px) with a bold, simple shape."}},{"@type":"Question","name":"Does Google display my favicon in search results?","acceptedAnswer":{"@type":"Answer","text":"Google shows favicons that are square (1:1), crawlable, at least 48Ã—48px (or SVG), and linked cleanly in your homepage <head>."}},{"@type":"Question","name":"Are my brand logos uploaded to any server?","acceptedAnswer":{"@type":"Answer","text":"No. All PNG, SVG, ICO, and ZIP generation runs locally inside your browser, unreleased logos stay strictly private."}},{"@type":"Question","name":"Why isn't my new favicon showing up right away?","acceptedAnswer":{"@type":"Answer","text":"Browsers cache favicons aggressively. Do a hard refresh (Ctrl + Shift + R), open an incognito tab, or append ?v=2 to your icon href URL."}}]}</script>
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I generate a favicon pack (ICO and PNG) from one image?","acceptedAnswer":{"@type":"Answer","text":"Upload a clean square logo or icon image (PNG, JPG, WebP, or SVG) or switch to Text / Emoji mode. The tool generates standard multi-size favicon PNG files, maskable Android icon, adaptive favicon.svg, and a combined favicon.ico directly in your browser."}},{"@type":"Question","name":"Which favicon sizes are best for modern websites and browsers?","acceptedAnswer":{"@type":"Answer","text":"16×16 & 32×32 : Desktop browser tabs and bookmarks. 48×48 : Windows shortcuts and Google search results favicon display. 180×180 : Apple Touch Icon (iPhone/iPad home screen). 192×192 & 512×512 : Android Chrome, PWAs, and app manifests."}},{"@type":"Question","name":"How do I add generated favicons to my HTML website?","acceptedAnswer":{"@type":"Answer","text":"Upload the files to your site root and add <link rel=\"icon\" href=\"/favicon.ico\"> plus SVG/PNG/Apple touch icon links inside your <head> tag. Toggle ?v=2 when replacing an old icon."}},{"@type":"Question","name":"Should I upload a square logo with padding?","acceptedAnswer":{"@type":"Answer","text":"Yes. Start with a high-resolution square source (at least 512×512px) with a bold, simple shape."}},{"@type":"Question","name":"Does Google display my favicon in search results?","acceptedAnswer":{"@type":"Answer","text":"Google shows favicons that are square (1:1), crawlable, at least 48×48px (or SVG), and linked cleanly in your homepage <head>."}},{"@type":"Question","name":"Are my brand logos uploaded to any server?","acceptedAnswer":{"@type":"Answer","text":"No. All PNG, SVG, ICO, and ZIP generation runs locally inside your browser, unreleased logos stay strictly private."}},{"@type":"Question","name":"Why isn't my new favicon showing up right away?","acceptedAnswer":{"@type":"Answer","text":"Browsers cache favicons aggressively. Do a hard refresh (Ctrl + Shift + R), open an incognito tab, or append ?v=2 to your icon href URL."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://prowebtools.in/favicon-generator/">
     <meta property="og:type" content="website">
@@ -1083,7 +1100,7 @@
             <div id="fgDrop" class="drop-zone" role="button" tabindex="0" aria-label="Load image by click or drag and drop">
                 <p class="drop-title">Drag and drop image here</p>
                 <p class="drop-subtitle">or click to choose file</p>
-                <p class="fg-drop-hint">PNG, JPG, WebP, or SVG Â· Best with 512Ã—512+ square logo</p>
+                <p class="fg-drop-hint">PNG, JPG, WebP, or SVG · Best with 512×512+ square logo</p>
                 <button id="fgStartTextBtn" type="button" title="Text / Emoji mode (T)">
                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg>
                     <span>Or create from Text / Emoji</span>
@@ -1097,7 +1114,7 @@
                     <span id="fgSourceBadge" class="fg-source-badge hidden">P</span>
                     <div class="fg-source-info">
                         <span id="fgSourceName" class="fg-source-name">logo</span>
-                        <span id="fgSourceMeta" class="fg-source-meta">0Ã—0px</span>
+                        <span id="fgSourceMeta" class="fg-source-meta">0×0px</span>
                         <span id="fgRatioBadge" class="fg-ratio-badge hidden"></span>
                     </div>
                 </div>
@@ -1130,7 +1147,7 @@
                             <div class="fg-single-meta">
                                 <span class="fg-single-title">App &amp; Site Name</span>
                                 <input id="fgSiteName" type="text" value="Your Website" maxlength="40" placeholder="Your Website" aria-label="Website and app name">
-                                <span class="fg-single-sub">Live preview (512Ã—512)</span>
+                                <span class="fg-single-sub">Live preview (512×512)</span>
                             </div>
                         </div>
 
@@ -1214,7 +1231,7 @@
                     <div class="fg-panel">
                         <div class="fg-panel-head">
                             <p class="fg-panel-title">Download Sizes</p>
-                            <span id="fgPackMeta" class="fg-panel-meta">ICO: 16 Â· 32 Â· 48 px</span>
+                            <span id="fgPackMeta" class="fg-panel-meta">ICO: 16 · 32 · 48 px</span>
                         </div>
                         <div id="fgGrid" class="fg-file-list"></div>
                         <div class="fg-actions">
@@ -1241,7 +1258,7 @@
                     <div class="fg-device-card">
                         <div class="fg-device-head">
                             <span class="fg-device-title">Website UI Preview</span>
-                            <span class="fg-device-sub">Dark &amp; Light tabs Â· Bookmarks Â· Google Search</span>
+                            <span class="fg-device-sub">Dark &amp; Light tabs · Bookmarks · Google Search</span>
                         </div>
                         <div id="fgBrowserFrame" class="fg-browser-frame">
                             <div class="fg-browser-tabbar">
@@ -1249,12 +1266,12 @@
                                 <div id="fgTabDarkBtn" class="fg-btab fg-btab--dark is-selected" role="button" tabindex="0" aria-label="Switch browser preview to dark mode" title="View dark mode search result">
                                     <canvas id="fgPrevTabDark" width="32" height="32"></canvas>
                                     <span class="fg-btab-name" data-fg-site>Your Website</span>
-                                    <span class="fg-btab-x" aria-hidden="true">Ã—</span>
+                                    <span class="fg-btab-x" aria-hidden="true">×</span>
                                 </div>
                                 <div id="fgTabLightBtn" class="fg-btab fg-btab--light" role="button" tabindex="0" aria-label="Switch browser preview to light mode" title="View light mode search result">
                                     <canvas id="fgPrevTabLight" width="32" height="32"></canvas>
                                     <span class="fg-btab-name" data-fg-site>Your Website</span>
-                                    <span class="fg-btab-x" aria-hidden="true">Ã—</span>
+                                    <span class="fg-btab-x" aria-hidden="true">×</span>
                                 </div>
                                 <span class="fg-tab-plus" aria-hidden="true">+</span>
                             </div>
@@ -1314,7 +1331,7 @@
                                             <div class="fg-serp-url" data-fg-url>https://yourwebsite.com</div>
                                         </div>
                                     </div>
-                                    <div class="fg-serp-title" data-fg-serp-title>Your Website â€” Home</div>
+                                    <div class="fg-serp-title" data-fg-serp-title>Your Website — Home</div>
                                     <div class="fg-serp-desc">Preview how your brand icon stands out next to your domain in Google Search results, desktop browser tabs, and pinned bookmarks.</div>
                                 </div>
 
@@ -1561,7 +1578,7 @@
             </details>
             <details class="faq-item">
                 <summary><span>Which favicon sizes are best for modern websites and browsers?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <ul><li><strong>16Ã—16 &amp; 32Ã—32</strong>: Desktop browser tabs and bookmarks.</li><li><strong>48Ã—48</strong>: Windows shortcuts and Google search results favicon display.</li><li><strong>180Ã—180</strong>: Apple Touch Icon (iPhone/iPad home screen).</li><li><strong>192Ã—192 &amp; 512Ã—512</strong>: Android Chrome, PWAs, and app manifests.</li></ul>
+                <ul><li><strong>16×16 &amp; 32×32</strong>: Desktop browser tabs and bookmarks.</li><li><strong>48×48</strong>: Windows shortcuts and Google search results favicon display.</li><li><strong>180×180</strong>: Apple Touch Icon (iPhone/iPad home screen).</li><li><strong>192×192 &amp; 512×512</strong>: Android Chrome, PWAs, and app manifests.</li></ul>
             </details>
             <details class="faq-item">
                 <summary><span>How do I add generated favicons to my HTML website?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -1569,11 +1586,11 @@
             </details>
             <details class="faq-item">
                 <summary><span>Should I upload a square logo with padding?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <p>Yes. Start with a high-resolution square source (at least <code>512Ã—512px</code>) with a bold, simple shape.</p>
+                <p>Yes. Start with a high-resolution square source (at least <code>512×512px</code>) with a bold, simple shape.</p>
             </details>
             <details class="faq-item">
                 <summary><span>Does Google display my favicon in search results?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <p>Google shows favicons that are square (1:1), crawlable, at least <code>48Ã—48px</code> (or SVG), and linked cleanly in your homepage <code>&lt;head&gt;</code>.</p>
+                <p>Google shows favicons that are square (1:1), crawlable, at least <code>48×48px</code> (or SVG), and linked cleanly in your homepage <code>&lt;head&gt;</code>.</p>
             </details>
             <details class="faq-item">
                 <summary><span>Are my brand logos uploaded to any server?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -1589,15 +1606,15 @@
 
     <section class="pwt-mobile-about" aria-label="About Favicon Generator">
         <h2>About Favicon Generator</h2>
-        <p>Create website favicons and Android app icons from one logo, text monogram, or emoji in seconds â€” locally in your browser.</p>
+        <p>Create website favicons and Android app icons from one logo, text monogram, or emoji in seconds — locally in your browser.</p>
         <h3>What You Get in One Place</h3>
         <ul>
             <li><strong>Realistic Website Browser UI:</strong> Check dark &amp; light tabs, address bar, bookmarks bar, and Google Search results together.</li>
             <li><strong>Authentic Android Phone Home Screen:</strong> Preview your app icon alongside Google apps across Circle, Squircle, and Rounded launcher shapes on dark &amp; light wallpapers.</li>
-            <li><strong>Complete 12-File Export Pack:</strong> Multi-size <code>favicon.ico</code> (16/32/48), adaptive <code>favicon.svg</code>, 8 PNG sizes, maskable Android <code>512Ã—512</code> icon, and <code>site.webmanifest</code>.</li>
+            <li><strong>Complete 12-File Export Pack:</strong> Multi-size <code>favicon.ico</code> (16/32/48), adaptive <code>favicon.svg</code>, 8 PNG sizes, maskable Android <code>512×512</code> icon, and <code>site.webmanifest</code>.</li>
             <li><strong>Framework-Ready Code:</strong> Copy snippets for HTML, Next.js App Router, Astro, and <code>site.webmanifest</code> with custom folder paths and <code>?v=2</code> cache-busting.</li>
         </ul>
-        <p><strong>Privacy:</strong> All PNG, SVG, ICO, and ZIP processing runs locally in your browser â€” nothing is uploaded to any server.</p>
+        <p><strong>Privacy:</strong> All PNG, SVG, ICO, and ZIP processing runs locally in your browser — nothing is uploaded to any server.</p>
     </section>
 </main>
 
