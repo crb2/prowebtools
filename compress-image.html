@@ -29,7 +29,6 @@
 #ciDrop.hidden,
 .ci-toolbar.hidden,
 #ciControls.hidden,
-#ciCustomResRow.hidden,
 #ciBatchWrap.hidden,
 #ciChangeBtn.hidden,
 #ciClearBtn.hidden,
@@ -900,7 +899,7 @@ button.ci-zip-btn:disabled { opacity: 0.45 !important; cursor: not-allowed !impo
     <div>
         <div class="ci-scale-head">
             <label for="ciScale">Scale: <span id="ciScaleText">100</span>%</label>
-            <div id="ciCustomResRow" class="ci-custom-res hidden">
+            <div id="ciCustomResRow" class="ci-custom-res">
                 <input id="ciCustomW" type="number" min="16" max="12000" step="1" placeholder="Width" aria-label="Custom width in pixels">
                 <span class="ci-custom-res-sep" aria-hidden="true">×</span>
                 <input id="ciCustomH" type="number" min="16" max="12000" step="1" placeholder="Height" aria-label="Custom height in pixels">
@@ -915,7 +914,6 @@ button.ci-zip-btn:disabled { opacity: 0.45 !important; cursor: not-allowed !impo
                 <button type="button" class="ci-res-btn" data-ci-res="1080" aria-pressed="false">1080p</button>
                 <button type="button" class="ci-res-btn" data-ci-res="1440" aria-pressed="false">1440p</button>
                 <button type="button" class="ci-res-btn" data-ci-res="2160" aria-pressed="false">4K</button>
-                <button type="button" class="ci-res-btn" data-ci-res="custom" aria-pressed="false">Custom</button>
             </div>
         </div>
     </div>
@@ -1007,6 +1005,6 @@ button.ci-zip-btn:disabled { opacity: 0.45 !important; cursor: not-allowed !impo
 </main>
 <script src="tools-menu.js?v=71"></script>
 <script src="theme.js?v=2"></script>
-<script src="compress-image.js?v=16"></script>
+<script src="compress-image.js?v=17"></script>
 </body>
 </html>

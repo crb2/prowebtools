@@ -167,7 +167,24 @@ function syncResUI() {
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
-  if (ciCustomResRow) ciCustomResRow.classList.toggle("hidden", ciResPreset !== "custom");
+  if (ciCustomResRow) ciCustomResRow.classList.remove("hidden");
+}
+
+function syncResInputsFromState() {
+  if (!ciCustomW || !ciCustomH) return;
+  const activeEl = document.activeElement;
+  if (activeEl === ciCustomW || activeEl === ciCustomH) return;
+  const ref = ciItems[0];
+  if (!ref) {
+    if (ciResPreset !== "custom") {
+      ciCustomW.value = "";
+      ciCustomH.value = "";
+    }
+    return;
+  }
+  const { w, h } = resolveTargetDims(ref, Number(ciScale?.value) || 100);
+  ciCustomW.value = String(w);
+  ciCustomH.value = String(h);
 }
 
 function resolveTargetDims(item, scalePct) {
@@ -1697,6 +1714,7 @@ function syncScaleFromPreset() {
   ciScale.value = String(clamped);
   if (ciScaleText) ciScaleText.textContent = String(clamped);
   syncSliderFill(ciScale);
+  syncResInputsFromState();
   saveCiSettings({ scale: clamped });
 }
 
@@ -1779,10 +1797,9 @@ ciScale.addEventListener("input", () => {
     const ref = getRefDims();
     ciCustomResW = Math.max(16, Math.round((ref.w * sc) / 100));
     ciCustomResH = Math.max(16, Math.round((ref.h * sc) / 100));
-    if (ciCustomW) ciCustomW.value = String(ciCustomResW);
-    if (ciCustomH) ciCustomH.value = String(ciCustomResH);
   }
   syncResUI();
+  syncResInputsFromState();
   saveCiSettings({ scale: sc, resPreset: ciResPreset, customResW: ciCustomResW, customResH: ciCustomResH });
   scheduleCompress();
 });
@@ -1910,7 +1927,7 @@ async function addFiles(fileList, append = false) {
   }
 
   syncFormatUI();
-  if (ciResPreset !== "orig") syncScaleFromPreset();
+  syncScaleFromPreset();
   syncLoadedVisibility(true);
 
   if (ciItems.length === 1) {
@@ -2001,7 +2018,7 @@ async function restoreSavedImages() {
   if (maxId >= ciNextId) ciNextId = maxId + 1;
   if (!ciItems.length) return;
   syncFormatUI();
-  if (ciResPreset !== "orig") syncScaleFromPreset();
+  syncScaleFromPreset();
   syncLoadedVisibility(true);
   if (ciItems.length === 1) {
     enterSingleMode(ciItems[0]);
