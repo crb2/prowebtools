@@ -940,12 +940,13 @@
         }
     }
 
-    function buildSizeCard({ canvas, sizeLabel, bytesLabel, roleLabel, badgeText, badgeTitle, badgeClass, dlLabel, onDownload, isSvg }) {
+    function buildSizeCard({ canvas, displayCanvas, sizeLabel, bytesLabel, roleLabel, badgeText, badgeTitle, badgeClass, dlLabel, previewTitle, onDownload, isSvg }) {
         const card = document.createElement("div");
         card.className = "fg-item";
 
         const well = document.createElement("div");
         well.className = "fg-item-well";
+        if (previewTitle) well.title = previewTitle;
         if (isSvg) {
             const img = document.createElement("img");
             img.src = URL.createObjectURL(svgBlob);
@@ -956,12 +957,18 @@
             img.onload = () => setTimeout(() => URL.revokeObjectURL(img.src), 1000);
             well.appendChild(img);
         } else {
+            const srcCanvas = displayCanvas || canvas;
             const preview = document.createElement("canvas");
-            preview.width = canvas.width;
-            preview.height = canvas.height;
+            preview.width = srcCanvas.width;
+            preview.height = srcCanvas.height;
             preview.style.width = "100%";
             preview.style.height = "100%";
-            preview.getContext("2d")?.drawImage(canvas, 0, 0, canvas.width, canvas.height);
+            const pctx = preview.getContext("2d");
+            if (pctx) {
+                pctx.imageSmoothingEnabled = true;
+                pctx.imageSmoothingQuality = "high";
+                pctx.drawImage(srcCanvas, 0, 0, preview.width, preview.height);
+            }
             well.appendChild(preview);
         }
 
@@ -1004,9 +1011,10 @@
         const myToken = ++renderToken;
         const nextMap = new Map();
         const fragment = document.createDocumentFragment();
+        const crispPreview = renderIconCanvas(512);
 
         for (const spec of SIZES) {
-            const canvas = renderIconCanvas(spec.size);
+            const canvas = spec.size === 512 ? crispPreview : renderIconCanvas(spec.size);
             const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
             if (myToken !== renderToken) return;
             if (!blob) continue;
@@ -1017,11 +1025,13 @@
 
             fragment.appendChild(buildSizeCard({
                 canvas,
+                displayCanvas: spec.size < 512 ? crispPreview : canvas,
                 sizeLabel: `${spec.size}×${spec.size}`,
                 bytesLabel: formatBytes(blob.size),
                 roleLabel: spec.label,
                 badgeText: isUpscaled ? "Upscaled" : "",
                 badgeTitle: isUpscaled ? `Source (${state.sourceWidth}×${state.sourceHeight}) is smaller than ${spec.size}×${spec.size}.` : "",
+                previewTitle: spec.size < 128 ? `Downloads as exact ${spec.size}×${spec.size}px PNG. Check Live Previews above for actual tab scale.` : "",
                 dlLabel: "PNG",
                 onDownload: () => {
                     downloadBlob(blob, spec.fileName);
