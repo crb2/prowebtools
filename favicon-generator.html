@@ -184,10 +184,19 @@
             padding: 14px;
             background: #121212;
             min-width: 0;
+            display: flex;
+            flex-direction: column;
         }
         [data-theme="light"] .fg-panel {
             border-color: #DCDCDC;
             background: #F7F7F7;
+        }
+        .fg-panel-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin: 0 0 12px;
         }
         .fg-panel-title {
             font-size: 0.7rem;
@@ -197,7 +206,32 @@
             color: #8E8E8E;
             margin: 0 0 12px;
         }
+        .fg-panel-head .fg-panel-title { margin: 0; }
         [data-theme="light"] .fg-panel-title { color: #666666; }
+        #fgWorkspace input#fgSiteName {
+            width: 128px !important;
+            max-width: 48% !important;
+            height: 24px !important;
+            min-height: 24px !important;
+            margin: 0 !important;
+            padding: 0 8px !important;
+            border-radius: 6px !important;
+            border: 1px solid #2C2C2C !important;
+            background: #1A1A1A !important;
+            color: #DCDCDC !important;
+            font-size: 0.72rem !important;
+            font-weight: 500 !important;
+            box-shadow: none !important;
+        }
+        #fgWorkspace input#fgSiteName:focus {
+            outline: none !important;
+            border-color: #555555 !important;
+        }
+        html[data-theme="light"] #fgWorkspace input#fgSiteName {
+            border-color: #D4D4D4 !important;
+            background: #FFFFFF !important;
+            color: #222222 !important;
+        }
 
         /* Controls */
         .fg-ctrl-list {
@@ -384,6 +418,60 @@
             display: flex;
             flex-direction: column;
             gap: 9px;
+            flex: 1;
+            justify-content: space-between;
+        }
+        .fg-bookmark-row {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 6px 9px;
+            border-radius: 8px;
+            background: #181818;
+            border: 1px solid #262626;
+            overflow: hidden;
+        }
+        [data-theme="light"] .fg-bookmark-row {
+            background: #FFFFFF;
+            border-color: #DCDCDC;
+        }
+        .fg-bookmark-label {
+            font-size: 0.64rem;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #6E6E6E;
+            white-space: nowrap;
+            margin-right: 2px;
+        }
+        .fg-bookmark-item {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            background: #232323;
+            color: #DADADA;
+            font-size: 0.69rem;
+            font-weight: 500;
+            white-space: nowrap;
+            max-width: 130px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .fg-bookmark-item--light {
+            background: #F1F1F1;
+            color: #202124;
+        }
+        .fg-bookmark-item canvas {
+            width: 13px;
+            height: 13px;
+            flex: 0 0 13px;
+            display: block;
+        }
+        .fg-bookmark-item span {
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .fg-tabs-row {
             display: grid;
@@ -635,6 +723,15 @@
         }
         .fg-status:empty { display: none; }
         [data-theme="light"] .fg-status { color: #555555; }
+        .fg-pack-meta {
+            margin-left: auto;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #8A8A8A;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+        [data-theme="light"] .fg-pack-meta { color: #666666; }
 
         /* Sizes Grid */
         .fg-section-head {
@@ -675,6 +772,7 @@
             border-color: #DCDCDC;
         }
         .fg-item-well {
+            position: relative;
             height: 80px;
             border-radius: 8px;
             display: flex;
@@ -683,6 +781,24 @@
             background: repeating-conic-gradient(#191919 0% 25%, #242424 0% 50%) 50% / 12px 12px;
             border: 1px solid #262626;
             margin-bottom: 8px;
+        }
+        .fg-up-badge {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            padding: 1px 5px;
+            border-radius: 5px;
+            font-size: 0.6rem;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+            background: rgba(245, 158, 11, 0.16);
+            border: 1px solid rgba(245, 158, 11, 0.4);
+            color: #FBBF24;
+        }
+        [data-theme="light"] .fg-up-badge {
+            background: rgba(245, 158, 11, 0.14);
+            border-color: rgba(180, 83, 9, 0.35);
+            color: #B45309;
         }
         [data-theme="light"] .fg-item-well {
             background: repeating-conic-gradient(#EAEAEA 0% 25%, #FFFFFF 0% 50%) 50% / 12px 12px;
@@ -879,15 +995,25 @@
         }
         .fg-code-pre {
             margin: 0;
-            padding: 12px 14px;
+            padding: 10px 14px;
             overflow-x: auto;
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-            font-size: 0.78rem;
-            line-height: 1.55;
+            font-size: 0.77rem;
+            line-height: 1.5;
             color: #DCDCDC;
             scrollbar-width: thin;
             scrollbar-color: rgba(255,255,255,0.18) transparent;
         }
+        .fg-tok-tag { color: #93C5FD; }
+        .fg-tok-attr { color: #C4B5FD; }
+        .fg-tok-key { color: #93C5FD; }
+        .fg-tok-str { color: #86EFAC; }
+        .fg-tok-punct { color: #737373; }
+        [data-theme="light"] .fg-tok-tag { color: #1D4ED8; }
+        [data-theme="light"] .fg-tok-attr { color: #6D28D9; }
+        [data-theme="light"] .fg-tok-key { color: #1D4ED8; }
+        [data-theme="light"] .fg-tok-str { color: #15803D; }
+        [data-theme="light"] .fg-tok-punct { color: #666666; }
         [data-theme="light"] .fg-code-pre {
             color: #1F1F1F;
             scrollbar-color: rgba(0,0,0,0.2) transparent;
@@ -940,6 +1066,10 @@
             .fg-status {
                 flex: 1 1 100%;
                 margin: 2px 0 0;
+            }
+            .fg-pack-meta {
+                margin-left: 0;
+                flex: 1 1 100%;
             }
         }
     </style>
@@ -1050,17 +1180,20 @@
                     </div>
 
                     <div class="fg-panel">
-                        <p class="fg-panel-title">Live Previews</p>
+                        <div class="fg-panel-head">
+                            <p class="fg-panel-title">Live Previews</p>
+                            <input id="fgSiteName" type="text" value="Your Website" maxlength="40" placeholder="Site name" aria-label="Website name for previews and manifest">
+                        </div>
                         <div class="fg-preview-stack">
                             <div class="fg-tabs-row">
                                 <div class="fg-tab-mock fg-tab-mock--dark" aria-label="Dark browser tab preview">
                                     <canvas id="fgPrevTabDark" width="32" height="32"></canvas>
-                                    <span class="fg-tab-mock-title">Your Website</span>
+                                    <span class="fg-tab-mock-title" data-fg-site>Your Website</span>
                                     <span class="fg-tab-mock-x" aria-hidden="true">Ã—</span>
                                 </div>
                                 <div class="fg-tab-mock fg-tab-mock--light" aria-label="Light browser tab preview">
                                     <canvas id="fgPrevTabLight" width="32" height="32"></canvas>
-                                    <span class="fg-tab-mock-title">Your Website</span>
+                                    <span class="fg-tab-mock-title" data-fg-site>Your Website</span>
                                     <span class="fg-tab-mock-x" aria-hidden="true">Ã—</span>
                                 </div>
                             </div>
@@ -1071,18 +1204,29 @@
                                             <canvas id="fgPrevGoogle" width="48" height="48"></canvas>
                                         </span>
                                         <div style="min-width:0;">
-                                            <div class="fg-serp-site">Your Website</div>
-                                            <div class="fg-serp-url">https://example.com</div>
+                                            <div class="fg-serp-site" data-fg-site>Your Website</div>
+                                            <div class="fg-serp-url" data-fg-url>https://yourwebsite.com</div>
                                         </div>
                                     </div>
-                                    <div class="fg-serp-title">Your Website â€” Home</div>
+                                    <div class="fg-serp-title" data-fg-serp-title>Your Website â€” Home</div>
                                 </div>
                                 <div class="fg-mobile-mock" aria-label="Mobile home screen icon preview">
                                     <div class="fg-mobile-tile">
                                         <canvas id="fgPrevMobile" width="96" height="96"></canvas>
                                     </div>
-                                    <span class="fg-mobile-label">Your App</span>
+                                    <span class="fg-mobile-label" data-fg-short>Your Website</span>
                                 </div>
+                            </div>
+                            <div class="fg-bookmark-row" aria-label="Browser bookmarks bar preview">
+                                <span class="fg-bookmark-label">Bookmarks</span>
+                                <span class="fg-bookmark-item">
+                                    <canvas id="fgPrevBookmark1" width="26" height="26"></canvas>
+                                    <span data-fg-short>Your Website</span>
+                                </span>
+                                <span class="fg-bookmark-item fg-bookmark-item--light">
+                                    <canvas id="fgPrevBookmark2" width="26" height="26"></canvas>
+                                    <span data-fg-short>Your Website</span>
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -1098,6 +1242,7 @@
                         <span>Download ICO</span>
                     </button>
                     <p id="fgStatus" class="fg-status" aria-live="polite"></p>
+                    <span id="fgPackMeta" class="fg-pack-meta"></span>
                 </div>
 
                 <div>
@@ -1185,6 +1330,6 @@
 
     <script src="tools-menu.js?v=72"></script>
     <script src="theme.js?v=2"></script>
-    <script src="favicon-generator.js?v=2"></script>
+    <script src="favicon-generator.js?v=3"></script>
 </body>
 </html>
