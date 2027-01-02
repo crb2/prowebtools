@@ -687,8 +687,8 @@ function updateExampleBoxSize(pair) {
         maxH = Math.max(120, window.innerHeight - pad);
     } else {
         const stage = arExampleBox.closest(".ar-preview-stage");
-        const stageW = stage ? Math.max(140, stage.clientWidth - 22) : 440;
-        const stageH = stage ? Math.max(140, stage.clientHeight - 22) : 248;
+        const stageW = stage ? Math.max(140, stage.clientWidth) : 440;
+        const stageH = stage ? Math.max(140, stage.clientHeight) : 248;
         maxW = stageW;
         maxH = stageH;
     }
