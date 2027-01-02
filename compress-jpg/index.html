@@ -16,33 +16,135 @@
 <link rel="icon" type="image/svg+xml" href="../favicon-compress-jpg.svg?v=2">
 <link rel="stylesheet" href="../style-win7.css?v=62">
 <style>
-#cjpgPreviewWrap.hidden { display: none !important; }
-#cjpgPreviewWrap {
-    margin-top: 12px;
-    padding: 0 !important;
-    border: 0 !important;
-    background: transparent !important;
-    box-shadow: none !important;
+.cmp-wrap.hidden { display: none !important; }
+.cmp-wrap {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
 }
-#cjpgPreviewLabel {
-    margin: 0 0 6px;
-    font-size: 0.74rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+.cmp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
     color: #9A9A9A;
+    font-variant-numeric: tabular-nums;
 }
-[data-theme="light"] #cjpgPreviewLabel { color: #666666; }
-#cjpgPreview {
-    display: block;
+[data-theme="light"] .cmp-head { color: #595959; }
+.cmp-stage {
+    position: relative;
     width: 100%;
-    max-height: 400px;
-    object-fit: contain;
+    max-width: 100%;
+    margin: 0 auto;
+    overflow: hidden;
     border: 1px solid #2A2A2A;
     border-radius: 10px;
     background: #0A0A0A;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+    cursor: ew-resize;
+    --split: 50%;
 }
-[data-theme="light"] #cjpgPreview { border-color: #D0D0D0; background: #F2F2F2; }
+[data-theme="light"] .cmp-stage { border-color: #D0D0D0; background: #F2F2F2; }
+.cmp-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    margin: 0 auto;
+    overflow: hidden;
+}
+.cmp-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    display: block;
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+.cmp-after {
+    clip-path: inset(0 0 0 var(--split));
+    z-index: 2;
+}
+.cmp-badge {
+    position: absolute;
+    top: 10px;
+    z-index: 4;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(12, 12, 12, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #F5F5F5;
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    pointer-events: none;
+    white-space: nowrap;
+}
+.cmp-badge-left { left: 10px; }
+.cmp-badge-right { right: 10px; }
+.cmp-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--split);
+    width: 1.5px;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.85);
+    z-index: 5;
+    pointer-events: none;
+}
+.cmp-handle {
+    position: absolute;
+    top: 50%;
+    left: var(--split);
+    transform: translate(-50%, -50%);
+    z-index: 6;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: #141414;
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: none;
+    cursor: ew-resize;
+    touch-action: none;
+    outline: none;
+}
+.cmp-handle:focus-visible {
+    border-color: #FFFFFF;
+}
+[data-theme="light"] .cmp-handle {
+    background: #FFFFFF;
+    border-color: #1F1F1F;
+    color: #0F0F0F;
+}
+.cmp-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #D4D4D4;
+    font-variant-numeric: tabular-nums;
+}
+[data-theme="light"] .cmp-stats { color: #262626; }
+.cmp-saved { color: #22C55E; font-weight: 700; }
+.cmp-larger { color: #F59E0B; font-weight: 700; }
+[data-theme="light"] .cmp-saved { color: #16A34A; }
+[data-theme="light"] .cmp-larger { color: #B45309; }
 </style>
     
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I compress a JPG image online without losing quality?","acceptedAnswer":{"@type":"Answer","text":"Upload your JPEG/JPG photo, drag the Quality slider (75–85% is the sweet spot), optionally cap width/height for web use, preview the estimated output size, and download your smaller JPG instantly."}},{"@type":"Question","name":"What is the best JPG quality setting for websites and SEO?","acceptedAnswer":{"@type":"Answer","text":"For web pages, blogs, and Core Web Vitals (LCP speed), 75%–82% quality typically cuts file size by 50–75% with almost no visible difference. Use 85%–92% for photography portfolios or print-bound exports."}},{"@type":"Question","name":"Why does JPG compression improve SEO and page load speed?","acceptedAnswer":{"@type":"Answer","text":"Smaller images transfer dramatically faster on mobile networks, improving Largest Contentful Paint (LCP), reducing bounce rates, saving bandwidth, and helping pages rank better in Google search."}},{"@type":"Question","name":"Does resizing help shrink large JPG photos even more?","acceptedAnswer":{"@type":"Answer","text":"Yes. A 4000×3000 phone photo rarely needs full width on a blog or website. Resizing it to 1200–1920px wide combined with moderate JPG compression often reduces file size by 80–90%."}},{"@type":"Question","name":"Are EXIF metadata and GPS location stripped?","acceptedAnswer":{"@type":"Answer","text":"Browser re-encoding naturally strips unnecessary camera metadata and GPS tags, both trimming extra kilobytes and protecting your location privacy when sharing photos publicly."}},{"@type":"Question","name":"Are my JPG files uploaded to a remote server?","acceptedAnswer":{"@type":"Answer","text":"No. Compression executes entirely in your browser on your own device, zero uploads, zero watermarks, and instant downloads."}},{"@type":"Question","name":"Should I use JPG or PNG for a photo?","acceptedAnswer":{"@type":"Answer","text":"Use JPG for photographs, real-world scenes, and gradients. Use PNG only for screenshots, sharp UI graphics, text overlays, logos, or images that need transparent backgrounds."}}]}</script>
@@ -67,8 +169,26 @@
 <input id="cjpgFile" class="sr-only-input" type="file" accept="image/jpeg,image/jpg,image/*">
 <div id="cjpgDrop" class="drop-zone" role="button" tabindex="0"><p class="drop-title">Drag and drop image here</p><p class="drop-subtitle">or click to choose file</p></div>
 <div class="convert-grid fixed-two-col" style="margin-top:12px;"><div><label for="cjpgQuality">Quality: <span id="cjpgQualityText">80</span></label><input id="cjpgQuality" type="range" min="30" max="95" step="1" value="80"></div><div><label for="cjpgScale">Scale: <span id="cjpgScaleText">100%</span></label><input id="cjpgScale" type="range" min="20" max="100" step="1" value="100"></div></div>
+<div id="cjpgPreviewWrap" class="cmp-wrap hidden">
+    <div class="cmp-head">
+        <span>Drag slider to compare Original vs Compressed</span>
+        <span id="cjpgLiveState">Live preview</span>
+    </div>
+    <div id="cjpgStage" class="cmp-stage">
+        <div id="cjpgInner" class="cmp-inner">
+            <img id="cjpgOrigImg" class="cmp-img" alt="Original JPG">
+            <img id="cjpgCompImg" class="cmp-img cmp-after" alt="Compressed JPG">
+            <span id="cjpgOrigBadge" class="cmp-badge cmp-badge-left">Original</span>
+            <span id="cjpgCompBadge" class="cmp-badge cmp-badge-right">Compressed</span>
+            <div class="cmp-divider" aria-hidden="true"></div>
+            <div id="cjpgHandle" class="cmp-handle" role="slider" tabindex="0" aria-label="Compare original and compressed JPG" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18-6-6 6-6"/><path d="m15 6 6 6-6 6"/></svg>
+            </div>
+        </div>
+    </div>
+    <div id="cjpgStats" class="cmp-stats"></div>
+</div>
 <div class="convert-actions" style="margin-top:12px;"><button id="cjpgRunBtn" type="button">Compress JPG</button><button id="cjpgDownloadBtn" type="button" class="download-btn hidden">Download JPG</button></div>
-<div id="cjpgPreviewWrap" class="hidden"><p id="cjpgPreviewLabel">Original preview</p><img id="cjpgPreview" alt="JPG preview"></div>
 <p id="cjpgMeta" class="note"></p><p id="cjpgStatus" class="status" aria-live="polite"></p>
 </section>    <section class="faq-section faq-section--collapsible" data-static-faq="1">
         <details class="faq-accordion">
@@ -128,6 +248,5 @@
         <p><strong>Helpful Tip &amp; Privacy:</strong> All photo compression happens locally on your own phone, tablet, or computer, your personal pictures are never uploaded anywhere and come with zero watermarks.</p>
     </section>
 </main>
-<script src="../tools-menu.js?v=66"></script><script src="../theme.js?v=2"></script><script src="../compress-jpg.js?v=2"></script>
+<script src="../tools-menu.js?v=66"></script><script src="../theme.js?v=2"></script><script src="../compress-jpg.js?v=3"></script>
 </body></html>
-
