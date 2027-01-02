@@ -99,25 +99,59 @@
 
     function applySnapshot(snap) {
         if (!snap) return;
+        if (debounceTimer) {
+            clearTimeout(debounceTimer);
+            debounceTimer = null;
+        }
         if (fetchController) {
             try { fetchController.abort(); } catch (_) {}
+            fetchController = null;
         }
+        requestSeq += 1;
+
         inputEl.value = snap.text;
-        checkedTextSnapshot = snap.checkedTextSnapshot || "";
-        currentMatches = cloneMatches(snap.matches);
-        ignoredKeys = new Set(Array.isArray(snap.ignored) ? snap.ignored : []);
-        lastCheckedEngine = snap.engine || "";
+        const hasValidCheck = Boolean(snap.text.trim()) && snap.checkedTextSnapshot === snap.text;
+        if (hasValidCheck) {
+            checkedTextSnapshot = snap.checkedTextSnapshot;
+            currentMatches = cloneMatches(snap.matches);
+            ignoredKeys = new Set(Array.isArray(snap.ignored) ? snap.ignored : []);
+            lastCheckedEngine = snap.engine || "";
+        } else {
+            checkedTextSnapshot = "";
+            currentMatches = [];
+            ignoredKeys = new Set();
+            lastCheckedEngine = "";
+        }
         activeIssueId = null;
 
         saveDraft();
         saveCheckState();
         updateEngineBadge(lastCheckedEngine);
-        checkBtn?.classList.toggle("is-checked", Boolean(checkedTextSnapshot) && inputEl.value === checkedTextSnapshot);
+        checkBtn?.classList.toggle("is-checked", hasValidCheck);
         updateStats();
         renderIssues();
         renderHighlights();
         syncBackdropGeometry();
         updateHistoryButtons();
+
+        if (!snap.text.trim()) {
+            setStatus("");
+        } else if (hasValidCheck) {
+            const activeCount = getAllActiveMatches().length;
+            setStatus(activeCount === 0 ? "No issues found." : `Found ${activeCount} ${activeCount === 1 ? "issue" : "issues"}.`, activeCount === 0 ? "success" : "");
+        } else {
+            // Re-check automatically when undoing/redoing onto an unchecked snapshot
+            runCheck(false);
+        }
+    }
+
+    function syncCurrentHistoryCheck() {
+        const cur = historyStack[historyIndex];
+        if (!cur || cur.text !== inputEl.value) return;
+        cur.checkedTextSnapshot = checkedTextSnapshot;
+        cur.matches = cloneMatches(currentMatches);
+        cur.ignored = Array.from(ignoredKeys);
+        cur.engine = lastCheckedEngine || "";
     }
 
     function doUndo() {
@@ -439,8 +473,9 @@
 
     function getVisibleMatches() {
         const text = inputEl.value;
+        if (!checkedTextSnapshot || text !== checkedTextSnapshot) return [];
         return currentMatches.filter((m) => {
-            if (ignoredKeys.has(makeIssueKey(m, checkedTextSnapshot || text))) return false;
+            if (ignoredKeys.has(makeIssueKey(m, checkedTextSnapshot))) return false;
             if (activeFilter !== "all" && m.category !== activeFilter) return false;
             return true;
         });
@@ -448,7 +483,8 @@
 
     function getAllActiveMatches() {
         const text = inputEl.value;
-        return currentMatches.filter((m) => !ignoredKeys.has(makeIssueKey(m, checkedTextSnapshot || text)));
+        if (!checkedTextSnapshot || text !== checkedTextSnapshot) return [];
+        return currentMatches.filter((m) => !ignoredKeys.has(makeIssueKey(m, checkedTextSnapshot)));
     }
 
     function updateCounts() {
@@ -616,18 +652,10 @@
             return;
         }
 
-        if (checkedTextSnapshot && inputEl.value !== checkedTextSnapshot && !currentMatches.length) {
+        if (!checkedTextSnapshot || inputEl.value !== checkedTextSnapshot) {
             const empty = document.createElement("div");
             empty.className = "gc-empty";
-            empty.textContent = "Click Check Grammar to analyze your updated text.";
-            issuesListEl.appendChild(empty);
-            return;
-        }
-
-        if (!checkedTextSnapshot) {
-            const empty = document.createElement("div");
-            empty.className = "gc-empty";
-            empty.textContent = "Click Check Grammar to scan your text for issues.";
+            empty.textContent = "Checking grammar automatically, or click Check Grammar.";
             issuesListEl.appendChild(empty);
             return;
         }
@@ -769,6 +797,7 @@
             updateEngineBadge("api");
             checkBtn?.classList.add("is-checked");
             saveCheckState();
+            syncCurrentHistoryCheck();
             renderIssues();
             renderHighlights();
             const activeCount = getAllActiveMatches().length;
@@ -782,6 +811,7 @@
             updateEngineBadge("local");
             checkBtn?.classList.add("is-checked");
             saveCheckState();
+            syncCurrentHistoryCheck();
             renderIssues();
             renderHighlights();
             setStatus("Checked with offline rules (online engine temporarily busy).", "");
@@ -802,10 +832,12 @@
 
     // Wire events
     inputEl.addEventListener("input", () => {
-        checkBtn?.classList.toggle("is-checked", Boolean(checkedTextSnapshot) && inputEl.value === checkedTextSnapshot);
+        const stillMatched = Boolean(checkedTextSnapshot) && inputEl.value === checkedTextSnapshot;
+        checkBtn?.classList.toggle("is-checked", stillMatched);
+        if (!stillMatched) setStatus("");
         saveDraft();
         updateStats();
-        updateCounts();
+        renderIssues();
         renderHighlights();
         scheduleHistoryPush();
         scheduleAutoCheck();
