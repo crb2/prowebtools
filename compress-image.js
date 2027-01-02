@@ -1,7 +1,9 @@
 const ciFile = document.getElementById("ciFile");
+const ciAddFile = document.getElementById("ciAddFile");
 const ciDrop = document.getElementById("ciDrop");
 const ciToolbar = document.querySelector(".ci-toolbar");
 const ciControls = document.getElementById("ciControls");
+const ciAddBtn = document.getElementById("ciAddBtn");
 const ciChangeBtn = document.getElementById("ciChangeBtn");
 const ciClearBtn = document.getElementById("ciClearBtn");
 const ciFmtBtns = Array.from(document.querySelectorAll("[data-ci-fmt]"));
@@ -13,9 +15,14 @@ const ciScaleText = document.getElementById("ciScaleText");
 const ciRunBtn = document.getElementById("ciRunBtn");
 const ciActions = document.getElementById("ciActions");
 const ciDownloadBtn = document.getElementById("ciDownloadBtn");
+const ciDownloadZipBtn = document.getElementById("ciDownloadZipBtn");
 const ciStatus = document.getElementById("ciStatus");
 const ciMeta = document.getElementById("ciMeta");
 const ciPreviewWrap = document.getElementById("ciPreviewWrap");
+const ciBatchWrap = document.getElementById("ciBatchWrap");
+const ciBatchTitle = document.getElementById("ciBatchTitle");
+const ciBatchSummary = document.getElementById("ciBatchSummary");
+const ciBatchGrid = document.getElementById("ciBatchGrid");
 const ciStage = document.getElementById("ciStage");
 const ciInner = document.getElementById("ciInner");
 const ciOrigImg = document.getElementById("ciOrigImg");
@@ -30,6 +37,9 @@ const ciZoomOut = document.getElementById("ciZoomOut");
 const ciZoomIn = document.getElementById("ciZoomIn");
 const ciZoomReset = document.getElementById("ciZoomReset");
 
+// ciItems: [{ id, file, name, origSize, origUrl, img, origW, origH, outW, outH, outBlob, outUrl, outFmt, isLoading }]
+let ciItems = [];
+let ciNextId = 1;
 let ciImage = null;
 let ciFileObj = null;
 let ciOutBlob = null;
@@ -43,6 +53,7 @@ const CI_ZOOM_MAX = 8;
 const CI_ZOOM_STEPS = [1, 1.5, 2, 3, 4, 6, 8];
 let ciTimer = null;
 let ciSeq = 0;
+let ciZipping = false;
 let ciFormatPref = "auto"; // "auto" | "jpg" | "png"
 let ciResolvedFmt = "jpg";
 
@@ -327,19 +338,39 @@ function formatBytes(bytes) {
     : `${(bytes / 1024).toFixed(1)} KB`;
 }
 
-function getEffectiveFormat() {
+function isSupportedImageFile(file) {
+  if (!file) return false;
+  if (file.type && file.type.startsWith("image/")) return true;
+  return /\.(jpe?g|png|webp|avif|gif|bmp)$/i.test(file.name || "");
+}
+
+function getCleanBaseName(name) {
+  if (window.pwtCleanFileName) return window.pwtCleanFileName(name || "image");
+  return String(name || "image").replace(/\.[a-z0-9]{2,5}$/i, "") || "image";
+}
+
+function resolveFmtForFile(file) {
   if (ciFormatPref === "jpg" || ciFormatPref === "png") return ciFormatPref;
-  if (ciFileObj && /png/i.test(ciFileObj.type || "")) return "png";
-  if (ciFileObj && /\.png$/i.test(ciFileObj.name || "")) return "png";
+  if (file && /png/i.test(file.type || "")) return "png";
+  if (file && /\.png$/i.test(file.name || "")) return "png";
   return "jpg";
+}
+
+function getEffectiveFormat() {
+  if (ciItems.length === 1) return resolveFmtForFile(ciItems[0].file);
+  if (ciFormatPref === "jpg" || ciFormatPref === "png") return ciFormatPref;
+  return ciItems.some((it) => resolveFmtForFile(it.file) === "png") ? "png" : "jpg";
 }
 
 function syncQualityLabel() {
   if (!ciQualityText || !ciQuality) return;
   const q = Number(ciQuality.value) || 80;
-  if (ciResolvedFmt === "png") {
+  const hasPng = ciItems.length > 1
+    ? ciItems.some((it) => resolveFmtForFile(it.file) === "png")
+    : ciResolvedFmt === "png";
+  if (hasPng) {
     const colors = qualityToPngColors(q);
-    ciQualityText.textContent = colors === 0 ? "Lossless" : `${q} (${colors} colors)`;
+    ciQualityText.textContent = colors === 0 ? "100 (Lossless PNG)" : `${q} (${colors} colors)`;
   } else {
     ciQualityText.textContent = String(q);
   }
@@ -348,6 +379,7 @@ function syncQualityLabel() {
 function syncFormatUI() {
   ciResolvedFmt = getEffectiveFormat();
   const isPng = ciResolvedFmt === "png";
+  const isBatch = ciItems.length > 1;
   ciFmtBtns.forEach((btn) => {
     const active = btn.dataset.ciFmt === ciFormatPref;
     btn.classList.toggle("is-active", active);
@@ -359,7 +391,12 @@ function syncFormatUI() {
   syncQualityLabel();
   if (ciStage) ciStage.classList.toggle("is-checker", isPng);
   if (ciDownloadBtn) {
-    ciDownloadBtn.textContent = isPng ? "Download PNG" : "Download JPG";
+    if (isBatch) {
+      const readyCount = ciItems.filter((it) => Boolean(it.outBlob)).length;
+      ciDownloadBtn.textContent = `Download All (${readyCount})`;
+    } else {
+      ciDownloadBtn.textContent = isPng ? "Download PNG" : "Download JPG";
+    }
   }
   if (ciRunBtn) {
     ciRunBtn.textContent = isPng ? "Compress PNG" : "Compress JPG";
@@ -367,16 +404,21 @@ function syncFormatUI() {
 }
 
 function syncLoadedVisibility(hasFile) {
+  const isBatch = ciItems.length > 1;
+  const hasSingle = ciItems.length === 1;
   if (ciDrop) ciDrop.classList.toggle("hidden", hasFile);
   if (ciToolbar) {
     ciToolbar.classList.toggle("hidden", !hasFile);
     ciToolbar.classList.toggle("ci-toolbar-first", hasFile);
   }
   if (ciControls) ciControls.classList.toggle("hidden", !hasFile);
-  if (ciChangeBtn) ciChangeBtn.classList.toggle("hidden", !hasFile);
+  if (ciAddBtn) ciAddBtn.classList.toggle("hidden", !hasFile);
+  if (ciChangeBtn) ciChangeBtn.classList.toggle("hidden", !hasSingle);
   if (ciClearBtn) ciClearBtn.classList.toggle("hidden", !hasFile);
-  if (ciPreviewWrap) ciPreviewWrap.classList.toggle("hidden", !hasFile);
+  if (ciPreviewWrap) ciPreviewWrap.classList.toggle("hidden", !hasSingle);
+  if (ciBatchWrap) ciBatchWrap.classList.toggle("hidden", !isBatch);
   if (ciActions) ciActions.classList.toggle("hidden", !hasFile);
+  if (ciDownloadZipBtn) ciDownloadZipBtn.classList.toggle("hidden", !isBatch);
   if (!hasFile && ciDownloadBtn) ciDownloadBtn.classList.add("hidden");
 }
 
@@ -654,34 +696,45 @@ function initSplitDrag() {
   });
 }
 
-async function runCompress(showSuccessMsg = false) {
-  syncFormatUI();
-  if (!ciImage || !ciFileObj) {
-    if (showSuccessMsg) ciStatusSet("Load an image first.", "error");
-    return;
+async function decodeImageFile(file) {
+  const origUrl = URL.createObjectURL(file);
+  const img = new Image();
+  try {
+    await new Promise((resolve, reject) => {
+      img.onload = resolve;
+      img.onerror = () => reject(new Error("decode-failed"));
+      img.src = origUrl;
+    });
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    if (!w || !h) throw new Error("empty-image");
+    return { img, origUrl, w, h };
+  } catch (err) {
+    URL.revokeObjectURL(origUrl);
+    throw err;
   }
+}
 
-  const mySeq = ++ciSeq;
-  const fmt = ciResolvedFmt;
+async function compressSingleItem(item, qVal, scalePct) {
+  const fmt = resolveFmtForFile(item.file);
   const isPng = fmt === "png";
-  const qVal = Number(ciQuality.value) || 80;
-  if (ciLiveState) ciLiveState.textContent = "Updating...";
-
-  const s = (Number(ciScale.value) || 100) / 100;
-  const w = Math.max(1, Math.round(ciImage.width * s));
-  const h = Math.max(1, Math.round(ciImage.height * s));
+  const s = scalePct / 100;
+  const w = Math.max(1, Math.round(item.origW * s));
+  const h = Math.max(1, Math.round(item.origH * s));
 
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d", { willReadFrequently: isPng });
-  if (!ctx) { ciStatusSet("Canvas not supported.", "error"); return; }
+  if (!ctx) throw new Error("canvas-unavailable");
 
   if (!isPng) {
     ctx.fillStyle = "#FFFFFF";
     ctx.fillRect(0, 0, w, h);
   }
-  ctx.drawImage(ciImage, 0, 0, w, h);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(item.img, 0, 0, w, h);
 
   let blob = null;
   if (isPng) {
@@ -699,41 +752,289 @@ async function runCompress(showSuccessMsg = false) {
     const q = Math.max(0.05, Math.min(0.96, qVal / 100));
     blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", q));
   }
+  if (!blob) throw new Error("encode-failed");
+  return { blob, w, h, fmt };
+}
 
-  if (mySeq !== ciSeq) return;
-  if (!blob) {
-    if (ciLiveState) ciLiveState.textContent = "Error";
-    ciStatusSet(`Failed to create output ${fmt.toUpperCase()}.`, "error");
+function downloadSingleItem(item) {
+  if (!item?.outBlob) return;
+  const ext = item.outFmt === "png" ? "png" : "jpg";
+  const baseName = getCleanBaseName(item.name);
+  const url = URL.createObjectURL(item.outBlob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${baseName}-compressed.${ext}`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
+function getDosDateTime(d = new Date()) {
+  const year = Math.max(1980, d.getFullYear());
+  return {
+    dosDate: ((year - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate(),
+    dosTime: (d.getHours() << 11) | (d.getMinutes() << 5) | Math.floor(d.getSeconds() / 2)
+  };
+}
+
+function buildZipBlob(entries) {
+  const enc = new TextEncoder();
+  const { dosDate, dosTime } = getDosDateTime();
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+  entries.forEach(({ name, data }) => {
+    const nameBytes = enc.encode(name);
+    const crc = crc32(data);
+    const size = data.byteLength;
+
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034B50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(6, 0x0800, true);
+    lv.setUint16(10, dosTime, true);
+    lv.setUint16(12, dosDate, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, size, true);
+    lv.setUint32(22, size, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lh.set(nameBytes, 30);
+    locals.push(lh, data);
+
+    const ch = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014B50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true);
+    cv.setUint16(12, dosTime, true);
+    cv.setUint16(14, dosDate, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, size, true);
+    cv.setUint32(24, size, true);
+    cv.setUint16(28, nameBytes.length, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+    centrals.push(ch);
+
+    offset += lh.byteLength + size;
+  });
+  const cdSize = centrals.reduce((s, c) => s + c.byteLength, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054B50, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, cdSize, true);
+  ev.setUint32(16, offset, true);
+  return new Blob([...locals, ...centrals, eocd], { type: "application/zip" });
+}
+
+async function downloadAllAsZip() {
+  const ready = ciItems.filter((it) => Boolean(it.outBlob));
+  if (!ready.length || ciZipping) return;
+  ciZipping = true;
+  if (ciDownloadZipBtn) ciDownloadZipBtn.disabled = true;
+  if (ciDownloadBtn) ciDownloadBtn.disabled = true;
+  ciStatusSet(`Creating ZIP with ${ready.length} image(s)...`);
+  try {
+    const used = new Map();
+    const entries = [];
+    for (const it of ready) {
+      const rawBase = getCleanBaseName(it.name);
+      const ext = it.outFmt === "png" ? "png" : "jpg";
+      const key = `${rawBase.toLowerCase()}.${ext}`;
+      const count = (used.get(key) || 0) + 1;
+      used.set(key, count);
+      const filename = count === 1 ? `${rawBase}-compressed.${ext}` : `${rawBase}-compressed (${count}).${ext}`;
+      entries.push({ name: filename, data: new Uint8Array(await it.outBlob.arrayBuffer()) });
+    }
+    const zipBlob = buildZipBlob(entries);
+    const url = URL.createObjectURL(zipBlob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `compressed-images-${ready.length}.zip`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
+    ciStatusSet(`Downloaded ZIP (${ready.length} images, ${formatBytes(zipBlob.size)}).`, "success");
+  } catch (_) {
+    ciStatusSet("Could not create ZIP file. Try downloading individually.", "error");
+  } finally {
+    ciZipping = false;
+    if (ciDownloadZipBtn) ciDownloadZipBtn.disabled = false;
+    if (ciDownloadBtn) ciDownloadBtn.disabled = false;
+  }
+}
+
+function renderBatchView() {
+  if (!ciBatchWrap || !ciBatchGrid) return;
+  const count = ciItems.length;
+  if (count <= 1) {
+    ciBatchGrid.innerHTML = "";
     return;
   }
-
-  ciOutBlob = blob;
-  if (ciActions) ciActions.classList.remove("hidden");
-  ciDownloadBtn.classList.remove("hidden");
-
-  const nextUrl = URL.createObjectURL(blob);
-  const oldUrl = ciCompUrl;
-  ciCompUrl = nextUrl;
-
-  if (ciCompImg) {
-    ciCompImg.onload = () => {
-      if (oldUrl && oldUrl.startsWith("blob:")) URL.revokeObjectURL(oldUrl);
-    };
-    ciCompImg.src = nextUrl;
+  const totalIn = ciItems.reduce((s, it) => s + (it.origSize || 0), 0);
+  const ready = ciItems.filter((it) => Boolean(it.outBlob));
+  const totalOut = ready.reduce((s, it) => s + (it.outBlob.size || 0), 0);
+  if (ciBatchTitle) ciBatchTitle.textContent = `${count} Images`;
+  if (ciBatchSummary) {
+    if (ready.length === count && totalIn > 0) {
+      const diffPct = ((totalIn - totalOut) / totalIn) * 100;
+      const badge = diffPct >= 0
+        ? `<span class="cmp-saved">Saved ${diffPct.toFixed(1)}%</span>`
+        : `<span class="cmp-larger">+${Math.abs(diffPct).toFixed(1)}% larger</span>`;
+      ciBatchSummary.innerHTML = `<span>${formatBytes(totalIn)} → ${formatBytes(totalOut)}</span> · ${badge}`;
+    } else {
+      ciBatchSummary.textContent = `Compressing ${ready.length}/${count}...`;
+    }
+  }
+  if (ciDownloadBtn) {
+    ciDownloadBtn.disabled = ready.length === 0 || ciZipping;
+    ciDownloadBtn.textContent = `Download All (${ready.length})`;
+  }
+  if (ciDownloadZipBtn) {
+    ciDownloadZipBtn.disabled = ready.length === 0 || ciZipping;
   }
 
-  const origSize = ciFileObj.size;
-  const diffPct = ((origSize - blob.size) / origSize) * 100;
+  ciBatchGrid.innerHTML = "";
+  ciItems.forEach((it) => {
+    const card = document.createElement("div");
+    card.className = `ci-item-card${it.isLoading ? " is-loading" : ""}`;
+
+    const isPng = (it.outFmt || resolveFmtForFile(it.file)) === "png";
+    const thumb = document.createElement("div");
+    thumb.className = `ci-item-thumb${isPng ? " is-checker" : ""}`;
+    if (it.outUrl || it.origUrl) {
+      const img = document.createElement("img");
+      img.src = it.outUrl || it.origUrl;
+      img.alt = it.name;
+      thumb.appendChild(img);
+    }
+
+    const body = document.createElement("div");
+    body.className = "ci-item-body";
+
+    const name = document.createElement("div");
+    name.className = "ci-item-name";
+    name.textContent = it.name;
+    name.title = it.name;
+
+    const info = document.createElement("div");
+    info.className = "ci-item-info";
+    if (it.outBlob) {
+      const diffPct = ((it.origSize - it.outBlob.size) / it.origSize) * 100;
+      const fmtLabel = (it.outFmt || "jpg").toUpperCase();
+      const deltaSpan = diffPct >= 0
+        ? `<span class="cmp-saved">-${diffPct.toFixed(1)}%</span>`
+        : `<span class="cmp-larger">+${Math.abs(diffPct).toFixed(1)}%</span>`;
+      info.innerHTML = `<span>${fmtLabel} · ${it.outW}×${it.outH}</span><span>${formatBytes(it.origSize)} → ${formatBytes(it.outBlob.size)} ${deltaSpan}</span>`;
+    } else {
+      info.textContent = it.isLoading ? "Compressing..." : `${it.origW}×${it.origH} · ${formatBytes(it.origSize)}`;
+    }
+
+    const actions = document.createElement("div");
+    actions.className = "ci-item-actions";
+
+    const dlBtn = document.createElement("button");
+    dlBtn.type = "button";
+    dlBtn.className = "ci-mini-btn is-primary";
+    dlBtn.textContent = it.isLoading && !it.outBlob ? "Working..." : "Download";
+    dlBtn.disabled = !it.outBlob || it.isLoading;
+    dlBtn.addEventListener("click", () => downloadSingleItem(it));
+
+    const rmBtn = document.createElement("button");
+    rmBtn.type = "button";
+    rmBtn.className = "ci-mini-btn";
+    rmBtn.textContent = "Remove";
+    rmBtn.addEventListener("click", () => removeItem(it.id));
+
+    actions.appendChild(dlBtn);
+    actions.appendChild(rmBtn);
+    body.appendChild(name);
+    body.appendChild(info);
+    body.appendChild(actions);
+    card.appendChild(thumb);
+    card.appendChild(body);
+    ciBatchGrid.appendChild(card);
+  });
+
+  const addTile = document.createElement("label");
+  addTile.setAttribute("for", "ciAddFile");
+  addTile.className = "ci-add-tile";
+  addTile.setAttribute("aria-label", "Add more images");
+  addTile.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M12 5v14"/></svg><span class="ci-add-tile-title">Add More Images</span><span class="ci-add-tile-sub">Tap or drop files</span>`;
+  ciBatchGrid.appendChild(addTile);
+}
+
+function revokeItemUrls(it) {
+  if (!it) return;
+  if (it.origUrl && it.origUrl.startsWith("blob:")) URL.revokeObjectURL(it.origUrl);
+  if (it.outUrl && it.outUrl.startsWith("blob:")) URL.revokeObjectURL(it.outUrl);
+}
+
+function removeItem(id) {
+  const target = ciItems.find((x) => x.id === id);
+  if (!target) return;
+  revokeItemUrls(target);
+  ciItems = ciItems.filter((x) => x.id !== id);
+  if (ciItems.length === 0) {
+    clearAll();
+  } else if (ciItems.length === 1) {
+    enterSingleMode(ciItems[0]);
+  } else {
+    syncFormatUI();
+    syncLoadedVisibility(true);
+    renderBatchView();
+  }
+}
+
+function enterSingleMode(it) {
+  ciFileObj = it.file;
+  ciImage = it.img;
+  ciOutBlob = it.outBlob;
+  ciCompUrl = it.outUrl || "";
+  if (ciOrigImg) ciOrigImg.src = it.origUrl;
+  if (ciCompImg) ciCompImg.src = it.outUrl || it.origUrl;
+  if (ciOrigBadge) ciOrigBadge.textContent = `Original · ${formatBytes(it.origSize)}`;
+  syncLoadedVisibility(true);
+  syncFormatUI();
+  ciZoom = 1;
+  ciPanX = 0;
+  ciPanY = 0;
+  applySplit(50);
+  sizeStageToImage();
+  if (it.outBlob) {
+    updateSingleReadout(it);
+    if (ciDownloadBtn) {
+      ciDownloadBtn.disabled = false;
+      ciDownloadBtn.classList.remove("hidden");
+    }
+  } else {
+    void runCompress(false);
+  }
+}
+
+function updateSingleReadout(it) {
+  if (!it || !it.outBlob) return;
+  const fmt = it.outFmt || resolveFmtForFile(it.file);
+  const isPng = fmt === "png";
+  const qVal = Number(ciQuality.value) || 80;
+  const origSize = it.origSize;
+  const diffPct = ((origSize - it.outBlob.size) / origSize) * 100;
   if (ciOrigBadge) ciOrigBadge.textContent = `Original · ${formatBytes(origSize)}`;
-  if (ciCompBadge) ciCompBadge.textContent = `${fmt.toUpperCase()} · ${formatBytes(blob.size)}`;
+  if (ciCompBadge) ciCompBadge.textContent = `${fmt.toUpperCase()} · ${formatBytes(it.outBlob.size)}`;
   if (ciStats) {
     const deltaHtml = diffPct >= 0
       ? `<span class="cmp-saved">Saved ${diffPct.toFixed(1)}%</span>`
       : `<span class="cmp-larger">+${Math.abs(diffPct).toFixed(1)}% larger</span>`;
-    ciStats.innerHTML = `<span>${ciImage.width}×${ciImage.height} → ${w}×${h}</span>${deltaHtml}`;
+    ciStats.innerHTML = `<span>${it.origW}×${it.origH} → ${it.outW}×${it.outH}</span>${deltaHtml}`;
   }
   if (ciMeta) {
-    ciMeta.textContent = `Output (${fmt.toUpperCase()}): ${w}×${h} | ${formatBytes(blob.size)} | ${diffPct >= 0 ? `Saved: ${diffPct.toFixed(1)}%` : `${Math.abs(diffPct).toFixed(1)}% larger`}`;
+    ciMeta.textContent = `Output (${fmt.toUpperCase()}): ${it.outW}×${it.outH} | ${formatBytes(it.outBlob.size)} | ${diffPct >= 0 ? `Saved: ${diffPct.toFixed(1)}%` : `${Math.abs(diffPct).toFixed(1)}% larger`}`;
   }
   if (ciLiveState) {
     if (isPng) {
@@ -745,13 +1046,88 @@ async function runCompress(showSuccessMsg = false) {
       ciLiveState.textContent = `JPG · Quality ${qVal} · Scale ${ciScale.value}%`;
     }
   }
-  if (showSuccessMsg) ciStatusSet(`${fmt.toUpperCase()} compression complete.`, "success");
+}
+
+async function runCompress(showSuccessMsg = false) {
+  syncFormatUI();
+  if (!ciItems.length) {
+    if (showSuccessMsg) ciStatusSet("Load an image first.", "error");
+    return;
+  }
+
+  const mySeq = ++ciSeq;
+  const qVal = Number(ciQuality.value) || 80;
+  const scalePct = Number(ciScale.value) || 100;
+
+  if (ciItems.length === 1) {
+    const it = ciItems[0];
+    if (ciLiveState) ciLiveState.textContent = "Updating...";
+    try {
+      const res = await compressSingleItem(it, qVal, scalePct);
+      if (mySeq !== ciSeq) return;
+      const oldUrl = it.outUrl;
+      const nextUrl = URL.createObjectURL(res.blob);
+      it.outBlob = res.blob;
+      it.outW = res.w;
+      it.outH = res.h;
+      it.outFmt = res.fmt;
+      it.outUrl = nextUrl;
+      it.isLoading = false;
+      ciOutBlob = res.blob;
+      ciCompUrl = nextUrl;
+      if (ciActions) ciActions.classList.remove("hidden");
+      if (ciDownloadBtn) {
+        ciDownloadBtn.disabled = false;
+        ciDownloadBtn.classList.remove("hidden");
+      }
+      if (ciCompImg) {
+        ciCompImg.onload = () => {
+          if (oldUrl && oldUrl.startsWith("blob:")) URL.revokeObjectURL(oldUrl);
+        };
+        ciCompImg.src = nextUrl;
+      }
+      updateSingleReadout(it);
+      if (showSuccessMsg) ciStatusSet(`${res.fmt.toUpperCase()} compression complete.`, "success");
+    } catch (_) {
+      if (mySeq !== ciSeq) return;
+      if (ciLiveState) ciLiveState.textContent = "Error";
+      ciStatusSet("Failed to compress image.", "error");
+    }
+    return;
+  }
+
+  // Batch mode (2+ images)
+  if (ciMeta) ciMeta.textContent = "";
+  ciItems.forEach((it) => { it.isLoading = true; });
+  renderBatchView();
+  let done = 0;
+  for (const it of ciItems) {
+    if (mySeq !== ciSeq) return;
+    try {
+      const res = await compressSingleItem(it, qVal, scalePct);
+      if (mySeq !== ciSeq) return;
+      if (it.outUrl && it.outUrl.startsWith("blob:")) URL.revokeObjectURL(it.outUrl);
+      it.outBlob = res.blob;
+      it.outW = res.w;
+      it.outH = res.h;
+      it.outFmt = res.fmt;
+      it.outUrl = URL.createObjectURL(res.blob);
+      done++;
+    } catch (_) {}
+    it.isLoading = false;
+    renderBatchView();
+  }
+  if (mySeq !== ciSeq) return;
+  syncFormatUI();
+  renderBatchView();
+  if (showSuccessMsg) ciStatusSet(`Compressed ${done} images.`, "success");
 }
 
 function scheduleCompress() {
-  if (!ciImage || !ciFileObj) return;
+  if (!ciItems.length) return;
   if (ciTimer) clearTimeout(ciTimer);
-  const delay = ciResolvedFmt === "png" ? 180 : 100;
+  const hasPng = ciItems.some((it) => resolveFmtForFile(it.file) === "png");
+  const delay = ciItems.length > 1 ? (hasPng ? 260 : 140) : (hasPng ? 180 : 100);
   ciTimer = setTimeout(() => runCompress(false), delay);
 }
 
@@ -775,16 +1151,17 @@ ciScale.addEventListener("input", () => {
 function clearAll() {
   ciSeq++;
   if (ciTimer) { clearTimeout(ciTimer); ciTimer = null; }
-  if (ciCompUrl && ciCompUrl.startsWith("blob:")) {
-    URL.revokeObjectURL(ciCompUrl);
-    ciCompUrl = "";
-  }
+  ciItems.forEach(revokeItemUrls);
+  ciItems = [];
   ciImage = null;
   ciFileObj = null;
   ciOutBlob = null;
+  ciCompUrl = "";
   if (ciFile) ciFile.value = "";
+  if (ciAddFile) ciAddFile.value = "";
   if (ciOrigImg) ciOrigImg.removeAttribute("src");
   if (ciCompImg) ciCompImg.removeAttribute("src");
+  if (ciBatchGrid) ciBatchGrid.innerHTML = "";
   if (ciStats) ciStats.innerHTML = "";
   if (ciMeta) ciMeta.textContent = "";
   ciStatusSet("");
@@ -793,70 +1170,106 @@ function clearAll() {
   syncFormatUI();
 }
 
-function setFile(file) {
-  if (!file || !file.type.startsWith("image/")) {
-    ciStatusSet("Please choose a JPG, PNG, or image file.", "error");
+async function addFiles(fileList, append = false) {
+  const incoming = Array.from(fileList || []).filter(isSupportedImageFile);
+  if (!incoming.length) {
+    ciStatusSet("Please choose JPG, PNG, or image files.", "error");
     return;
   }
-  ciFileObj = file;
-  ciOutBlob = null;
-  ciDownloadBtn.classList.add("hidden");
-  syncFormatUI();
+  if (!append) {
+    ciSeq++;
+    if (ciTimer) { clearTimeout(ciTimer); ciTimer = null; }
+    ciItems.forEach(revokeItemUrls);
+    ciItems = [];
+  }
+  if (ciDownloadBtn) ciDownloadBtn.disabled = true;
 
-  const r = new FileReader();
-  r.onload = () => {
-    const dataUrl = String(r.result || "");
-    const img = new Image();
-    img.onload = () => {
-      ciImage = img;
-      if (ciOrigImg) ciOrigImg.src = dataUrl;
-      if (ciCompImg) ciCompImg.src = dataUrl;
-      if (ciOrigBadge) ciOrigBadge.textContent = `Original · ${formatBytes(file.size)}`;
-      if (ciCompBadge) ciCompBadge.textContent = "Compressed";
-      syncLoadedVisibility(true);
-      ciZoom = 1;
-      ciPanX = 0;
-      ciPanY = 0;
-      applySplit(50);
-      sizeStageToImage();
-      const cleanName = window.pwtCleanFileName
-        ? window.pwtCleanFileName(file.name)
-        : String(file.name || "").replace(/\.[a-z0-9]{2,5}$/i, "");
-      ciStatusSet(`Loaded: ${cleanName}`);
-      runCompress(false);
-    };
-    img.src = dataUrl;
-  };
-  r.readAsDataURL(file);
+  let added = 0;
+  let failed = 0;
+  for (const file of incoming) {
+    try {
+      const dec = await decodeImageFile(file);
+      ciItems.push({
+        id: ciNextId++,
+        file,
+        name: file.name || "image.jpg",
+        origSize: file.size || 0,
+        origUrl: dec.origUrl,
+        img: dec.img,
+        origW: dec.w,
+        origH: dec.h,
+        outW: dec.w,
+        outH: dec.h,
+        outBlob: null,
+        outUrl: "",
+        outFmt: resolveFmtForFile(file),
+        isLoading: true
+      });
+      added++;
+    } catch (_) {
+      failed++;
+    }
+  }
+
+  if (!ciItems.length) {
+    ciStatusSet("Could not decode the selected image file(s).", "error");
+    syncLoadedVisibility(false);
+    return;
+  }
+
+  syncFormatUI();
+  syncLoadedVisibility(true);
+
+  if (ciItems.length === 1) {
+    const it = ciItems[0];
+    enterSingleMode(it);
+    ciStatusSet(`Loaded: ${getCleanBaseName(it.name)}`);
+  } else {
+    ciStatusSet(failed ? `Loaded ${ciItems.length} images (${failed} skipped).` : `Compressing ${ciItems.length} images...`);
+    renderBatchView();
+    await runCompress(false);
+    ciStatusSet(failed ? `Compressed ${added} image(s); ${failed} could not be decoded.` : `Ready: ${ciItems.length} images compressed.`, failed ? "error" : "success");
+  }
 }
 
-ciDrop.addEventListener("click", () => ciFile.click());
-ciDrop.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ciFile.click(); } });
-[ciDrop, ciPreviewWrap].filter(Boolean).forEach((target) => {
+ciDrop.addEventListener("click", () => { if (ciFile) ciFile.value = ""; ciFile.click(); });
+ciDrop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); if (ciFile) ciFile.value = ""; ciFile.click(); } });
+[ciDrop, ciPreviewWrap, ciBatchWrap].filter(Boolean).forEach((target) => {
   ["dragenter", "dragover"].forEach((n) => target.addEventListener(n, (e) => { e.preventDefault(); target.classList.add("is-dragover"); }));
   ["dragleave", "dragend", "drop"].forEach((n) => target.addEventListener(n, (e) => { e.preventDefault(); target.classList.remove("is-dragover"); }));
-  target.addEventListener("drop", (e) => setFile(e.dataTransfer?.files?.[0] || null));
+  target.addEventListener("drop", (e) => {
+    const append = target !== ciDrop && ciItems.length > 0;
+    void addFiles(e.dataTransfer?.files, append);
+  });
 });
-if (ciChangeBtn) ciChangeBtn.addEventListener("click", () => ciFile.click());
+if (ciAddBtn) ciAddBtn.addEventListener("click", () => { if (ciAddFile) ciAddFile.value = ""; ciAddFile?.click(); });
+if (ciChangeBtn) ciChangeBtn.addEventListener("click", () => { if (ciFile) ciFile.value = ""; ciFile.click(); });
 if (ciClearBtn) ciClearBtn.addEventListener("click", clearAll);
-ciFile.addEventListener("change", () => setFile(ciFile.files?.[0] || null));
+ciFile.addEventListener("change", () => {
+  if (ciFile.files?.length) void addFiles(ciFile.files, false);
+  ciFile.value = "";
+});
+if (ciAddFile) {
+  ciAddFile.addEventListener("change", () => {
+    if (ciAddFile.files?.length) void addFiles(ciAddFile.files, true);
+    ciAddFile.value = "";
+  });
+}
 
 ciRunBtn.addEventListener("click", () => runCompress(true));
 
 ciDownloadBtn.addEventListener("click", () => {
-  if (!ciOutBlob) return;
-  const ext = ciResolvedFmt === "png" ? "png" : "jpg";
-  const baseName = ciFileObj
-    ? (window.pwtCleanFileName ? window.pwtCleanFileName(ciFileObj.name) : String(ciFileObj.name || "image").replace(/\.[a-z0-9]{2,5}$/i, ""))
-    : "image";
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(ciOutBlob);
-  a.download = `${baseName || "image"}-compressed.${ext}`;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  if (ciItems.length === 1) {
+    downloadSingleItem(ciItems[0]);
+    return;
+  }
+  const ready = ciItems.filter((it) => Boolean(it.outBlob));
+  if (!ready.length) return;
+  ready.forEach((it, idx) => { setTimeout(() => downloadSingleItem(it), idx * 180); });
 });
+if (ciDownloadZipBtn) {
+  ciDownloadZipBtn.addEventListener("click", () => { void downloadAllAsZip(); });
+}
 
 window.addEventListener("resize", sizeStageToImage);
 syncLoadedVisibility(false);
