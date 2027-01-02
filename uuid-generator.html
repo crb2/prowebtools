@@ -35,15 +35,20 @@
 
         #uuidCard .uuid-controls {
             display: flex;
-            align-items: flex-end;
-            justify-content: space-between;
-            flex-wrap: wrap;
-            gap: 14px 18px;
+            flex-direction: column;
+            gap: 14px;
         }
         #uuidCard .uuid-field-group {
             display: flex;
             flex-direction: column;
             gap: 7px;
+            min-width: 0;
+        }
+        #uuidCard .uuid-label-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
         }
         #uuidCard .uuid-label {
             margin: 0 !important;
@@ -55,6 +60,21 @@
         }
         [data-theme="light"] #uuidCard .uuid-label {
             color: #666666 !important;
+        }
+        #uuidCard .uuid-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: nowrap;
+            gap: 10px;
+            min-width: 0;
+        }
+        #uuidCard .uuid-format-pills {
+            display: inline-flex;
+            align-items: center;
+            flex-wrap: nowrap;
+            gap: 6px;
+            flex: 0 0 auto;
         }
         #uuidCard .uuid-qty-row {
             display: flex;
@@ -192,10 +212,12 @@
         }
 
         #uuidCard .uuid-actions {
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            flex-wrap: wrap;
-            gap: 8px;
+            flex-wrap: nowrap;
+            gap: 6px;
+            margin-left: auto;
+            flex: 0 0 auto;
         }
         #uuidCard .uuid-btn {
             height: 36px !important;
@@ -275,11 +297,12 @@
             color: #DC2626 !important;
         }
         #uuidCard .uuid-out-count {
-            margin-left: auto;
             font-size: 0.78rem;
             font-weight: 600;
             color: #8E8E8E;
             font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+            flex: 0 0 auto;
         }
 
         #uuidCard .uuid-status {
@@ -495,19 +518,36 @@
             border-color: #888888 !important;
         }
 
+        @media (max-width: 719px) {
+            #uuidCard .uuid-toolbar {
+                gap: 6px;
+            }
+            #uuidCard .uuid-format-pills {
+                gap: 5px;
+            }
+            #uuidCard .uuid-format-pills .uuid-pill {
+                padding: 0 9px !important;
+                font-size: 0.76rem !important;
+            }
+            #uuidCard .uuid-actions {
+                gap: 5px;
+            }
+            #uuidCard .uuid-actions .uuid-btn {
+                width: 34px !important;
+                min-width: 34px !important;
+                height: 36px !important;
+                min-height: 36px !important;
+                padding: 0 !important;
+                gap: 0 !important;
+            }
+            #uuidCard .uuid-actions .uuid-btn-label {
+                display: none !important;
+            }
+        }
         @media (max-width: 640px) {
             #uuidCard {
                 padding: 14px !important;
                 gap: 14px !important;
-            }
-            #uuidCard .uuid-actions {
-                display: grid;
-                grid-template-columns: 1fr 1fr auto;
-            }
-            #uuidCard .uuid-out-count {
-                grid-column: 1 / -1;
-                margin-left: 0;
-                text-align: right;
             }
             #uuidCard .uuid-val-row {
                 flex-direction: column;
@@ -515,6 +555,24 @@
             }
             #uuidCard .uuid-val {
                 font-size: 0.8rem;
+            }
+        }
+        @media (max-width: 400px) {
+            #uuidCard .uuid-format-pills {
+                gap: 4px;
+            }
+            #uuidCard .uuid-format-pills .uuid-pill {
+                padding: 0 7px !important;
+                font-size: 0.73rem !important;
+            }
+            #uuidCard .uuid-actions {
+                gap: 4px;
+            }
+            #uuidCard .uuid-actions .uuid-btn {
+                width: 30px !important;
+                min-width: 30px !important;
+                height: 34px !important;
+                min-height: 34px !important;
             }
         }
     
@@ -569,7 +627,10 @@
     <section id="uuidCard" class="card">
         <div class="uuid-controls">
             <div class="uuid-field-group">
-                <label class="uuid-label" for="uuidCount">Quantity</label>
+                <div class="uuid-label-row">
+                    <label class="uuid-label" for="uuidCount">Quantity</label>
+                    <span id="uuidOutCount" class="uuid-out-count">0 UUIDs</span>
+                </div>
                 <div class="uuid-qty-row">
                     <div class="uuid-stepper">
                         <button id="uuidCountMinus" type="button" class="uuid-step-btn" aria-label="Decrease quantity">-</button>
@@ -588,25 +649,28 @@
 
             <div class="uuid-field-group">
                 <span class="uuid-label">Format</span>
-                <div class="uuid-pills" role="group" aria-label="UUID format options">
-                    <button id="uuidOptUpper" type="button" class="uuid-pill" aria-pressed="false">Uppercase</button>
-                    <button id="uuidOptNoDash" type="button" class="uuid-pill" aria-pressed="false">No Hyphens</button>
-                    <button id="uuidOptBraces" type="button" class="uuid-pill" aria-pressed="false">{Braces}</button>
+                <div class="uuid-toolbar">
+                    <div class="uuid-pills uuid-format-pills" role="group" aria-label="UUID format options">
+                        <button id="uuidOptUpper" type="button" class="uuid-pill" aria-pressed="false">Uppercase</button>
+                        <button id="uuidOptNoDash" type="button" class="uuid-pill" aria-pressed="false">No Hyphens</button>
+                        <button id="uuidOptBraces" type="button" class="uuid-pill" aria-pressed="false">{Braces}</button>
+                    </div>
+                    <div class="uuid-actions">
+                        <button id="uuidCopy" type="button" class="uuid-btn uuid-btn-outline" aria-label="Copy all UUIDs" title="Copy All">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                            <span class="uuid-btn-label">Copy All</span>
+                        </button>
+                        <button id="uuidDownload" type="button" class="uuid-btn uuid-btn-outline" aria-label="Download TXT" title="Download TXT">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                            <span class="uuid-btn-label">Download TXT</span>
+                        </button>
+                        <button id="uuidClear" type="button" class="uuid-btn uuid-btn-ghost" aria-label="Clear all UUIDs" title="Clear">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                            <span class="uuid-btn-label">Clear</span>
+                        </button>
+                    </div>
                 </div>
             </div>
-        </div>
-
-        <div class="uuid-actions">
-            <button id="uuidCopy" type="button" class="uuid-btn uuid-btn-outline">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                <span>Copy All</span>
-            </button>
-            <button id="uuidDownload" type="button" class="uuid-btn uuid-btn-outline">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                <span>Download TXT</span>
-            </button>
-            <button id="uuidClear" type="button" class="uuid-btn uuid-btn-ghost">Clear</button>
-            <span id="uuidOutCount" class="uuid-out-count">0 UUIDs</span>
         </div>
 
         <p id="uuidStatus" class="uuid-status" aria-live="polite"></p>
