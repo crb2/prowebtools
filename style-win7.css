@@ -9371,7 +9371,7 @@ main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-see
     -webkit-appearance: none;
     appearance: none;
     width: 100%;
-    height: 22px;
+    height: 26px;
     background: transparent !important;
     border: 0 !important;
     padding: 0 !important;
@@ -9380,21 +9380,21 @@ main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-see
 }
 :root:not([data-theme="light"]) main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-webkit-slider-runnable-track,
 [data-theme="dark"] main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-webkit-slider-runnable-track {
-    height: 8px;
+    height: 9px;
     border-radius: 999px;
     background: #2C2C2C;
     border: 0;
 }
 :root:not([data-theme="light"]) main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-moz-range-track,
 [data-theme="dark"] main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-moz-range-track {
-    height: 8px;
+    height: 9px;
     border-radius: 999px;
     background: #2C2C2C;
     border: 0;
 }
 :root:not([data-theme="light"]) main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-moz-range-progress,
 [data-theme="dark"] main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-moz-range-progress {
-    height: 8px;
+    height: 9px;
     border-radius: 999px;
     background: #7A7A7A;
 }
@@ -9402,27 +9402,27 @@ main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-see
 [data-theme="dark"] main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 16px;
-    height: 16px;
-    margin-top: -4px;
+    width: 19px;
+    height: 19px;
+    margin-top: -5px;
     border-radius: 50%;
     background: #E5E5E5;
-    border: 2px solid #141414;
+    border: 1.5px solid #141414;
     box-shadow: none !important;
     transition: transform 0.12s ease, background-color 0.12s ease;
 }
 :root:not([data-theme="light"]) main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-moz-range-thumb,
 [data-theme="dark"] main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-moz-range-thumb {
-    width: 16px;
-    height: 16px;
+    width: 19px;
+    height: 19px;
     border-radius: 50%;
     background: #E5E5E5;
-    border: 2px solid #141414;
+    border: 1.5px solid #141414;
     box-shadow: none !important;
 }
 [data-theme="light"] main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-webkit-slider-runnable-track,
 [data-theme="light"] main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-moz-range-track {
-    height: 8px;
+    height: 9px;
     border-radius: 999px;
     background: #D4D4D4;
     border: 0;
@@ -9431,16 +9431,32 @@ main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-see
 [data-theme="light"] main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-moz-range-thumb {
     -webkit-appearance: none;
     appearance: none;
-    width: 16px;
-    height: 16px;
-    margin-top: -4px;
+    width: 19px;
+    height: 19px;
+    margin-top: -5px;
     border-radius: 50%;
     background: #1A1A1A;
-    border: 2px solid #FFFFFF;
+    border: 1.5px solid #FFFFFF;
     box-shadow: none !important;
 }
 main.app > section.card input[type="range"]:not(.rci-color-hue):hover::-webkit-slider-thumb {
     transform: scale(1.1);
+}
+@media (max-width: 1080px), (hover: none), (pointer: coarse) {
+    main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass) {
+        height: 28px;
+    }
+    main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-webkit-slider-runnable-track,
+    main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-moz-range-track,
+    main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-moz-range-progress {
+        height: 10px;
+    }
+    main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-webkit-slider-thumb,
+    main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        margin-top: -5px;
+    }
 }
 
 /* --- Flat Crisp Checkboxes (SVG checkmark) --- */

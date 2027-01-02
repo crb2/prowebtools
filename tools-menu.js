@@ -4523,7 +4523,7 @@ function initGlobalRangeSliders() {
                 box-shadow: none !important;
                 outline: none !important;
                 padding: 0 !important;
-                height: 22px !important;
+                height: 26px !important;
                 cursor: pointer;
                 vertical-align: middle;
                 accent-color: #525252;
@@ -4557,7 +4557,7 @@ function initGlobalRangeSliders() {
                 outline: none !important;
             }
             input[type="range"]:not(.rci-color-hue)::-webkit-slider-runnable-track {
-                height: 5px !important;
+                height: 9px !important;
                 border-radius: 999px !important;
                 background-color: var(--pwt-s-rest) !important;
                 background-image: linear-gradient(var(--pwt-s-fill), var(--pwt-s-fill)) !important;
@@ -4569,12 +4569,12 @@ function initGlobalRangeSliders() {
             input[type="range"]:not(.rci-color-hue)::-webkit-slider-thumb {
                 -webkit-appearance: none !important;
                 appearance: none !important;
-                width: 16px !important;
-                height: 16px !important;
-                margin-top: -5.5px !important;
+                width: 19px !important;
+                height: 19px !important;
+                margin-top: -5px !important;
                 border-radius: 50% !important;
                 background: var(--pwt-s-thumb) !important;
-                border: 2px solid var(--pwt-s-thumb-border) !important;
+                border: 1.5px solid var(--pwt-s-thumb-border) !important;
                 box-shadow: none !important;
                 cursor: pointer !important;
                 transition: transform 0.12s ease !important;
@@ -4615,7 +4615,7 @@ function initGlobalRangeSliders() {
                 input[type="range"]:not(.rci-color-hue)::-webkit-slider-thumb {
                     width: 20px !important;
                     height: 20px !important;
-                    margin-top: -6px !important;
+                    margin-top: -5px !important;
                 }
                 input[type="range"]:not(.rci-color-hue)::-moz-range-track,
                 input[type="range"]:not(.rci-color-hue)::-moz-range-progress {
