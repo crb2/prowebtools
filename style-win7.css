@@ -9380,21 +9380,21 @@ main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-see
 }
 :root:not([data-theme="light"]) main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-webkit-slider-runnable-track,
 [data-theme="dark"] main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-webkit-slider-runnable-track {
-    height: 5px;
+    height: 8px;
     border-radius: 999px;
     background: #2C2C2C;
     border: 0;
 }
 :root:not([data-theme="light"]) main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-moz-range-track,
 [data-theme="dark"] main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-moz-range-track {
-    height: 5px;
+    height: 8px;
     border-radius: 999px;
     background: #2C2C2C;
     border: 0;
 }
 :root:not([data-theme="light"]) main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-moz-range-progress,
 [data-theme="dark"] main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-moz-range-progress {
-    height: 5px;
+    height: 8px;
     border-radius: 999px;
     background: #7A7A7A;
 }
@@ -9404,7 +9404,7 @@ main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-see
     appearance: none;
     width: 16px;
     height: 16px;
-    margin-top: -5.5px;
+    margin-top: -4px;
     border-radius: 50%;
     background: #E5E5E5;
     border: 2px solid #141414;
@@ -9422,7 +9422,7 @@ main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-see
 }
 [data-theme="light"] main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-webkit-slider-runnable-track,
 [data-theme="light"] main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass)::-moz-range-track {
-    height: 5px;
+    height: 8px;
     border-radius: 999px;
     background: #D4D4D4;
     border: 0;
@@ -9433,7 +9433,7 @@ main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-see
     appearance: none;
     width: 16px;
     height: 16px;
-    margin-top: -5.5px;
+    margin-top: -4px;
     border-radius: 50%;
     background: #1A1A1A;
     border: 2px solid #FFFFFF;
