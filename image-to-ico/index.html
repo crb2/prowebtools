@@ -27,7 +27,12 @@
         #icoQueuePanel.hidden,
         #icoWorkspace #icoRunAllBtn.hidden,
         #icoWorkspace #icoPreviewReset.hidden,
+        #icoWorkspace button#icoPreviewReset.hidden,
+        html[data-theme="dark"] #icoWorkspace button#icoPreviewReset.hidden,
+        html[data-theme="light"] #icoWorkspace button#icoPreviewReset.hidden,
         #icoWorkspace #icoMeta.hidden,
+        #icoWorkspace .pwt-select-wrap,
+        #icoWorkspace select.ico-hidden,
         .ico-hidden {
             display: none !important;
         }
@@ -116,6 +121,9 @@
             color: #9A9A9A !important; font-size: 0.72rem !important; font-weight: 600 !important;
             font-variant-numeric: tabular-nums !important;
             box-shadow: none !important; text-shadow: none !important; cursor: pointer !important; white-space: nowrap !important;
+        }
+        #icoWorkspace #icoSizePills button.ico-pill {
+            padding: 0 7.5px !important;
         }
         #icoWorkspace button.ico-pill:hover,
         html[data-theme="dark"] #icoWorkspace button.ico-pill:hover { background: #232323 !important; border-color: #484848 !important; color: #FFFFFF !important; }
