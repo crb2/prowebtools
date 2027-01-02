@@ -190,6 +190,32 @@
             border-color: #22C55E !important;
             background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23052E16' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.2 8.4l3 3 6.6-6.8'/%3E%3C/svg%3E") !important;
         }
+        html[data-theme="dark"] body #gcAppCard button#gcCheckBtn.is-checked,
+        body #gcAppCard button#gcCheckBtn.is-checked {
+            background: #14532D !important;
+            background-color: #14532D !important;
+            border-color: #166534 !important;
+            color: #DCFCE7 !important;
+        }
+        html[data-theme="dark"] body #gcAppCard button#gcCheckBtn.is-checked:hover:not(:disabled),
+        body #gcAppCard button#gcCheckBtn.is-checked:hover:not(:disabled) {
+            background: #166534 !important;
+            background-color: #166534 !important;
+            border-color: #22C55E !important;
+            color: #F0FDF4 !important;
+        }
+        html[data-theme="light"] body #gcAppCard button#gcCheckBtn.is-checked {
+            background: #DCFCE7 !important;
+            background-color: #DCFCE7 !important;
+            border-color: #86EFAC !important;
+            color: #14532D !important;
+        }
+        html[data-theme="light"] body #gcAppCard button#gcCheckBtn.is-checked:hover:not(:disabled) {
+            background: #BBF7D0 !important;
+            background-color: #BBF7D0 !important;
+            border-color: #4ADE80 !important;
+            color: #052E16 !important;
+        }
         [data-theme="light"] #gcAppCard .gc-auto-label input#gcAutoToggle:checked {
             background-color: #16A34A !important;
             border-color: #16A34A !important;
@@ -1038,6 +1064,6 @@
 </main>
 <script src="../tools-menu.js?v=62"></script>
 <script src="../theme.js?v=2"></script>
-<script src="../grammar-checker.js?v=3"></script>
+<script src="../grammar-checker.js?v=4"></script>
 </body>
 </html>

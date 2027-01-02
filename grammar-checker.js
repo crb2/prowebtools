@@ -627,6 +627,7 @@
             checkedTextSnapshot = "";
             activeIssueId = null;
             updateEngineBadge("");
+            checkBtn?.classList.remove("is-checked");
             setStatus("");
             renderIssues();
             renderHighlights();
@@ -653,6 +654,7 @@
             currentMatches = matches;
             checkedTextSnapshot = text;
             updateEngineBadge("api");
+            checkBtn?.classList.add("is-checked");
             renderIssues();
             renderHighlights();
             const activeCount = getAllActiveMatches().length;
@@ -664,6 +666,7 @@
             currentMatches = localMatches;
             checkedTextSnapshot = text;
             updateEngineBadge("local");
+            checkBtn?.classList.add("is-checked");
             renderIssues();
             renderHighlights();
             setStatus("Checked with offline rules (online engine temporarily busy).", "");
@@ -685,6 +688,7 @@
 
     // Wire events
     inputEl.addEventListener("input", () => {
+        checkBtn?.classList.toggle("is-checked", Boolean(checkedTextSnapshot) && inputEl.value === checkedTextSnapshot);
         saveDraft();
         updateStats();
         updateCounts();
@@ -764,6 +768,7 @@
         inputEl.value = "";
         saveDraft();
         updateEngineBadge("");
+        checkBtn?.classList.remove("is-checked");
         updateStats();
         setStatus("");
         renderIssues();
