@@ -676,21 +676,21 @@ function drawEditor() {
   if (rect.w > 96 && rect.h > 48) {
     const label = `${Math.round(item.crop.width)}×${Math.round(item.crop.height)}`;
     ctx.save();
-    ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    ctx.font = '500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif';
     const tw = ctx.measureText(label).width;
-    const bw = tw + 14;
-    const bh = 20;
-    const bx = rect.x + rect.w - bw - 10;
-    const by = rect.y + rect.h - bh - 10;
-    ctx.fillStyle = "rgba(12, 12, 14, 0.72)";
+    const bw = Math.round(tw + 16);
+    const bh = 22;
+    const bx = Math.round(rect.x + rect.w - bw - 10);
+    const by = Math.round(rect.y + rect.h - bh - 10);
+    ctx.fillStyle = "rgba(10, 10, 12, 0.76)";
     drawRoundedBar(ctx, bx, by, bw, bh, 999);
-    ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
     ctx.lineWidth = 1;
     ctx.stroke();
-    ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+    ctx.fillStyle = "#FFFFFF";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(label, bx + bw / 2, by + bh / 2 + 0.5);
+    ctx.fillText(label, Math.round(bx + bw / 2), Math.round(by + bh / 2) + 0.5);
     ctx.restore();
   }
 }
