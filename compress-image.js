@@ -12,6 +12,10 @@ const ciQualityHint = document.getElementById("ciQualityHint");
 const ciQualityWrap = document.getElementById("ciQualityWrap");
 const ciScale = document.getElementById("ciScale");
 const ciScaleText = document.getElementById("ciScaleText");
+const ciResBtns = Array.from(document.querySelectorAll("[data-ci-res]"));
+const ciCustomResRow = document.getElementById("ciCustomResRow");
+const ciCustomW = document.getElementById("ciCustomW");
+const ciCustomH = document.getElementById("ciCustomH");
 const ciRunBtn = document.getElementById("ciRunBtn");
 const ciActions = document.getElementById("ciActions");
 const ciDownloadBtn = document.getElementById("ciDownloadBtn");
@@ -56,6 +60,144 @@ let ciSeq = 0;
 let ciZipping = false;
 let ciFormatPref = "auto"; // "auto" | "jpg" | "png"
 let ciResolvedFmt = "jpg";
+let ciResPreset = "orig"; // "orig" | "720" | "1080" | "1440" | "2160" | "custom"
+let ciCustomResW = null;
+let ciCustomResH = null;
+
+const CI_RES_PRESETS = {
+  "720": { w: 1280, h: 720 },
+  "1080": { w: 1920, h: 1080 },
+  "1440": { w: 2560, h: 1440 },
+  "2160": { w: 3840, h: 2160 }
+};
+
+/* ---------------- Temp IndexedDB Persistence (Reload / Reopen Tab) ---------------- */
+const CI_IDB_NAME = "pwt_ci_temp_v1";
+const CI_IDB_STORE = "images";
+
+function openCiDb() {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === "undefined") { reject(new Error("no-idb")); return; }
+    try {
+      const req = indexedDB.open(CI_IDB_NAME, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(CI_IDB_STORE)) {
+          db.createObjectStore(CI_IDB_STORE, { keyPath: "id" });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error("idb-open-failed"));
+    } catch (e) {
+      reject(e);
+    }
+  });
+}
+
+async function idbClearAll() {
+  try {
+    const db = await openCiDb();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(CI_IDB_STORE, "readwrite");
+      tx.objectStore(CI_IDB_STORE).clear();
+      tx.oncomplete = res;
+      tx.onerror = () => rej(tx.error);
+    });
+    db.close();
+  } catch (_) {}
+}
+
+async function idbPutItem(it, order) {
+  if (!it || !it.file) return;
+  try {
+    const db = await openCiDb();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(CI_IDB_STORE, "readwrite");
+      tx.objectStore(CI_IDB_STORE).put({
+        id: it.id,
+        name: it.name || it.file.name || "image.jpg",
+        type: it.file.type || "image/jpeg",
+        lastModified: it.file.lastModified || Date.now(),
+        blob: it.file,
+        customW: it.customW || null,
+        customH: it.customH || null,
+        targetBytes: it.targetBytes || null,
+        order: typeof order === "number" ? order : it.id
+      });
+      tx.oncomplete = res;
+      tx.onerror = () => rej(tx.error);
+    });
+    db.close();
+  } catch (_) {}
+}
+
+async function idbDeleteItem(id) {
+  try {
+    const db = await openCiDb();
+    await new Promise((res, rej) => {
+      const tx = db.transaction(CI_IDB_STORE, "readwrite");
+      tx.objectStore(CI_IDB_STORE).delete(id);
+      tx.oncomplete = res;
+      tx.onerror = () => rej(tx.error);
+    });
+    db.close();
+  } catch (_) {}
+}
+
+async function idbLoadAll() {
+  try {
+    const db = await openCiDb();
+    const rows = await new Promise((res, rej) => {
+      const tx = db.transaction(CI_IDB_STORE, "readonly");
+      const req = tx.objectStore(CI_IDB_STORE).getAll();
+      req.onsuccess = () => res(req.result || []);
+      req.onerror = () => rej(req.error);
+    });
+    db.close();
+    rows.sort((a, b) => (a.order || a.id) - (b.order || b.id));
+    return rows;
+  } catch (_) {
+    return [];
+  }
+}
+
+function syncResUI() {
+  ciResBtns.forEach((btn) => {
+    const active = btn.dataset.ciRes === ciResPreset;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-pressed", String(active));
+  });
+  if (ciCustomResRow) ciCustomResRow.classList.toggle("hidden", ciResPreset !== "custom");
+}
+
+function resolveTargetDims(item, scalePct) {
+  if (item.customW && item.customH) {
+    return { w: item.customW, h: item.customH };
+  }
+  if (ciResPreset === "custom" && (ciCustomResW || ciCustomResH)) {
+    const ratio = item.origH > 0 ? item.origW / item.origH : 1;
+    if (ciCustomResW && ciCustomResH) {
+      return { w: ciCustomResW, h: ciCustomResH };
+    }
+    if (ciCustomResW) {
+      return { w: ciCustomResW, h: Math.max(16, Math.min(12000, Math.round(ciCustomResW / ratio))) };
+    }
+    return { w: Math.max(16, Math.min(12000, Math.round(ciCustomResH * ratio))), h: ciCustomResH };
+  }
+  const preset = CI_RES_PRESETS[ciResPreset];
+  if (preset) {
+    const factor = Math.min(1, preset.w / Math.max(1, item.origW), preset.h / Math.max(1, item.origH));
+    return {
+      w: Math.max(1, Math.round(item.origW * factor)),
+      h: Math.max(1, Math.round(item.origH * factor))
+    };
+  }
+  const s = scalePct / 100;
+  return {
+    w: Math.max(1, Math.round(item.origW * s)),
+    h: Math.max(1, Math.round(item.origH * s))
+  };
+}
 
 /* ---------------- Pure-JS Indexed PNG Encoder (PLTE + tRNS + CompressionStream) ---------------- */
 const CRC32_TABLE = (() => {
@@ -889,9 +1031,7 @@ async function compressItemToTargetBytes(item, targetBytes, baseW, baseH, fmt) {
 async function compressSingleItem(item, qVal, scalePct) {
   const fmt = resolveFmtForFile(item.file);
   const isPng = fmt === "png";
-  const s = scalePct / 100;
-  const w = item.customW ? item.customW : Math.max(1, Math.round(item.origW * s));
-  const h = item.customH ? item.customH : Math.max(1, Math.round(item.origH * s));
+  const { w, h } = resolveTargetDims(item, scalePct);
 
   if (item.targetBytes && item.targetBytes > 0) {
     return compressItemToTargetBytes(item, item.targetBytes, w, h, fmt);
@@ -1022,6 +1162,7 @@ function editItemDimensionPart(item, axis, spanEl) {
         item.customW = Math.max(16, Math.min(12000, Math.round(clamped * ratio)));
       }
       item.targetBytes = null;
+      void idbPutItem(item);
       void recompressOneItem(item, `Resized to ${item.customW}×${item.customH}.`);
     }
   });
@@ -1049,6 +1190,7 @@ function editItemTargetSize(item, unit, spanEl) {
       if (!Number.isFinite(num) || num <= 0) return;
       const mult = isMB ? 1024 * 1024 : 1024;
       item.targetBytes = Math.max(1024, Math.round(num * mult));
+      void idbPutItem(item);
       void recompressOneItem(item);
     }
   });
@@ -1296,6 +1438,7 @@ function removeItem(id) {
   if (!target) return;
   revokeItemUrls(target);
   ciItems = ciItems.filter((x) => x.id !== id);
+  void idbDeleteItem(id);
   if (ciItems.length === 0) {
     clearAll();
   } else if (ciItems.length === 1) {
@@ -1507,10 +1650,44 @@ function applySavedSettings() {
   if (ciScale && Number.isFinite(Number(saved.scale))) {
     const sc = Math.max(20, Math.min(100, Math.round(Number(saved.scale))));
     ciScale.value = String(sc);
-    if (ciScaleText) ciScaleText.textContent = `${sc}%`;
+    if (ciScaleText) ciScaleText.textContent = String(sc);
     syncSliderFill(ciScale);
   }
+  if (saved.resPreset && (saved.resPreset === "orig" || saved.resPreset === "custom" || CI_RES_PRESETS[saved.resPreset])) {
+    ciResPreset = saved.resPreset;
+  }
+  if (Number.isFinite(Number(saved.customResW)) && Number(saved.customResW) >= 16) {
+    ciCustomResW = Math.min(12000, Math.round(Number(saved.customResW)));
+    if (ciCustomW) ciCustomW.value = String(ciCustomResW);
+  }
+  if (Number.isFinite(Number(saved.customResH)) && Number(saved.customResH) >= 16) {
+    ciCustomResH = Math.min(12000, Math.round(Number(saved.customResH)));
+    if (ciCustomH) ciCustomH.value = String(ciCustomResH);
+  }
+  syncResUI();
 }
+
+ciResBtns.forEach((btn) => {
+  btn.addEventListener("click", () => {
+    ciResPreset = btn.dataset.ciRes || "orig";
+    saveCiSettings({ resPreset: ciResPreset });
+    syncResUI();
+    ciItems.forEach((it) => { it.customW = null; it.customH = null; void idbPutItem(it); });
+    scheduleCompress();
+  });
+});
+
+function handleCustomResInput() {
+  const wVal = parseInt(ciCustomW?.value || "", 10);
+  const hVal = parseInt(ciCustomH?.value || "", 10);
+  ciCustomResW = Number.isFinite(wVal) && wVal >= 16 ? Math.min(12000, wVal) : null;
+  ciCustomResH = Number.isFinite(hVal) && hVal >= 16 ? Math.min(12000, hVal) : null;
+  saveCiSettings({ resPreset: "custom", customResW: ciCustomResW, customResH: ciCustomResH });
+  ciItems.forEach((it) => { it.customW = null; it.customH = null; });
+  scheduleCompress();
+}
+if (ciCustomW) ciCustomW.addEventListener("input", handleCustomResInput);
+if (ciCustomH) ciCustomH.addEventListener("input", handleCustomResInput);
 
 ciFmtBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -1528,9 +1705,14 @@ ciQuality.addEventListener("input", () => {
   scheduleCompress();
 });
 ciScale.addEventListener("input", () => {
-  ciItems.forEach((it) => { it.customW = null; it.customH = null; });
+  ciItems.forEach((it) => { it.customW = null; it.customH = null; void idbPutItem(it); });
+  if (ciResPreset !== "orig") {
+    ciResPreset = "orig";
+    saveCiSettings({ resPreset: "orig" });
+    syncResUI();
+  }
   saveCiSettings({ scale: Number(ciScale.value) || 100 });
-  ciScaleText.textContent = `${ciScale.value}%`;
+  if (ciScaleText) ciScaleText.textContent = String(ciScale.value);
   scheduleCompress();
 });
 
@@ -1571,7 +1753,7 @@ if (ciScaleText) {
       ariaLabel: "Edit scale percentage (20 to 100)",
       onCommit: (val) => {
         const num = parseInt(String(val || "").replace(/[^\d]/g, ""), 10);
-        if (!Number.isFinite(num)) { ciScaleText.textContent = `${ciScale.value}%`; return; }
+        if (!Number.isFinite(num)) { ciScaleText.textContent = String(ciScale.value); return; }
         const clamped = Math.max(20, Math.min(100, num));
         ciScale.value = String(clamped);
         ciScale.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1585,6 +1767,7 @@ function clearAll() {
   if (ciTimer) { clearTimeout(ciTimer); ciTimer = null; }
   ciItems.forEach(revokeItemUrls);
   ciItems = [];
+  void idbClearAll();
   ciImage = null;
   ciFileObj = null;
   ciOutBlob = null;
@@ -1613,6 +1796,7 @@ async function addFiles(fileList, append = false) {
     if (ciTimer) { clearTimeout(ciTimer); ciTimer = null; }
     ciItems.forEach(revokeItemUrls);
     ciItems = [];
+    void idbClearAll();
   }
   if (ciDownloadBtn) ciDownloadBtn.disabled = true;
 
@@ -1621,7 +1805,7 @@ async function addFiles(fileList, append = false) {
   for (const file of incoming) {
     try {
       const dec = await decodeImageFile(file);
-      ciItems.push({
+      const entry = {
         id: ciNextId++,
         file,
         name: file.name || "image.jpg",
@@ -1635,8 +1819,13 @@ async function addFiles(fileList, append = false) {
         outBlob: null,
         outUrl: "",
         outFmt: resolveFmtForFile(file),
+        customW: null,
+        customH: null,
+        targetBytes: null,
         isLoading: true
-      });
+      };
+      ciItems.push(entry);
+      void idbPutItem(entry, ciItems.length);
       added++;
     } catch (_) {
       failed++;
@@ -1702,8 +1891,56 @@ if (ciDownloadZipBtn) {
   ciDownloadZipBtn.addEventListener("click", () => { void downloadAllAsZip(); });
 }
 
+async function restoreSavedImages() {
+  const rows = await idbLoadAll();
+  if (!rows.length || ciItems.length > 0) return;
+  let maxId = 0;
+  for (const rec of rows) {
+    if (!rec || !rec.blob) continue;
+    try {
+      const file = new File([rec.blob], rec.name || "image.jpg", {
+        type: rec.type || rec.blob.type || "image/jpeg",
+        lastModified: rec.lastModified || Date.now()
+      });
+      const dec = await decodeImageFile(file);
+      const id = Number.isFinite(rec.id) ? rec.id : ciNextId++;
+      if (id >= maxId) maxId = id;
+      ciItems.push({
+        id,
+        file,
+        name: file.name,
+        origSize: file.size,
+        origUrl: dec.origUrl,
+        img: dec.img,
+        origW: dec.w,
+        origH: dec.h,
+        outW: dec.w,
+        outH: dec.h,
+        outBlob: null,
+        outUrl: "",
+        outFmt: resolveFmtForFile(file),
+        customW: rec.customW || null,
+        customH: rec.customH || null,
+        targetBytes: rec.targetBytes || null,
+        isLoading: true
+      });
+    } catch (_) {}
+  }
+  if (maxId >= ciNextId) ciNextId = maxId + 1;
+  if (!ciItems.length) return;
+  syncFormatUI();
+  syncLoadedVisibility(true);
+  if (ciItems.length === 1) {
+    enterSingleMode(ciItems[0]);
+  } else {
+    renderBatchView();
+    await runCompress(false);
+  }
+}
+
 window.addEventListener("resize", sizeStageToImage);
 applySavedSettings();
 syncLoadedVisibility(false);
 syncFormatUI();
 initSplitDrag();
+void restoreSavedImages();
