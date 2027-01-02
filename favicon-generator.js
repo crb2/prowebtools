@@ -1631,17 +1631,9 @@
         const target = e.target;
         const tag = target && target.tagName ? target.tagName.toLowerCase() : "";
         if (tag === "input" || tag === "textarea" || tag === "select" || target?.isContentEditable) return;
-        if (e.key.toLowerCase() === "t") {
+        if (e.key.toLowerCase() === "t" && state.mode === "empty") {
             e.preventDefault();
-            if (state.mode === "empty") {
-                enterTextMode();
-            } else if (state.mode === "text" && state.sourceImage) {
-                state.mode = "image";
-                syncControlButtons();
-                void generateFavicons(true);
-            } else {
-                enterTextMode();
-            }
+            enterTextMode();
         }
     });
     window.addEventListener("resize", () => {
