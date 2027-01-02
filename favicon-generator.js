@@ -182,8 +182,8 @@
     function buildResizedSource(img, targetW, targetH) {
         const w = Math.max(1, Math.round(targetW));
         const h = Math.max(1, Math.round(targetH));
-        let curW = img.naturalWidth || w;
-        let curH = img.naturalHeight || h;
+        const curW = img.naturalWidth || img.width || w;
+        const curH = img.naturalHeight || img.height || h;
 
         if (curW <= w * 2 && curH <= h * 2) {
             return img;
@@ -269,13 +269,9 @@
                 tctx.imageSmoothingQuality = "high";
                 tctx.drawImage(img, sx, sy, cropW, cropH, 0, 0, cropIntW, cropIntH);
                 const stepped = cropIntW > inner * 2 || cropIntH > inner * 2
-                    ? buildResizedSource({ naturalWidth: cropIntW, naturalHeight: cropIntH, _c: temp }, inner, inner)
-                    : null;
-                if (stepped && stepped instanceof HTMLCanvasElement) {
-                    ctx.drawImage(stepped, padPx, padPx, inner, inner);
-                } else {
-                    ctx.drawImage(img, sx, sy, cropW, cropH, padPx, padPx, inner, inner);
-                }
+                    ? buildResizedSource(temp, inner, inner)
+                    : temp;
+                ctx.drawImage(stepped, padPx, padPx, inner, inner);
             } else {
                 ctx.drawImage(img, sx, sy, cropW, cropH, padPx, padPx, inner, inner);
             }
