@@ -441,6 +441,14 @@ input.ci-inline-input {
     border-color: #FFFFFF !important;
 }
 /* Resolution Presets + Custom W x H */
+.ci-scale-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 10px;
+}
+.ci-scale-head label { margin: 0 !important; }
 .ci-res-line {
     display: flex;
     align-items: center;
@@ -881,7 +889,15 @@ button.ci-zip-btn:disabled { opacity: 0.45 !important; cursor: not-allowed !impo
 <div id="ciControls" class="convert-grid fixed-two-col hidden" style="margin-top:12px;">
     <div id="ciQualityWrap"><label for="ciQuality">Quality: <span id="ciQualityText">80</span> <span id="ciQualityHint"></span></label><input id="ciQuality" type="range" min="5" max="100" step="1" value="80"></div>
     <div>
-        <label for="ciScale">Scale: <span id="ciScaleText">100</span>%</label>
+        <div class="ci-scale-head">
+            <label for="ciScale">Scale: <span id="ciScaleText">100</span>%</label>
+            <div id="ciCustomResRow" class="ci-custom-res hidden">
+                <input id="ciCustomW" type="number" min="16" max="12000" step="1" placeholder="Width" aria-label="Custom width in pixels">
+                <span class="ci-custom-res-sep" aria-hidden="true">×</span>
+                <input id="ciCustomH" type="number" min="16" max="12000" step="1" placeholder="Height" aria-label="Custom height in pixels">
+                <span class="ci-custom-res-unit">px</span>
+            </div>
+        </div>
         <input id="ciScale" type="range" min="20" max="100" step="1" value="100">
         <div class="ci-res-line">
             <div class="ci-res-row" role="group" aria-label="Resolution presets">
@@ -891,12 +907,6 @@ button.ci-zip-btn:disabled { opacity: 0.45 !important; cursor: not-allowed !impo
                 <button type="button" class="ci-res-btn" data-ci-res="1440" aria-pressed="false">1440p</button>
                 <button type="button" class="ci-res-btn" data-ci-res="2160" aria-pressed="false">4K</button>
                 <button type="button" class="ci-res-btn" data-ci-res="custom" aria-pressed="false">Custom</button>
-            </div>
-            <div id="ciCustomResRow" class="ci-custom-res hidden">
-                <input id="ciCustomW" type="number" min="16" max="12000" step="1" placeholder="Width" aria-label="Custom width in pixels">
-                <span class="ci-custom-res-sep" aria-hidden="true">×</span>
-                <input id="ciCustomH" type="number" min="16" max="12000" step="1" placeholder="Height" aria-label="Custom height in pixels">
-                <span class="ci-custom-res-unit">px</span>
             </div>
         </div>
     </div>
