@@ -3724,6 +3724,22 @@ function initPersistentResizeHandles() {
         entries.forEach((entry) => {
             entry.getPeers = () => entries.filter((other) => other !== entry);
         });
+        // Sync stale mismatched saved heights when peers are rendered side-by-side
+        const firstRect = entries[0].target.getBoundingClientRect();
+        const isSideBySide = entries.some((entry, idx) => idx > 0 && Math.abs(entry.target.getBoundingClientRect().left - firstRect.left) > 40);
+        if (isSideBySide) {
+            const savedHeights = entries.map((e) => readSavedHeight(e.storageKey));
+            if (savedHeights.some((h) => h > 0)) {
+                const targetH = Math.max(...entries.map((e, idx) => savedHeights[idx] || Math.round(e.target.getBoundingClientRect().height)));
+                const needsSync = entries.some((e) => Math.abs(Math.round(e.target.getBoundingClientRect().height) - targetH) > 1);
+                if (needsSync && targetH >= 80) {
+                    entries.forEach((e) => {
+                        const applied = e.applyHeight(targetH);
+                        saveHeight(e.storageKey, applied);
+                    });
+                }
+            }
+        }
     }
 
     // 1. Audio Bass Booster Playlist & Queue panel
