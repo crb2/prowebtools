@@ -2158,10 +2158,46 @@
         bindZoneDrag(dockEl, dockOurs, (idx) => { state.phoneDockIndex = idx; });
     }
 
+    function initPhoneStatusSensors() {
+        const pctEl = document.getElementById("fgPhoneBattPct");
+        const fillEl = document.getElementById("fgPhoneBattFill");
+        const netEl = document.getElementById("fgPhoneNetBadge");
+
+        const paintBatt = (level) => {
+            const pct = Math.max(1, Math.min(100, Math.round(level * 100)));
+            if (pctEl) pctEl.textContent = `${pct}%`;
+            if (fillEl) fillEl.setAttribute("width", ((16.6 * pct) / 100).toFixed(1));
+        };
+
+        if (typeof navigator.getBattery === "function") {
+            navigator.getBattery().then((batt) => {
+                paintBatt(batt.level);
+                batt.addEventListener("levelchange", () => paintBatt(batt.level));
+            }).catch(() => {});
+        }
+
+        const updateNet = () => {
+            if (!netEl) return;
+            const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            if (!conn) { netEl.textContent = "5G"; return; }
+            const t = String(conn.effectiveType || "").toLowerCase();
+            if (t === "4g") netEl.textContent = "VoLTE";
+            else if (t === "3g") netEl.textContent = "4G";
+            else if (t === "2g" || t === "slow-2g") netEl.textContent = "E";
+            else netEl.textContent = "5G";
+        };
+        updateNet();
+        try {
+            const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+            conn?.addEventListener?.("change", updateNet);
+        } catch {}
+    }
+
     function startPhoneClock() {
         updatePhoneClock();
         initPhoneWeather();
         initPhoneDragAndDrop();
+        initPhoneStatusSensors();
         const msToNextMinute = (60 - new Date().getSeconds()) * 1000 + 50;
         setTimeout(() => {
             updatePhoneClock();
