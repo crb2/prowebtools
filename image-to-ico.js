@@ -441,7 +441,10 @@ function imageFitGeometry(sourceCanvas) {
   const ch = icoEditorCanvas.height;
   const iw = sourceCanvas.width;
   const ih = sourceCanvas.height;
-  const scale = Math.min(cw / iw, ch / ih);
+  const pad = 16;
+  const availW = Math.max(40, cw - pad * 2);
+  const availH = Math.max(40, ch - pad * 2);
+  const scale = Math.min(availW / iw, availH / ih);
   const drawW = iw * scale;
   const drawH = ih * scale;
   const offsetX = (cw - drawW) / 2;
@@ -458,45 +461,51 @@ function cropToScreen(item, geometry) {
 }
 
 function drawGrid(ctx, rect) {
-  const dark = isDarkTheme();
-  const strongLine = dark ? "rgba(0, 0, 0, 0.55)" : "rgba(0, 0, 0, 0.35)";
-  const softLine = "rgba(255, 255, 255, 0.72)";
   const xThird = rect.w / 3;
   const yThird = rect.h / 3;
   ctx.save();
-  ctx.lineWidth = 1.6;
-  ctx.strokeStyle = strongLine;
-  for (let i = 1; i <= 2; i += 1) {
-    const vx = rect.x + xThird * i;
-    const hy = rect.y + yThird * i;
-    ctx.beginPath();
-    ctx.moveTo(vx, rect.y);
-    ctx.lineTo(vx, rect.y + rect.h);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(rect.x, hy);
-    ctx.lineTo(rect.x + rect.w, hy);
-    ctx.stroke();
-  }
+  // Subtle dark shadow for legibility on bright/white images
   ctx.lineWidth = 1;
-  ctx.strokeStyle = softLine;
+  ctx.strokeStyle = "rgba(0, 0, 0, 0.22)";
+  ctx.beginPath();
   for (let i = 1; i <= 2; i += 1) {
-    const vx = rect.x + xThird * i + 0.5;
-    const hy = rect.y + yThird * i + 0.5;
-    ctx.beginPath();
+    const vx = Math.round(rect.x + xThird * i) + 0.5;
+    const hy = Math.round(rect.y + yThird * i) + 0.5;
+    ctx.moveTo(vx + 1, rect.y + 1);
+    ctx.lineTo(vx + 1, rect.y + rect.h - 1);
+    ctx.moveTo(rect.x + 1, hy + 1);
+    ctx.lineTo(rect.x + rect.w - 1, hy + 1);
+  }
+  ctx.stroke();
+
+  // Crisp single hairline white thirds
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+  ctx.beginPath();
+  for (let i = 1; i <= 2; i += 1) {
+    const vx = Math.round(rect.x + xThird * i) + 0.5;
+    const hy = Math.round(rect.y + yThird * i) + 0.5;
     ctx.moveTo(vx, rect.y);
     ctx.lineTo(vx, rect.y + rect.h);
-    ctx.stroke();
-    ctx.beginPath();
     ctx.moveTo(rect.x, hy);
     ctx.lineTo(rect.x + rect.w, hy);
-    ctx.stroke();
   }
+  ctx.stroke();
+
+  // Subtle center crosshair
+  const cx = Math.round(rect.x + rect.w / 2) + 0.5;
+  const cy = Math.round(rect.y + rect.h / 2) + 0.5;
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.65)";
+  ctx.beginPath();
+  ctx.moveTo(cx - 6, cy);
+  ctx.lineTo(cx + 6, cy);
+  ctx.moveTo(cx, cy - 6);
+  ctx.lineTo(cx, cy + 6);
+  ctx.stroke();
   ctx.restore();
 }
 
 function handleRects(rect) {
-  const h = HANDLE_SIZE;
+  const h = 18;
   const half = h / 2;
   const centers = {
     nw: [rect.x, rect.y],
@@ -517,17 +526,71 @@ function handleRects(rect) {
   }));
 }
 
-function drawHandles(ctx, rect) {
+function drawRoundedBar(ctx, x, y, w, h, r) {
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.lineTo(x + w - rr, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+  ctx.lineTo(x + w, y + h - rr);
+  ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  ctx.lineTo(x + rr, y + h);
+  ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+  ctx.lineTo(x, y + rr);
+  ctx.quadraticCurveTo(x, y, x + rr, y);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawHandles(ctx, rect, cropMode) {
+  const x = rect.x;
+  const y = rect.y;
+  const r = rect.x + rect.w;
+  const b = rect.y + rect.h;
+  const arm = Math.max(12, Math.min(22, Math.min(rect.w, rect.h) * 0.22));
+  const thickness = 3.5;
+
   ctx.save();
-  ctx.fillStyle = "#FFFFFF";
-  ctx.strokeStyle = "#111111";
-  ctx.lineWidth = 1.5;
-  handleRects(rect).forEach((h) => {
-    ctx.beginPath();
-    ctx.rect(h.x, h.y, h.w, h.h);
-    ctx.fill();
-    ctx.stroke();
-  });
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.strokeStyle = "#FFFFFF";
+  ctx.lineWidth = thickness;
+  ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+  ctx.shadowBlur = 4;
+  ctx.shadowOffsetX = 0;
+  ctx.shadowOffsetY = 1;
+
+  // Modern L-shaped corner brackets (Apple Photos / Lightroom style)
+  ctx.beginPath();
+  // Top-left
+  ctx.moveTo(x, y + arm);
+  ctx.lineTo(x, y);
+  ctx.lineTo(x + arm, y);
+  // Top-right
+  ctx.moveTo(r - arm, y);
+  ctx.lineTo(r, y);
+  ctx.lineTo(r, y + arm);
+  // Bottom-right
+  ctx.moveTo(r, b - arm);
+  ctx.lineTo(r, b);
+  ctx.lineTo(r - arm, b);
+  // Bottom-left
+  ctx.moveTo(x + arm, b);
+  ctx.lineTo(x, b);
+  ctx.lineTo(x, b - arm);
+  ctx.stroke();
+
+  // Sleek capsule edge bars (prominent in Free Form, subtle in locked modes)
+  const barLen = Math.max(14, Math.min(26, Math.min(rect.w, rect.h) * 0.16));
+  ctx.fillStyle = cropMode === "free" ? "#FFFFFF" : "rgba(255, 255, 255, 0.85)";
+  if (rect.w > barLen * 2.6) {
+    drawRoundedBar(ctx, x + rect.w / 2 - barLen / 2, y - thickness / 2, barLen, thickness, thickness / 2);
+    drawRoundedBar(ctx, x + rect.w / 2 - barLen / 2, b - thickness / 2, barLen, thickness, thickness / 2);
+  }
+  if (rect.h > barLen * 2.6) {
+    drawRoundedBar(ctx, x - thickness / 2, y + rect.h / 2 - barLen / 2, thickness, barLen, thickness / 2);
+    drawRoundedBar(ctx, r - thickness / 2, y + rect.h / 2 - barLen / 2, thickness, barLen, thickness / 2);
+  }
   ctx.restore();
 }
 
@@ -578,27 +641,58 @@ function drawEditor() {
 
   const rect = cropToScreen(item, geometry);
 
-  const frameW = icoEditorCanvas.width;
-  const frameH = icoEditorCanvas.height;
+  // Dim only the image area outside the crop frame (keeps checkerboard margins clean)
+  const imgX = geometry.offsetX;
+  const imgY = geometry.offsetY;
+  const imgR = geometry.offsetX + geometry.drawW;
+  const imgB = geometry.offsetY + geometry.drawH;
   const right = rect.x + rect.w;
   const bottom = rect.y + rect.h;
   const dark = isDarkTheme();
-  ctx.fillStyle = dark ? "rgba(0, 0, 0, 0.62)" : "rgba(0, 0, 0, 0.42)";
-  ctx.fillRect(0, 0, frameW, Math.max(0, rect.y));
-  ctx.fillRect(0, rect.y, Math.max(0, rect.x), rect.h);
-  ctx.fillRect(right, rect.y, Math.max(0, frameW - right), rect.h);
-  ctx.fillRect(0, bottom, frameW, Math.max(0, frameH - bottom));
-
   ctx.save();
-  ctx.strokeStyle = "#FFFFFF";
+  ctx.fillStyle = dark ? "rgba(0, 0, 0, 0.58)" : "rgba(0, 0, 0, 0.36)";
+  ctx.fillRect(imgX, imgY, geometry.drawW, Math.max(0, rect.y - imgY));
+  ctx.fillRect(imgX, rect.y, Math.max(0, rect.x - imgX), rect.h);
+  ctx.fillRect(right, rect.y, Math.max(0, imgR - right), rect.h);
+  ctx.fillRect(imgX, bottom, geometry.drawW, Math.max(0, imgB - bottom));
+  ctx.restore();
+
+  // Crisp hairline outer border snapped to device pixels
+  ctx.save();
+  ctx.strokeStyle = "rgba(0, 0, 0, 0.35)";
   ctx.lineWidth = 2;
-  ctx.strokeRect(rect.x, rect.y, rect.w, rect.h);
+  ctx.strokeRect(Math.round(rect.x) + 0.5, Math.round(rect.y) + 0.5, Math.round(rect.w) - 1, Math.round(rect.h) - 1);
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(Math.round(rect.x) + 0.5, Math.round(rect.y) + 0.5, Math.round(rect.w) - 1, Math.round(rect.h) - 1);
   ctx.restore();
 
   if (icoShowGrid?.checked) {
     drawGrid(ctx, rect);
   }
-  drawHandles(ctx, rect);
+  drawHandles(ctx, rect, item.cropMode);
+
+  // Frosted live crop dimension badge tucked inside bottom-right when space permits
+  if (rect.w > 96 && rect.h > 48) {
+    const label = `${Math.round(item.crop.width)}×${Math.round(item.crop.height)}`;
+    ctx.save();
+    ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+    const tw = ctx.measureText(label).width;
+    const bw = tw + 14;
+    const bh = 20;
+    const bx = rect.x + rect.w - bw - 10;
+    const by = rect.y + rect.h - bh - 10;
+    ctx.fillStyle = "rgba(12, 12, 14, 0.72)";
+    drawRoundedBar(ctx, bx, by, bw, bh, 999);
+    ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, bx + bw / 2, by + bh / 2 + 0.5);
+    ctx.restore();
+  }
 }
 
 function clampCropInside(item) {
