@@ -980,51 +980,78 @@ async function recompressOneItem(item, msgAfter = "") {
   }
 }
 
-function editItemDimensions(item, spanEl) {
+function appendEditableDims(container, item) {
+  const wVal = item.outW || item.origW;
+  const hVal = item.outH || item.origH;
+  container.appendChild(makeEditableSpan(String(wVal), "Double-click to edit width (px)", (sp) => editItemDimensionPart(item, "w", sp)));
+  container.appendChild(document.createTextNode("×"));
+  container.appendChild(makeEditableSpan(String(hVal), "Double-click to edit height (px)", (sp) => editItemDimensionPart(item, "h", sp)));
+}
+
+function appendEditableSize(container, item) {
+  const bytes = item.outBlob ? item.outBlob.size : 0;
+  const isMB = bytes >= 1024 * 1024;
+  const unit = isMB ? "MB" : "KB";
+  const numStr = isMB ? (bytes / (1024 * 1024)).toFixed(2) : (bytes / 1024).toFixed(1);
+  container.appendChild(makeEditableSpan(numStr, `Double-click to set target size (${unit})`, (sp) => editItemTargetSize(item, unit, sp)));
+  container.appendChild(document.createTextNode(` ${unit}`));
+}
+
+function editItemDimensionPart(item, axis, spanEl) {
+  const current = axis === "w" ? (item.outW || item.origW) : (item.outH || item.origH);
   openInlineEditor(spanEl, {
-    initialValue: `${item.outW || item.origW}x${item.outH || item.origH}`,
-    widthCh: 11,
-    placeholder: "e.g. 1280x720",
-    ariaLabel: "Edit output dimensions",
+    initialValue: String(current),
+    widthCh: Math.max(4, String(current).length + 1),
+    placeholder: axis === "w" ? "Width" : "Height",
+    ariaLabel: axis === "w" ? "Edit output width in pixels" : "Edit output height in pixels",
     onCommit: (val) => {
-      const parsed = parseDimensionsInput(val, item.origW, item.origH);
-      if (!parsed) {
-        ciStatusSet("Enter dimensions like 1280x720 or a width like 1280.", "error");
-        return;
-      }
-      if (parsed.reset) {
+      const s = String(val || "").trim().toLowerCase();
+      if (!s || s === "reset" || s === "auto") {
         item.customW = null;
         item.customH = null;
-      } else {
-        item.customW = parsed.w;
-        item.customH = parsed.h;
-        item.targetBytes = null;
+        void recompressOneItem(item, "Dimensions reset to scale.");
+        return;
       }
-      void recompressOneItem(item, parsed.reset ? "Dimensions reset to scale." : `Resized to ${parsed.w}×${parsed.h}.`);
+      const num = parseInt(s.replace(/[^\d]/g, ""), 10);
+      if (!Number.isFinite(num) || num <= 0) return;
+      const clamped = Math.max(16, Math.min(12000, num));
+      const ratio = item.origH > 0 ? item.origW / item.origH : 1;
+      if (axis === "w") {
+        item.customW = clamped;
+        item.customH = Math.max(16, Math.min(12000, Math.round(clamped / ratio)));
+      } else {
+        item.customH = clamped;
+        item.customW = Math.max(16, Math.min(12000, Math.round(clamped * ratio)));
+      }
+      item.targetBytes = null;
+      void recompressOneItem(item, `Resized to ${item.customW}×${item.customH}.`);
     }
   });
 }
 
-function editItemTargetSize(item, spanEl) {
-  const curText = item.outBlob ? formatBytes(item.outBlob.size) : "";
+function editItemTargetSize(item, unit, spanEl) {
+  const bytes = item.outBlob ? item.outBlob.size : 0;
+  const isMB = unit === "MB";
+  const curNum = isMB ? (bytes / (1024 * 1024)).toFixed(2) : (bytes / 1024).toFixed(1);
   openInlineEditor(spanEl, {
-    initialValue: curText,
-    widthCh: 9,
-    placeholder: "e.g. 500 KB",
-    ariaLabel: "Edit target file size",
+    initialValue: curNum,
+    widthCh: Math.max(4, curNum.length + 1),
+    placeholder: isMB ? "e.g. 0.5" : "e.g. 500",
+    ariaLabel: `Edit target file size in ${unit}`,
     onCommit: (val) => {
-      const parsed = parseTargetBytesInput(val);
-      if (!parsed) {
-        ciStatusSet("Enter a size like 500 KB or 1.2 MB.", "error");
-        return;
-      }
-      if (parsed.reset) {
+      const s = String(val || "").trim().toLowerCase();
+      if (!s || s === "reset" || s === "auto") {
         item.targetBytes = null;
         void recompressOneItem(item, "Target size cleared.");
-      } else {
-        item.targetBytes = parsed.bytes;
-        void recompressOneItem(item);
+        return;
       }
+      const m = s.match(/^(\d+(?:\.\d+)?)/);
+      if (!m) return;
+      const num = parseFloat(m[1]);
+      if (!Number.isFinite(num) || num <= 0) return;
+      const mult = isMB ? 1024 * 1024 : 1024;
+      item.targetBytes = Math.max(1024, Math.round(num * mult));
+      void recompressOneItem(item);
     }
   });
 }
@@ -1204,11 +1231,11 @@ function renderBatchView() {
       const fmtLabel = (it.outFmt || "jpg").toUpperCase();
       const line1 = document.createElement("span");
       line1.appendChild(document.createTextNode(`${fmtLabel} · `));
-      line1.appendChild(makeEditableSpan(`${it.outW}×${it.outH}`, "Double-click to edit dimensions (e.g. 1280x720)", (sp) => editItemDimensions(it, sp)));
+      appendEditableDims(line1, it);
 
       const line2 = document.createElement("span");
       line2.appendChild(document.createTextNode(`${formatBytes(it.origSize)} → `));
-      line2.appendChild(makeEditableSpan(formatBytes(it.outBlob.size), "Double-click to set target size (e.g. 500 KB or 1.2 MB)", (sp) => editItemTargetSize(it, sp)));
+      appendEditableSize(line2, it);
       line2.appendChild(document.createTextNode(" "));
       const deltaSpan = document.createElement("span");
       deltaSpan.className = diffPct >= 0 ? "cmp-saved" : "cmp-larger";
@@ -1314,13 +1341,13 @@ function updateSingleReadout(it) {
   if (ciCompBadge) {
     ciCompBadge.textContent = "";
     ciCompBadge.appendChild(document.createTextNode(`${fmt.toUpperCase()} · `));
-    ciCompBadge.appendChild(makeEditableSpan(formatBytes(it.outBlob.size), "Double-click to set target size (e.g. 500 KB or 1.2 MB)", (sp) => editItemTargetSize(it, sp)));
+    appendEditableSize(ciCompBadge, it);
   }
   if (ciStats) {
     ciStats.textContent = "";
     const dimRow = document.createElement("span");
     dimRow.appendChild(document.createTextNode(`${it.origW}×${it.origH} → `));
-    dimRow.appendChild(makeEditableSpan(`${it.outW}×${it.outH}`, "Double-click to edit dimensions (e.g. 1280x720)", (sp) => editItemDimensions(it, sp)));
+    appendEditableDims(dimRow, it);
     const deltaEl = document.createElement("span");
     deltaEl.className = diffPct >= 0 ? "cmp-saved" : "cmp-larger";
     deltaEl.textContent = diffPct >= 0 ? `Saved ${diffPct.toFixed(1)}%` : `+${Math.abs(diffPct).toFixed(1)}% larger`;
