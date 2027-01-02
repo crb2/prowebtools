@@ -3,7 +3,6 @@
 
     const inputEl = document.getElementById("gcInput");
     const highlightView = document.getElementById("gcHighlightView");
-    const langSelect = document.getElementById("gcLang");
     const autoToggle = document.getElementById("gcAutoToggle");
     const checkBtn = document.getElementById("gcCheckBtn");
     const fixAllBtn = document.getElementById("gcFixAllBtn");
@@ -113,9 +112,6 @@
         try {
             const p = JSON.parse(localStorage.getItem(PREFS_KEY) || "null");
             if (p && typeof p === "object") {
-                if (p.lang && langSelect && Array.from(langSelect.options).some((o) => o.value === p.lang)) {
-                    langSelect.value = p.lang;
-                }
                 if (typeof p.auto === "boolean" && autoToggle) {
                     autoToggle.checked = p.auto;
                 }
@@ -126,7 +122,6 @@
     function savePrefs() {
         try {
             localStorage.setItem(PREFS_KEY, JSON.stringify({
-                lang: langSelect ? langSelect.value : "en-US",
                 auto: autoToggle ? autoToggle.checked : true
             }));
         } catch (_) {}
@@ -653,8 +648,7 @@
         setStatus("Checking grammar...");
 
         try {
-            const lang = langSelect ? langSelect.value : "en-US";
-            const matches = await checkWithLanguageTool(text, lang, fetchController.signal);
+            const matches = await checkWithLanguageTool(text, "auto", fetchController.signal);
             if (mySeq !== requestSeq) return;
             currentMatches = matches;
             checkedTextSnapshot = text;
@@ -713,11 +707,6 @@
             e.preventDefault();
             runCheck(true);
         }
-    });
-
-    langSelect?.addEventListener("change", () => {
-        savePrefs();
-        if (inputEl.value.trim()) runCheck(false);
     });
 
     autoToggle?.addEventListener("change", () => {
