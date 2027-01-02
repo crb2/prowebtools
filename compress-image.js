@@ -1297,11 +1297,37 @@ function appendEditableDims(container, item) {
 
 function appendEditableSize(container, item) {
   const bytes = item.outBlob ? item.outBlob.size : 0;
-  const isMB = bytes >= 1024 * 1024;
-  const unit = isMB ? "MB" : "KB";
+  const autoMB = bytes >= 1024 * 1024;
+  const unit = (item.sizeUnit === "MB" || item.sizeUnit === "KB")
+    ? item.sizeUnit
+    : (autoMB ? "MB" : "KB");
+  const isMB = unit === "MB";
   const numStr = isMB ? (bytes / (1024 * 1024)).toFixed(2) : (bytes / 1024).toFixed(1);
+
   container.appendChild(makeEditableSpan(numStr, `Double-click to set target size (${unit})`, (sp) => editItemTargetSize(item, unit, sp)));
-  container.appendChild(document.createTextNode(` ${unit}`));
+  container.appendChild(document.createTextNode(" "));
+
+  const unitEl = document.createElement("span");
+  unitEl.className = "ci-unit-toggle";
+  unitEl.textContent = unit;
+  unitEl.title = `Click to switch between KB and MB`;
+  unitEl.setAttribute("role", "button");
+  unitEl.setAttribute("tabindex", "0");
+  unitEl.setAttribute("aria-label", `Unit: ${unit}. Click to switch to ${isMB ? "KB" : "MB"}`);
+  const toggleUnit = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    item.sizeUnit = isMB ? "KB" : "MB";
+    if (ciItems.length === 1) updateSingleReadout(item);
+    else renderBatchView();
+  };
+  unitEl.addEventListener("pointerdown", (e) => e.stopPropagation());
+  unitEl.addEventListener("dblclick", (e) => { e.preventDefault(); e.stopPropagation(); });
+  unitEl.addEventListener("click", toggleUnit);
+  unitEl.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") toggleUnit(e);
+  });
+  container.appendChild(unitEl);
 }
 
 function editItemDimensionPart(item, axis, spanEl) {

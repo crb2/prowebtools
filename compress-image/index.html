@@ -444,6 +444,23 @@ button.ci-zoom-readout {
     border-radius: 4px;
     transition: background-color 0.12s ease, box-shadow 0.12s ease;
 }
+.ci-unit-toggle {
+    display: inline-block;
+    padding: 0 2px;
+    border-radius: 4px;
+    cursor: pointer;
+    user-select: none;
+    transition: background-color 0.12s ease, color 0.12s ease;
+}
+.ci-unit-toggle:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+[data-theme="light"] .ci-item-info .ci-unit-toggle:hover {
+    background: rgba(0, 0, 0, 0.08);
+}
+#ciCompBadge .ci-unit-toggle:hover {
+    background: rgba(255, 255, 255, 0.2);
+}
 @media (hover: hover) and (pointer: fine) {
     #ciCompBadge { pointer-events: auto; z-index: 6; }
     .ci-editable {
@@ -1067,6 +1084,6 @@ button.ci-zip-btn:disabled { opacity: 0.45 !important; cursor: not-allowed !impo
 </main>
 <script src="../tools-menu.js?v=71"></script>
 <script src="../theme.js?v=2"></script>
-<script src="../compress-image.js?v=24"></script>
+<script src="../compress-image.js?v=25"></script>
 </body>
 </html>
