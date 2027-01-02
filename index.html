@@ -2,8 +2,7 @@
 <html lang="en" data-theme="dark">
 
 <head>
-    <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-2FYPXXL7J8"></script>
+    <!-- Google tag (gtag.js) - deferred after initial paint -->
     <script>
         window.dataLayer = window.dataLayer || [];
         function gtag() { dataLayer.push(arguments); }
@@ -11,6 +10,17 @@
 
         try{var _c=JSON.parse(localStorage.getItem('pwt-cookie-consent-v1')||'null');gtag('consent','default',{analytics_storage:_c&&_c.analytics==='granted'?'granted':'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500});}catch(e){gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',functionality_storage:'granted',security_storage:'granted'});}
         gtag('config', 'G-2FYPXXL7J8', { page_path: '/', page_location: location.origin + '/' + location.search });
+        window.addEventListener('load', function () {
+            var loadGtag = function () {
+                if (document.querySelector('script[src*="googletagmanager.com/gtag/js"]')) return;
+                var s = document.createElement('script');
+                s.async = true;
+                s.src = 'https://www.googletagmanager.com/gtag/js?id=G-2FYPXXL7J8';
+                document.head.appendChild(s);
+            };
+            if ('requestIdleCallback' in window) requestIdleCallback(loadGtag, { timeout: 2500 });
+            else setTimeout(loadGtag, 1200);
+        }, { once: true });
     </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -43,7 +53,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
     <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap"></noscript>
-    <link rel="stylesheet" href="style-win7.css?v=70">
+    <link rel="stylesheet" href="style-win7.css?v=73">
     <style>
         .content {
             position: relative;
@@ -1023,10 +1033,11 @@
             use live tool search on the homepage.</p>
     </noscript>
 
-    <script src="tools-menu.js?v=72"></script>
-    <script src="theme.js?v=2"></script>
+    <script src="tools-menu.js?v=74" defer></script>
+    <script src="theme.js?v=2" defer></script>
     <script>
         (function () {
+            function initHomePage() {
             // 1. IMMEDIATE URL CLEANUP: Remove index.html from address bar on load
             if (window.location.protocol !== "file:" && window.location.pathname.endsWith("index.html")) {
                 const cleanUrl = window.location.pathname.replace(/index\.html$/, "");
@@ -1292,6 +1303,12 @@
             }
 
             document.getElementById("currentYear").textContent = String(Math.max(2027, new Date().getFullYear()));
+            }
+            if (document.readyState === "loading") {
+                document.addEventListener("DOMContentLoaded", initHomePage, { once: true });
+            } else {
+                initHomePage();
+            }
         })();
     </script>
 </body>
