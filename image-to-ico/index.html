@@ -94,7 +94,7 @@
             display: grid;
             grid-template-columns: minmax(300px, 370px) minmax(0, 1fr);
             gap: 14px;
-            align-items: stretch;
+            align-items: start;
         }
         .ico-panel {
             border: 1px solid #262626;
@@ -244,30 +244,29 @@
         html[data-theme="light"] #icoWorkspace button#icoPreviewReset { border-color: #D0D0D0 !important; background: #FFFFFF !important; color: #333333 !important; }
 
         .ico-preview-stage {
-            flex: 1;
-            min-height: 300px;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: repeating-conic-gradient(#161616 0% 25%, #202020 0% 50%) 50% / 16px 16px;
-            border: 1px solid #242424;
+            width: 100%;
+            background: transparent;
+            border: 0;
             border-radius: 0;
             overflow: hidden;
             position: relative;
-        }
-        [data-theme="light"] .ico-preview-stage {
-            border-color: #DCDCDC;
-            background: repeating-conic-gradient(#EAEAEA 0% 25%, #FFFFFF 0% 50%) 50% / 16px 16px;
+            padding: 0;
         }
         .ico-preview-frame {
             position: relative;
-            display: flex;
-            align-items: center;
-            justify-content: center;
+            display: block;
             max-width: 100%;
-            max-height: 100%;
+            border: 1px solid #2A2A2A;
+            background: #0C0C0C;
             touch-action: none;
             overflow: hidden;
+        }
+        [data-theme="light"] .ico-preview-frame {
+            border-color: #D4D4D4;
+            background: #F4F4F4;
         }
         #icoEditorCanvas {
             display: block;
@@ -345,7 +344,6 @@
         /* Responsive */
         @media (max-width: 900px) {
             .ico-studio-grid { grid-template-columns: minmax(0, 1fr); }
-            .ico-preview-stage { min-height: 220px; }
         }
         @media (max-width: 580px) {
             section.card:has(#icoWorkspace:not(.hidden)) {
@@ -609,6 +607,6 @@
 
 <script src="../tools-menu.js?v=73"></script>
 <script src="../theme.js?v=2"></script>
-<script src="../image-to-ico.js?v=4"></script>
+<script src="../image-to-ico.js?v=5"></script>
 </body>
 </html>
