@@ -950,8 +950,8 @@
             const img = document.createElement("img");
             img.src = URL.createObjectURL(svgBlob);
             img.alt = "favicon.svg preview";
-            img.style.width = "64px";
-            img.style.height = "64px";
+            img.style.width = "76%";
+            img.style.height = "76%";
             img.style.objectFit = "contain";
             img.onload = () => setTimeout(() => URL.revokeObjectURL(img.src), 1000);
             well.appendChild(img);
@@ -959,9 +959,15 @@
             const preview = document.createElement("canvas");
             preview.width = canvas.width;
             preview.height = canvas.height;
-            const dSize = canvas.width <= 32 ? 40 : canvas.width <= 48 ? 50 : canvas.width <= 64 ? 58 : 64;
-            preview.style.width = `${dSize}px`;
-            preview.style.height = `${dSize}px`;
+            const pct = canvas.width <= 16 ? 34
+                : canvas.width <= 32 ? 42
+                : canvas.width <= 48 ? 50
+                : canvas.width <= 64 ? 58
+                : canvas.width <= 128 ? 66
+                : canvas.width <= 192 ? 72
+                : 78;
+            preview.style.width = `${pct}%`;
+            preview.style.height = `${pct}%`;
             preview.getContext("2d")?.drawImage(canvas, 0, 0, canvas.width, canvas.height);
             well.appendChild(preview);
         }
