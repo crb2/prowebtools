@@ -3,7 +3,6 @@ const ciAddFile = document.getElementById("ciAddFile");
 const ciDrop = document.getElementById("ciDrop");
 const ciToolbar = document.querySelector(".ci-toolbar");
 const ciControls = document.getElementById("ciControls");
-const ciAddBtn = document.getElementById("ciAddBtn");
 const ciChangeBtn = document.getElementById("ciChangeBtn");
 const ciClearBtn = document.getElementById("ciClearBtn");
 const ciFmtBtns = Array.from(document.querySelectorAll("[data-ci-fmt]"));
@@ -412,9 +411,13 @@ function syncLoadedVisibility(hasFile) {
     ciToolbar.classList.toggle("ci-toolbar-first", hasFile);
   }
   if (ciControls) ciControls.classList.toggle("hidden", !hasFile);
-  if (ciAddBtn) ciAddBtn.classList.toggle("hidden", !hasFile);
   if (ciChangeBtn) ciChangeBtn.classList.toggle("hidden", !hasSingle);
-  if (ciClearBtn) ciClearBtn.classList.toggle("hidden", !hasFile);
+  if (ciClearBtn) {
+    ciClearBtn.classList.toggle("hidden", !hasFile);
+    const lbl = ciClearBtn.querySelector("span");
+    if (lbl) lbl.textContent = isBatch ? "Clear all" : "Clear";
+    ciClearBtn.setAttribute("aria-label", isBatch ? "Clear all images" : "Clear image");
+  }
   if (ciPreviewWrap) ciPreviewWrap.classList.toggle("hidden", !hasSingle);
   if (ciBatchWrap) ciBatchWrap.classList.toggle("hidden", !isBatch);
   if (ciActions) ciActions.classList.toggle("hidden", !hasFile);
@@ -1245,7 +1248,6 @@ ciDrop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === "
     void addFiles(e.dataTransfer?.files, append);
   });
 });
-if (ciAddBtn) ciAddBtn.addEventListener("click", () => { if (ciAddFile) ciAddFile.value = ""; ciAddFile?.click(); });
 if (ciChangeBtn) ciChangeBtn.addEventListener("click", () => { if (ciFile) ciFile.value = ""; ciFile.click(); });
 if (ciClearBtn) ciClearBtn.addEventListener("click", clearAll);
 ciFile.addEventListener("change", () => {
