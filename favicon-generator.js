@@ -846,7 +846,7 @@
         const c16 = outputMap.get(16)?.canvas;
         const c48 = outputMap.get(48)?.canvas;
         const c512 = outputMap.get(512)?.canvas;
-        const cMask = maskableEntry?.canvas || c512;
+        const cPhone = state.mode === "empty" ? null : renderIconCanvas(256, { forceSquare: true });
 
         const paintTarget = (target, src) => {
             if (!target || !src) return;
@@ -861,10 +861,10 @@
         paintTarget(fgHeroPreview, c512);
         paintTarget(fgPrevTabDark, c16);
         paintTarget(fgPrevTabLight, c16);
-        paintTarget(fgPrevGoogle, c48);
+        paintTarget(fgPrevGoogle, cPhone || c48);
         paintTarget(fgPrevBookmark1, c16);
-        paintTarget(fgPrevAndroidMain, c512);
-        paintTarget(fgPrevAndroidDock, c512);
+        paintTarget(fgPrevAndroidMain, cPhone || c512);
+        paintTarget(fgPrevAndroidDock, cPhone || c512);
 
         const site = getSafeSiteName();
         const shortName = getShortSiteName();
