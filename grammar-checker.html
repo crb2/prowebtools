@@ -1062,13 +1062,34 @@
                 min-width: 130px !important;
                 max-width: none !important;
             }
-            #gcAppCard .gc-editor-actions-left,
-            #gcAppCard .gc-editor-actions-right {
-                width: 100%;
+            #gcAppCard .gc-editor-actions {
+                flex-wrap: nowrap !important;
+                align-items: center !important;
+                gap: 8px !important;
             }
-            #gcAppCard .gc-editor-actions-left .gc-btn,
-            #gcAppCard .gc-editor-actions-right .gc-btn {
-                flex: 1 1 auto;
+            #gcAppCard .gc-editor-actions-left {
+                width: auto !important;
+                flex: 0 0 auto !important;
+                flex-wrap: nowrap !important;
+                gap: 6px !important;
+            }
+            #gcAppCard .gc-editor-actions-right {
+                width: auto !important;
+                flex: 0 0 auto !important;
+            }
+            #gcAppCard .gc-editor-actions-left .gc-btn {
+                flex: 0 0 auto !important;
+                height: 34px !important;
+                min-height: 34px !important;
+                padding: 0 11px !important;
+                font-size: 0.76rem !important;
+            }
+            #gcAppCard .gc-editor-actions #gcStatus {
+                font-size: 0.74rem !important;
+                white-space: nowrap !important;
+                overflow: hidden !important;
+                text-overflow: ellipsis !important;
+                min-width: 0 !important;
             }
         }
     </style>
