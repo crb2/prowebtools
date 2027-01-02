@@ -508,8 +508,33 @@
         }
         .fg-phone-top { display: flex; flex-direction: column; gap: 14px; }
         .fg-phone-bottom { display: flex; flex-direction: column; gap: 14px; }
+        .fg-phone-clock-box { padding: 4px 6px 2px; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
+        .fg-phone-date { font-size: 0.72rem; font-weight: 600; opacity: 0.88; line-height: 1.2; }
+        .fg-phone-weather { font-size: 0.64rem; opacity: 0.68; line-height: 1.2; }
+        .fg-phone-weather.hidden { display: none !important; }
+        #fgPhoneWeatherBtn {
+            appearance: none;
+            border: 0 !important;
+            background: transparent !important;
+            background-image: none !important;
+            box-shadow: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            min-height: 0 !important;
+            height: auto !important;
+            font-family: inherit !important;
+            font-size: 0.64rem !important;
+            font-weight: 500 !important;
+            line-height: 1.2 !important;
+            color: inherit !important;
+            opacity: 0.62;
+            cursor: pointer !important;
+            text-align: left !important;
+        }
+        #fgPhoneWeatherBtn:hover { opacity: 0.95; text-decoration: underline; }
         .fg-phone-hero-clock {
-            padding: 10px 6px 0;
+            padding: 6px 0 0;
+            margin: 0;
             font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", "Inter", system-ui, sans-serif;
             font-size: 3.35rem;
             font-weight: 600;
@@ -537,9 +562,6 @@
         .fg-phone-camera { width: 11px; height: 11px; border-radius: 50%; background: #050505; border: 1.5px solid #2D2D2D; }
         .fg-phone-frame.is-light .fg-phone-camera { background: #262930; border-color: #9AA0A6; }
         .fg-phone-status-icons { display: inline-flex; align-items: center; gap: 4px; }
-        .fg-phone-clock-box { padding: 4px 6px 2px; display: flex; flex-direction: column; gap: 1px; }
-        .fg-phone-date { font-size: 0.72rem; font-weight: 600; opacity: 0.88; }
-        .fg-phone-weather { font-size: 0.64rem; opacity: 0.68; }
 
         .fg-android-grid {
             display: grid;
@@ -1206,7 +1228,8 @@
 
                                     <div class="fg-phone-clock-box">
                                         <span id="fgPhoneDate" class="fg-phone-date">Sat, Jan 2</span>
-                                        <span class="fg-phone-weather">22°C · Partly cloudy</span>
+                                        <button id="fgPhoneWeatherBtn" type="button" class="fg-phone-weather hidden" title="Load local weather">Show local weather</button>
+                                        <span id="fgPhoneWeather" class="fg-phone-weather hidden"></span>
                                         <div id="fgPhoneHeroClock" class="fg-phone-hero-clock">9:41</div>
                                     </div>
                                 </div>
@@ -1449,6 +1472,6 @@
 
     <script src="../tools-menu.js?v=72"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../favicon-generator.js?v=17"></script>
+    <script src="../favicon-generator.js?v=18"></script>
 </body>
 </html>

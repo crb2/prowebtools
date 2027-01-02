@@ -1913,8 +1913,112 @@
         if (dateEl) dateEl.textContent = dateText;
     }
 
+    const FG_WEATHER_KEY = "pwt_fg_weather_v1";
+
+    function wmoWeatherLabel(code) {
+        if (code === 0) return "Clear";
+        if (code === 1 || code === 2) return "Partly cloudy";
+        if (code === 3) return "Cloudy";
+        if (code === 45 || code === 48) return "Foggy";
+        if (code >= 51 && code <= 57) return "Drizzle";
+        if ((code >= 61 && code <= 67) || (code >= 80 && code <= 82)) return "Rain";
+        if ((code >= 71 && code <= 77) || code === 85 || code === 86) return "Snow";
+        if (code >= 95) return "Storm";
+        return "Local weather";
+    }
+
+    function showWeatherText(text) {
+        const wEl = document.getElementById("fgPhoneWeather");
+        const bEl = document.getElementById("fgPhoneWeatherBtn");
+        if (!wEl || !bEl) return;
+        if (text) {
+            wEl.textContent = text;
+            wEl.classList.remove("hidden");
+            bEl.classList.add("hidden");
+        } else {
+            wEl.classList.add("hidden");
+        }
+    }
+
+    async function fetchWeatherForCoords(lat, lon) {
+        try {
+            const url = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(lat.toFixed(3))}&longitude=${encodeURIComponent(lon.toFixed(3))}&current=temperature_2m,weather_code`;
+            const res = await fetch(url);
+            if (!res.ok) return false;
+            const data = await res.json();
+            const temp = data?.current?.temperature_2m;
+            const code = data?.current?.weather_code;
+            if (!Number.isFinite(temp)) return false;
+            const text = `${Math.round(temp)}°C · ${wmoWeatherLabel(code)}`;
+            try {
+                localStorage.setItem(FG_WEATHER_KEY, JSON.stringify({ text, ts: Date.now() }));
+            } catch {}
+            showWeatherText(text);
+            return true;
+        } catch {
+            return false;
+        }
+    }
+
+    function requestWeatherWithGeo(silentIfDenied) {
+        const bEl = document.getElementById("fgPhoneWeatherBtn");
+        if (!navigator.geolocation) {
+            bEl?.classList.add("hidden");
+            return;
+        }
+        if (bEl && !silentIfDenied) bEl.textContent = "Loading weather...";
+        navigator.geolocation.getCurrentPosition(
+            async (pos) => {
+                const ok = await fetchWeatherForCoords(pos.coords.latitude, pos.coords.longitude);
+                if (!ok && bEl) {
+                    bEl.textContent = "Weather unavailable";
+                    if (silentIfDenied) bEl.classList.add("hidden");
+                }
+            },
+            () => {
+                bEl?.classList.add("hidden");
+            },
+            { maximumAge: 600000, timeout: 8000 }
+        );
+    }
+
+    function initPhoneWeather() {
+        const bEl = document.getElementById("fgPhoneWeatherBtn");
+        if (!bEl) return;
+
+        // 1. Use cached live weather if < 30 minutes old
+        try {
+            const cached = JSON.parse(localStorage.getItem(FG_WEATHER_KEY) || "null");
+            if (cached?.text && Date.now() - Number(cached.ts || 0) < 30 * 60 * 1000) {
+                showWeatherText(cached.text);
+                return;
+            }
+        } catch {}
+
+        // 2. Click handler so users can opt-in without an unprompted location dialog
+        bEl.addEventListener("click", () => requestWeatherWithGeo(false));
+
+        // 3. Only auto-fetch if geolocation is already granted (zero unexpected popup)
+        if (navigator.geolocation && navigator.permissions?.query) {
+            navigator.permissions.query({ name: "geolocation" }).then((perm) => {
+                if (perm.state === "granted") {
+                    requestWeatherWithGeo(true);
+                } else if (perm.state === "prompt") {
+                    bEl.classList.remove("hidden");
+                } else {
+                    bEl.classList.add("hidden");
+                }
+            }).catch(() => {
+                bEl.classList.remove("hidden");
+            });
+        } else if (navigator.geolocation) {
+            bEl.classList.remove("hidden");
+        }
+    }
+
     function startPhoneClock() {
         updatePhoneClock();
+        initPhoneWeather();
         const msToNextMinute = (60 - new Date().getSeconds()) * 1000 + 50;
         setTimeout(() => {
             updatePhoneClock();
