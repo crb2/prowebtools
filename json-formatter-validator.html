@@ -82,6 +82,94 @@
         html[data-theme="light"] body button#jsonDownload:hover{
             background:#EAEAEA!important;background-color:#EAEAEA!important;border-color:#A8A8A8!important;color:#0F0F0F!important
         }
+        .jf-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:2px}
+        html[data-theme="dark"] body button#jsonBeautify,
+        html[data-theme="dark"] body button#jsonMinify,
+        html[data-theme="dark"] body button#jsonValidate,
+        html[data-theme="light"] body button#jsonBeautify,
+        html[data-theme="light"] body button#jsonMinify,
+        html[data-theme="light"] body button#jsonValidate,
+        body .jf-actions button{
+            height:36px!important;min-height:36px!important;margin:0!important;padding:0 14px!important;
+            border-radius:9px!important;font-size:0.82rem!important;font-weight:600!important;
+            display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+            background-image:none!important;box-shadow:none!important;text-shadow:none!important;
+            white-space:nowrap!important;cursor:pointer!important;
+            transition:background-color .14s ease,border-color .14s ease,color .14s ease!important
+        }
+        html[data-theme="dark"] body button#jsonBeautify,
+        html[data-theme="dark"] body button#jsonMinify,
+        html[data-theme="dark"] body button#jsonValidate{
+            background:#1C1C1C!important;background-color:#1C1C1C!important;
+            border:1px solid #303030!important;color:#E5E5E5!important
+        }
+        html[data-theme="dark"] body button#jsonBeautify:hover,
+        html[data-theme="dark"] body button#jsonMinify:hover,
+        html[data-theme="dark"] body button#jsonValidate:hover{
+            background:#262626!important;background-color:#262626!important;
+            border-color:#4E4E4E!important;color:#FFFFFF!important
+        }
+        html[data-theme="dark"] body button#jsonBeautify.is-active,
+        html[data-theme="dark"] body button#jsonMinify.is-active{
+            background:#333333!important;background-color:#333333!important;
+            border-color:#666666!important;color:#FFFFFF!important
+        }
+        html[data-theme="dark"] body button#jsonValidate.is-valid{
+            background:#14532D!important;background-color:#14532D!important;
+            border-color:#166534!important;color:#DCFCE7!important
+        }
+        html[data-theme="dark"] body button#jsonValidate.is-valid:hover{
+            background:#166534!important;background-color:#166534!important;
+            border-color:#22C55E!important;color:#F0FDF4!important
+        }
+        html[data-theme="dark"] body button#jsonValidate.is-invalid{
+            background:#450A0A!important;background-color:#450A0A!important;
+            border-color:#991B1B!important;color:#FECACA!important
+        }
+        html[data-theme="light"] body button#jsonBeautify,
+        html[data-theme="light"] body button#jsonMinify,
+        html[data-theme="light"] body button#jsonValidate{
+            background:#F4F4F4!important;background-color:#F4F4F4!important;
+            border:1px solid #CFCFCF!important;color:#1F1F1F!important
+        }
+        html[data-theme="light"] body button#jsonBeautify:hover,
+        html[data-theme="light"] body button#jsonMinify:hover,
+        html[data-theme="light"] body button#jsonValidate:hover{
+            background:#E6E6E6!important;background-color:#E6E6E6!important;
+            border-color:#A8A8A8!important;color:#0F0F0F!important
+        }
+        html[data-theme="light"] body button#jsonBeautify.is-active,
+        html[data-theme="light"] body button#jsonMinify.is-active{
+            background:#DCDCDC!important;background-color:#DCDCDC!important;
+            border-color:#888888!important;color:#0F0F0F!important
+        }
+        html[data-theme="light"] body button#jsonValidate.is-valid{
+            background:#DCFCE7!important;background-color:#DCFCE7!important;
+            border-color:#86EFAC!important;color:#14532D!important
+        }
+        html[data-theme="light"] body button#jsonValidate.is-valid:hover{
+            background:#BBF7D0!important;background-color:#BBF7D0!important;
+            border-color:#4ADE80!important;color:#052E16!important
+        }
+        html[data-theme="light"] body button#jsonValidate.is-invalid{
+            background:#FEE2E2!important;background-color:#FEE2E2!important;
+            border-color:#FCA5A5!important;color:#991B1B!important
+        }
+        @media (max-width:640px){
+            .jf-actions{flex-direction:row!important;flex-wrap:nowrap!important;gap:6px!important;width:100%!important}
+            html[data-theme="dark"] body button#jsonBeautify,
+            html[data-theme="dark"] body button#jsonMinify,
+            html[data-theme="dark"] body button#jsonValidate,
+            html[data-theme="light"] body button#jsonBeautify,
+            html[data-theme="light"] body button#jsonMinify,
+            html[data-theme="light"] body button#jsonValidate,
+            body .jf-actions button{
+                flex:1 1 0!important;width:auto!important;min-width:0!important;
+                height:35px!important;min-height:35px!important;
+                padding:0 8px!important;gap:5px!important;font-size:0.78rem!important
+            }
+            .jf-actions button svg{width:13px!important;height:13px!important;flex:0 0 auto!important}
+        }
         @media (max-width:900px){.tool-grid{grid-template-columns:1fr}}
     </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I format and validate JSON online?","acceptedAnswer":{"@type":"Answer","text":"Paste raw or minified JSON into the editor to beautify (pretty-print with indentation), minify into a compact single line, or validate syntax. Any syntax error is flagged with its location so you can fix it immediately."}},{"@type":"Question","name":"What are the most common JSON syntax errors?","acceptedAnswer":{"@type":"Answer","text":"Trailing commas after the last item in an object or array. Using single quotes ( 'key' ) instead of double quotes ( \"key\" ). Missing quotes around object keys. Unescaped line breaks or quotes inside strings. Comments ( // or /* */ ), which standard JSON does not allow."}},{"@type":"Question","name":"When should I minify JSON vs beautify JSON?","acceptedAnswer":{"@type":"Answer","text":"Beautify JSON for human reading, debugging API responses, and reviewing config files. Minify JSON to strip whitespace for production payloads, network transfers, and storage size reduction."}},{"@type":"Question","name":"Is my sensitive API response or config JSON uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Parsing, validation, formatting, and minifying execute purely in your browser tab. Still, avoid pasting live production API keys or secrets into any shared browser window."}},{"@type":"Question","name":"Can it validate large nested JSON files?","acceptedAnswer":{"@type":"Answer","text":"Yes. Modern browser JSON engines parse multi-megabyte API responses and nested arrays quickly with clean indentation and fast copy output."}},{"@type":"Question","name":"Why does JSON reject JavaScript objects?","acceptedAnswer":{"@type":"Answer","text":"JavaScript object syntax is looser than strict RFC 8259 JSON. Keys must always be wrapped in double quotes, strings cannot use single quotes, and values like undefined or trailing commas are invalid in JSON."}},{"@type":"Question","name":"Does JSON Formatter work on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. You can inspect, format, and copy API snippets comfortably from tablets and phones as well as desktops."}}]}</script>
@@ -110,10 +198,19 @@
 <h1>JSON Formatter and Validator</h1>
     <p class="subtitle">Paste JSON and format, validate, or minify it instantly.</p>
     <section class="card">
-        <div class="convert-actions">
-            <button id="jsonBeautify" type="button">Beautify</button>
-            <button id="jsonMinify" type="button" class="download-btn">Minify</button>
-            <button id="jsonValidate" type="button" class="download-btn">Validate</button>
+        <div class="convert-actions jf-actions">
+            <button id="jsonBeautify" type="button">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/></svg>
+                <span>Beautify</span>
+            </button>
+            <button id="jsonMinify" type="button" class="download-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="M14 10l7-7"/><path d="M3 21l7-7"/></svg>
+                <span>Minify</span>
+            </button>
+            <button id="jsonValidate" type="button" class="download-btn">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span>Validate</span>
+            </button>
         </div>
         <div class="tool-grid">
             <div class="jf-col">
@@ -204,6 +301,6 @@
 </main>
 <script src="tools-menu.js?v=62"></script>
 <script src="theme.js?v=2"></script>
-<script src="json-formatter-validator.js?v=2"></script>
+<script src="json-formatter-validator.js?v=3"></script>
 </body>
 </html>

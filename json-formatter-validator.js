@@ -69,42 +69,71 @@ function clearOutputAndMeta() {
     metaEl.textContent = "Keys: -- | Size: --";
 }
 
-document.getElementById("jsonBeautify").addEventListener("click", () => {
+const beautifyBtn = document.getElementById("jsonBeautify");
+const minifyBtn = document.getElementById("jsonMinify");
+const validateBtn = document.getElementById("jsonValidate");
+
+function clearButtonStates() {
+    [beautifyBtn, minifyBtn, validateBtn].forEach((btn) => {
+        if (!btn) return;
+        btn.classList.remove("is-active", "is-valid", "is-invalid");
+    });
+}
+
+function setActionState(activeBtn, validationState = "") {
+    clearButtonStates();
+    if (activeBtn && !validationState) {
+        activeBtn.classList.add("is-active");
+    }
+    if (validateBtn && validationState === "valid") {
+        validateBtn.classList.add("is-valid");
+    } else if (validateBtn && validationState === "invalid") {
+        validateBtn.classList.add("is-invalid");
+    }
+}
+
+beautifyBtn.addEventListener("click", () => {
     const raw = input.value;
     try {
         const parsed = parseJson();
         const pretty = JSON.stringify(parsed, null, 2);
         output.value = pretty;
         updateMeta(parsed, pretty);
+        setActionState(beautifyBtn);
         setStatus("JSON beautified.", "success");
     } catch (err) {
         clearOutputAndMeta();
+        clearButtonStates();
         setStatus(safeErrorMessage(err, raw), "error");
     }
 });
 
-document.getElementById("jsonMinify").addEventListener("click", () => {
+minifyBtn.addEventListener("click", () => {
     const raw = input.value;
     try {
         const parsed = parseJson();
         const minified = JSON.stringify(parsed);
         output.value = minified;
         updateMeta(parsed, minified);
+        setActionState(minifyBtn);
         setStatus("JSON minified.", "success");
     } catch (err) {
         clearOutputAndMeta();
+        clearButtonStates();
         setStatus(safeErrorMessage(err, raw), "error");
     }
 });
 
-document.getElementById("jsonValidate").addEventListener("click", () => {
+validateBtn.addEventListener("click", () => {
     const raw = input.value;
     try {
         const parsed = parseJson();
         updateMeta(parsed, raw);
+        setActionState(validateBtn, "valid");
         setStatus("Valid JSON.", "success");
     } catch (err) {
         clearOutputAndMeta();
+        setActionState(validateBtn, raw.trim() ? "invalid" : "");
         setStatus(safeErrorMessage(err, raw), "error");
     }
 });
@@ -142,6 +171,7 @@ document.getElementById("jsonDownload").addEventListener("click", () => {
 });
 
 input.addEventListener("input", () => {
+    clearButtonStates();
     if (!input.value.trim()) {
         output.value = "";
         metaEl.textContent = "Keys: -- | Size: --";
