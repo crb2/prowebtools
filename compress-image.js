@@ -1,6 +1,7 @@
 const ciFile = document.getElementById("ciFile");
 const ciDrop = document.getElementById("ciDrop");
 const ciToolbar = document.querySelector(".ci-toolbar");
+const ciControls = document.getElementById("ciControls");
 const ciChangeBtn = document.getElementById("ciChangeBtn");
 const ciClearBtn = document.getElementById("ciClearBtn");
 const ciFmtBtns = Array.from(document.querySelectorAll("[data-ci-fmt]"));
@@ -367,7 +368,11 @@ function syncFormatUI() {
 
 function syncLoadedVisibility(hasFile) {
   if (ciDrop) ciDrop.classList.toggle("hidden", hasFile);
-  if (ciToolbar) ciToolbar.classList.toggle("ci-toolbar-first", hasFile);
+  if (ciToolbar) {
+    ciToolbar.classList.toggle("hidden", !hasFile);
+    ciToolbar.classList.toggle("ci-toolbar-first", hasFile);
+  }
+  if (ciControls) ciControls.classList.toggle("hidden", !hasFile);
   if (ciChangeBtn) ciChangeBtn.classList.toggle("hidden", !hasFile);
   if (ciClearBtn) ciClearBtn.classList.toggle("hidden", !hasFile);
   if (ciPreviewWrap) ciPreviewWrap.classList.toggle("hidden", !hasFile);

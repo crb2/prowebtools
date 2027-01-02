@@ -440,7 +440,7 @@ button.ci-zoom-readout {
 <section class="card">
 <input id="ciFile" class="sr-only-input" type="file" accept="image/jpeg,image/jpg,image/png,image/*">
 <div id="ciDrop" class="drop-zone" role="button" tabindex="0"><p class="drop-title">Drag and drop JPG or PNG image here</p><p class="drop-subtitle">or click to choose file</p></div>
-<div class="ci-toolbar">
+<div class="ci-toolbar hidden">
     <div class="ci-fmt-group" role="group" aria-label="Output format">
         <span class="ci-fmt-label">Output</span>
         <button type="button" class="ci-fmt-btn is-active" data-ci-fmt="auto" aria-pressed="true">Auto</button>
@@ -458,7 +458,7 @@ button.ci-zoom-readout {
         </button>
     </div>
 </div>
-<div class="convert-grid fixed-two-col" style="margin-top:12px;">
+<div id="ciControls" class="convert-grid fixed-two-col hidden" style="margin-top:12px;">
     <div id="ciQualityWrap"><label for="ciQuality">Quality: <span id="ciQualityText">80</span></label><input id="ciQuality" type="range" min="5" max="100" step="1" value="80"></div>
     <div><label for="ciScale">Scale: <span id="ciScaleText">100%</span></label><input id="ciScale" type="range" min="20" max="100" step="1" value="100"></div>
 </div>
@@ -538,6 +538,6 @@ button.ci-zoom-readout {
 </main>
 <script src="../tools-menu.js?v=70"></script>
 <script src="../theme.js?v=2"></script>
-<script src="../compress-image.js?v=5"></script>
+<script src="../compress-image.js?v=6"></script>
 </body>
 </html>
