@@ -14,44 +14,284 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Image Resizer Online Free | Pro Web Tools</title>
-    <meta name="description" content="Resize images by exact width and height and export as JPG, PNG, or WebP.">
+    <meta name="description" content="Resize images by exact width, height, percentage, or popular presets in real time and export as PNG, JPG, or WebP in your browser.">
     <link rel="icon" type="image/svg+xml" href="favicon-image-resizer.svg?v=2">
-    <link rel="stylesheet" href="style-win7.css?v=70">
-    
-    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I resize an image to exact pixel dimensions online?","acceptedAnswer":{"@type":"Answer","text":"Upload your image (JPG, PNG, or WebP), enter your exact target width and height in pixels, choose your export format and quality, and download the resized file directly from your browser."}},{"@type":"Question","name":"How do I resize an image without stretching or squishing it?","acceptedAnswer":{"@type":"Answer","text":"Keep the aspect ratio locked when changing width or height. If you need a totally different ratio (like 16:9 to 1:1), calculate proportional dimensions with our Aspect Ratio Calculator or crop cleanly first."}},{"@type":"Question","name":"Which output format should I pick: JPG, PNG, or WebP?","acceptedAnswer":{"@type":"Answer","text":"JPG : Smallest compatible format for photos and thumbnails. PNG : Best for logos, screenshots, sharp text, and transparent backgrounds. WebP : Modern ultra-small format ideal for fast websites and Core Web Vitals."}},{"@type":"Question","name":"What are the recommended pixel sizes for YouTube, Instagram, and LinkedIn?","acceptedAnswer":{"@type":"Answer","text":"YouTube Thumbnail: 1280×720 (16:9). Instagram Post: 1080×1080 or 1080×1350 . Reels/Shorts/TikTok: 1080×1920 . Web Hero Image: 1600–1920px wide."}},{"@type":"Question","name":"Does upscaling a tiny image make it sharper?","acceptedAnswer":{"@type":"Answer","text":"Enlarging a low-resolution image adds pixels but cannot recreate missing real detail, so it may look soft or blurry. Always start with the largest original image available and scale down when possible."}},{"@type":"Question","name":"Are my images uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Resizing and encoding run entirely in your browser on your device, no uploads, no accounts, and no watermarks."}},{"@type":"Question","name":"Does Image Resizer work on mobile phones?","acceptedAnswer":{"@type":"Answer","text":"Yes. Resize camera photos straight from Android or iOS galleries before uploading to portals or social platforms."}}]}</script>
+    <link rel="stylesheet" href="style-win7.css?v=72">
+    <style>
+        #irDrop.hidden,
+        #irToolbar.hidden,
+        #irWorkspace.hidden,
+        #irWorkspace #irFitRow.hidden,
+        #irWorkspace #irQualityWrap.hidden,
+        #irWorkspace #irUpscaleNote.hidden,
+        .ir-hidden {
+            display: none !important;
+        }
+
+        .ir-drop-hint { margin: 6px 0 0; font-size: 0.74rem; color: #777777; }
+        [data-theme="light"] .ir-drop-hint { color: #6B6B6B; }
+
+        /* Top toolbar */
+        .ir-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: nowrap;
+        }
+        .ir-source-pill {
+            display: inline-flex; align-items: center; gap: 8px; min-width: 0;
+            padding: 5px 10px 5px 5px; border-radius: 10px;
+            border: 1px solid #2A2A2A; background: #121212;
+        }
+        [data-theme="light"] .ir-source-pill { border-color: #DCDCDC; background: #F5F5F5; }
+        .ir-source-thumb {
+            width: 28px; height: 28px; border-radius: 4px; object-fit: cover; flex: 0 0 28px;
+            border: 1px solid #2E2E2E; background: #0C0C0C;
+        }
+        [data-theme="light"] .ir-source-thumb { border-color: #D4D4D4; background: #FFFFFF; }
+        .ir-source-info { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+        .ir-source-name { font-size: 0.8rem; font-weight: 600; color: #F0F0F0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+        [data-theme="light"] .ir-source-name { color: #161616; }
+        .ir-source-meta { font-size: 0.74rem; color: #9A9A9A; white-space: nowrap; font-variant-numeric: tabular-nums; }
+        [data-theme="light"] .ir-source-meta { color: #666666; }
+        .ir-file-actions { display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+
+        #irToolbar button.ir-action-btn,
+        html[data-theme="dark"] #irToolbar button.ir-action-btn {
+            height: 34px !important; min-height: 34px !important; margin: 0 !important; padding: 0 11px !important;
+            border-radius: 9px !important; border: 1px solid #2E2E2E !important;
+            background: transparent !important; background-image: none !important;
+            color: #D4D4D4 !important; font-size: 0.77rem !important; font-weight: 600 !important;
+            display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 6px !important;
+            box-shadow: none !important; text-shadow: none !important; cursor: pointer !important; white-space: nowrap !important;
+        }
+        #irToolbar button.ir-action-btn:hover,
+        html[data-theme="dark"] #irToolbar button.ir-action-btn:hover { background: #1F1F1F !important; border-color: #4A4A4A !important; color: #FFFFFF !important; }
+        #irToolbar button#irClearBtn:hover,
+        html[data-theme="dark"] #irToolbar button#irClearBtn:hover { background: rgba(220, 38, 38, 0.16) !important; border-color: rgba(220, 38, 38, 0.5) !important; color: #EF4444 !important; }
+        html[data-theme="light"] #irToolbar button.ir-action-btn { border-color: #D4D4D4 !important; background: transparent !important; color: #3A3A3A !important; }
+        html[data-theme="light"] #irToolbar button.ir-action-btn:hover { background: #EFEFEF !important; border-color: #999999 !important; color: #0F0F0F !important; }
+        html[data-theme="light"] #irToolbar button#irClearBtn:hover { background: rgba(220, 38, 38, 0.1) !important; border-color: rgba(220, 38, 38, 0.45) !important; color: #DC2626 !important; }
+
+        /* Studio Grid */
+        .ir-workspace {
+            display: grid;
+            grid-template-columns: minmax(300px, 370px) minmax(0, 1fr);
+            gap: 14px;
+            margin-top: 14px;
+            align-items: stretch;
+        }
+        .ir-panel {
+            border: 1px solid #262626;
+            border-radius: 12px;
+            padding: 14px;
+            background: #121212;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        [data-theme="light"] .ir-panel { border-color: #DCDCDC; background: #F7F7F7; }
+        .ir-panel-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+        .ir-panel-title { font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8E8E8E; margin: 0; }
+        [data-theme="light"] .ir-panel-title { color: #666666; }
+
+        /* Dimension inputs row */
+        .ir-dims-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+            gap: 6px;
+            align-items: end;
+        }
+        .ir-dim-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+        #irWorkspace label.ir-label {
+            font-size: 0.75rem !important; font-weight: 600 !important;
+            color: #C9C9C9 !important; margin: 0 !important;
+        }
+        html[data-theme="light"] #irWorkspace label.ir-label { color: #3A3A3A !important; }
+        .ir-val { font-size: 0.74rem; font-weight: 700; color: #F0F0F0; font-variant-numeric: tabular-nums; }
+        [data-theme="light"] .ir-val { color: #161616; }
+
+        #irWorkspace input[type="number"] {
+            width: 100% !important; height: 34px !important; min-height: 34px !important;
+            margin: 0 !important; padding: 0 10px !important;
+            border-radius: 8px !important; border: 1px solid #2E2E2E !important;
+            background: #1A1A1A !important; color: #F2F2F2 !important;
+            font-size: 0.84rem !important; font-weight: 600 !important;
+            font-variant-numeric: tabular-nums !important;
+            box-shadow: none !important;
+            -moz-appearance: textfield !important;
+        }
+        #irWorkspace input[type="number"]::-webkit-outer-spin-button,
+        #irWorkspace input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        #irWorkspace input[type="number"]:focus { outline: none !important; border-color: #666666 !important; }
+        html[data-theme="light"] #irWorkspace input[type="number"] {
+            border-color: #D2D2D2 !important; background: #FFFFFF !important; color: #161616 !important;
+        }
+
+        #irWorkspace button.ir-icon-btn,
+        html[data-theme="dark"] #irWorkspace button.ir-icon-btn {
+            width: 34px !important; min-width: 34px !important; height: 34px !important; min-height: 34px !important;
+            margin: 0 !important; padding: 0 !important;
+            border-radius: 8px !important; border: 1px solid #2E2E2E !important;
+            background: #1A1A1A !important; background-image: none !important;
+            color: #9A9A9A !important;
+            display: inline-flex !important; align-items: center !important; justify-content: center !important;
+            box-shadow: none !important; cursor: pointer !important;
+        }
+        #irWorkspace button.ir-icon-btn:hover { background: #262626 !important; border-color: #4D4D4D !important; color: #FFFFFF !important; }
+        #irWorkspace button.ir-icon-btn.is-active,
+        html[data-theme="dark"] #irWorkspace button.ir-icon-btn.is-active {
+            background: #303030 !important; border-color: #666666 !important; color: #FFFFFF !important;
+        }
+        html[data-theme="light"] #irWorkspace button.ir-icon-btn { border-color: #D2D2D2 !important; background: #FFFFFF !important; color: #555555 !important; }
+        html[data-theme="light"] #irWorkspace button.ir-icon-btn.is-active { background: #DFDFDF !important; border-color: #666666 !important; color: #111111 !important; }
+
+        /* Slider rows */
+        .ir-slider-block { display: flex; flex-direction: column; gap: 3px; }
+        .ir-slider-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+        /* Presets & pills */
+        .ir-presets { display: flex; flex-wrap: wrap; gap: 5px; }
+        .ir-seg { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+        #irWorkspace button.ir-pill,
+        html[data-theme="dark"] #irWorkspace button.ir-pill {
+            height: 28px !important; min-height: 28px !important; margin: 0 !important; padding: 0 9px !important;
+            border-radius: 7px !important; border: 1px solid #2A2A2A !important;
+            background: #181818 !important; background-image: none !important;
+            color: #9A9A9A !important; font-size: 0.72rem !important; font-weight: 600 !important;
+            box-shadow: none !important; text-shadow: none !important; cursor: pointer !important; white-space: nowrap !important;
+        }
+        #irWorkspace button.ir-pill:hover,
+        html[data-theme="dark"] #irWorkspace button.ir-pill:hover { background: #232323 !important; border-color: #484848 !important; color: #FFFFFF !important; }
+        #irWorkspace button.ir-pill.is-active,
+        html[data-theme="dark"] #irWorkspace button.ir-pill.is-active { background: #333333 !important; border-color: #6B6B6B !important; color: #FFFFFF !important; }
+        html[data-theme="light"] #irWorkspace button.ir-pill { background: #FFFFFF !important; border-color: #D4D4D4 !important; color: #555555 !important; }
+        html[data-theme="light"] #irWorkspace button.ir-pill:hover { background: #EFEFEF !important; color: #0F0F0F !important; }
+        html[data-theme="light"] #irWorkspace button.ir-pill.is-active { background: #DFDFDF !important; border-color: #666666 !important; color: #0F0F0F !important; }
+
+        .ir-row-inline { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+        .ir-upscale-note {
+            margin: 0; padding: 7px 10px; border-radius: 8px;
+            font-size: 0.72rem; line-height: 1.35;
+            border: 1px solid rgba(245, 158, 11, 0.35);
+            background: rgba(245, 158, 11, 0.1);
+            color: #FBBF24;
+        }
+        [data-theme="light"] .ir-upscale-note { color: #B45309; border-color: rgba(180, 83, 9, 0.3); }
+
+        .ir-actions { display: flex; flex-direction: column; gap: 7px; margin-top: auto; padding-top: 6px; }
+        #irWorkspace button#irDownloadBtn,
+        html[data-theme="dark"] #irWorkspace button#irDownloadBtn {
+            width: 100% !important; height: 38px !important; min-height: 38px !important;
+            margin: 0 !important; padding: 0 16px !important;
+            border-radius: 9px !important; border: 1px solid #E5E5E5 !important;
+            background: #F0F0F0 !important; background-image: none !important;
+            color: #111111 !important; font-size: 0.83rem !important; font-weight: 700 !important;
+            display: inline-flex !important; align-items: center !important; justify-content: center !important; gap: 7px !important;
+            box-shadow: none !important; text-shadow: none !important; cursor: pointer !important;
+        }
+        #irWorkspace button#irDownloadBtn:hover:not(:disabled) { background: #FFFFFF !important; border-color: #FFFFFF !important; color: #000000 !important; }
+        html[data-theme="light"] #irWorkspace button#irDownloadBtn { border-color: #1A1A1A !important; background: #1A1A1A !important; color: #FFFFFF !important; }
+        html[data-theme="light"] #irWorkspace button#irDownloadBtn:hover:not(:disabled) { background: #000000 !important; }
+        .ir-status { margin: 0; font-size: 0.76rem; font-weight: 500; text-align: center; color: #A0A0A0; }
+        .ir-status:empty { display: none; }
+
+        /* Right Live Preview Panel (zero white border, sharp 0px image corners) */
+        .ir-live-badge {
+            padding: 3px 9px; border-radius: 999px;
+            border: 1px solid #2A2A2A; background: #1A1A1A;
+            color: #D4D4D4; font-size: 0.71rem; font-weight: 600; font-variant-numeric: tabular-nums;
+        }
+        [data-theme="light"] .ir-live-badge { background: #FFFFFF; border-color: #D6D6D6; color: #333333; }
+        .ir-preview-stage {
+            flex: 1;
+            min-height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0;
+            background: #0A0A0A;
+            border: 1px solid #242424;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .ir-preview-stage.is-checker {
+            background: repeating-conic-gradient(#171717 0% 25%, #222222 0% 50%) 50% / 16px 16px;
+        }
+        [data-theme="light"] .ir-preview-stage { background: #EFEFEF; border-color: #DCDCDC; }
+        [data-theme="light"] .ir-preview-stage.is-checker {
+            background: repeating-conic-gradient(#EAEAEA 0% 25%, #FFFFFF 0% 50%) 50% / 16px 16px;
+        }
+        .ir-preview-stage img {
+            max-width: 100%;
+            max-height: 460px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            display: block;
+            border-radius: 0;
+            border: 0;
+        }
+        .ir-stats-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+            padding: 8px 11px;
+            border-radius: 8px;
+            border: 1px solid #262626;
+            background: #171717;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #DCDCDC;
+            font-variant-numeric: tabular-nums;
+        }
+        [data-theme="light"] .ir-stats-bar { border-color: #DCDCDC; background: #FFFFFF; color: #222222; }
+        .ir-stats-left { display: inline-flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .ir-stat-sep { color: #555555; }
+        .ir-delta {
+            padding: 2px 8px; border-radius: 999px; font-size: 0.7rem; font-weight: 700;
+            background: #242424; color: #CFCFCF;
+        }
+        .ir-delta.is-saved { background: rgba(34, 197, 94, 0.14); color: #4ADE80; }
+        .ir-delta.is-larger { background: rgba(245, 158, 11, 0.14); color: #FBBF24; }
+        [data-theme="light"] .ir-delta.is-saved { background: rgba(21, 128, 61, 0.12); color: #15803D; }
+        [data-theme="light"] .ir-delta.is-larger { background: rgba(180, 83, 9, 0.12); color: #B45309; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .ir-workspace { grid-template-columns: minmax(0, 1fr); }
+            .ir-preview-stage { min-height: 240px; }
+        }
+        @media (max-width: 560px) {
+            .ir-source-name { max-width: 110px; }
+            .ir-action-btn .ir-btn-label { display: none; }
+            #irToolbar button.ir-action-btn,
+            html[data-theme="dark"] #irToolbar button.ir-action-btn {
+                width: 34px !important; min-width: 34px !important; padding: 0 !important;
+            }
+        }
+    </style>
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I resize an image to exact pixel dimensions online?","acceptedAnswer":{"@type":"Answer","text":"Upload your image (JPG, PNG, or WebP), enter your exact target width and height in pixels or pick a preset, choose your export format and quality, and download the resized file directly from your browser."}},{"@type":"Question","name":"How do I resize an image without stretching or squishing it?","acceptedAnswer":{"@type":"Answer","text":"Keep the aspect ratio locked when changing width or height. When switching to a different ratio (like 16:9 to 1:1), use Fill to center-crop or Fit to keep the entire image visible."}},{"@type":"Question","name":"Which output format should I pick: JPG, PNG, or WebP?","acceptedAnswer":{"@type":"Answer","text":"JPG : Smallest compatible format for photos and thumbnails. PNG : Best for logos, screenshots, sharp text, and transparent backgrounds. WebP : Modern ultra-small format ideal for fast websites and Core Web Vitals."}},{"@type":"Question","name":"What are the recommended pixel sizes for YouTube, Instagram, and LinkedIn?","acceptedAnswer":{"@type":"Answer","text":"YouTube Thumbnail: 1280×720 (16:9). Instagram Post: 1080×1080. Reels/Shorts/TikTok: 1080×1920. Web Hero Image: 1600–1920px wide."}},{"@type":"Question","name":"Does upscaling a tiny image make it sharper?","acceptedAnswer":{"@type":"Answer","text":"Enlarging a low-resolution image adds pixels but cannot recreate missing real detail, so it may look soft or blurry. Always start with the largest original image available and scale down when possible."}},{"@type":"Question","name":"Are my images uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. Resizing and encoding run entirely in your browser on your device, no uploads, no accounts, and no watermarks."}},{"@type":"Question","name":"Does Image Resizer work on mobile phones?","acceptedAnswer":{"@type":"Answer","text":"Yes. Resize camera photos straight from Android or iOS galleries before uploading to portals or social platforms."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
     <link rel="canonical" href="https://prowebtools.in/image-resizer/">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="ProwebTools">
     <meta property="og:title" content="Image Resizer Online Free | Pro Web Tools">
-    <meta property="og:description" content="Resize images by exact width and height and export as JPG, PNG, or WebP.">
+    <meta property="og:description" content="Resize images by exact width, height, percentage, or popular presets in real time and export as PNG, JPG, or WebP in your browser.">
     <meta property="og:url" content="https://prowebtools.in/image-resizer/">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Image Resizer Online Free | Pro Web Tools">
-    <meta name="twitter:description" content="Resize images by exact width and height and export as JPG, PNG, or WebP.">
+    <meta name="twitter:description" content="Resize images by exact width, height, percentage, or popular presets in real time and export as PNG, JPG, or WebP in your browser.">
     <meta name="theme-color" content="#181818">
-    <script type="application/ld+json" id="pwt-webapp-jsonld">{"@context":"https://schema.org","@type":"WebApplication","name":"Image Resizer","url":"https://prowebtools.in/image-resizer/","description":"Resize images by exact width and height and export as JPG, PNG, or WebP.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"ProwebTools","url":"https://prowebtools.in/"}}</script>
-<style>
-    /* Compact action row polish */
-    main.app .convert-actions {
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: wrap !important;
-        align-items: center !important;
-        gap: 8px !important;
-    }
-    main.app .convert-actions > button {
-        width: auto !important;
-        flex: 0 0 auto !important;
-        min-height: 38px !important;
-        padding: 0 18px !important;
-    }
-</style>
+    <script type="application/ld+json" id="pwt-webapp-jsonld">{"@context":"https://schema.org","@type":"WebApplication","name":"Image Resizer","url":"https://prowebtools.in/image-resizer/","description":"Resize images by exact width, height, percentage, or popular presets in real time and export as PNG, JPG, or WebP in your browser.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"ProwebTools","url":"https://prowebtools.in/"}}</script>
 </head>
 <body>
     <main class="app">
         <div class="headline-bar">
-            
             <div class="tools-group">
                 <button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme">
                     <span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span>
@@ -64,52 +304,125 @@
                 </details>
             </div>
         </div>
-<h1>Image Resizer</h1>
-
-        <p class="subtitle">Resize images with locked aspect ratio and export in your preferred format.</p>
+        <h1>Image Resizer</h1>
+        <p class="subtitle">Resize images in real time by exact size, percentage, or social presets and export as JPG, PNG, or WebP.</p>
 
         <section class="card">
             <input id="irFile" class="sr-only-input" type="file" accept="image/*">
+            <button id="irRunBtn" type="button" class="ir-hidden" hidden tabindex="-1" aria-hidden="true">Resize</button>
+
             <div id="irDrop" class="drop-zone" role="button" tabindex="0" aria-label="Load image by click or drag and drop">
                 <p class="drop-title">Drag and drop image here</p>
                 <p class="drop-subtitle">or click to choose file</p>
+                <p class="ir-drop-hint">JPG, PNG, WebP, or GIF · Processed privately in your browser</p>
             </div>
 
-            <div class="convert-grid fixed-two-col" style="margin-top:12px;">
-                <div>
-                    <label for="irWidth">Width (px)</label>
-                    <input id="irWidth" type="number" min="1" step="1">
+            <div id="irToolbar" class="ir-toolbar hidden">
+                <div class="ir-source-pill">
+                    <img id="irSourceThumb" class="ir-source-thumb" alt="Source image thumbnail">
+                    <div class="ir-source-info">
+                        <span id="irSourceName" class="ir-source-name">image</span>
+                        <span id="irSourceMeta" class="ir-source-meta">0×0 · 0 KB</span>
+                    </div>
                 </div>
-                <div>
-                    <label for="irHeight">Height (px)</label>
-                    <input id="irHeight" type="number" min="1" step="1">
-                </div>
-            </div>
-
-            <div class="convert-grid fixed-two-col" style="margin-top:10px;align-items:end;">
-                <div>
-                    <label for="irFormat">Output Format</label>
-                    <select id="irFormat">
-                        <option value="image/png">PNG</option>
-                        <option value="image/jpeg">JPG</option>
-                        <option value="image/webp">WEBP</option>
-                    </select>
-                </div>
-                <div>
-                    <label style="min-height:40px;display:inline-flex;align-items:center;gap:8px;margin:0;"><input id="irLock" type="checkbox" checked>Keep Aspect Ratio</label>
+                <div class="ir-file-actions">
+                    <button id="irChangeBtn" type="button" class="ir-action-btn" title="Change image" aria-label="Change image">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></svg>
+                        <span class="ir-btn-label">Change</span>
+                    </button>
+                    <button id="irClearBtn" type="button" class="ir-action-btn" title="Clear image" aria-label="Clear image">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                        <span class="ir-btn-label">Clear</span>
+                    </button>
                 </div>
             </div>
 
-            <div class="convert-actions" style="margin-top:12px;">
-                <button id="irRunBtn" type="button">Resize Image</button>
-                <button id="irDownloadBtn" type="button" class="download-btn hidden">Download Resized Image</button>
-            </div>
-            <p id="irMeta" class="note"></p>
-            <p id="irStatus" class="status" aria-live="polite"></p>
+            <div id="irWorkspace" class="ir-workspace hidden">
+                <div class="ir-panel">
+                    <p class="ir-panel-title">Resize Settings</p>
 
-            <div id="irPreviewWrap" class="audio-preview hidden" style="margin-top:10px;">
-                <h3 class="preview-title">Preview</h3>
-                <img id="irPreview" alt="Resized output preview" style="width:100%;max-height:340px;object-fit:contain;border-radius:10px;background:#0F0F0F;border:1px solid #2A2A2A;">
+                    <div class="ir-dims-grid">
+                        <div class="ir-dim-field">
+                            <label class="ir-label" for="irWidth">Width (px)</label>
+                            <input id="irWidth" type="number" min="1" max="8192" step="1">
+                        </div>
+                        <button id="irLockBtn" type="button" class="ir-icon-btn is-active" aria-pressed="true" title="Lock aspect ratio" aria-label="Toggle aspect ratio lock"></button>
+                        <div class="ir-dim-field">
+                            <label class="ir-label" for="irHeight">Height (px)</label>
+                            <input id="irHeight" type="number" min="1" max="8192" step="1">
+                        </div>
+                        <button id="irSwapBtn" type="button" class="ir-icon-btn" title="Swap width and height" aria-label="Swap width and height">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 3 4 4-4 4"/><path d="M20 7H4"/><path d="m8 21-4-4 4-4"/><path d="M4 17h16"/></svg>
+                        </button>
+                    </div>
+
+                    <div class="ir-slider-block">
+                        <div class="ir-slider-head">
+                            <label class="ir-label" for="irScale">Scale</label>
+                            <span id="irScaleVal" class="ir-val">100%</span>
+                        </div>
+                        <input id="irScale" type="range" min="10" max="200" step="1" value="100">
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:6px;">
+                        <span class="ir-panel-title">Quick Presets</span>
+                        <div id="irPresets" class="ir-presets" role="group" aria-label="Quick size presets"></div>
+                    </div>
+
+                    <div id="irFitRow" class="ir-row-inline hidden">
+                        <label class="ir-label">Fit Mode</label>
+                        <div id="irFitGroup" class="ir-seg" role="group" aria-label="Aspect ratio fit mode">
+                            <button type="button" class="ir-pill is-active" data-fit="cover">Fill</button>
+                            <button type="button" class="ir-pill" data-fit="contain">Fit</button>
+                            <button type="button" class="ir-pill" data-fit="stretch">Stretch</button>
+                        </div>
+                    </div>
+
+                    <div class="ir-row-inline">
+                        <label class="ir-label">Format</label>
+                        <div id="irFormatGroup" class="ir-seg" role="group" aria-label="Output format">
+                            <button type="button" class="ir-pill is-active" data-format="image/jpeg">JPG</button>
+                            <button type="button" class="ir-pill" data-format="image/png">PNG</button>
+                            <button type="button" class="ir-pill" data-format="image/webp">WebP</button>
+                        </div>
+                    </div>
+
+                    <div id="irQualityWrap" class="ir-slider-block">
+                        <div class="ir-slider-head">
+                            <label class="ir-label" for="irQuality">Quality</label>
+                            <span id="irQualityVal" class="ir-val">90%</span>
+                        </div>
+                        <input id="irQuality" type="range" min="10" max="100" step="1" value="90">
+                    </div>
+
+                    <p id="irUpscaleNote" class="ir-upscale-note hidden">Enlarging above original size may look slightly softer.</p>
+
+                    <div class="ir-actions">
+                        <button id="irDownloadBtn" type="button" disabled>
+                            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                            <span>Download Resized Image</span>
+                        </button>
+                        <p id="irStatus" class="ir-status" aria-live="polite"></p>
+                    </div>
+                </div>
+
+                <div class="ir-panel">
+                    <div class="ir-panel-head">
+                        <span class="ir-panel-title">Live Preview</span>
+                        <span id="irLiveBadge" class="ir-live-badge">JPG</span>
+                    </div>
+                    <div id="irPreviewStage" class="ir-preview-stage">
+                        <img id="irPreview" alt="Resized output preview">
+                    </div>
+                    <div class="ir-stats-bar">
+                        <div class="ir-stats-left">
+                            <span id="irStatDims">—</span>
+                            <span class="ir-stat-sep">·</span>
+                            <span id="irStatSize">—</span>
+                        </div>
+                        <span id="irStatDelta" class="ir-delta">—</span>
+                    </div>
+                </div>
             </div>
         </section>
 
@@ -122,11 +435,11 @@
             <div class="faq-list">
             <details class="faq-item">
                 <summary><span>How do I resize an image to exact pixel dimensions online?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <p>Upload your image (JPG, PNG, or WebP), enter your exact target width and height in pixels, choose your export format and quality, and download the resized file directly from your browser.</p>
+                <p>Upload your image (JPG, PNG, or WebP), enter your exact target width and height in pixels or pick a preset, choose your export format and quality, and download the resized file directly from your browser.</p>
             </details>
             <details class="faq-item">
                 <summary><span>How do I resize an image without stretching or squishing it?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <p>Keep the aspect ratio locked when changing width or height. If you need a totally different ratio (like 16:9 to 1:1), calculate proportional dimensions with our Aspect Ratio Calculator or crop cleanly first.</p>
+                <p>Keep the aspect ratio locked when changing width or height. When switching to a different ratio (like 16:9 to 1:1), use <strong>Fill</strong> to center-crop or <strong>Fit</strong> to keep the entire image visible.</p>
             </details>
             <details class="faq-item">
                 <summary><span>Which output format should I pick: JPG, PNG, or WebP?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -134,7 +447,7 @@
             </details>
             <details class="faq-item">
                 <summary><span>What are the recommended pixel sizes for YouTube, Instagram, and LinkedIn?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
-                <p><strong>YouTube Thumbnail:</strong> <code>1280×720</code> (16:9). <strong>Instagram Post:</strong> <code>1080×1080</code> or <code>1080×1350</code>. <strong>Reels/Shorts/TikTok:</strong> <code>1080×1920</code>. <strong>Web Hero Image:</strong> <code>1600–1920px</code> wide.</p>
+                <p><strong>YouTube Thumbnail:</strong> <code>1280×720</code> (16:9). <strong>Instagram Post:</strong> <code>1080×1080</code>. <strong>Reels/Shorts/TikTok:</strong> <code>1080×1920</code>. <strong>Web Hero Image:</strong> <code>1600–1920px</code> wide.</p>
             </details>
             <details class="faq-item">
                 <summary><span>Does upscaling a tiny image make it sharper?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
@@ -151,7 +464,7 @@
             </div>
         </details>
     </section>
-    
+
     <section class="pwt-mobile-about" aria-label="About Image Resizer">
         <h2>About Image Resizer</h2>
         <p>Change the exact width and height of any photo online for free in seconds. Resize pictures to fit social media posts, YouTube thumbnails, website banners, email signatures, profile photos, or print requirements without downloading bulky editing software.</p>
@@ -172,8 +485,8 @@
     </section>
 </main>
 
-    <script src="tools-menu.js?v=72"></script>
+    <script src="tools-menu.js?v=73"></script>
     <script src="theme.js?v=2"></script>
-    <script src="image-resizer.js"></script>
+    <script src="image-resizer.js?v=2"></script>
 </body>
 </html>
