@@ -364,23 +364,27 @@ function renderQueue() {
 
 function getPreviewSize(item) {
   const stageRect = icoPreviewFrame?.parentElement?.getBoundingClientRect();
-  const stageW = stageRect && stageRect.width > 120 ? stageRect.width : 0;
+  const stageW = stageRect && stageRect.width > 120 ? Math.floor(stageRect.width) - 2 : 0;
   const fallbackWidth = Math.min(window.innerWidth - 48, 720);
-  const base = Math.max(220, Math.round(stageW || fallbackWidth));
+  const availW = Math.max(200, Math.round(stageW || fallbackWidth));
+  const maxHeight = Math.max(220, Math.min(Math.round(window.innerHeight * 0.58), 520));
   const source = getTransformedSource(item);
-  let ratio = source.width / Math.max(1, source.height);
-  if (item.cropMode === "free") {
-    ratio = item.crop.width / Math.max(1, item.crop.height);
+  const ratio = Math.max(0.2, source.width / Math.max(1, source.height));
+
+  let width = availW;
+  let height = Math.round(width / ratio);
+  if (height > maxHeight) {
+    height = maxHeight;
+    width = Math.round(height * ratio);
+  }
+  if (width > availW) {
+    width = availW;
+    height = Math.round(width / ratio);
   }
 
-  const width = base;
-  const idealHeight = width / Math.max(0.2, ratio);
-  const maxHeight = Math.max(220, Math.min(Math.round(window.innerHeight * 0.56), 560));
-  const height = clamp(Math.round(idealHeight), 180, maxHeight);
-
   return {
-    width: Math.max(220, Math.round(width)),
-    height
+    width: Math.max(120, Math.round(width)),
+    height: Math.max(120, Math.round(height))
   };
 }
 
@@ -441,10 +445,7 @@ function imageFitGeometry(sourceCanvas) {
   const ch = icoEditorCanvas.height;
   const iw = sourceCanvas.width;
   const ih = sourceCanvas.height;
-  const pad = 16;
-  const availW = Math.max(40, cw - pad * 2);
-  const availH = Math.max(40, ch - pad * 2);
-  const scale = Math.min(availW / iw, availH / ih);
+  const scale = Math.min(cw / iw, ch / ih);
   const drawW = iw * scale;
   const drawH = ih * scale;
   const offsetX = (cw - drawW) / 2;
@@ -543,12 +544,17 @@ function drawRoundedBar(ctx, x, y, w, h, r) {
 }
 
 function drawHandles(ctx, rect, cropMode) {
-  const x = rect.x;
-  const y = rect.y;
-  const r = rect.x + rect.w;
-  const b = rect.y + rect.h;
-  const arm = Math.max(12, Math.min(22, Math.min(rect.w, rect.h) * 0.22));
   const thickness = 3.5;
+  const inset = thickness / 2 + 1;
+  const cw = ctx.canvas.width;
+  const ch = ctx.canvas.height;
+  const x = Math.max(inset, rect.x);
+  const y = Math.max(inset, rect.y);
+  const r = Math.min(cw - inset, rect.x + rect.w);
+  const b = Math.min(ch - inset, rect.y + rect.h);
+  const spanW = Math.max(10, r - x);
+  const spanH = Math.max(10, b - y);
+  const arm = Math.max(12, Math.min(22, Math.min(spanW, spanH) * 0.22));
 
   ctx.save();
   ctx.lineCap = "round";
@@ -560,36 +566,35 @@ function drawHandles(ctx, rect, cropMode) {
   ctx.shadowOffsetX = 0;
   ctx.shadowOffsetY = 1;
 
-  // Modern L-shaped corner brackets (Apple Photos / Lightroom style)
+  // Modern L-shaped corner brackets clamped safely inside the image edges
   ctx.beginPath();
-  // Top-left
   ctx.moveTo(x, y + arm);
   ctx.lineTo(x, y);
   ctx.lineTo(x + arm, y);
-  // Top-right
+
   ctx.moveTo(r - arm, y);
   ctx.lineTo(r, y);
   ctx.lineTo(r, y + arm);
-  // Bottom-right
+
   ctx.moveTo(r, b - arm);
   ctx.lineTo(r, b);
   ctx.lineTo(r - arm, b);
-  // Bottom-left
+
   ctx.moveTo(x + arm, b);
   ctx.lineTo(x, b);
   ctx.lineTo(x, b - arm);
   ctx.stroke();
 
-  // Sleek capsule edge bars (prominent in Free Form, subtle in locked modes)
-  const barLen = Math.max(14, Math.min(26, Math.min(rect.w, rect.h) * 0.16));
+  // Sleek capsule edge bars clamped inside the image bounds
+  const barLen = Math.max(14, Math.min(26, Math.min(spanW, spanH) * 0.16));
   ctx.fillStyle = cropMode === "free" ? "#FFFFFF" : "rgba(255, 255, 255, 0.85)";
-  if (rect.w > barLen * 2.6) {
-    drawRoundedBar(ctx, x + rect.w / 2 - barLen / 2, y - thickness / 2, barLen, thickness, thickness / 2);
-    drawRoundedBar(ctx, x + rect.w / 2 - barLen / 2, b - thickness / 2, barLen, thickness, thickness / 2);
+  if (spanW > barLen * 2.6) {
+    drawRoundedBar(ctx, x + spanW / 2 - barLen / 2, y - thickness / 2, barLen, thickness, thickness / 2);
+    drawRoundedBar(ctx, x + spanW / 2 - barLen / 2, b - thickness / 2, barLen, thickness, thickness / 2);
   }
-  if (rect.h > barLen * 2.6) {
-    drawRoundedBar(ctx, x - thickness / 2, y + rect.h / 2 - barLen / 2, thickness, barLen, thickness / 2);
-    drawRoundedBar(ctx, r - thickness / 2, y + rect.h / 2 - barLen / 2, thickness, barLen, thickness / 2);
+  if (spanH > barLen * 2.6) {
+    drawRoundedBar(ctx, x - thickness / 2, y + spanH / 2 - barLen / 2, thickness, barLen, thickness / 2);
+    drawRoundedBar(ctx, r - thickness / 2, y + spanH / 2 - barLen / 2, thickness, barLen, thickness / 2);
   }
   ctx.restore();
 }
