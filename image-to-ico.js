@@ -286,8 +286,7 @@ function queueEmptyState() {
 function renderQueue() {
   if (!icoQueue) return;
   if (!appState.items.length) {
-    loadSettings();
-queueEmptyState();
+    queueEmptyState();
     return;
   }
 
