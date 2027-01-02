@@ -465,7 +465,54 @@
             background: rgba(245, 158, 11, 0.22);
         }
 
-        /* Stats bar */
+        #gcAppCard .gc-stats-actions {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex: 0 0 auto;
+        }
+        html[data-theme="dark"] body #gcAppCard button.gc-icon-btn,
+        body #gcAppCard button.gc-icon-btn {
+            width: 28px !important;
+            height: 28px !important;
+            min-width: 28px !important;
+            min-height: 28px !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border-radius: 7px !important;
+            border: 1px solid #2A2A2A !important;
+            background: transparent !important;
+            background-color: transparent !important;
+            background-image: none !important;
+            color: #C8C8C8 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+            box-shadow: none !important;
+            cursor: pointer !important;
+            transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease !important;
+        }
+        html[data-theme="dark"] body #gcAppCard button.gc-icon-btn:hover:not(:disabled),
+        body #gcAppCard button.gc-icon-btn:hover:not(:disabled) {
+            background: #1C1C1C !important;
+            background-color: #1C1C1C !important;
+            border-color: #464646 !important;
+            color: #FFFFFF !important;
+        }
+        html[data-theme="light"] body #gcAppCard button.gc-icon-btn {
+            border-color: #D4D4D4 !important;
+            background: transparent !important;
+            color: #444444 !important;
+        }
+        html[data-theme="light"] body #gcAppCard button.gc-icon-btn:hover:not(:disabled) {
+            background: #EAEAEA !important;
+            border-color: #A8A8A8 !important;
+            color: #0F0F0F !important;
+        }
+        body #gcAppCard button.gc-icon-btn:disabled {
+            opacity: 0.35 !important;
+            cursor: not-allowed !important;
+        }
         #gcAppCard .gc-stats-bar {
             display: flex;
             align-items: center;
@@ -964,7 +1011,14 @@
                             <span aria-hidden="true">&middot;</span>
                             <span id="gcStatRead">0s read</span>
                         </div>
-                        <span id="gcEngineBadge" class="gc-engine-badge"></span>
+                        <div class="gc-stats-actions">
+                            <button id="gcCopyBtn" type="button" class="gc-icon-btn" title="Copy text" aria-label="Copy text" disabled>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                            </button>
+                            <button id="gcDownloadBtn" type="button" class="gc-icon-btn" title="Download TXT" aria-label="Download TXT" disabled>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -975,16 +1029,6 @@
                             <span>Check Grammar</span>
                         </button>
                         <button id="gcFixAllBtn" type="button" class="gc-btn gc-btn-outline" disabled>Fix All</button>
-                    </div>
-                    <div class="gc-editor-actions-right">
-                        <button id="gcCopyBtn" type="button" class="gc-btn gc-btn-outline" disabled>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
-                            <span>Copy</span>
-                        </button>
-                        <button id="gcDownloadBtn" type="button" class="gc-btn gc-btn-outline" disabled>
-                            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                            <span>Download TXT</span>
-                        </button>
                     </div>
                 </div>
                 <p id="gcStatus" class="gc-status" aria-live="polite"></p>
