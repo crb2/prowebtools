@@ -3551,6 +3551,11 @@ h2 {
     color: #19191A;
 }
 
+.note:empty {
+    display: none;
+    margin: 0;
+}
+
 #fbVideoTitleTop.note {
     margin: 0 0 4px;
     font-size: 0.92rem;
