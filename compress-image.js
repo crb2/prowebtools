@@ -1093,7 +1093,7 @@ async function compressItemToTargetBytes(item, targetBytes, fmt) {
       let maxQ = 0.96;
       let winBlob = lo;
       let winQ = 0.05;
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < 9; i++) {
         const midQ = (minQ + maxQ) / 2;
         const b = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", midQ));
         if (!b) break;
@@ -1187,7 +1187,7 @@ async function compressSingleItem(item, qVal, scalePct) {
       if (loBlob) {
         let bestFit = loBlob;
         if (loBlob.size <= item.origSize) {
-          for (let i = 0; i < 6; i++) {
+          for (let i = 0; i < 9; i++) {
             const midQ = (loQ + hiQ) / 2;
             const mb = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", midQ));
             if (!mb) break;
