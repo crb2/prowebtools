@@ -5398,6 +5398,149 @@ function initToolComments() {
     document.body.appendChild(script);
 }
 
+function initAnalyticsTracking() {
+    if (window.__pwtAnalyticsInit) return;
+    window.__pwtAnalyticsInit = true;
+
+    function getCanonicalToolSlug() {
+        let p = window.location.pathname || "/";
+        try {
+            const canon = document.querySelector('link[rel="canonical"]');
+            if (canon && canon.href) {
+                const cu = new URL(canon.href, window.location.origin);
+                if (cu.pathname) p = cu.pathname;
+            }
+        } catch (_) {}
+        p = p.replace(/\/index\.html$/i, "/").replace(/\.html$/i, "/");
+        if (p !== "/" && !p.endsWith("/")) p += "/";
+        const slug = p.replace(/^\/|\/$/g, "");
+        return slug || "home";
+    }
+
+    function sendEvent(name, params) {
+        try {
+            if (typeof window.gtag !== "function") return;
+            const payload = Object.assign({ tool_name: getCanonicalToolSlug() }, params || {});
+            window.gtag("event", name, payload);
+        } catch (_) {}
+    }
+
+    window.pwtTrack = sendEvent;
+
+    // Deduplicate rapid duplicate fires (e.g. programmatic a.click() + bubbling click)
+    const lastFired = new Map();
+    function sendOnce(key, name, params, windowMs = 450) {
+        const now = Date.now();
+        const prev = lastFired.get(key) || 0;
+        if (now - prev < windowMs) return;
+        lastFired.set(key, now);
+        sendEvent(name, params);
+    }
+
+    function getFileExt(name) {
+        const m = String(name || "").toLowerCase().match(/\.([a-z0-9]{1,8})$/);
+        return m ? m[1] : "unknown";
+    }
+
+    function getFileCategory(file) {
+        const t = String((file && file.type) || "").toLowerCase();
+        if (t.startsWith("image/")) return "image";
+        if (t.startsWith("video/")) return "video";
+        if (t.startsWith("audio/")) return "audio";
+        if (t === "application/pdf") return "pdf";
+        if (t.startsWith("text/") || t.includes("json")) return "text";
+        const ext = getFileExt(file && file.name);
+        if (/(png|jpe?g|webp|avif|gif|ico|svg|bmp)/.test(ext)) return "image";
+        if (/(mp4|webm|mkv|mov|avi)/.test(ext)) return "video";
+        if (/(mp3|wav|ogg|m4a|flac|aac)/.test(ext)) return "audio";
+        if (ext === "pdf") return "pdf";
+        return "other";
+    }
+
+    // 1. Track programmatic & real anchor downloads (`<a download="...">`)
+    try {
+        const origClick = HTMLAnchorElement.prototype.click;
+        if (!origClick.__pwtWrapped) {
+            const wrapped = function () {
+                try {
+                    if (this && this.hasAttribute && this.hasAttribute("download")) {
+                        const ext = getFileExt(this.getAttribute("download") || this.getAttribute("href"));
+                        sendOnce(`dl:${ext}`, "file_download", { file_ext: ext });
+                    }
+                } catch (_) {}
+                return origClick.apply(this, arguments);
+            };
+            wrapped.__pwtWrapped = true;
+            HTMLAnchorElement.prototype.click = wrapped;
+        }
+    } catch (_) {}
+
+    // 2. Track file uploads (privacy-safe: count & MIME category only, never filename/contents)
+    document.addEventListener("change", (e) => {
+        try {
+            const el = e.target;
+            if (!el || el.tagName !== "INPUT" || el.type !== "file") return;
+            const files = el.files;
+            if (!files || !files.length) return;
+            sendOnce(`up:${files.length}`, "file_upload", {
+                file_count: files.length,
+                file_type: getFileCategory(files[0])
+            });
+        } catch (_) {}
+    }, true);
+
+    // 3. Track copy actions, anchor downloads, and primary tool button clicks
+    const IGNORE_BTN = /theme|menu|drawer|nav|lang|cookie|faq|close|cancel|dismiss|scroll|floating|ignore|filter|flag|tab|accordion|comment|sign/i;
+    const COPY_HINT = /\bcopy\b/i;
+    const DL_HINT = /\bdownload\b/i;
+    const ACTION_HINT = /(check|fix all|beautify|minify|validate|compress|convert|merge|generate|start|run|apply|process|trim|remove|replace|encode|decode|resize|round|export|boost|speed|format|calculate|find|search|extract|undo|redo)/i;
+
+    document.addEventListener("click", (e) => {
+        try {
+            const target = e.target;
+            if (!target || typeof target.closest !== "function") return;
+
+            const anchor = target.closest("a[download]");
+            if (anchor) {
+                const ext = getFileExt(anchor.getAttribute("download") || anchor.getAttribute("href"));
+                sendOnce(`dl:${ext}`, "file_download", { file_ext: ext });
+                return;
+            }
+
+            const btn = target.closest("button");
+            if (!btn || btn.disabled) return;
+            if (btn.closest(".headline-bar, .nav-drawer, .faq-section, .pwt-cookie-banner, .comments-section")) return;
+
+            const id = (btn.id || "").trim();
+            const aria = (btn.getAttribute("aria-label") || "").trim();
+            const title = (btn.getAttribute("title") || "").trim();
+            const text = (btn.textContent || "").replace(/\s+/g, " ").trim().slice(0, 48);
+            const sig = `${id} ${aria} ${title} ${text}`;
+
+            if (IGNORE_BTN.test(id) && !COPY_HINT.test(sig) && !DL_HINT.test(sig)) return;
+
+            if (COPY_HINT.test(id) || COPY_HINT.test(aria) || COPY_HINT.test(title) || COPY_HINT.test(text)) {
+                sendOnce(`copy:${id || aria || text}`, "copy_output", { action_id: id || "copy" });
+                return;
+            }
+
+            if (DL_HINT.test(id) || DL_HINT.test(aria) || DL_HINT.test(title) || DL_HINT.test(text)) {
+                // Skip duplicate when button immediately triggers <a download>; download_click is lightweight metadata
+                return;
+            }
+
+            if (ACTION_HINT.test(text) || ACTION_HINT.test(aria) || ACTION_HINT.test(id)) {
+                const label = (text || aria || title || id).slice(0, 40);
+                if (!label) return;
+                sendOnce(`act:${id || label}`, "tool_action", {
+                    action_id: id || "action",
+                    action_label: label
+                }, 600);
+            }
+        } catch (_) {}
+    }, true);
+}
+
 function initToolsPage() {
     normalizeCleanUrl();
     preventClicksAfterTextSelection();
@@ -5419,6 +5562,7 @@ function initToolsPage() {
     initHeaderScrollBehavior();
     initFloatingScrollButton();
     initCookieConsentBanner();
+    initAnalyticsTracking();
     collectTranslatableNodes(document.body);
     scheduleLanguageApply();
     observeTranslations();
