@@ -191,6 +191,10 @@ function syncResInputsFromState() {
   ciCustomH.value = String(h);
 }
 
+function getOrientedPresetBox(preset, origW, origH) {
+  return origH > origW ? { w: preset.h, h: preset.w } : { w: preset.w, h: preset.h };
+}
+
 function resolveTargetDims(item, scalePct) {
   if (item.customW && item.customH) {
     return { w: item.customW, h: item.customH };
@@ -207,7 +211,8 @@ function resolveTargetDims(item, scalePct) {
   }
   const preset = CI_RES_PRESETS[ciResPreset];
   if (preset) {
-    const factor = Math.min(preset.w / Math.max(1, item.origW), preset.h / Math.max(1, item.origH));
+    const box = getOrientedPresetBox(preset, item.origW, item.origH);
+    const factor = Math.min(box.w / Math.max(1, item.origW), box.h / Math.max(1, item.origH));
     return {
       w: Math.max(1, Math.round(item.origW * factor)),
       h: Math.max(1, Math.round(item.origH * factor))
@@ -1750,8 +1755,8 @@ function syncScaleFromPreset() {
       pct = Number(ciScale.value) || 100;
     }
   } else if (CI_RES_PRESETS[ciResPreset]) {
-    const p = CI_RES_PRESETS[ciResPreset];
-    pct = Math.round(Math.min(p.w / ref.w, p.h / ref.h) * 100);
+    const box = getOrientedPresetBox(CI_RES_PRESETS[ciResPreset], ref.w, ref.h);
+    pct = Math.round(Math.min(box.w / ref.w, box.h / ref.h) * 100);
   }
   const sliderVal = Math.max(5, Math.min(100, pct));
   ciScale.value = String(sliderVal);
@@ -1769,8 +1774,8 @@ function matchPresetForScale(pct) {
   const th = Math.round((ref.h * pct) / 100);
   const keys = ["720", "1080", "1440", "2160"];
   for (const k of keys) {
-    const p = CI_RES_PRESETS[k];
-    const pf = Math.min(1, p.w / ref.w, p.h / ref.h);
+    const box = getOrientedPresetBox(CI_RES_PRESETS[k], ref.w, ref.h);
+    const pf = Math.min(1, box.w / ref.w, box.h / ref.h);
     const pw = Math.round(ref.w * pf);
     const ph = Math.round(ref.h * pf);
     if (pf < 0.99 && Math.abs(tw - pw) <= 24 && Math.abs(th - ph) <= 16) {
