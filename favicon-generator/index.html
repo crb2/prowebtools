@@ -689,14 +689,13 @@
             width: 100%;
             height: 132px;
             border-radius: 9px;
-            overflow: hidden;
             cursor: crosshair;
             touch-action: none;
             border: 1px solid rgba(255,255,255,0.08);
         }
         html[data-theme="light"] .fg-picker-sv { border-color: rgba(0,0,0,0.1); }
-        .fg-picker-sv-white { position: absolute; inset: 0; background: linear-gradient(90deg, #FFFFFF, rgba(255,255,255,0)); }
-        .fg-picker-sv-black { position: absolute; inset: 0; background: linear-gradient(0deg, #000000, rgba(0,0,0,0)); }
+        .fg-picker-sv-white { position: absolute; inset: 0; border-radius: 8px; background: linear-gradient(90deg, #FFFFFF, rgba(255,255,255,0)); pointer-events: none; }
+        .fg-picker-sv-black { position: absolute; inset: 0; border-radius: 8px; background: linear-gradient(0deg, #000000, rgba(0,0,0,0)); pointer-events: none; }
         .fg-picker-sv-thumb {
             position: absolute;
             width: 14px;
@@ -763,25 +762,29 @@
             background: #F5F5F5;
             color: #666666;
         }
-        .fg-picker-hex-wrap input {
-            flex: 1;
-            min-width: 0;
-            width: 100%;
+        #fgPicker input#fgPickerHex,
+        html[data-theme="dark"] #fgPicker input#fgPickerHex,
+        html[data-theme="light"] #fgPicker input#fgPickerHex {
+            flex: 1 !important;
+            min-width: 0 !important;
+            width: 100% !important;
             height: 100% !important;
             min-height: 0 !important;
             margin: 0 !important;
-            padding: 0 0 0 3px !important;
-            border: none !important;
+            padding: 0 0 0 4px !important;
+            border: 0 !important;
+            border-radius: 0 !important;
             background: transparent !important;
+            background-image: none !important;
             color: #F2F2F2 !important;
             font-family: inherit !important;
             font-size: 0.78rem !important;
             font-weight: 600 !important;
             text-transform: uppercase !important;
             box-shadow: none !important;
+            outline: none !important;
         }
-        .fg-picker-hex-wrap input:focus { outline: none !important; }
-        html[data-theme="light"] .fg-picker-hex-wrap input { color: #161616 !important; }
+        html[data-theme="light"] #fgPicker input#fgPickerHex { color: #161616 !important; }
         #fgPicker button.fg-picker-eye,
         html[data-theme="dark"] #fgPicker button.fg-picker-eye {
             width: 30px !important;
@@ -804,6 +807,20 @@
         #fgPicker button.fg-picker-eye:hover { background: #292929 !important; border-color: #4D4D4D !important; color: #FFFFFF !important; }
         html[data-theme="light"] #fgPicker button.fg-picker-eye { border-color: #D4D4D4 !important; background: #F5F5F5 !important; color: #222222 !important; }
         .fg-picker-eye.hidden { display: none !important; }
+        .fg-picker-recent-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .fg-picker-recent-wrap.hidden { display: none !important; }
+        .fg-picker-recent-label {
+            font-size: 0.62rem;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #7D7D7D;
+        }
+        html[data-theme="light"] .fg-picker-recent-label { color: #666666; }
         .fg-picker-shades {
             display: grid;
             grid-template-columns: repeat(8, 1fr);
@@ -1408,6 +1425,10 @@
                 <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 11-8-8-8.6 8.6a2 2 0 0 0 0 2.8l5.2 5.2c.8.8 2 .8 2.8 0L19 11Z"/><path d="m5 2 5 5"/><path d="M2 13h15"/></svg>
             </button>
         </div>
+        <div id="fgPickerRecentWrap" class="fg-picker-recent-wrap hidden">
+            <span class="fg-picker-recent-label">Most Used</span>
+            <div id="fgPickerRecent" class="fg-picker-shades" aria-label="Most used colors"></div>
+        </div>
         <div class="fg-picker-shades" aria-label="Quick colors">
             <button type="button" class="fg-picker-dot" data-pick="#0F172A" style="--dot-c:#0F172A;" aria-label="#0F172A"></button>
             <button type="button" class="fg-picker-dot" data-pick="#3B82F6" style="--dot-c:#3B82F6;" aria-label="#3B82F6"></button>
@@ -1422,6 +1443,6 @@
 
     <script src="../tools-menu.js?v=72"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../favicon-generator.js?v=16"></script>
+    <script src="../favicon-generator.js?v=17"></script>
 </body>
 </html>

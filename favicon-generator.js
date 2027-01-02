@@ -1374,6 +1374,73 @@
     const fgPickerPreview = document.getElementById("fgPickerPreview");
     const fgPickerHex = document.getElementById("fgPickerHex");
     const fgPickerEye = document.getElementById("fgPickerEye");
+    const fgPickerRecentWrap = document.getElementById("fgPickerRecentWrap");
+    const fgPickerRecent = document.getElementById("fgPickerRecent");
+    const FG_COLORS_KEY = "pwt_fg_color_history_v1";
+
+    function readColorHistory() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(FG_COLORS_KEY) || "{}");
+            return raw && typeof raw === "object" ? raw : {};
+        } catch {
+            return {};
+        }
+    }
+
+    function recordUsedColor(hex) {
+        const clean = String(hex || "").trim().toUpperCase();
+        if (!/^#[0-9A-F]{6}$/.test(clean)) return;
+        try {
+            const hist = readColorHistory();
+            const cur = hist[clean] && typeof hist[clean] === "object" ? hist[clean] : { count: 0, ts: 0 };
+            hist[clean] = { count: (Number(cur.count) || 0) + 1, ts: Date.now() };
+            // Keep top 24 colors bounded
+            const keys = Object.keys(hist);
+            if (keys.length > 24) {
+                keys.sort((a, b) => (hist[b].count - hist[a].count) || (hist[b].ts - hist[a].ts));
+                const trimmed = {};
+                keys.slice(0, 24).forEach((k) => { trimmed[k] = hist[k]; });
+                localStorage.setItem(FG_COLORS_KEY, JSON.stringify(trimmed));
+            } else {
+                localStorage.setItem(FG_COLORS_KEY, JSON.stringify(hist));
+            }
+        } catch {}
+        renderRecentPickerColors();
+    }
+
+    function renderRecentPickerColors() {
+        if (!fgPickerRecent || !fgPickerRecentWrap) return;
+        const hist = readColorHistory();
+        const items = Object.entries(hist)
+            .filter(([hex, meta]) => /^#[0-9A-F]{6}$/.test(hex) && meta && Number(meta.count) > 0)
+            .sort((a, b) => (b[1].count - a[1].count) || (b[1].ts - a[1].ts))
+            .slice(0, 8);
+        fgPickerRecent.innerHTML = "";
+        if (!items.length) {
+            fgPickerRecentWrap.classList.add("hidden");
+            return;
+        }
+        fgPickerRecentWrap.classList.remove("hidden");
+        items.forEach(([hex, meta]) => {
+            const dot = document.createElement("button");
+            dot.type = "button";
+            dot.className = "fg-picker-dot";
+            dot.dataset.pick = hex;
+            dot.style.setProperty("--dot-c", hex);
+            dot.title = `${hex} (used ${meta.count}×)`;
+            dot.setAttribute("aria-label", `Use ${hex}`);
+            dot.addEventListener("click", () => {
+                const hsv = hexToHsv(hex);
+                pickerState.h = hsv.h;
+                pickerState.s = hsv.s;
+                pickerState.v = hsv.v;
+                paintPicker(false);
+                pickerState.onChange?.(hex);
+                recordUsedColor(hex);
+            });
+            fgPickerRecent.appendChild(dot);
+        });
+    }
 
     if (fgPickerEye && typeof window.EyeDropper !== "function") {
         fgPickerEye.classList.add("hidden");
@@ -1453,11 +1520,15 @@
         const hsv = hexToHsv(initialHex || "#2563EB");
         pickerState = { ...hsv, anchor, onChange };
         fgPicker.classList.remove("hidden");
+        renderRecentPickerColors();
         paintPicker(false);
         positionPicker(anchor);
     }
 
     function closePicker() {
+        if (fgPicker && !fgPicker.classList.contains("hidden") && pickerState.onChange) {
+            recordUsedColor(hsvToHex(pickerState.h, pickerState.s, pickerState.v));
+        }
         fgPicker?.classList.add("hidden");
         pickerState.anchor = null;
         pickerState.onChange = null;
@@ -1515,6 +1586,7 @@
             pickerState.v = hsv.v;
             paintPicker(true);
             pickerState.onChange?.(hex);
+            recordUsedColor(hex);
         }
     });
 
@@ -1530,6 +1602,7 @@
                 pickerState.v = hsv.v;
                 paintPicker(false);
                 pickerState.onChange?.(hex);
+                recordUsedColor(hex);
             }
         } catch {}
     });
@@ -1543,6 +1616,7 @@
             pickerState.v = hsv.v;
             paintPicker(false);
             pickerState.onChange?.(hex);
+            recordUsedColor(hex);
         });
     });
 
@@ -1613,6 +1687,7 @@
             const hex = (btn.dataset.color || "#2563EB").toUpperCase();
             state.bgMode = "preset";
             state.customColor = hex;
+            recordUsedColor(hex);
             if (state.mode === "text") {
                 state.textColor = hexLuminance(hex) > 0.6 ? "#111111" : "#FFFFFF";
             }
