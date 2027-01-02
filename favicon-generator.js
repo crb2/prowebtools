@@ -123,7 +123,9 @@
         manifestBgManual: false,
         display: "standalone",
         phoneShape: "circle",
-        phoneTheme: "dark"
+        phoneTheme: "dark",
+        phoneGridIndex: 11,
+        phoneDockIndex: 2
     };
 
     function saveSettings() {
@@ -149,7 +151,9 @@
                 manifestBgManual: state.manifestBgManual,
                 display: state.display,
                 phoneShape: state.phoneShape,
-                phoneTheme: state.phoneTheme
+                phoneTheme: state.phoneTheme,
+                phoneGridIndex: state.phoneGridIndex,
+                phoneDockIndex: state.phoneDockIndex
             };
             localStorage.setItem(FG_SETTINGS_KEY, JSON.stringify(payload));
         } catch {}
@@ -182,6 +186,8 @@
             if (["standalone", "minimal-ui", "browser"].includes(s.display)) state.display = s.display;
             if (["circle", "squircle", "rounded"].includes(s.phoneShape)) state.phoneShape = s.phoneShape;
             if (s.phoneTheme === "dark" || s.phoneTheme === "light") state.phoneTheme = s.phoneTheme;
+            if (Number.isInteger(s.phoneGridIndex) && s.phoneGridIndex >= 0 && s.phoneGridIndex <= 11) state.phoneGridIndex = s.phoneGridIndex;
+            if (Number.isInteger(s.phoneDockIndex) && s.phoneDockIndex >= 0 && s.phoneDockIndex <= 4) state.phoneDockIndex = s.phoneDockIndex;
         } catch {}
     }
 
@@ -2023,9 +2029,139 @@
         }
     }
 
+    function placeChildAtIndex(container, el, index) {
+        if (!container || !el) return;
+        const kids = [...container.children].filter((c) => c !== el);
+        const clamped = Math.max(0, Math.min(kids.length, index));
+        if (clamped >= kids.length) container.appendChild(el);
+        else container.insertBefore(el, kids[clamped]);
+    }
+
+    function swapElements(a, b) {
+        if (!a || !b || a === b || a.parentNode !== b.parentNode) return;
+        const parent = a.parentNode;
+        const aNext = a.nextSibling;
+        const bNext = b.nextSibling;
+        if (aNext === b) {
+            parent.insertBefore(b, a);
+        } else if (bNext === a) {
+            parent.insertBefore(a, b);
+        } else {
+            parent.insertBefore(a, bNext);
+            parent.insertBefore(b, aNext);
+        }
+    }
+
+    function initPhoneDragAndDrop() {
+        const gridEl = document.querySelector(".fg-android-grid");
+        const dockEl = document.querySelector(".fg-phone-dock");
+        const gridOurs = document.getElementById("fgAppSlotOurs");
+        const dockOurs = document.getElementById("fgDockSlotOurs");
+
+        // Restore saved positions
+        if (gridEl && gridOurs) placeChildAtIndex(gridEl, gridOurs, state.phoneGridIndex);
+        if (dockEl && dockOurs) placeChildAtIndex(dockEl, dockOurs, state.phoneDockIndex);
+
+        const bindZoneDrag = (container, el, onIndexSaved) => {
+            if (!container || !el) return;
+            let dragging = false;
+            let ghost = null;
+            let hovered = null;
+
+            const clearHover = () => {
+                if (hovered) {
+                    hovered.classList.remove("fg-drop-target");
+                    hovered = null;
+                }
+            };
+
+            const findTarget = (cx, cy) => {
+                const kids = [...container.children];
+                for (const k of kids) {
+                    if (k === el) continue;
+                    const r = k.getBoundingClientRect();
+                    if (cx >= r.left - 4 && cx <= r.right + 4 && cy >= r.top - 4 && cy <= r.bottom + 4) {
+                        return k;
+                    }
+                }
+                return null;
+            };
+
+            el.addEventListener("pointerdown", (e) => {
+                e.preventDefault();
+                dragging = true;
+                el.setPointerCapture?.(e.pointerId);
+                el.classList.add("fg-is-dragging-src");
+
+                const rect = el.getBoundingClientRect();
+                const srcCanvas = el.querySelector("canvas");
+                ghost = document.createElement("div");
+                ghost.className = "fg-drag-ghost";
+                ghost.style.width = `${rect.width}px`;
+                ghost.style.height = `${rect.height}px`;
+                ghost.style.left = `${e.clientX}px`;
+                ghost.style.top = `${e.clientY}px`;
+                if (srcCanvas) {
+                    const gCanvas = document.createElement("canvas");
+                    gCanvas.width = srcCanvas.width;
+                    gCanvas.height = srcCanvas.height;
+                    gCanvas.style.width = `${srcCanvas.getBoundingClientRect().width}px`;
+                    gCanvas.style.height = `${srcCanvas.getBoundingClientRect().height}px`;
+                    gCanvas.style.display = "block";
+                    gCanvas.style.margin = "0 auto";
+                    gCanvas.style.borderRadius = getComputedStyle(srcCanvas.parentElement).borderRadius;
+                    gCanvas.getContext("2d")?.drawImage(srcCanvas, 0, 0);
+                    ghost.appendChild(gCanvas);
+                }
+                document.body.appendChild(ghost);
+            });
+
+            el.addEventListener("pointermove", (e) => {
+                if (!dragging || !ghost) return;
+                ghost.style.left = `${e.clientX}px`;
+                ghost.style.top = `${e.clientY}px`;
+                const next = findTarget(e.clientX, e.clientY);
+                if (next !== hovered) {
+                    clearHover();
+                    if (next) {
+                        hovered = next;
+                        hovered.classList.add("fg-drop-target");
+                    }
+                }
+            });
+
+            const finish = (e) => {
+                if (!dragging) return;
+                dragging = false;
+                el.releasePointerCapture?.(e.pointerId);
+                el.classList.remove("fg-is-dragging-src");
+                if (hovered) {
+                    swapElements(el, hovered);
+                    clearHover();
+                    const idx = [...container.children].indexOf(el);
+                    if (idx >= 0) {
+                        onIndexSaved(idx);
+                        saveSettings();
+                    }
+                }
+                if (ghost) {
+                    ghost.remove();
+                    ghost = null;
+                }
+            };
+
+            el.addEventListener("pointerup", finish);
+            el.addEventListener("pointercancel", finish);
+        };
+
+        bindZoneDrag(gridEl, gridOurs, (idx) => { state.phoneGridIndex = idx; });
+        bindZoneDrag(dockEl, dockOurs, (idx) => { state.phoneDockIndex = idx; });
+    }
+
     function startPhoneClock() {
         updatePhoneClock();
         initPhoneWeather();
+        initPhoneDragAndDrop();
         const msToNextMinute = (60 - new Date().getSeconds()) * 1000 + 50;
         setTimeout(() => {
             updatePhoneClock();
