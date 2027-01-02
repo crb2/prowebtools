@@ -9447,11 +9447,13 @@ main.app > section.card input[type="range"]:not(.rci-color-hue):hover::-webkit-s
 main.app > section.card input[type="checkbox"] {
     -webkit-appearance: none !important;
     appearance: none !important;
-    width: 16px !important;
-    height: 16px !important;
-    min-width: 16px !important;
-    min-height: 16px !important;
-    border-radius: 4.5px !important;
+    box-sizing: border-box !important;
+    width: 14px !important;
+    height: 14px !important;
+    min-width: 14px !important;
+    min-height: 14px !important;
+    padding: 0 !important;
+    border-radius: 3.5px !important;
     margin: 0 !important;
     vertical-align: middle;
     display: inline-block;
@@ -9459,7 +9461,7 @@ main.app > section.card input[type="checkbox"] {
     box-shadow: none !important;
     background-repeat: no-repeat !important;
     background-position: center !important;
-    background-size: 11px 11px !important;
+    background-size: 9.5px 9.5px !important;
     transition: background-color 0.12s ease, border-color 0.12s ease;
 }
 :root:not([data-theme="light"]) main.app > section.card input[type="checkbox"],
