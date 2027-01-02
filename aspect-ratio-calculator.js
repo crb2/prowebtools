@@ -1290,6 +1290,13 @@ updateSampleFitMode();
 updateResultText();
 updateAspectText();
 window.addEventListener("resize", updateAspectText);
+window.addEventListener("load", updateAspectText);
+if (typeof ResizeObserver === "function") {
+    const _arStageEl = document.getElementById("arPreviewStage");
+    if (_arStageEl) {
+        new ResizeObserver(() => updateAspectText()).observe(_arStageEl);
+    }
+}
 document.addEventListener("fullscreenchange", updateAspectText);
 document.addEventListener("webkitfullscreenchange", updateAspectText);
 initPresetList();
