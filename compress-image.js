@@ -418,8 +418,10 @@ function syncLoadedVisibility(hasFile) {
   if (ciPreviewWrap) ciPreviewWrap.classList.toggle("hidden", !hasSingle);
   if (ciBatchWrap) ciBatchWrap.classList.toggle("hidden", !isBatch);
   if (ciActions) ciActions.classList.toggle("hidden", !hasFile);
+  if (ciDownloadBtn) {
+    ciDownloadBtn.classList.toggle("hidden", !hasFile);
+  }
   if (ciDownloadZipBtn) ciDownloadZipBtn.classList.toggle("hidden", !isBatch);
-  if (!hasFile && ciDownloadBtn) ciDownloadBtn.classList.add("hidden");
 }
 
 function ciStatusSet(msg, mode = "loading") {
@@ -893,6 +895,7 @@ function renderBatchView() {
     }
   }
   if (ciDownloadBtn) {
+    ciDownloadBtn.classList.remove("hidden");
     ciDownloadBtn.disabled = ready.length === 0 || ciZipping;
     ciDownloadBtn.textContent = `Download All (${ready.length})`;
   }
