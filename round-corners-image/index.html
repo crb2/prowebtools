@@ -345,8 +345,10 @@
             }
         }
         @media (max-width: 700px) {
-            .rci-controls-row { grid-template-columns: 1fr; }
-            .rci-bg-inline { width: 100%; margin-left: 0; }
+            .rci-controls-row { grid-template-columns: minmax(0, 1fr) 92px !important; align-items: end !important; gap: 10px !important; }
+            .rci-actions { flex-direction: row !important; flex-wrap: wrap !important; align-items: center !important; justify-content: space-between !important; gap: 10px 14px !important; }
+            .rci-left-stack { width: auto !important; flex: 0 0 auto !important; }
+            .rci-bg-inline { width: auto !important; margin-left: 0 !important; flex: 1 1 220px !important; }
             .rci-bg-palette { width: 100%; }
             .rci-color-pop {
                 width: 100%;

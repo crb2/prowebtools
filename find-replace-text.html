@@ -28,17 +28,98 @@
     <meta name="twitter:description" content="Find and replace text quickly with live result and replace count.">
     <meta name="theme-color" content="#181818">
     <script type="application/ld+json" id="pwt-webapp-jsonld">{"@context":"https://schema.org","@type":"WebApplication","name":"Find and Replace Text","url":"https://prowebtools.in/find-replace-text/","description":"Find and replace text quickly with live result and replace count.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"ProwebTools","url":"https://prowebtools.in/"}}</script>
+    <style>
+        .fr-card{display:flex;flex-direction:column;gap:12px}
+        .fr-field-label{margin:0 0 6px;display:block;font-size:0.86rem;font-weight:700}
+        .fr-editor-shell{display:flex;flex-direction:column;border:1px solid #262626;border-radius:12px;background:#0A0A0A;overflow:hidden}
+        [data-theme="light"] .fr-editor-shell{background:#FAFAFA;border-color:#D4D4D4}
+        html[data-theme="dark"] body .fr-editor-shell textarea#frInput,
+        html[data-theme="light"] body .fr-editor-shell textarea#frInput,
+        html[data-theme="dark"] body .fr-editor-shell textarea#frOutput,
+        html[data-theme="light"] body .fr-editor-shell textarea#frOutput,
+        .fr-editor-shell textarea{
+            width:100%!important;min-height:100px!important;height:180px;margin:0!important;
+            padding:14px 16px!important;border:0!important;border-radius:0!important;
+            background:transparent!important;background-color:transparent!important;
+            color:#F1F1F1!important;box-shadow:none!important;outline:none!important;
+            resize:none!important;box-sizing:border-box!important;
+            scrollbar-width:auto!important;scrollbar-color:auto!important
+        }
+        html[data-theme="light"] body .fr-editor-shell textarea#frInput,
+        html[data-theme="light"] body .fr-editor-shell textarea#frOutput{color:#0F0F0F!important}
+        .fr-editor-shell textarea::-webkit-scrollbar{width:5px!important;height:5px!important}
+        .fr-editor-shell textarea::-webkit-scrollbar-track{background:transparent!important;border:0!important}
+        .fr-editor-shell textarea::-webkit-scrollbar-button{display:none!important;width:0!important;height:0!important}
+        .fr-editor-shell textarea::-webkit-scrollbar-thumb{background:#3A3A3A!important;border:0!important;border-radius:999px!important;box-shadow:none!important}
+        [data-theme="light"] .fr-editor-shell textarea::-webkit-scrollbar-thumb{background:#C4C4C4!important;border:0!important}
+        .fr-editor-shell > .pwt-resize-handle{margin:0!important;height:18px!important}
+        .fr-stats-bar{
+            display:flex;align-items:center;justify-content:space-between;gap:8px 12px;
+            min-height:42px;padding:7px 12px;border-top:1px solid #222222;
+            font-size:0.78rem;font-weight:600;color:#8E8E8E
+        }
+        [data-theme="light"] .fr-stats-bar{border-top-color:#E5E5E5;color:#666666}
+        .fr-stats-bar .status{margin:0!important;min-height:0!important;line-height:1.3!important;font-size:0.78rem!important}
+        .fr-controls-bar{
+            display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 14px
+        }
+        .fr-checks{display:inline-flex;align-items:center;flex-wrap:wrap;gap:14px}
+        .fr-checks label{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:0.84rem;font-weight:600;cursor:pointer;white-space:nowrap}
+        .fr-checks input[type="checkbox"]{box-sizing:border-box!important;width:14px!important;height:14px!important;padding:0!important;margin:0!important}
+        html[data-theme="dark"] body main.app button#frRunBtn,
+        html[data-theme="light"] body main.app button#frRunBtn{
+            width:auto!important;height:36px!important;min-height:36px!important;margin:0!important;
+            padding:0 16px!important;border-radius:9px!important;font-size:0.82rem!important;font-weight:600!important;
+            white-space:nowrap!important;box-shadow:none!important
+        }
+        html[data-theme="dark"] body button#frCopyBtn,
+        html[data-theme="light"] body button#frCopyBtn,
+        body button#frCopyBtn{
+            width:28px!important;height:28px!important;min-width:28px!important;min-height:28px!important;
+            padding:0!important;margin:0!important;border-radius:7px!important;flex:0 0 auto!important;
+            border:1px solid #2A2A2A!important;background:transparent!important;background-color:transparent!important;background-image:none!important;
+            color:#E5E5E5!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;
+            box-shadow:none!important;cursor:pointer!important;
+            transition:background-color .12s ease,border-color .12s ease,color .12s ease!important
+        }
+        html[data-theme="dark"] body button#frCopyBtn:hover{background:#1C1C1C!important;border-color:#464646!important;color:#FFFFFF!important}
+        html[data-theme="light"] body button#frCopyBtn{border-color:#D4D4D4!important;color:#444444!important}
+        html[data-theme="light"] body button#frCopyBtn:hover{background:#EAEAEA!important;border-color:#A8A8A8!important;color:#0F0F0F!important}
+    </style>
 </head><body><main class="app">
 <div class="headline-bar"><div class="tools-group"><button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon sun"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="theme-track"><span class="theme-thumb"></span></span><span class="theme-icon moon"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button><details class="tools-menu"><summary class="tools-menu-trigger">All Tools</summary><div class="tools-menu-panel"></div></details></div></div>
 <h1>Find and Replace Text</h1>
 <p class="subtitle">Paste text, find terms, and replace instantly.</p>
-<section class="card">
-<label for="frInput">Input Text</label><textarea id="frInput" rows="9" placeholder="Paste your text here..."></textarea>
-<div class="convert-grid fixed-two-col" style="margin-top:12px;"><div><label for="frFind">Find</label><input id="frFind" type="text"></div><div><label for="frReplace">Replace With</label><input id="frReplace" type="text"></div></div>
-<div class="convert-grid fixed-two-col" style="margin-top:10px;"><div><label style="display:inline-flex;align-items:center;gap:8px;margin:0;"><input id="frCase" type="checkbox">Case sensitive</label></div><div><label style="display:inline-flex;align-items:center;gap:8px;margin:0;"><input id="frRegex" type="checkbox">Use regex</label></div></div>
-<div class="convert-actions" style="margin-top:12px;"><button id="frRunBtn" type="button">Replace Text</button><button id="frCopyBtn" type="button" class="download-btn">Copy Result</button></div>
-<p id="frStatus" class="status" aria-live="polite"></p>
-<label for="frOutput" style="margin-top:12px;display:block;">Result</label><textarea id="frOutput" rows="9" placeholder="Output will appear here..."></textarea>
+<section class="card fr-card">
+<div>
+    <label class="fr-field-label" for="frInput">Input Text</label>
+    <div class="fr-editor-shell">
+        <textarea id="frInput" rows="7" placeholder="Paste your text here..." data-resize-min="100"></textarea>
+    </div>
+</div>
+<div class="convert-grid fixed-two-col">
+    <div><label for="frFind">Find</label><input id="frFind" type="text" placeholder="Word or pattern"></div>
+    <div><label for="frReplace">Replace With</label><input id="frReplace" type="text" placeholder="Replacement text"></div>
+</div>
+<div class="fr-controls-bar">
+    <div class="fr-checks">
+        <label><input id="frCase" type="checkbox">Case sensitive</label>
+        <label><input id="frRegex" type="checkbox">Use regex</label>
+    </div>
+    <button id="frRunBtn" type="button">Replace Text</button>
+</div>
+<div>
+    <label class="fr-field-label" for="frOutput">Result</label>
+    <div class="fr-editor-shell">
+        <textarea id="frOutput" rows="7" placeholder="Output will appear here..." data-resize-min="100"></textarea>
+        <div class="fr-stats-bar">
+            <p id="frStatus" class="status" aria-live="polite"></p>
+            <button id="frCopyBtn" type="button" title="Copy result" aria-label="Copy result">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            </button>
+        </div>
+    </div>
+</div>
 </section>
     <section class="faq-section faq-section--collapsible" data-static-faq="1">
         <details class="faq-accordion">

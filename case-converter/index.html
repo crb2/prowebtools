@@ -348,7 +348,7 @@
         /* Integrated Bottom Stats Bar (matching Grammar Checker) */
         #ccCard .cc-stats {
             display: flex;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
             gap: 8px 12px;
             align-items: center;
             justify-content: space-between;
@@ -365,6 +365,7 @@
             flex-wrap: wrap;
             align-items: center;
             gap: 4px 10px;
+            flex: 1 1 auto;
             min-width: 0;
         }
         #ccCard .cc-stats-actions {
@@ -372,6 +373,28 @@
             align-items: center;
             gap: 6px;
             flex: 0 0 auto;
+            margin-left: auto;
+        }
+        @media (max-width: 560px) {
+            #ccCard .cc-stats {
+                flex-wrap: wrap;
+                padding: 8px 10px;
+                gap: 8px;
+            }
+            #ccCard .cc-stats-items {
+                width: 100%;
+                font-size: 0.74rem;
+                gap: 4px 8px;
+            }
+            #ccCard .cc-stats-actions {
+                width: 100%;
+                justify-content: flex-end;
+                padding-top: 6px;
+                border-top: 1px solid #1C1C1C;
+            }
+            [data-theme="light"] #ccCard .cc-stats-actions {
+                border-top-color: #E6E6E6;
+            }
         }
         html[data-theme="dark"] body #ccCard button.cc-icon-btn,
         body #ccCard button.cc-icon-btn {
