@@ -509,6 +509,18 @@
             border-color: #A8A8A8 !important;
             color: #0F0F0F !important;
         }
+        html[data-theme="dark"] body #gcAppCard button#gcClearBtn:hover:not(:disabled),
+        body #gcAppCard button#gcClearBtn:hover:not(:disabled) {
+            background: rgba(220, 38, 38, 0.16) !important;
+            background-color: rgba(220, 38, 38, 0.16) !important;
+            border-color: rgba(220, 38, 38, 0.5) !important;
+            color: #ef4444 !important;
+        }
+        html[data-theme="light"] body #gcAppCard button#gcClearBtn:hover:not(:disabled) {
+            background: rgba(220, 38, 38, 0.1) !important;
+            border-color: rgba(220, 38, 38, 0.45) !important;
+            color: #dc2626 !important;
+        }
         body #gcAppCard button.gc-icon-btn:disabled {
             opacity: 0.35 !important;
             cursor: not-allowed !important;
@@ -990,7 +1002,6 @@
         <div class="gc-toolbar">
             <div class="gc-toolbar-right" style="margin-left:auto;">
                 <button id="gcSampleBtn" type="button" class="gc-btn gc-btn-ghost">Sample Text</button>
-                <button id="gcClearBtn" type="button" class="gc-btn gc-btn-ghost">Clear</button>
             </div>
         </div>
 
@@ -1017,6 +1028,9 @@
                             </button>
                             <button id="gcDownloadBtn" type="button" class="gc-icon-btn" title="Download TXT" aria-label="Download TXT" disabled>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                            </button>
+                            <button id="gcClearBtn" type="button" class="gc-icon-btn" title="Clear text" aria-label="Clear text" disabled>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
                             </button>
                         </div>
                     </div>
