@@ -1909,7 +1909,14 @@
         }
 
         if (statusEl) statusEl.textContent = timeText;
-        if (heroEl) heroEl.textContent = timeText;
+        if (heroEl) {
+            const [hh, mm] = timeText.split(":");
+            if (hh && mm) {
+                heroEl.innerHTML = `<span class="fg-ck-h">${escapeHtml(hh)}</span><span class="fg-ck-sep">:</span><span class="fg-ck-m">${escapeHtml(mm)}</span>`;
+            } else {
+                heroEl.textContent = timeText;
+            }
+        }
         if (dateEl) dateEl.textContent = dateText;
     }
 
