@@ -1477,8 +1477,10 @@ function removeItem(id) {
   if (ciItems.length === 0) {
     clearAll();
   } else if (ciItems.length === 1) {
+    syncResUI();
     enterSingleMode(ciItems[0]);
   } else {
+    syncResUI();
     syncFormatUI();
     syncLoadedVisibility(true);
     renderBatchView();
@@ -1710,6 +1712,7 @@ function getRefDims() {
 
 function syncScaleFromPreset() {
   if (!ciScale) return;
+  syncResUI();
   const ref = getRefDims();
   let pct = 100;
   if (ciResPreset === "orig") {
