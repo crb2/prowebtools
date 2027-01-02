@@ -56,7 +56,7 @@ const TOOL_LINKS = [
         "file":  "compress-pdf.html"
     },
     {
-        "label":  "Compress JPG / PNG",
+        "label":  "Compress JPG / PNG / GIF",
         "file":  "compress-image.html"
     },
     {
@@ -1272,7 +1272,7 @@ const FAQ_CONTENT_BY_TOOL = {
         { q: "Will compressing an image to 2MB noticeably reduce quality?", a: "<p>Usually no. A 2MB file easily holds crisp, high-resolution photos. Smart iterative compression trims invisible redundancy first so faces, text, and fine details stay clear and readable.</p>" },
         { q: "What if my image is already smaller than 2MB?", a: "<p>You can still export a clean, optimized copy or keep your original file untouched if it already meets the website's upload limit.</p>" },
         { q: "Are my ID documents, photos, or certificates uploaded to a server?", a: "<p>No. Compression runs 100% locally inside your browser, private documents, signatures, and portraits never leave your device.</p>" },
-        { q: "What if the output still misses a stricter limit like 500KB or 200KB?", a: "<p>For smaller targets, resize the image dimensions down first with our Image Resizer or lower quality inside our Compress JPG / PNG tool until it matches the portal's exact KB requirement.</p>" },
+        { q: "What if the output still misses a stricter limit like 500KB or 200KB?", a: "<p>For smaller targets, resize the image dimensions down first with our Image Resizer or lower quality inside our Compress JPG / PNG / GIF tool until it matches the portal's exact KB requirement.</p>" },
         { q: "Does it work on Android and iPhone cameras?", a: "<p>Yes. Modern phone photos are often 4–12 MB; upload directly from your gallery to shrink them under 2MB on mobile in seconds.</p>" }
     ],
     "compress-image.html": [
@@ -4133,7 +4133,7 @@ function initGlobalKeyboardShortcuts() {
             ]
         },
         "compress-image": {
-            title: "Compress JPG / PNG",
+            title: "Compress JPG / PNG / GIF",
             actions: [
                 { key: "u", label: "Upload image", kbd: "U", sel: "#ciFile", type: "file" },
                 { key: "r", label: "Compress image", kbd: "R", sel: "#ciRunBtn" },
