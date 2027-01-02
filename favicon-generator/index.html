@@ -442,12 +442,12 @@
         .fg-serp-result { display: flex; flex-direction: column; gap: 4px; max-width: 560px; }
         .fg-serp-top { display: flex; align-items: center; gap: 10px; min-width: 0; }
         .fg-serp-circle {
-            width: 30px; height: 30px; flex: 0 0 30px; border-radius: 50%;
-            background: #2A2A2D; border: 1px solid #38383C;
+            width: 28px; height: 28px; flex: 0 0 28px; border-radius: 50%;
+            background: #2A2A2D;
             display: flex; align-items: center; justify-content: center; overflow: hidden;
         }
-        [data-theme="light"] .fg-serp-circle { background: #F1F3F4; border-color: #E2E5E9; }
-        .fg-serp-circle canvas { width: 20px; height: 20px; display: block; }
+        [data-theme="light"] .fg-serp-circle { background: #F1F3F4; }
+        .fg-serp-circle canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
         .fg-serp-site { font-size: 0.8rem; font-weight: 600; color: #E8EAED; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         [data-theme="light"] .fg-serp-site { color: #202124; }
         .fg-serp-url { font-size: 0.7rem; color: #9AA0A6; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -507,9 +507,15 @@
         .fg-phone-frame[data-icon-shape="squircle"] .fg-dock-icon { border-radius: 13px; }
         .fg-phone-frame[data-icon-shape="rounded"] .fg-app-icon,
         .fg-phone-frame[data-icon-shape="rounded"] .fg-dock-icon { border-radius: 9px; }
-        .fg-app-icon--ours { outline: 2px solid rgba(255, 255, 255, 0.55); outline-offset: 2px; }
-        .fg-phone-frame.is-light .fg-app-icon--ours { outline-color: rgba(17, 17, 17, 0.35); }
-        .fg-app-icon canvas, .fg-dock-icon canvas { width: 100%; height: 100%; display: block; }
+        .fg-app-icon--ours {
+            background: transparent;
+            outline: none;
+        }
+        .fg-phone-frame.is-light .fg-app-icon--ours {
+            background: transparent;
+            outline: none;
+        }
+        .fg-app-icon canvas, .fg-dock-icon canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
         .fg-app-icon svg, .fg-dock-icon svg { width: 100%; height: 100%; display: block; }
         .fg-app-label {
             font-size: 0.59rem; font-weight: 500; text-align: center; opacity: 0.9;
@@ -1138,6 +1144,6 @@
 
     <script src="../tools-menu.js?v=72"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../favicon-generator.js?v=9"></script>
+    <script src="../favicon-generator.js?v=10"></script>
 </body>
 </html>

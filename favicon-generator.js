@@ -863,8 +863,8 @@
         paintTarget(fgPrevTabLight, c16);
         paintTarget(fgPrevGoogle, c48);
         paintTarget(fgPrevBookmark1, c16);
-        paintTarget(fgPrevAndroidMain, cMask);
-        paintTarget(fgPrevAndroidDock, cMask);
+        paintTarget(fgPrevAndroidMain, c512);
+        paintTarget(fgPrevAndroidDock, c512);
 
         const site = getSafeSiteName();
         const shortName = getShortSiteName();
