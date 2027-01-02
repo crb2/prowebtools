@@ -36,12 +36,18 @@
     const fgIosNote = document.getElementById("fgIosNote");
 
     const fgSiteNameInput = document.getElementById("fgSiteName");
+    const fgHeroPreview = document.getElementById("fgHeroPreview");
     const fgPrevTabDark = document.getElementById("fgPrevTabDark");
     const fgPrevTabLight = document.getElementById("fgPrevTabLight");
     const fgPrevGoogle = document.getElementById("fgPrevGoogle");
-    const fgPrevMobile = document.getElementById("fgPrevMobile");
     const fgPrevBookmark1 = document.getElementById("fgPrevBookmark1");
-    const fgPrevBookmark2 = document.getElementById("fgPrevBookmark2");
+    const fgPhoneFrame = document.getElementById("fgPhoneFrame");
+    const fgPhoneDarkBtn = document.getElementById("fgPhoneDarkBtn");
+    const fgPhoneLightBtn = document.getElementById("fgPhoneLightBtn");
+    const fgPrevAndroidCircle = document.getElementById("fgPrevAndroidCircle");
+    const fgPrevAndroidSquircle = document.getElementById("fgPrevAndroidSquircle");
+    const fgPrevAndroidRounded = document.getElementById("fgPrevAndroidRounded");
+    const fgPrevAndroidDock = document.getElementById("fgPrevAndroidDock");
 
     const fgDownloadZipBtn = document.getElementById("fgDownloadZipBtn");
     const fgDownloadIcoBtn = document.getElementById("fgDownloadIcoBtn");
@@ -841,7 +847,8 @@
     function updatePreviews() {
         const c16 = outputMap.get(16)?.canvas;
         const c48 = outputMap.get(48)?.canvas;
-        const c180 = outputMap.get(180)?.canvas;
+        const c512 = outputMap.get(512)?.canvas;
+        const cMask = maskableEntry?.canvas || c512;
 
         const paintTarget = (target, src) => {
             if (!target || !src) return;
@@ -853,12 +860,15 @@
             ctx.drawImage(src, 0, 0, target.width, target.height);
         };
 
+        paintTarget(fgHeroPreview, c512);
         paintTarget(fgPrevTabDark, c16);
         paintTarget(fgPrevTabLight, c16);
         paintTarget(fgPrevGoogle, c48);
-        paintTarget(fgPrevMobile, c180);
         paintTarget(fgPrevBookmark1, c16);
-        paintTarget(fgPrevBookmark2, c16);
+        paintTarget(fgPrevAndroidCircle, cMask);
+        paintTarget(fgPrevAndroidSquircle, cMask);
+        paintTarget(fgPrevAndroidRounded, cMask);
+        paintTarget(fgPrevAndroidDock, cMask);
 
         const site = getSafeSiteName();
         const shortName = getShortSiteName();
@@ -940,59 +950,36 @@
         }
     }
 
-    function buildSizeCard({ canvas, displayCanvas, sizeLabel, bytesLabel, roleLabel, badgeText, badgeTitle, badgeClass, dlLabel, previewTitle, onDownload, isSvg }) {
-        const card = document.createElement("div");
-        card.className = "fg-item";
+    function buildSizeCard({ sizeLabel, bytesLabel, roleLabel, badgeText, badgeTitle, badgeClass, dlLabel, onDownload }) {
+        const row = document.createElement("div");
+        row.className = "fg-file-row";
 
-        const well = document.createElement("div");
-        well.className = "fg-item-well";
-        if (previewTitle) well.title = previewTitle;
-        if (isSvg) {
-            const img = document.createElement("img");
-            img.src = URL.createObjectURL(svgBlob);
-            img.alt = "favicon.svg preview";
-            img.style.width = "100%";
-            img.style.height = "100%";
-            img.style.objectFit = "contain";
-            img.onload = () => setTimeout(() => URL.revokeObjectURL(img.src), 1000);
-            well.appendChild(img);
-        } else {
-            const srcCanvas = displayCanvas || canvas;
-            const preview = document.createElement("canvas");
-            preview.width = srcCanvas.width;
-            preview.height = srcCanvas.height;
-            preview.style.width = "100%";
-            preview.style.height = "100%";
-            const pctx = preview.getContext("2d");
-            if (pctx) {
-                pctx.imageSmoothingEnabled = true;
-                pctx.imageSmoothingQuality = "high";
-                pctx.drawImage(srcCanvas, 0, 0, preview.width, preview.height);
-            }
-            well.appendChild(preview);
-        }
+        const left = document.createElement("div");
+        left.className = "fg-file-left";
 
+        const dimEl = document.createElement("span");
+        dimEl.className = "fg-file-size-label";
+        dimEl.textContent = sizeLabel;
+
+        const roleEl = document.createElement("span");
+        roleEl.className = "fg-file-role";
+        roleEl.textContent = roleLabel;
+
+        left.append(dimEl, roleEl);
         if (badgeText) {
             const badge = document.createElement("span");
-            badge.className = `fg-up-badge ${badgeClass || ""}`.trim();
+            badge.className = `fg-row-badge ${badgeClass || ""}`.trim();
             badge.textContent = badgeText;
             if (badgeTitle) badge.title = badgeTitle;
-            well.appendChild(badge);
+            left.appendChild(badge);
         }
 
-        const head = document.createElement("div");
-        head.className = "fg-item-head";
-        const dimEl = document.createElement("span");
-        dimEl.className = "fg-item-dim";
-        dimEl.textContent = sizeLabel;
-        const sizeEl = document.createElement("span");
-        sizeEl.className = "fg-item-bytes";
-        sizeEl.textContent = bytesLabel;
-        head.append(dimEl, sizeEl);
+        const right = document.createElement("div");
+        right.className = "fg-file-right";
 
-        const roleEl = document.createElement("div");
-        roleEl.className = "fg-item-role";
-        roleEl.textContent = roleLabel;
+        const sizeEl = document.createElement("span");
+        sizeEl.className = "fg-file-bytes";
+        sizeEl.textContent = bytesLabel;
 
         const btn = document.createElement("button");
         btn.type = "button";
@@ -1000,8 +987,9 @@
         btn.innerHTML = `${ICON_DOWNLOAD}<span>${dlLabel}</span>`;
         btn.addEventListener("click", onDownload);
 
-        card.append(well, head, roleEl, btn);
-        return card;
+        right.append(sizeEl, btn);
+        row.append(left, right);
+        return row;
     }
 
     async function generateFavicons(quiet = false) {
@@ -1058,7 +1046,7 @@
                 bytesLabel: formatBytes(maskableBlob.size),
                 roleLabel: "Android maskable",
                 badgeText: "Safe zone",
-                badgeClass: "fg-up-badge--info",
+                badgeClass: "fg-row-badge--info",
                 badgeTitle: "Extra safe-zone margin for Android adaptive icons.",
                 dlLabel: "PNG",
                 onDownload: () => {
@@ -1079,7 +1067,7 @@
                 bytesLabel: formatBytes(svgBlob.size),
                 roleLabel: state.adaptiveSvg ? "Adaptive dark/light" : "Vector wrapper",
                 badgeText: state.adaptiveSvg ? "Adaptive" : (state.mode === "text" ? "Vector" : ""),
-                badgeClass: "fg-up-badge--info",
+                badgeClass: "fg-row-badge--info",
                 badgeTitle: state.adaptiveSvg ? "Includes prefers-color-scheme: dark rule." : "Modern scalable favicon.svg",
                 dlLabel: "SVG",
                 onDownload: () => {
@@ -1360,6 +1348,16 @@
         state.siteName = fgSiteNameInput.value;
         updatePreviews();
         renderSnippet();
+    });
+    fgPhoneDarkBtn?.addEventListener("click", () => {
+        fgPhoneFrame?.classList.remove("is-light");
+        fgPhoneDarkBtn.classList.add("is-active");
+        fgPhoneLightBtn?.classList.remove("is-active");
+    });
+    fgPhoneLightBtn?.addEventListener("click", () => {
+        fgPhoneFrame?.classList.add("is-light");
+        fgPhoneLightBtn.classList.add("is-active");
+        fgPhoneDarkBtn?.classList.remove("is-active");
     });
     fgPathInput?.addEventListener("input", () => {
         state.basePath = fgPathInput.value;
