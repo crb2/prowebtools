@@ -753,7 +753,7 @@
                             <div class="fg-single-meta">
                                 <span class="fg-single-title">App &amp; Site Name</span>
                                 <input id="fgSiteName" type="text" value="Your Website" maxlength="40" placeholder="Your Website" aria-label="Website and app name">
-                                <span class="fg-single-sub">Live icon preview (512×512 master)</span>
+                                <span class="fg-single-sub">Live preview (512×512)</span>
                             </div>
                         </div>
 
@@ -785,10 +785,10 @@
                             </div>
 
                             <div id="fgFitRow" class="fg-ctrl-row">
-                                <span class="fg-ctrl-label">Fit</span>
+                                <span class="fg-ctrl-label">Image Fit</span>
                                 <div id="fgFitGroup" class="fg-seg" role="group" aria-label="Image fit mode">
-                                    <button type="button" class="fg-seg-btn is-active" data-fit="contain">Contain</button>
-                                    <button type="button" class="fg-seg-btn" data-fit="cover">Cover</button>
+                                    <button type="button" class="fg-seg-btn is-active" data-fit="contain">Fit</button>
+                                    <button type="button" class="fg-seg-btn" data-fit="cover">Fill</button>
                                 </div>
                             </div>
                             <div class="fg-ctrl-row">
@@ -801,7 +801,7 @@
                             </div>
                             <div class="fg-ctrl-row fg-ctrl-row--stack">
                                 <div class="fg-ctrl-label-row">
-                                    <label class="fg-ctrl-label" for="fgPadding">Padding</label>
+                                    <label class="fg-ctrl-label" for="fgPadding">Spacing</label>
                                     <span id="fgPaddingVal" class="fg-ctrl-val">0%</span>
                                 </div>
                                 <input id="fgPadding" type="range" min="0" max="35" step="1" value="0">
@@ -828,7 +828,7 @@
                             </div>
                             <label class="fg-check-label" for="fgAdaptiveSvg">
                                 <input id="fgAdaptiveSvg" type="checkbox">
-                                <span>Adaptive dark/light <code>favicon.svg</code></span>
+                                <span>Auto dark/light SVG icon</span>
                             </label>
                             <p id="fgIosNote" class="fg-ios-note">Tip: iOS fills transparent areas. Pick a background color for Apple Touch Icon.</p>
                         </div>
@@ -1196,6 +1196,6 @@
 
     <script src="../tools-menu.js?v=72"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../favicon-generator.js?v=13"></script>
+    <script src="../favicon-generator.js?v=14"></script>
 </body>
 </html>

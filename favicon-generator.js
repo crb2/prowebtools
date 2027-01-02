@@ -1000,7 +1000,7 @@
             const ratio = w / Math.max(1, h);
             if (Math.abs(ratio - 1) > 0.08) {
                 fgRatioBadge.textContent = "Non-square";
-                fgRatioBadge.title = `Source is ${w}×${h}. Contain keeps the full logo; Cover crops to square.`;
+                fgRatioBadge.title = `Source is ${w}×${h}. Fit keeps the whole logo; Fill crops to square.`;
                 fgRatioBadge.classList.remove("hidden");
             } else if (Math.min(w, h) < 512) {
                 fgRatioBadge.textContent = Math.max(w, h) < 180 ? "Low res" : "< 512px";
@@ -1121,10 +1121,10 @@
                 canvas: maskableCanvas,
                 sizeLabel: "512×512",
                 bytesLabel: formatBytes(maskableBlob.size),
-                roleLabel: "Android maskable",
+                roleLabel: "Android app icon",
                 badgeText: "Safe zone",
                 badgeClass: "fg-row-badge--info",
-                badgeTitle: "Extra safe-zone margin for Android adaptive icons.",
+                badgeTitle: "Extra edge space so Android shapes never cut off your logo.",
                 dlLabel: "PNG",
                 onDownload: () => {
                     downloadBlob(maskableBlob, "maskable-icon-512x512.png");
