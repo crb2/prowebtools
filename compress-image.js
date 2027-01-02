@@ -986,50 +986,95 @@ function renderCanvasAt(img, w, h, isPng) {
   return { canvas, ctx };
 }
 
-async function compressItemToTargetBytes(item, targetBytes, baseW, baseH, fmt) {
+async function compressItemToTargetBytes(item, targetBytes, fmt) {
   const isPng = fmt === "png";
-  const baseScale = Math.min(1, baseW / Math.max(1, item.origW));
-  const scaleFactors = [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2];
-  let best = null;
+  const baseW = item.origW;
+  const baseH = item.origH;
+  // Balanced scale ladder from full resolution down to 10%
+  const scaleFactors = [1, 0.92, 0.85, 0.78, 0.72, 0.65, 0.58, 0.52, 0.46, 0.4, 0.34, 0.28, 0.22, 0.16, 0.1];
+  let bestHit = null;
+  let bestScore = -1;
+  let smallestAny = null;
+
+  const scoreJpg = (f, q, size) => {
+    const qNorm = Math.pow(Math.min(1, q / 0.92), 1.35);
+    const lowPenalty = q < 0.35 ? 0.25 : q < 0.50 ? 0.60 : q < 0.62 ? 0.84 : q < 0.72 ? 0.95 : 1.0;
+    const sizeFit = 0.85 + 0.15 * Math.min(1, size / Math.max(1, targetBytes));
+    return Math.pow(f, 0.85) * qNorm * lowPenalty * sizeFit;
+  };
+
+  const scorePng = (f, colors, isLossless, size) => {
+    const cNorm = isLossless ? 1.05 : Math.pow(Math.log2(Math.max(2, colors)) / 8, 1.25);
+    const lowPenalty = isLossless ? 1.0 : (colors <= 8 ? 0.25 : colors <= 16 ? 0.52 : colors <= 32 ? 0.76 : colors <= 64 ? 0.92 : 1.0);
+    const sizeFit = 0.85 + 0.15 * Math.min(1, size / Math.max(1, targetBytes));
+    return Math.pow(f, 0.82) * cNorm * lowPenalty * sizeFit;
+  };
+
+  const trackSmallest = (cand) => {
+    if (!smallestAny || cand.blob.size < smallestAny.blob.size) {
+      smallestAny = cand;
+    }
+  };
+
+  const considerHit = (cand, score) => {
+    if (score > bestScore) {
+      bestScore = score;
+      bestHit = cand;
+    }
+  };
 
   for (const f of scaleFactors) {
+    // Upper-bound prune: even with ideal quality=1 & sizeFit=1, smaller scales can't beat current bestHit
+    if (bestHit) {
+      const upperBound = Math.pow(f, isPng ? 0.82 : 0.85) * (isPng ? 1.05 : 1.0);
+      if (upperBound < bestScore) break;
+    }
+
     const w = Math.max(16, Math.round(baseW * f));
     const h = Math.max(16, Math.round(baseH * f));
+    const pct = Math.max(5, Math.min(100, Math.round(f * 100)));
     const { canvas, ctx } = renderCanvasAt(item.img, w, h, isPng);
 
     if (isPng) {
       const nativeBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-      if (nativeBlob && nativeBlob.size <= targetBytes) {
-        return { blob: nativeBlob, w, h, fmt, hit: true, matchedQ: 100 };
-      }
-      if (nativeBlob && (!best || nativeBlob.size < best.blob.size)) {
-        best = { blob: nativeBlob, w, h, fmt, hit: false, matchedQ: 100 };
+      if (nativeBlob) {
+        const cand = { blob: nativeBlob, w, h, fmt, hit: nativeBlob.size <= targetBytes, matchedQ: 100, matchedScale: pct, matchedColors: 0 };
+        trackSmallest(cand);
+        if (cand.hit) {
+          considerHit(cand, scorePng(f, 256, true, nativeBlob.size));
+          if (f === 1) return bestHit;
+          continue;
+        }
       }
       const colorSteps = [256, 192, 128, 96, 64, 48, 32, 24, 16, 8, 4];
       for (const colors of colorSteps) {
         let b = null;
         try { b = await encodeIndexedPngBlob(ctx, w, h, colors); } catch (_) {}
         if (!b) continue;
-        if (!best || b.size < best.blob.size) {
-          const estQ = Math.max(5, Math.min(99, Math.round(5 + Math.pow((colors - 4) / 252, 1 / 1.35) * 94)));
-          best = { blob: b, w, h, fmt, hit: b.size <= targetBytes, matchedQ: estQ };
-        }
-        if (b.size <= targetBytes) {
-          const estQ = Math.max(5, Math.min(99, Math.round(5 + Math.pow((colors - 4) / 252, 1 / 1.35) * 94)));
-          return { blob: b, w, h, fmt, hit: true, matchedQ: estQ };
+        const estQ = Math.max(5, Math.min(99, Math.round(5 + Math.pow((colors - 4) / 252, 1 / 1.35) * 94)));
+        const cand = { blob: b, w, h, fmt, hit: b.size <= targetBytes, matchedQ: estQ, matchedScale: pct, matchedColors: colors };
+        trackSmallest(cand);
+        if (cand.hit) {
+          considerHit(cand, scorePng(f, colors, false, b.size));
+          // At this scale, first fitting color count is the highest — move to next scale
+          if (f === 1 && colors >= 192) return bestHit;
+          break;
         }
       }
     } else {
       const hi = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.96));
       if (hi && hi.size <= targetBytes) {
-        return { blob: hi, w, h, fmt, hit: true, matchedQ: 96 };
+        const cand = { blob: hi, w, h, fmt, hit: true, matchedQ: 96, matchedScale: pct };
+        trackSmallest(cand);
+        considerHit(cand, scoreJpg(f, 0.96, hi.size));
+        if (f === 1) return bestHit;
+        continue;
       }
       const lo = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.05));
       if (!lo) continue;
-      if (!best || lo.size < best.blob.size) {
-        best = { blob: lo, w, h, fmt, hit: lo.size <= targetBytes, matchedQ: 5 };
-      }
+      trackSmallest({ blob: lo, w, h, fmt, hit: lo.size <= targetBytes, matchedQ: 5, matchedScale: pct });
       if (lo.size > targetBytes) continue;
+
       let minQ = 0.05;
       let maxQ = 0.96;
       let winBlob = lo;
@@ -1046,22 +1091,26 @@ async function compressItemToTargetBytes(item, targetBytes, baseW, baseH, fmt) {
           maxQ = midQ;
         }
       }
-      return { blob: winBlob, w, h, fmt, hit: true, matchedQ: Math.max(5, Math.min(100, Math.round(winQ * 100))) };
+      const matchedQ = Math.max(5, Math.min(100, Math.round(winQ * 100)));
+      const cand = { blob: winBlob, w, h, fmt, hit: true, matchedQ, matchedScale: pct };
+      considerHit(cand, scoreJpg(f, winQ, winBlob.size));
+      // Full resolution with strong quality (>= 78) is already optimal
+      if (f === 1 && winQ >= 0.78) return bestHit;
     }
-    if (baseScale * f < 0.15) break;
   }
-  if (!best) throw new Error("encode-failed");
-  return best;
+
+  const chosen = bestHit || smallestAny;
+  if (!chosen) throw new Error("encode-failed");
+  return chosen;
 }
 
 async function compressSingleItem(item, qVal, scalePct) {
   const fmt = resolveFmtForFile(item.file);
   const isPng = fmt === "png";
-  const { w, h } = resolveTargetDims(item, scalePct);
-
   if (item.targetBytes && item.targetBytes > 0) {
-    return compressItemToTargetBytes(item, item.targetBytes, w, h, fmt);
+    return compressItemToTargetBytes(item, item.targetBytes, fmt);
   }
+  const { w, h } = resolveTargetDims(item, scalePct);
 
   const effectiveQ = item.customQ || qVal;
   const { canvas, ctx } = renderCanvasAt(item.img, w, h, isPng);
@@ -1155,6 +1204,33 @@ async function recompressOneItem(item, msgAfter = "") {
     if (ciItems.length === 1) {
       ciOutBlob = res.blob;
       ciCompUrl = nextUrl;
+      if (res.matchedQ && item.targetBytes) {
+        // Sync sliders & resolution UI to the optimal Quality + Scale combo found
+        if (ciQuality) {
+          ciQuality.value = String(res.matchedQ);
+          syncSliderFill(ciQuality);
+        }
+        const optScale = res.matchedScale || Math.max(5, Math.min(100, Math.round((res.w / Math.max(1, item.origW)) * 100)));
+        if (ciScale) {
+          ciScale.value = String(optScale);
+          if (ciScaleText) ciScaleText.textContent = String(optScale);
+          syncSliderFill(ciScale);
+        }
+        ciResPreset = matchPresetForScale(optScale);
+        ciCustomResW = res.w;
+        ciCustomResH = res.h;
+        if (ciCustomW) ciCustomW.value = String(res.w);
+        if (ciCustomH) ciCustomH.value = String(res.h);
+        syncResUI();
+        syncQualityLabel();
+        saveCiSettings({
+          quality: res.matchedQ,
+          scale: optScale,
+          resPreset: ciResPreset,
+          customResW: res.w,
+          customResH: res.h
+        });
+      }
       if (ciCompImg) {
         ciCompImg.onload = () => {
           if (oldUrl && oldUrl.startsWith("blob:")) URL.revokeObjectURL(oldUrl);
@@ -1163,7 +1239,11 @@ async function recompressOneItem(item, msgAfter = "") {
       }
       updateSingleReadout(item);
       if (res.matchedQ && item.targetBytes) {
-        ciStatusSet(`Target ${formatBytes(item.targetBytes)} → ${formatBytes(res.blob.size)} (${res.w}×${res.h})`, res.hit ? "success" : "error");
+        const pct = res.matchedScale || Math.round((res.w / Math.max(1, item.origW)) * 100);
+        ciStatusSet(
+          `Best match for ${formatBytes(item.targetBytes)}: ${formatBytes(res.blob.size)} (Quality ${res.matchedQ} · Scale ${pct}% · ${res.w}×${res.h})`,
+          res.hit ? "success" : "error"
+        );
       } else if (msgAfter) {
         ciStatusSet(msgAfter, "success");
       }
@@ -1171,7 +1251,11 @@ async function recompressOneItem(item, msgAfter = "") {
       if (oldUrl && oldUrl.startsWith("blob:")) URL.revokeObjectURL(oldUrl);
       renderBatchView();
       if (res.matchedQ && item.targetBytes) {
-        ciStatusSet(`${getCleanBaseName(item.name)}: ${formatBytes(res.blob.size)} (${res.w}×${res.h})`, res.hit ? "success" : "error");
+        const pct = res.matchedScale || Math.round((res.w / Math.max(1, item.origW)) * 100);
+        ciStatusSet(
+          `${getCleanBaseName(item.name)}: ${formatBytes(res.blob.size)} (Q${res.matchedQ} · ${pct}% · ${res.w}×${res.h})`,
+          res.hit ? "success" : "error"
+        );
       } else if (msgAfter) {
         ciStatusSet(msgAfter, "success");
       }
