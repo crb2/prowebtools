@@ -5285,13 +5285,18 @@ html {
 }
 
 .nav-drawer-lang-slot .language-menu-panel {
-    position: static !important;
+    position: absolute !important;
+    left: 0 !important;
+    right: 0 !important;
+    top: auto !important;
+    bottom: calc(100% + 8px) !important;
+    z-index: 60 !important;
     width: 100% !important;
     max-width: 100% !important;
     min-width: 0 !important;
-    min-height: 180px !important;
-    max-height: min(55vh, 360px) !important;
-    margin-top: 8px !important;
+    min-height: 0 !important;
+    max-height: min(50vh, 320px) !important;
+    margin: 0 !important;
     box-sizing: border-box !important;
     box-shadow: none !important;
     background: #0A0A0A !important;

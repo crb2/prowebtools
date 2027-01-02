@@ -2582,10 +2582,21 @@ function initNavDrawer() {
                 overflow: hidden !important;
                 text-overflow: ellipsis !important;
             }
+            .nav-drawer-lang-slot .language-menu {
+                position: relative !important;
+            }
             .nav-drawer-lang-slot .language-menu-panel {
-                max-height: min(55vh, 360px) !important;
-                min-height: 180px !important;
+                position: absolute !important;
+                left: 0 !important;
+                right: 0 !important;
+                top: auto !important;
+                bottom: calc(100% + 8px) !important;
+                z-index: 60 !important;
+                max-height: min(50vh, 320px) !important;
+                min-height: 0 !important;
+                margin: 0 !important;
                 overflow-y: auto !important;
+                box-shadow: none !important;
             }
             /* Place Preferences (Appearance & Language) at bottom of side menu on all devices */
             .nav-drawer-section--tools {
