@@ -581,9 +581,15 @@
         #gcAppCard .gc-editor-actions {
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            justify-content: flex-start;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: 8px 12px;
+        }
+        #gcAppCard .gc-editor-actions #gcStatus {
+            margin: 0 !important;
+            min-height: 0 !important;
+            line-height: 1.2 !important;
+            white-space: nowrap;
         }
         #gcAppCard .gc-editor-actions-left,
         #gcAppCard .gc-editor-actions-right {
@@ -1044,8 +1050,8 @@
                         </button>
                         <button id="gcFixAllBtn" type="button" class="gc-btn gc-btn-outline" disabled>Fix All</button>
                     </div>
+                    <p id="gcStatus" class="gc-status" aria-live="polite"></p>
                 </div>
-                <p id="gcStatus" class="gc-status" aria-live="polite"></p>
             </div>
 
             <aside class="gc-panel" aria-label="Suggestions">
