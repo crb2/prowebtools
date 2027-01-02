@@ -535,6 +535,7 @@
             setStatus("Text changed. Re-check grammar to apply fixes.", "error");
             return;
         }
+        pushHistory();
         const text = inputEl.value;
         const before = text.slice(0, match.offset);
         const after = text.slice(match.offset + match.length);
