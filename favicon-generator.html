@@ -784,7 +784,8 @@
         [data-theme="light"] .fg-item { background: #F7F7F7; border-color: #DCDCDC; }
         .fg-item-well {
             position: relative;
-            height: 76px;
+            width: 100%;
+            aspect-ratio: 1 / 1;
             border-radius: 8px;
             display: flex;
             align-items: center;
@@ -792,12 +793,18 @@
             background: repeating-conic-gradient(#191919 0% 25%, #242424 0% 50%) 50% / 12px 12px;
             border: 1px solid #262626;
             margin-bottom: 8px;
+            overflow: hidden;
         }
         [data-theme="light"] .fg-item-well {
             background: repeating-conic-gradient(#EAEAEA 0% 25%, #FFFFFF 0% 50%) 50% / 12px 12px;
             border-color: #D8D8D8;
         }
-        .fg-item-well canvas, .fg-item-well img { display: block; }
+        .fg-item-well canvas, .fg-item-well img {
+            display: block;
+            max-width: 82%;
+            max-height: 82%;
+            object-fit: contain;
+        }
         .fg-up-badge {
             position: absolute;
             top: 5px;
@@ -1403,6 +1410,6 @@
 
     <script src="tools-menu.js?v=72"></script>
     <script src="theme.js?v=2"></script>
-    <script src="favicon-generator.js?v=4"></script>
+    <script src="favicon-generator.js?v=5"></script>
 </body>
 </html>
