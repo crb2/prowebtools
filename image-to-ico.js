@@ -872,7 +872,9 @@ function hitTest(item, x, y) {
   const rect = cropToScreen(item, g);
   const handles = handleRects(rect);
   const hitHandle = handles.find((h) => x >= h.x - DRAG_THRESHOLD && x <= h.x + h.w + DRAG_THRESHOLD && y >= h.y - DRAG_THRESHOLD && y <= h.y + h.h + DRAG_THRESHOLD);
-  if (hitHandle && item.cropMode === "free") return { type: "resize", handle: hitHandle.key, g };
+  if (hitHandle && (item.cropMode === "free" || item.cropMode === "square")) {
+    return { type: "resize", handle: hitHandle.key, g };
+  }
   if (x >= rect.x && x <= rect.x + rect.w && y >= rect.y && y <= rect.y + rect.h) return { type: "move", g };
   return { type: "", g };
 }
@@ -894,6 +896,64 @@ function applyDrag(item, drag, x, y) {
     top = drag.initial.top + dy;
     left = clamp(left, 0, imgW - width);
     top = clamp(top, 0, imgH - height);
+  } else if (drag.kind === "resize" && item.cropMode === "square") {
+    const h = drag.handle;
+    const initL = drag.initial.left;
+    const initT = drag.initial.top;
+    const initW = drag.initial.width;
+    const initH = drag.initial.height;
+    const anchorR = initL + initW;
+    const anchorB = initT + initH;
+    const minEdge = Math.min(24, imgW, imgH);
+    let edge = initW;
+
+    if (h === "se") {
+      edge = Math.max(initW + dx, initH + dy);
+      edge = clamp(edge, minEdge, Math.min(imgW - initL, imgH - initT));
+      left = initL;
+      top = initT;
+    } else if (h === "nw") {
+      edge = Math.max(initW - dx, initH - dy);
+      edge = clamp(edge, minEdge, Math.min(anchorR, anchorB));
+      left = anchorR - edge;
+      top = anchorB - edge;
+    } else if (h === "ne") {
+      edge = Math.max(initW + dx, initH - dy);
+      edge = clamp(edge, minEdge, Math.min(imgW - initL, anchorB));
+      left = initL;
+      top = anchorB - edge;
+    } else if (h === "sw") {
+      edge = Math.max(initW - dx, initH + dy);
+      edge = clamp(edge, minEdge, Math.min(anchorR, imgH - initT));
+      left = anchorR - edge;
+      top = initT;
+    } else if (h === "e") {
+      const cy = initT + initH / 2;
+      edge = clamp(initW + dx, minEdge, Math.min(imgW - initL, imgH));
+      left = initL;
+      top = clamp(cy - edge / 2, 0, imgH - edge);
+    } else if (h === "w") {
+      const cy = initT + initH / 2;
+      edge = clamp(initW - dx, minEdge, Math.min(anchorR, imgH));
+      left = anchorR - edge;
+      top = clamp(cy - edge / 2, 0, imgH - edge);
+    } else if (h === "s") {
+      const cx = initL + initW / 2;
+      edge = clamp(initH + dy, minEdge, Math.min(imgH - initT, imgW));
+      top = initT;
+      left = clamp(cx - edge / 2, 0, imgW - edge);
+    } else if (h === "n") {
+      const cx = initL + initW / 2;
+      edge = clamp(initH - dy, minEdge, Math.min(anchorB, imgW));
+      top = anchorB - edge;
+      left = clamp(cx - edge / 2, 0, imgW - edge);
+    }
+
+    const intEdge = Math.max(1, Math.round(edge));
+    left = clamp(Math.round(left), 0, Math.max(0, imgW - intEdge));
+    top = clamp(Math.round(top), 0, Math.max(0, imgH - intEdge));
+    width = intEdge;
+    height = intEdge;
   } else if (drag.kind === "resize") {
     const h = drag.handle;
     if (h.includes("w")) {
@@ -920,7 +980,7 @@ function applyDrag(item, drag, x, y) {
   item.crop.top = top;
   item.crop.width = width;
   item.crop.height = height;
-  if (item.cropMode === "free") {
+  if (item.cropMode === "free" || item.cropMode === "square") {
     clampCropInside(item);
   } else {
     enforceModeConstraints(item, "width");
