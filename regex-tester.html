@@ -16,14 +16,15 @@
     <title>Regex Tester Online Free | Pro Web Tools</title>
     <meta name="description" content="Test regular expressions live with flags, matches, and replace preview.">
     <link rel="icon" type="image/svg+xml" href="favicon-regex-tester.svg?v=2">
-    <link rel="stylesheet" href="style-win7.css?v=56">
+    <link rel="stylesheet" href="style-win7.css?v=57">
     <style>
         
         
         
         .rt-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
         .rt-grid textarea{min-height:220px;resize:vertical}
-        .rt-matchlist{margin-top:10px;max-height:180px;overflow:auto;border:1px solid #2A2A2A;border-radius:10px;padding:10px;background:rgba(255,255,255.45)}
+        .rt-matchlist{margin-top:10px;max-height:180px;overflow:auto;border:1px solid #2A2A2A;border-radius:10px;padding:12px;background:#0A0A0A;color:#D4D4D4;font-size:0.88rem;line-height:1.5}
+        [data-theme="light"] .rt-matchlist{background:#F8F8F8;border-color:#D0D0D0;color:#1A1A1A}
         @media (max-width:900px){.rt-grid{grid-template-columns:1fr}}
     </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I test a regular expression (regex) online live?","acceptedAnswer":{"@type":"Answer","text":"Enter your regex pattern, toggle flags ( g, i, m, s, etc.), paste sample test text, and inspect highlighted matches, capture groups, and live replace preview instantly as you type."}},{"@type":"Question","name":"What do common regex flags mean (g, i, m, s)?","acceptedAnswer":{"@type":"Answer","text":"g (global) : Find all matches instead of stopping after the first. i (case-insensitive) : Ignore uppercase vs lowercase differences. m (multiline) : Make ^ and $ match start/end of every line. s (dotAll) : Let . match newline characters."}},{"@type":"Question","name":"Why is my regex matching more text than expected?","acceptedAnswer":{"@type":"Answer","text":"Quantifiers like .* and .+ are greedy by default, matching as much text as possible. Add ? ( .*? or .+? ) to make them lazy, or use negated character classes like [^\"]+ ."}},{"@type":"Question","name":"How do I test capture groups and replacements?","acceptedAnswer":{"@type":"Answer","text":"Wrap sub-patterns in parentheses (...) to capture values, then reference them in the replace preview using $1, $2, and so on, perfect for refactoring CSV lines, logs, or URLs."}},{"@type":"Question","name":"Which regex flavor does this tester use?","acceptedAnswer":{"@type":"Answer","text":"It runs native JavaScript (ECMAScript) RegExp directly inside your browser, matching how patterns behave in Node.js, Chrome, Firefox, and Safari."}},{"@type":"Question","name":"Why did my pattern freeze or run slowly (catastrophic backtracking)?","acceptedAnswer":{"@type":"Answer","text":"Nested quantifiers like (a+)+$ can cause exponential backtracking on long non-matching strings. Simplify overlapping repetitions and anchor patterns specifically before running on huge logs."}},{"@type":"Question","name":"Is my sample text or log data uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Everything evaluates locally inside your browser tab with zero server transmission."}}]}</script>
@@ -53,7 +54,7 @@
     <p class="subtitle">Try patterns quickly and inspect all matches with index positions.</p>
     <section class="card">
         <div class="convert-grid fixed-two-col">
-            <div><label for="rtPattern">Pattern</label><input id="rtPattern" type="text" placeholder="\\b[a-zA-Z]{4}\\b"></div>
+            <div><label for="rtPattern">Pattern</label><input id="rtPattern" type="text" placeholder="\b[a-zA-Z]{4}\b"></div>
             <div><label for="rtFlags">Flags</label><input id="rtFlags" type="text" value="g" placeholder="gim"></div>
         </div>
         <div class="rt-grid">

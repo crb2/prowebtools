@@ -19,7 +19,7 @@
     <meta property="og:url" content="https://prowebtools.in/image-to-ico-converter/">
     <meta property="og:type" content="website">
     <link rel="icon" type="image/svg+xml" href="../favicon-image-to-ico.svg?v=2">
-    <link rel="stylesheet" href="../style-win7.css?v=56">
+    <link rel="stylesheet" href="../style-win7.css?v=57">
     <style>
     
     
@@ -377,6 +377,91 @@
             width: 72px;
             padding: 6px 7px;
         }
+    }
+    
+    /* --- Flat Monochrome Overrides (v57) --- */
+    .ico-preview-section:has(#icoPreviewFrame.is-empty) {
+        display: none !important;
+    }
+    .ico-preview-frame,
+    [data-theme="dark"] .ico-preview-frame {
+        border: 1px solid #2A2A2A !important;
+        border-radius: 10px !important;
+        background: #141414 !important;
+        background-image: none !important;
+        box-shadow: none !important;
+    }
+    [data-theme="light"] .ico-preview-frame {
+        border-color: #D0D0D0 !important;
+        background: #F4F4F4 !important;
+    }
+    .ico-queue,
+    [data-theme="dark"] .ico-queue {
+        border: 1px solid #2A2A2A !important;
+        border-radius: 10px !important;
+        background: #0A0A0A !important;
+        background-image: none !important;
+        color: #A3A3A3 !important;
+    }
+    [data-theme="light"] .ico-queue {
+        border-color: #D0D0D0 !important;
+        background: #F8F8F8 !important;
+        color: #555555 !important;
+    }
+    .ico-item,
+    [data-theme="dark"] .ico-item {
+        border: 1px solid #2A2A2A !important;
+        border-radius: 10px !important;
+        background: #141414 !important;
+        background-image: none !important;
+    }
+    [data-theme="light"] .ico-item {
+        border-color: #D0D0D0 !important;
+        background: #FFFFFF !important;
+    }
+    html body main.app .ico-transform-row .transform-btn {
+        min-width: 38px !important;
+        min-height: 38px !important;
+        height: 38px !important;
+        width: 38px !important;
+        padding: 0 !important;
+        border-radius: 8px !important;
+        border: 1px solid #363636 !important;
+        background: #1E1E1E !important;
+        background-image: none !important;
+        color: #E5E5E5 !important;
+        box-shadow: none !important;
+    }
+    html body main.app .ico-transform-row .transform-btn:hover {
+        background: #2C2C2C !important;
+        border-color: #525252 !important;
+        color: #FFFFFF !important;
+    }
+    html[data-theme="light"] body main.app .ico-transform-row .transform-btn {
+        border-color: #C8C8C8 !important;
+        background: #F4F4F4 !important;
+        color: #1A1A1A !important;
+    }
+    .ico-progress {
+        background: #242424 !important;
+    }
+    .ico-progress > span {
+        background: #E5E5E5 !important;
+    }
+    [data-theme="light"] .ico-progress {
+        background: #E0E0E0 !important;
+    }
+    [data-theme="light"] .ico-progress > span {
+        background: #1A1A1A !important;
+    }
+    .ico-toolbar .compact-field select {
+        height: 38px !important;
+        min-height: 38px !important;
+        padding: 0 32px 0 12px !important;
+    }
+    .ico-coords-grid input {
+        height: 36px !important;
+        padding: 0 8px !important;
     }
     </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I convert image to icon online for free?","acceptedAnswer":{"@type":"Answer","text":"Upload one or multiple images, set size and crop, then convert and download."}},{"@type":"Question","name":"Can I convert PNG to ICO directly?","acceptedAnswer":{"@type":"Answer","text":"Yes, PNG images are supported and converted directly to ICO format."}},{"@type":"Question","name":"Can I convert JPG or JPEG to ICO?","acceptedAnswer":{"@type":"Answer","text":"Yes, JPG and JPEG files are supported."}},{"@type":"Question","name":"Can I convert multiple images to ICO at once?","acceptedAnswer":{"@type":"Answer","text":"Yes, drag and drop multiple files, then use Convert All."}},{"@type":"Question","name":"Is ZIP download recommended for batch exports?","acceptedAnswer":{"@type":"Answer","text":"Yes, use Download All as ZIP for multi-image output."}},{"@type":"Question","name":"Can I download icons one by one?","acceptedAnswer":{"@type":"Answer","text":"Yes, each item has its own Download button after conversion."}},{"@type":"Question","name":"Which icon sizes are available?","acceptedAnswer":{"@type":"Answer","text":"16, 24, 32, 48, 64, 96, 128, 256, and 512 are supported."}},{"@type":"Question","name":"Does 16x16 favicon export work?","acceptedAnswer":{"@type":"Answer","text":"Yes, select 16x16 and convert."}},{"@type":"Question","name":"Can I create 512x512 icon?","acceptedAnswer":{"@type":"Answer","text":"Yes, 512x512 is available in Size options."}},{"@type":"Question","name":"How do crop coordinates work?","acceptedAnswer":{"@type":"Answer","text":"Edit Left, Top, Width, and Height to control exact crop region."}},{"@type":"Question","name":"Can I move crop area using mouse or touch?","acceptedAnswer":{"@type":"Answer","text":"Yes, drag inside the crop region to move it."}},{"@type":"Question","name":"How do I do free-form cropping?","acceptedAnswer":{"@type":"Answer","text":"Select Free Form and drag crop edges/corners or edit width and height values."}},{"@type":"Question","name":"What is Original Ratio mode?","acceptedAnswer":{"@type":"Answer","text":"It keeps crop ratio matching the source image ratio."}},{"@type":"Question","name":"What does Stretch to fit do?","acceptedAnswer":{"@type":"Answer","text":"It stretches output to fill selected icon size exactly."}},{"@type":"Question","name":"Can I flip and rotate before export?","acceptedAnswer":{"@type":"Answer","text":"Yes, rotate left/right and flip horizontal/vertical are available."}},{"@type":"Question","name":"Why is there a progress bar per item?","acceptedAnswer":{"@type":"Answer","text":"It shows conversion status for each file in the queue."}},{"@type":"Question","name":"Does preview show converted result?","acceptedAnswer":{"@type":"Answer","text":"Yes, preview updates using current settings and converted output behavior."}},{"@type":"Question","name":"Is this tool mobile friendly?","acceptedAnswer":{"@type":"Answer","text":"Yes, controls and dropdowns are optimized for mobile use."}},{"@type":"Question","name":"Are my files uploaded to server?","acceptedAnswer":{"@type":"Answer","text":"This converter processes files in browser for privacy-friendly usage."}},{"@type":"Question","name":"Can I use this for app and favicon development?","acceptedAnswer":{"@type":"Answer","text":"Yes, it is suitable for website favicons and app icon preparation."}}]}</script>
