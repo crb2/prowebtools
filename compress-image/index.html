@@ -444,9 +444,18 @@ input.ci-inline-input {
 .ci-scale-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
     flex-wrap: wrap;
     gap: 6px 10px;
+    min-height: 24px;
+}
+#ciQualityWrap > label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    min-height: 24px;
+    margin: 0 !important;
 }
 .ci-scale-head label { margin: 0 !important; }
 .ci-res-line {
