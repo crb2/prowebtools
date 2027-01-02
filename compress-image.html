@@ -16,7 +16,7 @@
 <title>Compress JPG &amp; PNG Online Free | Pro Web Tools</title>
 <meta name="description" content="Compress JPG and PNG images in real time with a live before/after comparison slider, quality and scale controls, and transparency support.">
 <link rel="icon" type="image/svg+xml" href="favicon-compress-image.svg?v=1">
-<link rel="stylesheet" href="style-win7.css?v=65">
+<link rel="stylesheet" href="style-win7.css?v=66">
 <style>
 .ci-toolbar {
     display: flex;
@@ -202,6 +202,26 @@ html[data-theme="light"] body main.app section.card button.ci-fmt-btn.is-active 
     height: 100%;
     margin: 0 auto;
     overflow: hidden;
+    --pan-x: 0px;
+    --pan-y: 0px;
+    --zoom: 1;
+    --split-local: 50%;
+}
+.cmp-stage.is-zoomed {
+    cursor: grab;
+}
+.cmp-stage.is-panning {
+    cursor: grabbing !important;
+}
+.cmp-zoom-layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform-origin: 0 0;
+    transform: translate3d(var(--pan-x), var(--pan-y), 0) scale(var(--zoom));
+    will-change: transform;
+    pointer-events: none;
 }
 .cmp-img {
     position: absolute;
@@ -214,8 +234,68 @@ html[data-theme="light"] body main.app section.card button.ci-fmt-btn.is-active 
     -webkit-user-drag: none;
 }
 .cmp-after {
-    clip-path: inset(0 0 0 var(--split));
+    clip-path: inset(0 0 0 var(--split-local));
     z-index: 2;
+}
+.cmp-zoom-bar {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    z-index: 7;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 9px;
+    background: rgba(14, 14, 14, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    pointer-events: auto;
+    cursor: default;
+}
+[data-theme="light"] .cmp-zoom-bar {
+    background: rgba(255, 255, 255, 0.9);
+    border-color: rgba(0, 0, 0, 0.16);
+}
+button.ci-zoom-btn {
+    height: 26px !important;
+    min-height: 26px !important;
+    min-width: 26px !important;
+    margin: 0 !important;
+    padding: 0 6px !important;
+    border: 0 !important;
+    border-radius: 6px !important;
+    background: transparent !important;
+    background-image: none !important;
+    color: #F1F1F1 !important;
+    font-size: 0.74rem !important;
+    font-weight: 700 !important;
+    font-variant-numeric: tabular-nums;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    cursor: pointer !important;
+    white-space: nowrap !important;
+    transition: background-color 0.12s ease, opacity 0.12s ease !important;
+}
+button.ci-zoom-btn:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.14) !important;
+}
+button.ci-zoom-btn:disabled {
+    opacity: 0.35 !important;
+    cursor: not-allowed !important;
+}
+button.ci-zoom-readout {
+    min-width: 44px !important;
+}
+[data-theme="light"] button.ci-zoom-btn {
+    color: #141414 !important;
+}
+[data-theme="light"] button.ci-zoom-btn:hover:not(:disabled) {
+    background: rgba(0, 0, 0, 0.08) !important;
 }
 .cmp-badge {
     position: absolute;
@@ -385,13 +465,20 @@ html[data-theme="light"] body main.app section.card button.ci-fmt-btn.is-active 
     </div>
     <div id="ciStage" class="cmp-stage">
         <div id="ciInner" class="cmp-inner">
-            <img id="ciOrigImg" class="cmp-img" alt="Original image">
-            <img id="ciCompImg" class="cmp-img cmp-after" alt="Compressed image">
+            <div id="ciZoomLayer" class="cmp-zoom-layer">
+                <img id="ciOrigImg" class="cmp-img" alt="Original image">
+                <img id="ciCompImg" class="cmp-img cmp-after" alt="Compressed image">
+            </div>
             <span id="ciOrigBadge" class="cmp-badge cmp-badge-left">Original</span>
             <span id="ciCompBadge" class="cmp-badge cmp-badge-right">Compressed</span>
             <div class="cmp-divider" aria-hidden="true"></div>
             <div id="ciHandle" class="cmp-handle" role="slider" tabindex="0" aria-label="Compare original and compressed image" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18-6-6 6-6"/><path d="m15 6 6 6-6 6"/></svg>
+            </div>
+            <div id="ciZoomBar" class="cmp-zoom-bar" role="group" aria-label="Preview zoom controls">
+                <button type="button" id="ciZoomOut" class="ci-zoom-btn" aria-label="Zoom out" title="Zoom out">−</button>
+                <button type="button" id="ciZoomReset" class="ci-zoom-btn ci-zoom-readout" aria-label="Reset zoom to 100%" title="Click to reset zoom">100%</button>
+                <button type="button" id="ciZoomIn" class="ci-zoom-btn" aria-label="Zoom in" title="Zoom in">+</button>
             </div>
         </div>
     </div>
@@ -447,6 +534,6 @@ html[data-theme="light"] body main.app section.card button.ci-fmt-btn.is-active 
 </main>
 <script src="tools-menu.js?v=67"></script>
 <script src="theme.js?v=2"></script>
-<script src="compress-image.js?v=2"></script>
+<script src="compress-image.js?v=3"></script>
 </body>
 </html>
