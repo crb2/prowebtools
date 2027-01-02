@@ -727,38 +727,6 @@ function isDesktopEditable() {
     window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 }
 
-function parseDimensionsInput(raw, origW, origH) {
-  const s = String(raw || "").trim().toLowerCase();
-  if (!s || s === "reset" || s === "auto") return { reset: true };
-  const m = s.match(/^(\d{1,5})\s*[x×*,\s]\s*(\d{1,5})$/);
-  if (m) {
-    const w = Math.max(16, Math.min(12000, parseInt(m[1], 10)));
-    const h = Math.max(16, Math.min(12000, parseInt(m[2], 10)));
-    return { w, h };
-  }
-  const single = s.match(/^(\d{1,5})\s*(?:px)?$/);
-  if (single && origW > 0 && origH > 0) {
-    const w = Math.max(16, Math.min(12000, parseInt(single[1], 10)));
-    const h = Math.max(16, Math.min(12000, Math.round(w * (origH / origW))));
-    return { w, h };
-  }
-  return null;
-}
-
-function parseTargetBytesInput(raw) {
-  const s = String(raw || "").trim().toLowerCase();
-  if (!s || s === "reset" || s === "auto") return { reset: true };
-  const m = s.match(/^(\d+(?:\.\d+)?)\s*(b|bytes|k|kb|m|mb)?$/);
-  if (!m) return null;
-  const val = parseFloat(m[1]);
-  if (!Number.isFinite(val) || val <= 0) return null;
-  const unit = m[2] || "kb";
-  let bytes = val * 1024;
-  if (unit === "b" || unit === "bytes") bytes = val;
-  else if (unit === "m" || unit === "mb") bytes = val * 1024 * 1024;
-  return { bytes: Math.max(1024, Math.round(bytes)) };
-}
-
 function openInlineEditor(targetEl, { initialValue, widthCh = 7, placeholder = "", ariaLabel = "Edit value", onCommit }) {
   if (!isDesktopEditable() || !targetEl || targetEl.querySelector("input.ci-inline-input")) return;
   const prevNodes = Array.from(targetEl.childNodes);
