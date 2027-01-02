@@ -476,17 +476,19 @@
             padding: 12px 14px 10px;
             display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
             color: #F3F4F6;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", "Inter", system-ui, sans-serif;
             position: relative;
         }
         .fg-phone-top { display: flex; flex-direction: column; gap: 14px; }
         .fg-phone-bottom { display: flex; flex-direction: column; gap: 14px; }
         .fg-phone-hero-clock {
-            padding: 12px 6px 0;
-            font-size: 3.1rem;
-            font-weight: 300;
+            padding: 10px 6px 0;
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", "Inter", system-ui, sans-serif;
+            font-size: 3.35rem;
+            font-weight: 600;
             line-height: 1;
-            letter-spacing: -0.04em;
-            opacity: 0.92;
+            letter-spacing: -0.045em;
+            opacity: 0.96;
             font-variant-numeric: tabular-nums;
         }
         .fg-phone-dots {
@@ -977,7 +979,7 @@
                             <div id="fgPhoneFrame" class="fg-phone-frame" data-icon-shape="circle">
                                 <div class="fg-phone-top">
                                     <div class="fg-phone-status">
-                                        <span>9:41</span>
+                                        <span id="fgPhoneStatusTime">9:41</span>
                                         <span class="fg-phone-camera" aria-hidden="true"></span>
                                         <span class="fg-phone-status-icons" aria-hidden="true">
                                             <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M2 20h20V2L2 20z"/></svg>
@@ -987,9 +989,9 @@
                                     </div>
 
                                     <div class="fg-phone-clock-box">
-                                        <span class="fg-phone-date">Sat, Jan 2</span>
+                                        <span id="fgPhoneDate" class="fg-phone-date">Sat, Jan 2</span>
                                         <span class="fg-phone-weather">22°C · Partly cloudy</span>
-                                        <div class="fg-phone-hero-clock">9:41</div>
+                                        <div id="fgPhoneHeroClock" class="fg-phone-hero-clock">9:41</div>
                                     </div>
                                 </div>
 
@@ -1194,6 +1196,6 @@
 
     <script src="../tools-menu.js?v=72"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../favicon-generator.js?v=12"></script>
+    <script src="../favicon-generator.js?v=13"></script>
 </body>
 </html>

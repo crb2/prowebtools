@@ -1582,8 +1582,50 @@
         }, 1800);
     });
 
+    function updatePhoneClock() {
+        const statusEl = document.getElementById("fgPhoneStatusTime");
+        const heroEl = document.getElementById("fgPhoneHeroClock");
+        const dateEl = document.getElementById("fgPhoneDate");
+        if (!statusEl && !heroEl && !dateEl) return;
+
+        const now = new Date();
+        let timeText = "";
+        try {
+            const parts = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).formatToParts(now);
+            timeText = parts.filter((p) => p.type === "hour" || p.type === "literal" || p.type === "minute")
+                .map((p) => p.value)
+                .join("")
+                .trim();
+        } catch {
+            const h = now.getHours() % 12 || 12;
+            const m = String(now.getMinutes()).padStart(2, "0");
+            timeText = `${h}:${m}`;
+        }
+
+        let dateText = "";
+        try {
+            dateText = new Intl.DateTimeFormat(undefined, { weekday: "short", month: "short", day: "numeric" }).format(now);
+        } catch {
+            dateText = now.toDateString().slice(0, 10);
+        }
+
+        if (statusEl) statusEl.textContent = timeText;
+        if (heroEl) heroEl.textContent = timeText;
+        if (dateEl) dateEl.textContent = dateText;
+    }
+
+    function startPhoneClock() {
+        updatePhoneClock();
+        const msToNextMinute = (60 - new Date().getSeconds()) * 1000 + 50;
+        setTimeout(() => {
+            updatePhoneClock();
+            setInterval(updatePhoneClock, 15000);
+        }, msToNextMinute);
+    }
+
     loadSettings();
     applyInputsFromState();
     syncControlButtons();
     renderSnippet();
+    startPhoneClock();
 })();
