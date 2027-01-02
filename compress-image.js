@@ -71,95 +71,10 @@ const CI_RES_PRESETS = {
   "2160": { w: 3840, h: 2160 }
 };
 
-/* ---------------- Temp IndexedDB Persistence (Reload / Reopen Tab) ---------------- */
-const CI_IDB_NAME = "pwt_ci_temp_v1";
-const CI_IDB_STORE = "images";
-
-function openCiDb() {
-  return new Promise((resolve, reject) => {
-    if (typeof indexedDB === "undefined") { reject(new Error("no-idb")); return; }
-    try {
-      const req = indexedDB.open(CI_IDB_NAME, 1);
-      req.onupgradeneeded = () => {
-        const db = req.result;
-        if (!db.objectStoreNames.contains(CI_IDB_STORE)) {
-          db.createObjectStore(CI_IDB_STORE, { keyPath: "id" });
-        }
-      };
-      req.onsuccess = () => resolve(req.result);
-      req.onerror = () => reject(req.error || new Error("idb-open-failed"));
-    } catch (e) {
-      reject(e);
-    }
-  });
-}
-
-async function idbClearAll() {
-  try {
-    const db = await openCiDb();
-    await new Promise((res, rej) => {
-      const tx = db.transaction(CI_IDB_STORE, "readwrite");
-      tx.objectStore(CI_IDB_STORE).clear();
-      tx.oncomplete = res;
-      tx.onerror = () => rej(tx.error);
-    });
-    db.close();
-  } catch (_) {}
-}
-
-async function idbPutItem(it, order) {
-  if (!it || !it.file) return;
-  try {
-    const db = await openCiDb();
-    await new Promise((res, rej) => {
-      const tx = db.transaction(CI_IDB_STORE, "readwrite");
-      tx.objectStore(CI_IDB_STORE).put({
-        id: it.id,
-        name: it.name || it.file.name || "image.jpg",
-        type: it.file.type || "image/jpeg",
-        lastModified: it.file.lastModified || Date.now(),
-        blob: it.file,
-        customW: it.customW || null,
-        customH: it.customH || null,
-        targetBytes: it.targetBytes || null,
-        order: typeof order === "number" ? order : it.id
-      });
-      tx.oncomplete = res;
-      tx.onerror = () => rej(tx.error);
-    });
-    db.close();
-  } catch (_) {}
-}
-
-async function idbDeleteItem(id) {
-  try {
-    const db = await openCiDb();
-    await new Promise((res, rej) => {
-      const tx = db.transaction(CI_IDB_STORE, "readwrite");
-      tx.objectStore(CI_IDB_STORE).delete(id);
-      tx.oncomplete = res;
-      tx.onerror = () => rej(tx.error);
-    });
-    db.close();
-  } catch (_) {}
-}
-
-async function idbLoadAll() {
-  try {
-    const db = await openCiDb();
-    const rows = await new Promise((res, rej) => {
-      const tx = db.transaction(CI_IDB_STORE, "readonly");
-      const req = tx.objectStore(CI_IDB_STORE).getAll();
-      req.onsuccess = () => res(req.result || []);
-      req.onerror = () => rej(req.error);
-    });
-    db.close();
-    rows.sort((a, b) => (a.order || a.id) - (b.order || b.id));
-    return rows;
-  } catch (_) {
-    return [];
-  }
-}
+/* Cleanup any previously cached temp images from older versions */
+try {
+  if (typeof indexedDB !== "undefined") indexedDB.deleteDatabase("pwt_ci_temp_v1");
+} catch (_) {}
 
 function syncResUI() {
   ciResBtns.forEach((btn) => {
@@ -1384,7 +1299,6 @@ function editItemDimensionPart(item, axis, spanEl) {
         item.customW = Math.max(16, Math.min(12000, Math.round(clamped * ratio)));
       }
       item.targetBytes = null;
-      void idbPutItem(item);
       void recompressOneItem(item, `Resized to ${item.customW}×${item.customH}.`);
     }
   });
@@ -1414,7 +1328,6 @@ function editItemTargetSize(item, unit, spanEl) {
       const requested = Math.max(1024, Math.round(num * mult));
       const capped = item.origSize > 0 && requested >= item.origSize;
       item.targetBytes = capped ? item.origSize : requested;
-      void idbPutItem(item);
       void recompressOneItem(item, capped ? `Max size is original (${formatBytes(item.origSize)})` : "");
     }
   });
@@ -1662,7 +1575,6 @@ function removeItem(id) {
   if (!target) return;
   revokeItemUrls(target);
   ciItems = ciItems.filter((x) => x.id !== id);
-  void idbDeleteItem(id);
   if (ciItems.length === 0) {
     clearAll();
   } else if (ciItems.length === 1) {
@@ -1976,7 +1888,7 @@ ciResBtns.forEach((btn) => {
     syncResUI();
     syncScaleFromPreset();
     saveCiSettings({ resPreset: ciResPreset, customResW: ciCustomResW, customResH: ciCustomResH });
-    ciItems.forEach((it) => { it.customW = null; it.customH = null; void idbPutItem(it); });
+    ciItems.forEach((it) => { it.customW = null; it.customH = null; });
     scheduleCompress();
   });
 });
@@ -2013,7 +1925,7 @@ ciQuality.addEventListener("input", () => {
 });
 ciScale.addEventListener("input", () => {
   const sc = Number(ciScale.value) || 100;
-  ciItems.forEach((it) => { it.customW = null; it.customH = null; void idbPutItem(it); });
+  ciItems.forEach((it) => { it.customW = null; it.customH = null; });
   if (ciScaleText) ciScaleText.textContent = String(sc);
   syncSliderFill(ciScale);
 
@@ -2081,7 +1993,6 @@ function clearAll() {
   if (ciTimer) { clearTimeout(ciTimer); ciTimer = null; }
   ciItems.forEach(revokeItemUrls);
   ciItems = [];
-  void idbClearAll();
   ciImage = null;
   ciFileObj = null;
   ciOutBlob = null;
@@ -2110,7 +2021,6 @@ async function addFiles(fileList, append = false) {
     if (ciTimer) { clearTimeout(ciTimer); ciTimer = null; }
     ciItems.forEach(revokeItemUrls);
     ciItems = [];
-    void idbClearAll();
   }
   if (ciDownloadBtn) ciDownloadBtn.disabled = true;
 
@@ -2139,7 +2049,6 @@ async function addFiles(fileList, append = false) {
         isLoading: true
       };
       ciItems.push(entry);
-      void idbPutItem(entry, ciItems.length);
       added++;
     } catch (_) {
       failed++;
@@ -2206,57 +2115,8 @@ if (ciDownloadZipBtn) {
   ciDownloadZipBtn.addEventListener("click", () => { void downloadAllAsZip(); });
 }
 
-async function restoreSavedImages() {
-  const rows = await idbLoadAll();
-  if (!rows.length || ciItems.length > 0) return;
-  let maxId = 0;
-  for (const rec of rows) {
-    if (!rec || !rec.blob) continue;
-    try {
-      const file = new File([rec.blob], rec.name || "image.jpg", {
-        type: rec.type || rec.blob.type || "image/jpeg",
-        lastModified: rec.lastModified || Date.now()
-      });
-      const dec = await decodeImageFile(file);
-      const id = Number.isFinite(rec.id) ? rec.id : ciNextId++;
-      if (id >= maxId) maxId = id;
-      ciItems.push({
-        id,
-        file,
-        name: file.name,
-        origSize: file.size,
-        origUrl: dec.origUrl,
-        img: dec.img,
-        origW: dec.w,
-        origH: dec.h,
-        outW: dec.w,
-        outH: dec.h,
-        outBlob: null,
-        outUrl: "",
-        outFmt: resolveFmtForFile(file),
-        customW: rec.customW || null,
-        customH: rec.customH || null,
-        targetBytes: rec.targetBytes || null,
-        isLoading: true
-      });
-    } catch (_) {}
-  }
-  if (maxId >= ciNextId) ciNextId = maxId + 1;
-  if (!ciItems.length) return;
-  syncFormatUI();
-  syncScaleFromPreset();
-  syncLoadedVisibility(true);
-  if (ciItems.length === 1) {
-    enterSingleMode(ciItems[0]);
-  } else {
-    renderBatchView();
-    await runCompress(false);
-  }
-}
-
 window.addEventListener("resize", sizeStageToImage);
 applySavedSettings();
 syncLoadedVisibility(false);
 syncFormatUI();
 initSplitDrag();
-void restoreSavedImages();
