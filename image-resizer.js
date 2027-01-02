@@ -222,13 +222,25 @@
         scheduleRender();
     }
 
+    function syncRangeFill(el) {
+        if (!el) return;
+        const min = Number.isFinite(Number(el.min)) ? Number(el.min) : 0;
+        const max = Number.isFinite(Number(el.max)) ? Number(el.max) : 100;
+        const val = Number.isFinite(Number(el.value)) ? Number(el.value) : min;
+        const pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+        el.style.setProperty("--progress", `${pct}%`);
+    }
+
     function syncUi() {
         irWidth.value = state.targetW ? String(state.targetW) : "";
         irHeight.value = state.targetH ? String(state.targetH) : "";
 
         const pct = state.origW ? Math.round((state.targetW / state.origW) * 100) : 100;
         const clampedPct = Math.max(0, Math.min(100, pct));
-        if (irScale) irScale.value = String(clampedPct);
+        if (irScale) {
+            irScale.value = String(clampedPct);
+            syncRangeFill(irScale);
+        }
         if (irScaleVal) irScaleVal.textContent = `${pct}%`;
 
         if (irLockBtn) {
@@ -257,7 +269,10 @@
 
         const isLossless = state.format === "image/png";
         irQualityWrap?.classList.toggle("hidden", isLossless);
-        if (irQuality) irQuality.value = String(state.quality);
+        if (irQuality) {
+            irQuality.value = String(state.quality);
+            syncRangeFill(irQuality);
+        }
         if (irQualityVal) irQualityVal.textContent = `${state.quality}%`;
 
         const isUpscaled = state.origW > 0 && (state.targetW > state.origW || state.targetH > state.origH);
