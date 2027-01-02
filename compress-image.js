@@ -8,6 +8,7 @@ const ciClearBtn = document.getElementById("ciClearBtn");
 const ciFmtBtns = Array.from(document.querySelectorAll("[data-ci-fmt]"));
 const ciQuality = document.getElementById("ciQuality");
 const ciQualityText = document.getElementById("ciQualityText");
+const ciQualityHint = document.getElementById("ciQualityHint");
 const ciQualityWrap = document.getElementById("ciQualityWrap");
 const ciScale = document.getElementById("ciScale");
 const ciScaleText = document.getElementById("ciScaleText");
@@ -372,14 +373,27 @@ function getEffectiveFormat() {
 function syncQualityLabel() {
   if (!ciQualityText || !ciQuality) return;
   const q = Number(ciQuality.value) || 80;
-  const hasPng = ciItems.length > 1
+  ciQualityText.textContent = String(q);
+  if (!ciQualityHint) return;
+
+  const isBatch = ciItems.length > 1;
+  const hasPng = isBatch
     ? ciItems.some((it) => resolveFmtForFile(it.file) === "png")
     : ciResolvedFmt === "png";
-  if (hasPng) {
-    const colors = qualityToPngColors(q);
-    ciQualityText.textContent = colors === 0 ? "100 (Lossless PNG)" : `${q} (${colors} colors)`;
+  const hasJpg = isBatch
+    ? ciItems.some((it) => resolveFmtForFile(it.file) === "jpg")
+    : ciResolvedFmt === "jpg";
+
+  if (!hasPng) {
+    ciQualityHint.textContent = "";
+    return;
+  }
+  const colors = qualityToPngColors(q);
+  const forPngOnly = ciFormatPref === "auto" && isBatch && hasJpg;
+  if (colors === 0) {
+    ciQualityHint.textContent = forPngOnly ? "(Lossless · PNG only)" : "(Lossless)";
   } else {
-    ciQualityText.textContent = String(q);
+    ciQualityHint.textContent = forPngOnly ? `(${colors} colors · PNG only)` : `(${colors} colors)`;
   }
 }
 
