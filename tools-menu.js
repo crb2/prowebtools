@@ -2850,7 +2850,7 @@ function initNavDrawer() {
             const slug = tool.file.toLowerCase().replace(/\.html$/, "");
             const favIcon = document.createElement("img");
             favIcon.className = "nav-drawer-tool-icon";
-            favIcon.src = new URL(`./favicon-${slug}.svg`, baseUrl).href;
+            favIcon.dataset.src = new URL(`./favicon-${slug}.svg`, baseUrl).href;
             favIcon.alt = "";
             favIcon.width = 20;
             favIcon.height = 20;
@@ -3000,9 +3000,23 @@ function initNavDrawer() {
         restoreNavScroll();
         requestAnimationFrame(restoreNavScroll);
     });
-    window.addEventListener("load", restoreNavScroll, { once: true });
+    window.addEventListener("load", () => {
+        if (!document.querySelector('link[href*="fonts.googleapis.com/css2?family=Inter"]')) {
+            const fl = document.createElement("link");
+            fl.rel = "stylesheet";
+            fl.href = "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap";
+            fl.media = "print";
+            fl.onload = () => { fl.media = "all"; };
+            document.head.appendChild(fl);
+        }
+        restoreNavScroll();
+    }, { once: true });
 
     function openDrawer() {
+        drawer.querySelectorAll("img.nav-drawer-tool-icon[data-src]").forEach((img) => {
+            img.src = img.dataset.src;
+            img.removeAttribute("data-src");
+        });
         drawer.classList.add("is-open");
         overlay.classList.add("is-open");
         triggerBtn.setAttribute("aria-expanded", "true");
