@@ -597,11 +597,15 @@
             overflow-y: auto;
             padding-right: 4px;
             flex: 1 1 auto;
-            scrollbar-width: thin;
-            scrollbar-color: #3A3A3A transparent;
         }
-        [data-theme="light"] #gcAppCard .gc-issues-list {
-            scrollbar-color: #C4C4C4 transparent;
+        @supports not selector(::-webkit-scrollbar) {
+            #gcAppCard .gc-issues-list {
+                scrollbar-width: thin;
+                scrollbar-color: #3A3A3A transparent;
+            }
+            [data-theme="light"] #gcAppCard .gc-issues-list {
+                scrollbar-color: #C4C4C4 transparent;
+            }
         }
         #gcAppCard .gc-issues-list::-webkit-scrollbar,
         #gcAppCard #gcHighlightView::-webkit-scrollbar {
