@@ -1757,6 +1757,7 @@ function syncScaleFromPreset() {
   ciScale.value = String(sliderVal);
   if (ciScaleText) ciScaleText.textContent = String(Math.max(1, pct));
   syncSliderFill(ciScale);
+  syncResUI();
   syncResInputsFromState();
   saveCiSettings({ scale: sliderVal });
 }
