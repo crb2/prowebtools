@@ -167,7 +167,11 @@ function syncResUI() {
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
-  if (ciCustomResRow) ciCustomResRow.classList.remove("hidden");
+  if (ciCustomResRow) {
+    const pct = parseInt(ciScaleText?.textContent || ciScale?.value || "100", 10);
+    const isHundred = pct === 100 || (ciResPreset === "orig" && (Number(ciScale?.value) || 100) === 100);
+    ciCustomResRow.classList.toggle("hidden", isHundred);
+  }
 }
 
 function syncResInputsFromState() {
