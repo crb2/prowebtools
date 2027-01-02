@@ -177,8 +177,8 @@ function buildMedianCutPalette(rgba, maxColors) {
 
 function qualityToPngColors(q) {
   if (q >= 100) return 0; // Lossless
-  const norm = Math.max(0, Math.min(1, (q - 20) / 79));
-  return Math.max(8, Math.min(256, Math.round(8 + Math.pow(norm, 1.35) * 248)));
+  const norm = Math.max(0, Math.min(1, (q - 5) / 94));
+  return Math.max(4, Math.min(256, Math.round(4 + Math.pow(norm, 1.35) * 252)));
 }
 
 async function encodeIndexedPngBlob(ctx, w, h, maxColors) {
@@ -689,7 +689,7 @@ async function runCompress(showSuccessMsg = false) {
       }
     }
   } else {
-    const q = Math.max(0.2, Math.min(0.96, qVal / 100));
+    const q = Math.max(0.05, Math.min(0.96, qVal / 100));
     blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", q));
   }
 
