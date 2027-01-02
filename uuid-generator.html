@@ -517,6 +517,29 @@
                 font-size: 0.8rem;
             }
         }
+    
+        html[data-theme="dark"] body #uuidCard button#uuidClear,
+        body #uuidCard button#uuidClear {
+            border: 1px solid #2E2E2E !important;
+            background: transparent !important;
+            color: #C8C8C8 !important;
+        }
+        html[data-theme="dark"] body #uuidCard button#uuidClear:hover:not(:disabled),
+        body #uuidCard button#uuidClear:hover:not(:disabled) {
+            background: rgba(220, 38, 38, 0.16) !important;
+            border-color: rgba(220, 38, 38, 0.5) !important;
+            color: #EF4444 !important;
+        }
+        html[data-theme="light"] body #uuidCard button#uuidClear {
+            border: 1px solid #D4D4D4 !important;
+            background: transparent !important;
+            color: #444444 !important;
+        }
+        html[data-theme="light"] body #uuidCard button#uuidClear:hover:not(:disabled) {
+            background: rgba(220, 38, 38, 0.1) !important;
+            border-color: rgba(220, 38, 38, 0.45) !important;
+            color: #DC2626 !important;
+        }
     </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a UUID v4 and how do I generate one?","acceptedAnswer":{"@type":"Answer","text":"A UUID v4 (Universally Unique Identifier) is a standardized 128-bit random ID formatted like 550e8400-e29b-41d4-a716-446655440000 . Generate one or bulk batches instantly, toggle formatting options if available, and copy them with one click."}},{"@type":"Question","name":"Can two generated UUID v4 values ever collide?","acceptedAnswer":{"@type":"Answer","text":"Practically never. UUID v4 contains 122 random bits (over 5.3 × 10³⁶ possible values). You would need to generate trillions of IDs per second for years to reach even a tiny chance of a duplicate."}},{"@type":"Question","name":"Are generated UUIDs cryptographically random and private?","acceptedAnswer":{"@type":"Answer","text":"Yes. UUIDs are generated directly inside your browser using strong built-in browser randomness with zero server calls or logging."}},{"@type":"Question","name":"How do I validate an existing UUID?","acceptedAnswer":{"@type":"Answer","text":"Paste any ID into the validator field to check whether it follows the canonical 8-4-4-4-12 hexadecimal structure and valid version/variant bits."}},{"@type":"Question","name":"When should developers use UUIDs instead of auto-increment integer IDs?","acceptedAnswer":{"@type":"Answer","text":"UUIDs shine in distributed microservices, client-generated IDs, offline-first apps, merged databases, and public URLs where you don't want to expose sequential record counts or risk ID collisions across servers."}},{"@type":"Question","name":"Can I generate UUIDs in bulk for database seeding or testing?","acceptedAnswer":{"@type":"Answer","text":"Yes. Set your desired batch count to produce dozens or hundreds of unique IDs instantly for SQL inserts, JSON mock fixtures, CSV imports, and unit tests."}},{"@type":"Question","name":"Are UUIDs case-sensitive?","acceptedAnswer":{"@type":"Answer","text":"Standard UUID strings use lowercase hexadecimal characters ( 0-9, a-f ), though parsers treat uppercase and lowercase identically per RFC 4122/9562."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
@@ -599,7 +622,7 @@
                 <span id="uuidValidateResult" class="uuid-val-badge" aria-live="polite"></span>
             </div>
             <div class="uuid-val-row">
-                <input id="uuidValidate" type="text" placeholder="Paste any UUID to validate (e.g. 550e8400-e29b-41d4-a716-446655440000)">
+                <input id="uuidValidate" type="text" placeholder="Paste any UUID to validate...">
                 <button id="uuidCheck" type="button" class="uuid-btn uuid-btn-outline">Validate</button>
             </div>
         </div>

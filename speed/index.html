@@ -1432,6 +1432,35 @@
                 gap: 8px !important;
             }
         }
+    
+        /* Cohesive flat monochrome primary CTA (matches site theme) */
+        html[data-theme="dark"] body main.app #speedCard #startSpeedBtn,
+        html:not([data-theme="light"]) body main.app #speedCard #startSpeedBtn {
+            background: #2C2C2C !important;
+            background-color: #2C2C2C !important;
+            border: 1px solid #525252 !important;
+            color: #F5F5F5 !important;
+        }
+        html[data-theme="dark"] body main.app #speedCard #startSpeedBtn:hover:not(:disabled),
+        html:not([data-theme="light"]) body main.app #speedCard #startSpeedBtn:hover:not(:disabled) {
+            background: #383838 !important;
+            background-color: #383838 !important;
+            border-color: #737373 !important;
+            color: #FFFFFF !important;
+        }
+        html[data-theme="light"] body main.app #speedCard #startSpeedBtn,
+        body[data-theme="light"] main.app #speedCard #startSpeedBtn {
+            background: #E2E2E2 !important;
+            background-color: #E2E2E2 !important;
+            border: 1px solid #888888 !important;
+            color: #0F0F0F !important;
+        }
+        html[data-theme="light"] body main.app #speedCard #startSpeedBtn:hover:not(:disabled),
+        body[data-theme="light"] main.app #speedCard #startSpeedBtn:hover:not(:disabled) {
+            background: #D4D4D4 !important;
+            background-color: #D4D4D4 !important;
+            border-color: #666666 !important;
+        }
     </style>
 </head>
 <body>

@@ -463,6 +463,16 @@
         height: 36px !important;
         padding: 0 8px !important;
     }
+    
+    /* Narrow/tablet polish */
+    @media (max-width: 900px) {
+        .ico-transform-row { margin-left: 0 !important; }
+        .ico-coords-grid { gap: 8px 10px !important; }
+        .ico-coords-grid > div { flex: 1 1 118px !important; }
+        .ico-coords-grid input { width: 100% !important; flex: 1 1 auto !important; }
+        .ico-actions { flex-direction: row !important; flex-wrap: wrap !important; gap: 8px !important; }
+        .ico-actions > button { width: auto !important; flex: 1 1 auto !important; }
+    }
     </style>
     <meta name="robots" content="index,follow,max-image-preview:large">
     <meta property="og:site_name" content="ProwebTools">

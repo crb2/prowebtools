@@ -486,6 +486,76 @@
             opacity: 0.4 !important;
             cursor: not-allowed !important;
         }
+    
+        /* Polished monochrome active states, circular object dots, compact responsive action row */
+        html[data-theme="dark"] body main.app #abrModeAi.is-active,
+        html[data-theme="dark"] body main.app #abrModeColor.is-active,
+        html:not([data-theme="light"]) body main.app #abrModeAi.is-active,
+        html:not([data-theme="light"]) body main.app #abrModeColor.is-active,
+        html[data-theme="dark"] body main.app #abrDotsToolbar #abrToolToggle.is-active,
+        html[data-theme="dark"] body main.app #abrDotsToolbar #abrToolAddKeep.is-active,
+        html[data-theme="dark"] body main.app #abrDotsToolbar #abrToolAddRemove.is-active,
+        html:not([data-theme="light"]) body main.app #abrDotsToolbar #abrToolToggle.is-active,
+        html:not([data-theme="light"]) body main.app #abrDotsToolbar #abrToolAddKeep.is-active,
+        html:not([data-theme="light"]) body main.app #abrDotsToolbar #abrToolAddRemove.is-active {
+            background: #333333 !important;
+            background-color: #333333 !important;
+            border-color: #5C5C5C !important;
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
+        }
+        html[data-theme="light"] body main.app #abrModeAi.is-active,
+        html[data-theme="light"] body main.app #abrModeColor.is-active,
+        body[data-theme="light"] main.app #abrModeAi.is-active,
+        body[data-theme="light"] main.app #abrModeColor.is-active,
+        html[data-theme="light"] body main.app #abrDotsToolbar #abrToolAddKeep.is-active,
+        html[data-theme="light"] body main.app #abrDotsToolbar #abrToolAddRemove.is-active,
+        body[data-theme="light"] main.app #abrDotsToolbar #abrToolAddKeep.is-active,
+        body[data-theme="light"] main.app #abrDotsToolbar #abrToolAddRemove.is-active {
+            background: #E2E2E2 !important;
+            background-color: #E2E2E2 !important;
+            border-color: #888888 !important;
+            color: #0F0F0F !important;
+            font-weight: 700 !important;
+        }
+        html body main.app #abrDotsLayer button.abr-dot {
+            width: 26px !important;
+            height: 26px !important;
+            min-width: 26px !important;
+            min-height: 26px !important;
+            max-width: 26px !important;
+            max-height: 26px !important;
+            aspect-ratio: 1 / 1 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            border-radius: 50% !important;
+            box-sizing: border-box !important;
+            line-height: 1 !important;
+        }
+        html body main.app #abrDotsLayer button.abr-dot.is-manual {
+            width: 20px !important;
+            height: 20px !important;
+            min-width: 20px !important;
+            min-height: 20px !important;
+            max-width: 20px !important;
+            max-height: 20px !important;
+        }
+        main.app .convert-actions {
+            display: flex !important;
+            flex-direction: row !important;
+            flex-wrap: wrap !important;
+            align-items: center !important;
+            gap: 8px !important;
+        }
+        main.app .convert-actions > button {
+            width: auto !important;
+            flex: 0 0 auto !important;
+            height: 36px !important;
+            min-height: 36px !important;
+            padding: 0 14px !important;
+            font-size: 0.82rem !important;
+            white-space: nowrap !important;
+        }
     </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I remove the background from an image online for free?","acceptedAnswer":{"@type":"Answer","text":"Upload a JPG, PNG, or WebP photo using drag-and-drop or the file picker. The tool runs locally in your browser to detect the foreground subject and isolate it cleanly. Preview the cutout on a transparent checkerboard or solid background color, adjust any settings, and download a crisp transparent PNG with no watermark."}},{"@type":"Question","name":"Are my photos uploaded to a server or kept private?","acceptedAnswer":{"@type":"Answer","text":"Your images stay on your device. Background removal runs client-side inside your web browser, so sensitive portraits, ID photos, and unreleased product shots are never uploaded to third-party servers."}},{"@type":"Question","name":"Which image types work best with AI Background Remover?","acceptedAnswer":{"@type":"Answer","text":"Clear subjects with distinct edges, such as portraits, products, logos, cars, and pets, produce the cleanest cutouts. High-resolution images with good lighting and contrast between subject and background yield sharper hair, fur, and shadow boundaries than heavily compressed or dark photos."}},{"@type":"Question","name":"What output format do I get after removing the background?","acceptedAnswer":{"@type":"Answer","text":"Exports are saved as transparent PNG files, which preserve full alpha transparency for pasting onto YouTube thumbnails, e-commerce listings, slides, social media designs, or websites. You can also preview against custom solid backgrounds before exporting."}},{"@type":"Question","name":"Can I use this background remover for e-commerce product photos and thumbnails?","acceptedAnswer":{"@type":"Answer","text":"Yes. It is ideal for isolating products for Amazon, Shopify, Etsy, and Flipkart white-background listings, as well as cutting out faces and objects for YouTube thumbnails, profile pictures, and stickers."}},{"@type":"Question","name":"Why is part of the subject missing or the background still visible?","acceptedAnswer":{"@type":"Answer","text":"Subjects that blend closely into the background color, motion blur, or complex transparent objects (like glass or water) can confuse edge detection. Try a higher-resolution, brighter photo with stronger subject contrast, or crop closer to the main subject before running again."}},{"@type":"Question","name":"Does AI Background Remover work on mobile phones and tablets?","acceptedAnswer":{"@type":"Answer","text":"Yes. It works on modern iOS Safari and Android Chrome browsers. Because image processing uses device memory, very large photos finish faster on desktop or newer phones with extra free RAM."}},{"@type":"Question","name":"Is there a watermark, signup, or daily image limit?","acceptedAnswer":{"@type":"Answer","text":"No. You can remove backgrounds for free with no account required, no watermark added to exports, and no subscription paywall."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">

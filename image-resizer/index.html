@@ -31,6 +31,22 @@
     <meta name="twitter:description" content="Resize images by exact width and height and export as JPG, PNG, or WebP.">
     <meta name="theme-color" content="#181818">
     <script type="application/ld+json" id="pwt-webapp-jsonld">{"@context":"https://schema.org","@type":"WebApplication","name":"Image Resizer","url":"https://prowebtools.in/image-resizer/","description":"Resize images by exact width and height and export as JPG, PNG, or WebP.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"ProwebTools","url":"https://prowebtools.in/"}}</script>
+<style>
+    /* Compact action row polish */
+    main.app .convert-actions {
+        display: flex !important;
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+        align-items: center !important;
+        gap: 8px !important;
+    }
+    main.app .convert-actions > button {
+        width: auto !important;
+        flex: 0 0 auto !important;
+        min-height: 38px !important;
+        padding: 0 18px !important;
+    }
+</style>
 </head>
 <body>
     <main class="app">
