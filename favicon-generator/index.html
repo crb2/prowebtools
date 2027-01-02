@@ -18,19 +18,19 @@
     <link rel="icon" type="image/svg+xml" href="../favicon-favicon-generator.svg?v=2">
     <link rel="stylesheet" href="../style-win7.css?v=72">
     <style>
-        .fg-hidden,
+        #fgToolbar button#fgAutoTrimBtn.hidden,
+        #fgToolbar #fgSourceThumb.hidden,
+        #fgToolbar #fgSourceBadge.hidden,
+        #fgToolbar #fgRatioBadge.hidden,
         #fgDrop.hidden,
         #fgToolbar.hidden,
         #fgWorkspace.hidden,
-        #fgRatioBadge.hidden,
-        #fgSourceThumb.hidden,
-        #fgSourceBadge.hidden,
-        #fgAutoTrimBtn.hidden,
-        #fgTextPanel.hidden,
-        #fgFitRow.hidden,
-        #fgManifestOpts.hidden,
-        #fgCacheBustBtn.hidden,
-        #fgIosNote.hidden {
+        #fgWorkspace #fgTextPanel.hidden,
+        #fgWorkspace #fgFitRow.hidden,
+        #fgWorkspace #fgManifestOpts.hidden,
+        #fgWorkspace button#fgCacheBustBtn.hidden,
+        #fgWorkspace #fgIosNote.hidden,
+        .fg-hidden {
             display: none !important;
         }
 
@@ -304,7 +304,7 @@
             font-size: 0.85rem !important;
         }
         #fgWorkspace input#fgPathInput {
-            width: 96px !important;
+            width: 132px !important;
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
             font-size: 0.72rem !important;
         }
@@ -904,7 +904,19 @@
             background: #FAFAFA;
             color: #555555;
         }
-        .fg-sub-field { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+        #fgWorkspace .fg-snippet-subbar label.fg-sub-field {
+            display: inline-flex !important;
+            align-items: center !important;
+            gap: 6px !important;
+            white-space: nowrap !important;
+            margin: 0 !important;
+            font-size: 0.72rem !important;
+            font-weight: 600 !important;
+            color: #9A9A9A !important;
+        }
+        html[data-theme="light"] #fgWorkspace .fg-snippet-subbar label.fg-sub-field {
+            color: #444444 !important;
+        }
         .fg-sub-field input[type="color"] {
             width: 24px;
             height: 22px;
@@ -1044,7 +1056,7 @@
             .fg-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
         }
         @media (max-width: 580px) {
-            .fg-source-name { max-width: 90px; }
+            .fg-source-name { display: none; }
             .fg-action-btn .fg-btn-label { display: none; }
             #fgToolbar button.fg-action-btn,
             html[data-theme="dark"] #fgToolbar button.fg-action-btn {
