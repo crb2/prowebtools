@@ -2846,7 +2846,25 @@ function initNavDrawer() {
             const link = document.createElement("a");
             link.className = "nav-drawer-tool-link";
             link.href = getToolHref(tool.file, baseUrl);
-            link.textContent = tool.label;
+
+            const slug = tool.file.toLowerCase().replace(/\.html$/, "");
+            const favIcon = document.createElement("img");
+            favIcon.className = "nav-drawer-tool-icon";
+            favIcon.src = new URL(`./favicon-${slug}.svg`, baseUrl).href;
+            favIcon.alt = "";
+            favIcon.width = 20;
+            favIcon.height = 20;
+            favIcon.loading = "lazy";
+            favIcon.decoding = "async";
+            favIcon.setAttribute("aria-hidden", "true");
+
+            const labelSpan = document.createElement("span");
+            labelSpan.className = "nav-drawer-tool-label";
+            labelSpan.textContent = tool.label;
+
+            link.appendChild(favIcon);
+            link.appendChild(labelSpan);
+
             if (tool.file.toLowerCase() === currentTool) {
                 link.classList.add("active");
             }

@@ -5418,7 +5418,8 @@ html {
 .nav-drawer-tool-link {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-start;
+    gap: 10px;
     padding: 8px 12px;
     border-radius: 8px;
     text-decoration: none;
@@ -5428,6 +5429,23 @@ html {
     background: #0A0A0A;
     border: 1px solid #2A2A2A;
     transition: all 0.15s ease;
+}
+
+.nav-drawer-tool-icon {
+    width: 20px;
+    height: 20px;
+    flex: 0 0 20px;
+    border-radius: 5px;
+    display: block;
+    object-fit: contain;
+    pointer-events: none;
+}
+
+.nav-drawer-tool-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .nav-drawer-tool-link:hover {
