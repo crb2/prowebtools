@@ -40,6 +40,7 @@
     margin-right: 4px;
 }
 [data-theme="light"] .ci-fmt-label { color: #666666; }
+html[data-theme="dark"] body main.app section.card button.ci-fmt-btn,
 html body main.app section.card button.ci-fmt-btn {
     height: 34px !important;
     min-height: 34px !important;
@@ -57,11 +58,13 @@ html body main.app section.card button.ci-fmt-btn {
     cursor: pointer !important;
     transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
 }
+html[data-theme="dark"] body main.app section.card button.ci-fmt-btn:hover,
 html body main.app section.card button.ci-fmt-btn:hover {
     background: #1F1F1F !important;
     border-color: #4A4A4A !important;
     color: #FFFFFF !important;
 }
+html[data-theme="dark"] body main.app section.card button.ci-fmt-btn.is-active,
 html body main.app section.card button.ci-fmt-btn.is-active {
     background: #333333 !important;
     border-color: #6B6B6B !important;
