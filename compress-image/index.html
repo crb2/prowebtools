@@ -28,7 +28,10 @@
 }
 #ciDrop.hidden,
 #ciChangeBtn.hidden,
-#ciClearBtn.hidden {
+#ciClearBtn.hidden,
+#ciRunBtn.hidden,
+#ciDownloadBtn.hidden,
+#ciActions.hidden {
     display: none !important;
 }
 .ci-file-actions {
@@ -372,10 +375,11 @@ button.ci-zoom-readout {
     main.app > section.card .convert-actions {
         flex-direction: row !important;
         flex-wrap: wrap !important;
+        justify-content: flex-start !important;
     }
     main.app > section.card .convert-actions button {
         width: auto !important;
-        flex: 1 1 140px;
+        flex: 0 0 auto !important;
     }
 }
 @media (max-width: 640px) {
@@ -484,8 +488,8 @@ button.ci-zoom-readout {
     </div>
     <div id="ciStats" class="cmp-stats"></div>
 </div>
-<div class="convert-actions" style="margin-top:12px;">
-    <button id="ciRunBtn" type="button">Compress JPG</button>
+<div id="ciActions" class="convert-actions hidden" style="margin-top:12px;">
+    <button id="ciRunBtn" type="button" class="hidden">Compress JPG</button>
     <button id="ciDownloadBtn" type="button" class="download-btn hidden">Download JPG</button>
 </div>
 <p id="ciMeta" class="note"></p>
@@ -534,6 +538,6 @@ button.ci-zoom-readout {
 </main>
 <script src="../tools-menu.js?v=67"></script>
 <script src="../theme.js?v=2"></script>
-<script src="../compress-image.js?v=4"></script>
+<script src="../compress-image.js?v=5"></script>
 </body>
 </html>

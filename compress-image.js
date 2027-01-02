@@ -10,6 +10,7 @@ const ciQualityWrap = document.getElementById("ciQualityWrap");
 const ciScale = document.getElementById("ciScale");
 const ciScaleText = document.getElementById("ciScaleText");
 const ciRunBtn = document.getElementById("ciRunBtn");
+const ciActions = document.getElementById("ciActions");
 const ciDownloadBtn = document.getElementById("ciDownloadBtn");
 const ciStatus = document.getElementById("ciStatus");
 const ciMeta = document.getElementById("ciMeta");
@@ -370,6 +371,7 @@ function syncLoadedVisibility(hasFile) {
   if (ciChangeBtn) ciChangeBtn.classList.toggle("hidden", !hasFile);
   if (ciClearBtn) ciClearBtn.classList.toggle("hidden", !hasFile);
   if (ciPreviewWrap) ciPreviewWrap.classList.toggle("hidden", !hasFile);
+  if (ciActions) ciActions.classList.toggle("hidden", !hasFile);
   if (!hasFile && ciDownloadBtn) ciDownloadBtn.classList.add("hidden");
 }
 
@@ -701,6 +703,7 @@ async function runCompress(showSuccessMsg = false) {
   }
 
   ciOutBlob = blob;
+  if (ciActions) ciActions.classList.remove("hidden");
   ciDownloadBtn.classList.remove("hidden");
 
   const nextUrl = URL.createObjectURL(blob);
