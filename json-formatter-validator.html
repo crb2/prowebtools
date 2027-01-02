@@ -26,6 +26,8 @@
         .jf-col > label{margin:0;font-size:0.86rem;font-weight:700}
         .jf-editor-shell{display:flex;flex-direction:column;border:1px solid #262626;border-radius:12px;background:#0A0A0A;overflow:hidden}
         [data-theme="light"] .jf-editor-shell{background:#FAFAFA;border-color:#D4D4D4}
+        html[data-theme="dark"] body .jf-editor-shell textarea,
+        html[data-theme="light"] body .jf-editor-shell textarea,
         .jf-editor-shell textarea{
             width:100%!important;min-height:280px!important;height:280px;margin:0!important;
             padding:14px 16px!important;border:0!important;border-radius:0!important;
@@ -34,6 +36,7 @@
             color:#F1F1F1!important;box-sizing:border-box!important;
             scrollbar-width:auto!important;scrollbar-color:auto!important
         }
+        html[data-theme="light"] body .jf-editor-shell textarea,
         [data-theme="light"] .jf-editor-shell textarea{color:#0F0F0F!important}
         .jf-editor-shell textarea::-webkit-scrollbar{width:5px!important;height:5px!important}
         .jf-editor-shell textarea::-webkit-scrollbar-track{background:transparent!important;border:0!important}
