@@ -124,6 +124,7 @@
         display: "standalone",
         phoneShape: "circle",
         phoneTheme: "dark",
+        browserTheme: "dark",
         phoneGridIndex: 11,
         phoneDockIndex: 2
     };
@@ -152,6 +153,7 @@
                 display: state.display,
                 phoneShape: state.phoneShape,
                 phoneTheme: state.phoneTheme,
+                browserTheme: state.browserTheme,
                 phoneGridIndex: state.phoneGridIndex,
                 phoneDockIndex: state.phoneDockIndex
             };
@@ -186,6 +188,7 @@
             if (["standalone", "minimal-ui", "browser"].includes(s.display)) state.display = s.display;
             if (["circle", "squircle", "rounded"].includes(s.phoneShape)) state.phoneShape = s.phoneShape;
             if (s.phoneTheme === "dark" || s.phoneTheme === "light") state.phoneTheme = s.phoneTheme;
+            if (s.browserTheme === "dark" || s.browserTheme === "light") state.browserTheme = s.browserTheme;
             if (Number.isInteger(s.phoneGridIndex) && s.phoneGridIndex >= 0 && s.phoneGridIndex <= 11) state.phoneGridIndex = s.phoneGridIndex;
             if (Number.isInteger(s.phoneDockIndex) && s.phoneDockIndex >= 0 && s.phoneDockIndex <= 4) state.phoneDockIndex = s.phoneDockIndex;
         } catch {}
@@ -2193,11 +2196,47 @@
         } catch {}
     }
 
+    function applyBrowserTheme() {
+        const frame = document.getElementById("fgBrowserFrame");
+        const darkTab = document.getElementById("fgTabDarkBtn");
+        const lightTab = document.getElementById("fgTabLightBtn");
+        if (!frame) return;
+        const isLight = state.browserTheme === "light";
+        frame.classList.toggle("is-light", isLight);
+        frame.classList.toggle("is-dark", !isLight);
+        darkTab?.classList.toggle("is-selected", !isLight);
+        lightTab?.classList.toggle("is-selected", isLight);
+    }
+
+    function initBrowserTabSwitcher() {
+        const darkTab = document.getElementById("fgTabDarkBtn");
+        const lightTab = document.getElementById("fgTabLightBtn");
+        const setMode = (mode) => {
+            state.browserTheme = mode === "light" ? "light" : "dark";
+            applyBrowserTheme();
+            saveSettings();
+        };
+        const bind = (el, mode) => {
+            if (!el) return;
+            el.addEventListener("click", () => setMode(mode));
+            el.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setMode(mode);
+                }
+            });
+        };
+        bind(darkTab, "dark");
+        bind(lightTab, "light");
+        applyBrowserTheme();
+    }
+
     function startPhoneClock() {
         updatePhoneClock();
         initPhoneWeather();
         initPhoneDragAndDrop();
         initPhoneStatusSensors();
+        initBrowserTabSwitcher();
         const msToNextMinute = (60 - new Date().getSeconds()) * 1000 + 50;
         setTimeout(() => {
             updatePhoneClock();

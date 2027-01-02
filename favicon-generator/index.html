@@ -416,13 +416,56 @@
             flex: 0 1 200px; min-width: 0; display: flex; align-items: center; gap: 7px;
             height: 32px; padding: 0 10px; border-radius: 9px 9px 0 0;
             font-size: 0.74rem; font-weight: 500;
+            cursor: pointer;
+            user-select: none;
+            transition: opacity 0.14s ease, transform 0.14s ease;
         }
+        .fg-btab:not(.is-selected) { opacity: 0.72; }
+        .fg-btab:hover { opacity: 1; }
         .fg-btab--dark { background: #222326; color: #ECECEC; border: 1px solid #323338; border-bottom: none; }
         .fg-btab--light { background: #FFFFFF; color: #202124; border: 1px solid #D4D7DC; border-bottom: none; }
+        .fg-btab.is-selected { opacity: 1; position: relative; z-index: 2; }
         .fg-btab canvas { width: 16px; height: 16px; flex: 0 0 16px; display: block; }
         .fg-btab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
         .fg-btab-x { opacity: 0.45; font-size: 0.8rem; line-height: 1; }
         .fg-tab-plus { margin: 0 0 7px 2px; font-size: 0.9rem; color: #787878; line-height: 1; }
+
+        /* Independent Light/Dark browser theme via .is-light / .is-dark */
+        .fg-browser-frame.is-light { border-color: #CCCCCC !important; background: #FFFFFF !important; }
+        .fg-browser-frame.is-light .fg-browser-tabbar { background: #DEE1E6 !important; border-bottom-color: #D0D4DA !important; }
+        .fg-browser-frame.is-light .fg-win-dots span { background: #B8BCC2 !important; }
+        .fg-browser-frame.is-light .fg-browser-urlbar { background: #FFFFFF !important; border-bottom-color: #E5E7EB !important; color: #5F6368 !important; }
+        .fg-browser-frame.is-light .fg-url-pill { background: #F1F3F4 !important; border-color: #E2E5E9 !important; color: #3C4043 !important; }
+        .fg-browser-frame.is-light .fg-browser-bookmarks { background: #FFFFFF !important; border-bottom-color: #E8EAED !important; }
+        .fg-browser-frame.is-light .fg-bm-chip { color: #3C4043 !important; }
+        .fg-browser-frame.is-light .fg-bm-chip--active { background: #F1F3F4 !important; }
+        .fg-browser-frame.is-light .fg-browser-body { background: #FFFFFF !important; }
+        .fg-browser-frame.is-light .fg-gsearch-bar { border-bottom-color: #EBEBEB !important; }
+        .fg-browser-frame.is-light .fg-gsearch-pill { background: #FFFFFF !important; border-color: #DFE1E5 !important; color: #202124 !important; }
+        .fg-browser-frame.is-light .fg-serp-circle { background: #F1F3F4 !important; border-color: #E2E5E9 !important; }
+        .fg-browser-frame.is-light .fg-serp-site { color: #202124 !important; }
+        .fg-browser-frame.is-light .fg-serp-url { color: #4D5156 !important; }
+        .fg-browser-frame.is-light .fg-serp-title { color: #1A0DAB !important; }
+        .fg-browser-frame.is-light .fg-serp-desc { color: #4D5156 !important; }
+        .fg-browser-frame.is-light .fg-ghost-line { background: #DDE1E6 !important; }
+
+        .fg-browser-frame.is-dark { border-color: #2E2E2E !important; background: #181818 !important; }
+        .fg-browser-frame.is-dark .fg-browser-tabbar { background: #0F0F0F !important; border-bottom-color: #242424 !important; }
+        .fg-browser-frame.is-dark .fg-win-dots span { background: #383838 !important; }
+        .fg-browser-frame.is-dark .fg-browser-urlbar { background: #202124 !important; border-bottom-color: #2A2B2E !important; color: #9AA0A6 !important; }
+        .fg-browser-frame.is-dark .fg-url-pill { background: #141517 !important; border-color: #2E3034 !important; color: #BDC1C6 !important; }
+        .fg-browser-frame.is-dark .fg-browser-bookmarks { background: #1B1C1E !important; border-bottom-color: #28292C !important; }
+        .fg-browser-frame.is-dark .fg-bm-chip { color: #DADCE0 !important; }
+        .fg-browser-frame.is-dark .fg-bm-chip--active { background: #292A2D !important; }
+        .fg-browser-frame.is-dark .fg-browser-body { background: #171717 !important; }
+        .fg-browser-frame.is-dark .fg-gsearch-bar { border-bottom-color: #262626 !important; }
+        .fg-browser-frame.is-dark .fg-gsearch-pill { background: #232427 !important; border-color: #303136 !important; color: #E8EAED !important; }
+        .fg-browser-frame.is-dark .fg-serp-circle { background: #2A2A2D !important; border-color: #38383C !important; }
+        .fg-browser-frame.is-dark .fg-serp-site { color: #E8EAED !important; }
+        .fg-browser-frame.is-dark .fg-serp-url { color: #9AA0A6 !important; }
+        .fg-browser-frame.is-dark .fg-serp-title { color: #8AB4F8 !important; }
+        .fg-browser-frame.is-dark .fg-serp-desc { color: #BDC1C6 !important; }
+        .fg-browser-frame.is-dark .fg-ghost-line { background: #34363A !important; }
 
         .fg-browser-urlbar {
             display: flex; align-items: center; gap: 8px; padding: 7px 10px;
@@ -1179,15 +1222,15 @@
                             <span class="fg-device-title">Website UI Preview</span>
                             <span class="fg-device-sub">Dark &amp; Light tabs · Bookmarks · Google Search</span>
                         </div>
-                        <div class="fg-browser-frame">
+                        <div id="fgBrowserFrame" class="fg-browser-frame">
                             <div class="fg-browser-tabbar">
                                 <span class="fg-win-dots" aria-hidden="true"><span></span><span></span><span></span></span>
-                                <div class="fg-btab fg-btab--dark" aria-label="Dark browser tab">
+                                <div id="fgTabDarkBtn" class="fg-btab fg-btab--dark is-selected" role="button" tabindex="0" aria-label="Switch browser preview to dark mode" title="View dark mode search result">
                                     <canvas id="fgPrevTabDark" width="32" height="32"></canvas>
                                     <span class="fg-btab-name" data-fg-site>Your Website</span>
                                     <span class="fg-btab-x" aria-hidden="true">×</span>
                                 </div>
-                                <div class="fg-btab fg-btab--light" aria-label="Light browser tab">
+                                <div id="fgTabLightBtn" class="fg-btab fg-btab--light" role="button" tabindex="0" aria-label="Switch browser preview to light mode" title="View light mode search result">
                                     <canvas id="fgPrevTabLight" width="32" height="32"></canvas>
                                     <span class="fg-btab-name" data-fg-site>Your Website</span>
                                     <span class="fg-btab-x" aria-hidden="true">×</span>
@@ -1569,6 +1612,6 @@
 
     <script src="../tools-menu.js?v=72"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../favicon-generator.js?v=21"></script>
+    <script src="../favicon-generator.js?v=22"></script>
 </body>
 </html>
