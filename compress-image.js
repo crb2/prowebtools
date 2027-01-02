@@ -58,7 +58,7 @@ const CI_ZOOM_STEPS = [1, 1.5, 2, 3, 4, 6, 8];
 let ciTimer = null;
 let ciSeq = 0;
 let ciZipping = false;
-let ciFormatPref = "auto"; // "auto" | "jpg" | "png"
+let ciFormatPref = "auto"; // "auto" | "jpg" | "png" | "gif"
 let ciResolvedFmt = "jpg";
 let ciResPreset = "orig"; // "orig" | "720" | "1080" | "1440" | "2160" | "custom"
 let ciCustomResW = null;
@@ -414,6 +414,257 @@ async function encodeIndexedPngBlob(ctx, w, h, maxColors) {
   return new Blob(chunks, { type: "image/png" });
 }
 
+/* ---------------- Pure-JS GIF89a LZW Encoder (Static + Animated) ---------------- */
+function lzwEncodeGif(indices, lzwMinCodeSize) {
+  const clearCode = 1 << lzwMinCodeSize;
+  const eoiCode = clearCode + 1;
+  const TABLE_SIZE = 8192;
+  const keys = new Int32Array(TABLE_SIZE);
+  const vals = new Int32Array(TABLE_SIZE);
+  keys.fill(-1);
+
+  let codeSize = lzwMinCodeSize + 1;
+  let nextCode = eoiCode + 1;
+  let maxCode = 1 << codeSize;
+
+  const out = [];
+  let bitBuf = 0;
+  let bitCount = 0;
+
+  const writeCode = (code) => {
+    bitBuf |= code << bitCount;
+    bitCount += codeSize;
+    while (bitCount >= 8) {
+      out.push(bitBuf & 0xff);
+      bitBuf >>>= 8;
+      bitCount -= 8;
+    }
+  };
+
+  const resetTable = () => {
+    keys.fill(-1);
+    codeSize = lzwMinCodeSize + 1;
+    nextCode = eoiCode + 1;
+    maxCode = 1 << codeSize;
+  };
+
+  writeCode(clearCode);
+  if (indices.length > 0) {
+    let prefix = indices[0];
+    for (let i = 1; i < indices.length; i++) {
+      const k = indices[i];
+      const key = (prefix << 8) | k;
+      let slot = ((key * 2654435761) >>> 0) & (TABLE_SIZE - 1);
+      let found = -1;
+      while (keys[slot] !== -1) {
+        if (keys[slot] === key) { found = vals[slot]; break; }
+        slot = (slot + 1) & (TABLE_SIZE - 1);
+      }
+      if (found !== -1) {
+        prefix = found;
+      } else {
+        writeCode(prefix);
+        if (nextCode < 4096) {
+          keys[slot] = key;
+          vals[slot] = nextCode++;
+          if (nextCode > maxCode && codeSize < 12) {
+            codeSize++;
+            maxCode = 1 << codeSize;
+          }
+        } else {
+          writeCode(clearCode);
+          resetTable();
+        }
+        prefix = k;
+      }
+    }
+    writeCode(prefix);
+  }
+  writeCode(eoiCode);
+  if (bitCount > 0) out.push(bitBuf & 0xff);
+
+  // Pack into GIF sub-blocks (max 255 bytes each)
+  const blocks = [lzwMinCodeSize];
+  let pos = 0;
+  while (pos < out.length) {
+    const chunkLen = Math.min(255, out.length - pos);
+    blocks.push(chunkLen);
+    for (let i = 0; i < chunkLen; i++) blocks.push(out[pos + i]);
+    pos += chunkLen;
+  }
+  blocks.push(0);
+  return new Uint8Array(blocks);
+}
+
+function quantizeRgbaToIndices(rgba, w, h, maxColors) {
+  const { palette, hasFullTrans } = buildMedianCutPalette(rgba, Math.max(2, Math.min(256, maxColors)));
+  const pLen = palette.length;
+  const startIdx = hasFullTrans ? 1 : 0;
+  const pR = new Uint8Array(pLen);
+  const pG = new Uint8Array(pLen);
+  const pB = new Uint8Array(pLen);
+  for (let i = 0; i < pLen; i++) {
+    pR[i] = palette[i][0];
+    pG[i] = palette[i][1];
+    pB[i] = palette[i][2];
+  }
+  const cache = new Int16Array(32768);
+  cache.fill(-1);
+  const count = w * h;
+  const indices = new Uint8Array(count);
+  for (let i = 0; i < count; i++) {
+    const o = i << 2;
+    if (hasFullTrans && rgba[o + 3] < 128) {
+      indices[i] = 0;
+      continue;
+    }
+    const r = rgba[o];
+    const g = rgba[o + 1];
+    const b = rgba[o + 2];
+    const key = ((r >>> 3) << 10) | ((g >>> 3) << 5) | (b >>> 3);
+    const cached = cache[key];
+    if (cached >= 0) {
+      indices[i] = cached;
+      continue;
+    }
+    let bestDist = 0x7fffffff;
+    let bestIdx = startIdx;
+    for (let j = startIdx; j < pLen; j++) {
+      const dr = r - pR[j];
+      const dg = g - pG[j];
+      const db = b - pB[j];
+      const d = dr * dr + dg * dg + db * db;
+      if (d < bestDist) {
+        bestDist = d;
+        bestIdx = j;
+        if (d === 0) break;
+      }
+    }
+    cache[key] = bestIdx;
+    indices[i] = bestIdx;
+  }
+  return { palette, pR, pG, pB, indices, hasFullTrans };
+}
+
+function encodeGifBlobFromFrames(frames, w, h, maxColors) {
+  const parts = [];
+  // GIF89a header + Logical Screen Descriptor (no global color table)
+  parts.push(new Uint8Array([
+    0x47, 0x49, 0x46, 0x38, 0x39, 0x61,
+    w & 0xff, (w >>> 8) & 0xff,
+    h & 0xff, (h >>> 8) & 0xff,
+    0x70, 0x00, 0x00
+  ]));
+
+  // Infinite loop extension for animated GIFs
+  if (frames.length > 1) {
+    parts.push(new Uint8Array([
+      0x21, 0xff, 0x0b,
+      0x4e, 0x45, 0x54, 0x53, 0x43, 0x41, 0x50, 0x45, 0x32, 0x2e, 0x30,
+      0x03, 0x01, 0x00, 0x00, 0x00
+    ]));
+  }
+
+  for (let fi = 0; fi < frames.length; fi++) {
+    const fr = frames[fi];
+    const { palette, pR, pG, pB, indices, hasFullTrans } = quantizeRgbaToIndices(fr.rgba, w, h, maxColors);
+    const palPow = Math.max(2, Math.ceil(Math.log2(Math.max(2, palette.length))));
+    const palSize = 1 << palPow;
+    const delayCs = Math.max(2, Math.min(65535, Math.round((fr.delayMs || 100) / 10)));
+    const disposal = hasFullTrans ? 2 : 1;
+    const gcePacked = (disposal << 2) | (hasFullTrans ? 1 : 0);
+
+    // Graphic Control Extension
+    parts.push(new Uint8Array([
+      0x21, 0xf9, 0x04,
+      gcePacked,
+      delayCs & 0xff, (delayCs >>> 8) & 0xff,
+      0x00, 0x00
+    ]));
+
+    // Image Descriptor (local color table)
+    parts.push(new Uint8Array([
+      0x2c,
+      0x00, 0x00, 0x00, 0x00,
+      w & 0xff, (w >>> 8) & 0xff,
+      h & 0xff, (h >>> 8) & 0xff,
+      0x80 | (palPow - 1)
+    ]));
+
+    // Local Color Table
+    const lct = new Uint8Array(palSize * 3);
+    for (let i = 0; i < palette.length; i++) {
+      lct[i * 3] = pR[i];
+      lct[i * 3 + 1] = pG[i];
+      lct[i * 3 + 2] = pB[i];
+    }
+    parts.push(lct);
+
+    // LZW image data
+    parts.push(lzwEncodeGif(indices, Math.max(2, palPow)));
+  }
+
+  // Trailer
+  parts.push(new Uint8Array([0x3b]));
+  return new Blob(parts, { type: "image/gif" });
+}
+
+async function decodeGifFramesScaled(file, w, h) {
+  if (typeof ImageDecoder !== "function") return null;
+  try {
+    const buf = await file.arrayBuffer();
+    const decoder = new ImageDecoder({ data: buf, type: "image/gif" });
+    await decoder.tracks.ready;
+    const track = decoder.tracks.selectedTrack;
+    const total = track && track.frameCount ? track.frameCount : 1;
+    if (total <= 1) {
+      decoder.close();
+      return null;
+    }
+    const maxFrames = Math.min(total, 120);
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) { decoder.close(); return null; }
+
+    const frames = [];
+    for (let i = 0; i < maxFrames; i++) {
+      const { image } = await decoder.decode({ frameIndex: i, completeFramesOnly: true });
+      const delayMs = image.duration ? Math.round(image.duration / 1000) : 100;
+      ctx.clearRect(0, 0, w, h);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+      ctx.drawImage(image, 0, 0, w, h);
+      const data = ctx.getImageData(0, 0, w, h).data;
+      frames.push({ rgba: new Uint8ClampedArray(data), delayMs: Math.max(20, delayMs) });
+      image.close();
+    }
+    decoder.close();
+    return frames.length > 1 ? frames : null;
+  } catch (_) {
+    return null;
+  }
+}
+
+async function encodeGifBlobForItem(item, ctx, w, h, maxColors) {
+  const origIsGif = getOriginalFmt(item.file) === "gif";
+  if (origIsGif && typeof ImageDecoder === "function") {
+    const animFrames = await decodeGifFramesScaled(item.file, w, h);
+    if (animFrames && animFrames.length > 1) {
+      return encodeGifBlobFromFrames(animFrames, w, h, maxColors);
+    }
+  }
+  const rgba = ctx.getImageData(0, 0, w, h).data;
+  return encodeGifBlobFromFrames([{ rgba, delayMs: 100 }], w, h, maxColors);
+}
+
+function qualityToPaletteColors(q, fmt) {
+  if (fmt === "png" && q >= 100) return 0; // Lossless PNG
+  const norm = Math.max(0, Math.min(1, (q - 5) / (fmt === "gif" ? 95 : 94)));
+  return Math.max(4, Math.min(256, Math.round(4 + Math.pow(norm, 1.35) * 252)));
+}
+
 /* ---------------- UI & App Logic ---------------- */
 function formatBytes(bytes) {
   return bytes >= 1024 * 1024
@@ -433,6 +684,8 @@ function getCleanBaseName(name) {
 }
 
 function getOriginalFmt(file) {
+  if (file && /gif/i.test(file.type || "")) return "gif";
+  if (file && /\.gif$/i.test(file.name || "")) return "gif";
   if (file && /png/i.test(file.type || "")) return "png";
   if (file && /\.png$/i.test(file.name || "")) return "png";
   if (file && /jpe?g/i.test(file.type || "")) return "jpg";
@@ -441,15 +694,17 @@ function getOriginalFmt(file) {
 }
 
 function resolveFmtForFile(file) {
-  if (ciFormatPref === "jpg" || ciFormatPref === "png") return ciFormatPref;
-  if (file && /png/i.test(file.type || "")) return "png";
-  if (file && /\.png$/i.test(file.name || "")) return "png";
+  if (ciFormatPref === "jpg" || ciFormatPref === "png" || ciFormatPref === "gif") return ciFormatPref;
+  const orig = getOriginalFmt(file);
+  if (orig === "gif") return "gif";
+  if (orig === "png") return "png";
   return "jpg";
 }
 
 function getEffectiveFormat() {
   if (ciItems.length === 1) return resolveFmtForFile(ciItems[0].file);
-  if (ciFormatPref === "jpg" || ciFormatPref === "png") return ciFormatPref;
+  if (ciFormatPref === "jpg" || ciFormatPref === "png" || ciFormatPref === "gif") return ciFormatPref;
+  if (ciItems.some((it) => resolveFmtForFile(it.file) === "gif")) return "gif";
   return ciItems.some((it) => resolveFmtForFile(it.file) === "png") ? "png" : "jpg";
 }
 
@@ -463,47 +718,53 @@ function syncQualityLabel() {
   const hasPng = isBatch
     ? ciItems.some((it) => resolveFmtForFile(it.file) === "png")
     : ciResolvedFmt === "png";
+  const hasGif = isBatch
+    ? ciItems.some((it) => resolveFmtForFile(it.file) === "gif")
+    : ciResolvedFmt === "gif";
   const hasJpg = isBatch
     ? ciItems.some((it) => resolveFmtForFile(it.file) === "jpg")
     : ciResolvedFmt === "jpg";
 
-  if (!hasPng) {
+  if (!hasPng && !hasGif) {
     ciQualityHint.textContent = "";
     return;
   }
-  const colors = qualityToPngColors(q);
-  const forPngOnly = ciFormatPref === "auto" && isBatch && hasJpg;
-  if (colors === 0) {
-    ciQualityHint.textContent = forPngOnly ? "(Lossless · PNG only)" : "(Lossless)";
+  const paletteFmt = hasPng ? "png" : "gif";
+  const colors = qualityToPaletteColors(q, paletteFmt);
+  const targetLabel = hasPng && hasGif ? "PNG/GIF only" : (hasPng ? "PNG only" : "GIF only");
+  const showOnly = ciFormatPref === "auto" && isBatch && hasJpg;
+  if (colors === 0 && !hasGif) {
+    ciQualityHint.textContent = showOnly ? `(Lossless · ${targetLabel})` : "(Lossless)";
   } else {
-    ciQualityHint.textContent = forPngOnly ? `(${colors} colors · PNG only)` : `(${colors} colors)`;
+    const shown = colors === 0 ? 256 : colors;
+    ciQualityHint.textContent = showOnly ? `(${shown} colors · ${targetLabel})` : `(${shown} colors)`;
   }
 }
 
 function syncFormatUI() {
   ciResolvedFmt = getEffectiveFormat();
-  const isPng = ciResolvedFmt === "png";
+  const isTransparentFmt = ciResolvedFmt === "png" || ciResolvedFmt === "gif";
   const isBatch = ciItems.length > 1;
   ciFmtBtns.forEach((btn) => {
     const active = btn.dataset.ciFmt === ciFormatPref;
     btn.classList.toggle("is-active", active);
     btn.setAttribute("aria-pressed", String(active));
   });
-  // Always keep Quality slider clickable & interactive for both JPG and PNG
+  // Always keep Quality slider clickable & interactive for JPG, PNG, and GIF
   if (ciQuality) ciQuality.disabled = false;
   if (ciQualityWrap) ciQualityWrap.classList.remove("is-disabled");
   syncQualityLabel();
-  if (ciStage) ciStage.classList.toggle("is-checker", isPng);
+  if (ciStage) ciStage.classList.toggle("is-checker", isTransparentFmt);
   if (ciDownloadBtn) {
     if (isBatch) {
       const readyCount = ciItems.filter((it) => Boolean(it.outBlob)).length;
       ciDownloadBtn.textContent = `Download All (${readyCount})`;
     } else {
-      ciDownloadBtn.textContent = isPng ? "Download PNG" : "Download JPG";
+      ciDownloadBtn.textContent = `Download ${ciResolvedFmt.toUpperCase()}`;
     }
   }
   if (ciRunBtn) {
-    ciRunBtn.textContent = isPng ? "Compress PNG" : "Compress JPG";
+    ciRunBtn.textContent = `Compress ${ciResolvedFmt.toUpperCase()}`;
   }
 }
 
@@ -915,10 +1176,12 @@ function renderCanvasAt(img, w, h, isPng) {
 
 async function compressItemToTargetBytes(item, targetBytes, fmt) {
   const isPng = fmt === "png";
+  const isGif = fmt === "gif";
+  const isPalette = isPng || isGif;
   const baseW = item.origW;
   const baseH = item.origH;
   // Balanced scale ladder from full resolution down to 12%
-  const scaleFactors = isPng
+  const scaleFactors = isPalette
     ? [1, 0.82, 0.68, 0.55, 0.44, 0.34, 0.24, 0.15]
     : [1, 0.88, 0.78, 0.68, 0.58, 0.48, 0.38, 0.28, 0.2, 0.12];
   let bestHit = null;
@@ -932,7 +1195,7 @@ async function compressItemToTargetBytes(item, targetBytes, fmt) {
     return Math.pow(f, 0.85) * qNorm * lowPenalty * sizeFit;
   };
 
-  const scorePng = (f, colors, isLossless, size) => {
+  const scorePalette = (f, colors, isLossless, size) => {
     const cNorm = isLossless ? 1.05 : Math.pow(Math.log2(Math.max(2, colors)) / 8, 1.25);
     const lowPenalty = isLossless ? 1.0 : (colors <= 8 ? 0.25 : colors <= 16 ? 0.52 : colors <= 32 ? 0.76 : colors <= 64 ? 0.92 : 1.0);
     const sizeFit = 0.85 + 0.15 * Math.min(1, size / Math.max(1, targetBytes));
@@ -955,37 +1218,42 @@ async function compressItemToTargetBytes(item, targetBytes, fmt) {
   for (const f of scaleFactors) {
     // Upper-bound prune: even with ideal quality=1 & sizeFit=1, smaller scales can't beat current bestHit
     if (bestHit) {
-      const upperBound = Math.pow(f, isPng ? 0.82 : 0.85) * (isPng ? 1.05 : 1.0);
+      const upperBound = Math.pow(f, isPalette ? 0.82 : 0.85) * (isPng ? 1.05 : 1.0);
       if (upperBound < bestScore) break;
     }
 
     const w = Math.max(16, Math.round(baseW * f));
     const h = Math.max(16, Math.round(baseH * f));
     const pct = Math.max(5, Math.min(100, Math.round(f * 100)));
-    const { canvas, ctx } = renderCanvasAt(item.img, w, h, isPng);
+    const { canvas, ctx } = renderCanvasAt(item.img, w, h, isPalette);
 
-    if (isPng) {
-      const nativeBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
-      if (nativeBlob) {
-        const cand = { blob: nativeBlob, w, h, fmt, hit: nativeBlob.size <= targetBytes, matchedQ: 100, matchedScale: pct, matchedColors: 0 };
-        trackSmallest(cand);
-        if (cand.hit) {
-          considerHit(cand, scorePng(f, 256, true, nativeBlob.size));
-          if (f === 1) return bestHit;
-          continue;
+    if (isPalette) {
+      if (isPng) {
+        const nativeBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+        if (nativeBlob) {
+          const cand = { blob: nativeBlob, w, h, fmt, hit: nativeBlob.size <= targetBytes, matchedQ: 100, matchedScale: pct, matchedColors: 0 };
+          trackSmallest(cand);
+          if (cand.hit) {
+            considerHit(cand, scorePalette(f, 256, true, nativeBlob.size));
+            if (f === 1) return bestHit;
+            continue;
+          }
         }
       }
       const colorSteps = [256, 128, 64, 32, 16, 8, 4];
       for (const colors of colorSteps) {
         let b = null;
-        try { b = await encodeIndexedPngBlob(ctx, w, h, colors); } catch (_) {}
+        try {
+          b = isGif
+            ? await encodeGifBlobForItem(item, ctx, w, h, colors)
+            : await encodeIndexedPngBlob(ctx, w, h, colors);
+        } catch (_) {}
         if (!b) continue;
-        const estQ = Math.max(5, Math.min(99, Math.round(5 + Math.pow((colors - 4) / 252, 1 / 1.35) * 94)));
+        const estQ = Math.max(5, Math.min(isGif ? 100 : 99, Math.round(5 + Math.pow((colors - 4) / 252, 1 / 1.35) * (isGif ? 95 : 94))));
         const cand = { blob: b, w, h, fmt, hit: b.size <= targetBytes, matchedQ: estQ, matchedScale: pct, matchedColors: colors };
         trackSmallest(cand);
         if (cand.hit) {
-          considerHit(cand, scorePng(f, colors, false, b.size));
-          // At this scale, first fitting color count is the highest — move to next scale
+          considerHit(cand, scorePalette(f, colors, false, b.size));
           if (f === 1 && colors >= 192) return bestHit;
           break;
         }
@@ -1068,10 +1336,15 @@ async function compressSingleItem(item, qVal, scalePct) {
   const { w, h } = resolveTargetDims(item, scalePct);
 
   const effectiveQ = item.customQ || qVal;
-  const { canvas, ctx } = renderCanvasAt(item.img, w, h, isPng);
+  const isGif = fmt === "gif";
+  const isPalette = isPng || isGif;
+  const { canvas, ctx } = renderCanvasAt(item.img, w, h, isPalette);
 
   let blob = null;
-  if (isPng) {
+  if (isGif) {
+    const colors = qualityToPaletteColors(effectiveQ, "gif");
+    blob = await encodeGifBlobForItem(item, ctx, w, h, colors);
+  } else if (isPng) {
     const colors = qualityToPngColors(effectiveQ);
     if (colors === 0) {
       blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
@@ -1093,7 +1366,7 @@ async function compressSingleItem(item, qVal, scalePct) {
     if (sameDims) {
       blob = item.file;
       keptOriginal = true;
-    } else if (!isPng) {
+    } else if (!isPalette) {
       // Auto-fit JPG quality at the exact requested resolution so output never exceeds original size
       const maxQ = Math.max(0.05, Math.min(0.96, effectiveQ / 100));
       let loQ = 0.05;
@@ -1117,12 +1390,16 @@ async function compressSingleItem(item, qVal, scalePct) {
         blob = bestFit;
       }
     } else {
-      // Auto-step down PNG palette colors at the exact requested resolution so output never exceeds original size
-      const curColors = qualityToPngColors(effectiveQ) || 256;
+      // Auto-step down PNG / GIF palette colors at the exact requested resolution so output never exceeds original size
+      const curColors = qualityToPaletteColors(effectiveQ, isGif ? "gif" : "png") || 256;
       const colorSteps = [256, 192, 128, 96, 64, 48, 32, 24, 16, 8, 4].filter((c) => c < curColors);
       for (const c of colorSteps) {
         let cb = null;
-        try { cb = await encodeIndexedPngBlob(ctx, w, h, c); } catch (_) {}
+        try {
+          cb = isGif
+            ? await encodeGifBlobForItem(item, ctx, w, h, c)
+            : await encodeIndexedPngBlob(ctx, w, h, c);
+        } catch (_) {}
         if (!cb) continue;
         if (cb.size < blob.size) blob = cb;
         if (blob.size <= item.origSize) break;
@@ -1335,7 +1612,7 @@ function editItemTargetSize(item, unit, spanEl) {
 
 function downloadSingleItem(item) {
   if (!item?.outBlob) return;
-  const ext = item.outFmt === "png" ? "png" : "jpg";
+  const ext = item.outFmt === "png" ? "png" : (item.outFmt === "gif" ? "gif" : "jpg");
   const baseName = getCleanBaseName(item.name);
   const url = URL.createObjectURL(item.outBlob);
   const a = document.createElement("a");
@@ -1421,7 +1698,7 @@ async function downloadAllAsZip() {
     const entries = [];
     for (const it of ready) {
       const rawBase = getCleanBaseName(it.name);
-      const ext = it.outFmt === "png" ? "png" : "jpg";
+      const ext = it.outFmt === "png" ? "png" : (it.outFmt === "gif" ? "gif" : "jpg");
       const key = `${rawBase.toLowerCase()}.${ext}`;
       const count = (used.get(key) || 0) + 1;
       used.set(key, count);
@@ -1652,7 +1929,10 @@ function updateSingleReadout(it) {
     ciMeta.textContent = "";
   }
   if (ciLiveState) {
-    if (isPng) {
+    if (fmt === "gif") {
+      const colors = qualityToPaletteColors(qVal, "gif");
+      ciLiveState.textContent = `GIF · ${colors} colors · ${ciScaleText?.textContent || ciScale.value}%`;
+    } else if (isPng) {
       const colors = qualityToPngColors(qVal);
       ciLiveState.textContent = colors === 0
         ? `PNG · Lossless · ${ciScaleText?.textContent || ciScale.value}%`
@@ -1756,8 +2036,11 @@ async function runCompress(showSuccessMsg = false) {
 function scheduleCompress() {
   if (!ciItems.length) return;
   if (ciTimer) clearTimeout(ciTimer);
-  const hasPng = ciItems.some((it) => resolveFmtForFile(it.file) === "png");
-  const delay = ciItems.length > 1 ? (hasPng ? 260 : 140) : (hasPng ? 180 : 100);
+  const hasPalette = ciItems.some((it) => {
+    const f = resolveFmtForFile(it.file);
+    return f === "png" || f === "gif";
+  });
+  const delay = ciItems.length > 1 ? (hasPalette ? 260 : 140) : (hasPalette ? 180 : 100);
   ciTimer = setTimeout(() => runCompress(false), delay);
 }
 
@@ -1793,7 +2076,7 @@ function syncSliderFill(el) {
 
 function applySavedSettings() {
   const saved = loadCiSettings();
-  if (saved.format === "auto" || saved.format === "jpg" || saved.format === "png") {
+  if (saved.format === "auto" || saved.format === "jpg" || saved.format === "png" || saved.format === "gif") {
     ciFormatPref = saved.format;
   }
   if (ciQuality && Number.isFinite(Number(saved.quality))) {
