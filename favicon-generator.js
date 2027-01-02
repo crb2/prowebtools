@@ -1362,7 +1362,209 @@
         syncControlButtons();
         scheduleGen();
     });
-    fgTextColorBtn?.addEventListener("click", () => fgTextColor?.click());
+    // Modern Custom Color Picker Popover
+    const fgPicker = document.getElementById("fgPicker");
+    const fgPickerSv = document.getElementById("fgPickerSv");
+    const fgPickerSvThumb = document.getElementById("fgPickerSvThumb");
+    const fgPickerHue = document.getElementById("fgPickerHue");
+    const fgPickerHueThumb = document.getElementById("fgPickerHueThumb");
+    const fgPickerPreview = document.getElementById("fgPickerPreview");
+    const fgPickerHex = document.getElementById("fgPickerHex");
+    const fgPickerEye = document.getElementById("fgPickerEye");
+
+    if (fgPickerEye && typeof window.EyeDropper !== "function") {
+        fgPickerEye.classList.add("hidden");
+    }
+
+    let pickerState = { h: 221, s: 0.84, v: 0.92, anchor: null, onChange: null };
+
+    function hexToHsv(hex) {
+        const m = String(hex || "").match(/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i);
+        const r = m ? parseInt(m[1], 16) / 255 : 0.145;
+        const g = m ? parseInt(m[2], 16) / 255 : 0.388;
+        const b = m ? parseInt(m[3], 16) / 255 : 0.922;
+        const max = Math.max(r, g, b), min = Math.min(r, g, b);
+        const d = max - min;
+        let h = 0;
+        if (d !== 0) {
+            if (max === r) h = ((g - b) / d + (g < b ? 6 : 0)) * 60;
+            else if (max === g) h = ((b - r) / d + 2) * 60;
+            else h = ((r - g) / d + 4) * 60;
+        }
+        return { h, s: max === 0 ? 0 : d / max, v: max };
+    }
+
+    function hsvToHex(h, s, v) {
+        const c = v * s;
+        const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
+        const m = v - c;
+        let r = 0, g = 0, b = 0;
+        if (h < 60) [r, g, b] = [c, x, 0];
+        else if (h < 120) [r, g, b] = [x, c, 0];
+        else if (h < 180) [r, g, b] = [0, c, x];
+        else if (h < 240) [r, g, b] = [0, x, c];
+        else if (h < 300) [r, g, b] = [x, 0, c];
+        else [r, g, b] = [c, 0, x];
+        return rgbToHex((r + m) * 255, (g + m) * 255, (b + m) * 255);
+    }
+
+    function paintPicker(skipHexInput = false) {
+        if (!fgPicker) return;
+        const pureHue = hsvToHex(pickerState.h, 1, 1);
+        const hex = hsvToHex(pickerState.h, pickerState.s, pickerState.v);
+        if (fgPickerSv) fgPickerSv.style.background = pureHue;
+        if (fgPickerSvThumb) {
+            fgPickerSvThumb.style.left = `${pickerState.s * 100}%`;
+            fgPickerSvThumb.style.top = `${(1 - pickerState.v) * 100}%`;
+            fgPickerSvThumb.style.background = hex;
+        }
+        if (fgPickerHueThumb) {
+            fgPickerHueThumb.style.left = `${(pickerState.h / 360) * 100}%`;
+            fgPickerHueThumb.style.background = pureHue;
+        }
+        if (fgPickerPreview) fgPickerPreview.style.background = hex;
+        if (fgPickerHex && !skipHexInput) fgPickerHex.value = hex.slice(1);
+    }
+
+    function positionPicker(anchor) {
+        if (!fgPicker || !anchor) return;
+        const rect = anchor.getBoundingClientRect();
+        const pw = fgPicker.offsetWidth || 228;
+        const ph = fgPicker.offsetHeight || 260;
+        let left = rect.left + rect.width / 2 - pw / 2;
+        left = Math.max(12, Math.min(window.innerWidth - pw - 12, left));
+        let top = rect.bottom + 8;
+        if (top + ph > window.innerHeight - 12) {
+            top = Math.max(12, rect.top - ph - 8);
+        }
+        fgPicker.style.left = `${Math.round(left)}px`;
+        fgPicker.style.top = `${Math.round(top)}px`;
+    }
+
+    function openPicker(anchor, initialHex, onChange) {
+        if (!fgPicker) return;
+        if (!fgPicker.classList.contains("hidden") && pickerState.anchor === anchor) {
+            closePicker();
+            return;
+        }
+        const hsv = hexToHsv(initialHex || "#2563EB");
+        pickerState = { ...hsv, anchor, onChange };
+        fgPicker.classList.remove("hidden");
+        paintPicker(false);
+        positionPicker(anchor);
+    }
+
+    function closePicker() {
+        fgPicker?.classList.add("hidden");
+        pickerState.anchor = null;
+        pickerState.onChange = null;
+    }
+
+    function bindDrag(el, onMove) {
+        if (!el) return;
+        let active = false;
+        const update = (e) => {
+            const rect = el.getBoundingClientRect();
+            const x = Math.max(0, Math.min(1, (e.clientX - rect.left) / Math.max(1, rect.width)));
+            const y = Math.max(0, Math.min(1, (e.clientY - rect.top) / Math.max(1, rect.height)));
+            onMove(x, y);
+        };
+        el.addEventListener("pointerdown", (e) => {
+            e.preventDefault();
+            active = true;
+            el.setPointerCapture?.(e.pointerId);
+            update(e);
+        });
+        el.addEventListener("pointermove", (e) => {
+            if (!active) return;
+            update(e);
+        });
+        const stop = (e) => {
+            if (!active) return;
+            active = false;
+            el.releasePointerCapture?.(e.pointerId);
+        };
+        el.addEventListener("pointerup", stop);
+        el.addEventListener("pointercancel", stop);
+    }
+
+    bindDrag(fgPickerSv, (x, y) => {
+        pickerState.s = x;
+        pickerState.v = 1 - y;
+        paintPicker(false);
+        pickerState.onChange?.(hsvToHex(pickerState.h, pickerState.s, pickerState.v));
+    });
+
+    bindDrag(fgPickerHue, (x) => {
+        pickerState.h = Math.min(359.9, x * 360);
+        paintPicker(false);
+        pickerState.onChange?.(hsvToHex(pickerState.h, pickerState.s, pickerState.v));
+    });
+
+    fgPickerHex?.addEventListener("input", () => {
+        const clean = fgPickerHex.value.replace(/[^0-9a-f]/gi, "").slice(0, 6);
+        if (fgPickerHex.value !== clean) fgPickerHex.value = clean;
+        if (clean.length === 6) {
+            const hex = `#${clean.toUpperCase()}`;
+            const hsv = hexToHsv(hex);
+            pickerState.h = hsv.h;
+            pickerState.s = hsv.s;
+            pickerState.v = hsv.v;
+            paintPicker(true);
+            pickerState.onChange?.(hex);
+        }
+    });
+
+    fgPickerEye?.addEventListener("click", async () => {
+        if (typeof window.EyeDropper !== "function") return;
+        try {
+            const res = await new window.EyeDropper().open();
+            if (res?.sRGBHex) {
+                const hex = res.sRGBHex.toUpperCase();
+                const hsv = hexToHsv(hex);
+                pickerState.h = hsv.h;
+                pickerState.s = hsv.s;
+                pickerState.v = hsv.v;
+                paintPicker(false);
+                pickerState.onChange?.(hex);
+            }
+        } catch {}
+    });
+
+    fgPicker?.querySelectorAll(".fg-picker-dot").forEach((dot) => {
+        dot.addEventListener("click", () => {
+            const hex = (dot.dataset.pick || "#2563EB").toUpperCase();
+            const hsv = hexToHsv(hex);
+            pickerState.h = hsv.h;
+            pickerState.s = hsv.s;
+            pickerState.v = hsv.v;
+            paintPicker(false);
+            pickerState.onChange?.(hex);
+        });
+    });
+
+    document.addEventListener("pointerdown", (e) => {
+        if (!fgPicker || fgPicker.classList.contains("hidden")) return;
+        if (fgPicker.contains(e.target)) return;
+        if (pickerState.anchor && pickerState.anchor.contains(e.target)) return;
+        closePicker();
+    });
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closePicker();
+    });
+    window.addEventListener("resize", () => {
+        if (!fgPicker?.classList.contains("hidden") && pickerState.anchor) positionPicker(pickerState.anchor);
+    });
+
+    fgTextColorBtn?.addEventListener("click", () => {
+        openPicker(fgTextColorBtn, state.textColor, (hex) => {
+            state.textColor = hex;
+            if (fgTextColor) fgTextColor.value = hex;
+            saveSettings();
+            syncControlButtons();
+            scheduleGen();
+        });
+    });
     fgTextColor?.addEventListener("input", () => {
         state.textColor = fgTextColor.value || "#FFFFFF";
         saveSettings();
@@ -1420,7 +1622,14 @@
             state.bgMode = "custom";
             saveSettings();
             syncControlButtons();
-            fgBgColor?.click();
+            openPicker(fgBgCustomBtn || btn, state.customColor, (hex) => {
+                state.customColor = hex;
+                state.bgMode = "custom";
+                if (fgBgColor) fgBgColor.value = hex;
+                saveSettings();
+                syncControlButtons();
+                scheduleGen();
+            });
             scheduleGen();
             return;
         }
