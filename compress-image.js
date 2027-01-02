@@ -36,7 +36,7 @@ const ciZoomOut = document.getElementById("ciZoomOut");
 const ciZoomIn = document.getElementById("ciZoomIn");
 const ciZoomReset = document.getElementById("ciZoomReset");
 
-// ciItems: [{ id, file, name, origSize, origUrl, img, origW, origH, outW, outH, outBlob, outUrl, outFmt, isLoading }]
+// ciItems: [{ id, file, name, origSize, origUrl, img, origW, origH, outW, outH, outBlob, outUrl, outFmt, isLoading, customW, customH, targetBytes, customQ }]
 let ciItems = [];
 let ciNextId = 1;
 let ciImage = null;
@@ -575,6 +575,7 @@ function initSplitDrag() {
   ciStage.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
     if (ciZoomBar && ciZoomBar.contains(e.target)) return;
+    if (e.target.closest && e.target.closest(".ci-editable, .ci-inline-input, #ciCompBadge")) return;
 
     activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     try { ciStage.setPointerCapture(e.pointerId); } catch (_) {}
@@ -666,6 +667,7 @@ function initSplitDrag() {
   // Double-click / double-tap toggle zoom (1x <-> 2.5x)
   ciStage.addEventListener("dblclick", (e) => {
     if (!ciImage || (ciZoomBar && ciZoomBar.contains(e.target))) return;
+    if (e.target.closest && e.target.closest(".ci-editable, .ci-inline-input, #ciCompBadge")) return;
     const r = (ciInner || ciStage).getBoundingClientRect();
     if (ciZoom > 1.05) resetZoom();
     else setZoomAt(2.5, e.clientX - r.left, e.clientY - r.top);
@@ -720,30 +722,197 @@ async function decodeImageFile(file) {
   }
 }
 
-async function compressSingleItem(item, qVal, scalePct) {
-  const fmt = resolveFmtForFile(item.file);
-  const isPng = fmt === "png";
-  const s = scalePct / 100;
-  const w = Math.max(1, Math.round(item.origW * s));
-  const h = Math.max(1, Math.round(item.origH * s));
+function isDesktopEditable() {
+  return typeof window.matchMedia === "function" &&
+    window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+}
 
+function parseDimensionsInput(raw, origW, origH) {
+  const s = String(raw || "").trim().toLowerCase();
+  if (!s || s === "reset" || s === "auto") return { reset: true };
+  const m = s.match(/^(\d{1,5})\s*[x×*,\s]\s*(\d{1,5})$/);
+  if (m) {
+    const w = Math.max(16, Math.min(12000, parseInt(m[1], 10)));
+    const h = Math.max(16, Math.min(12000, parseInt(m[2], 10)));
+    return { w, h };
+  }
+  const single = s.match(/^(\d{1,5})\s*(?:px)?$/);
+  if (single && origW > 0 && origH > 0) {
+    const w = Math.max(16, Math.min(12000, parseInt(single[1], 10)));
+    const h = Math.max(16, Math.min(12000, Math.round(w * (origH / origW))));
+    return { w, h };
+  }
+  return null;
+}
+
+function parseTargetBytesInput(raw) {
+  const s = String(raw || "").trim().toLowerCase();
+  if (!s || s === "reset" || s === "auto") return { reset: true };
+  const m = s.match(/^(\d+(?:\.\d+)?)\s*(b|bytes|k|kb|m|mb)?$/);
+  if (!m) return null;
+  const val = parseFloat(m[1]);
+  if (!Number.isFinite(val) || val <= 0) return null;
+  const unit = m[2] || "kb";
+  let bytes = val * 1024;
+  if (unit === "b" || unit === "bytes") bytes = val;
+  else if (unit === "m" || unit === "mb") bytes = val * 1024 * 1024;
+  return { bytes: Math.max(1024, Math.round(bytes)) };
+}
+
+function openInlineEditor(targetEl, { initialValue, widthCh = 7, placeholder = "", ariaLabel = "Edit value", onCommit }) {
+  if (!isDesktopEditable() || !targetEl || targetEl.querySelector("input.ci-inline-input")) return;
+  const prevNodes = Array.from(targetEl.childNodes);
+  const inp = document.createElement("input");
+  inp.type = "text";
+  inp.className = "ci-inline-input";
+  inp.value = String(initialValue ?? "");
+  inp.placeholder = placeholder;
+  inp.setAttribute("aria-label", ariaLabel);
+  inp.style.width = `${Math.max(4, Math.min(14, widthCh))}ch`;
+
+  targetEl.textContent = "";
+  targetEl.appendChild(inp);
+  inp.focus();
+  inp.select();
+
+  let done = false;
+  const restore = () => {
+    targetEl.textContent = "";
+    prevNodes.forEach((n) => targetEl.appendChild(n));
+  };
+  const finish = (save) => {
+    if (done) return;
+    done = true;
+    const val = inp.value;
+    restore();
+    if (save) onCommit(val);
+  };
+
+  inp.addEventListener("pointerdown", (e) => e.stopPropagation());
+  inp.addEventListener("click", (e) => e.stopPropagation());
+  inp.addEventListener("dblclick", (e) => e.stopPropagation());
+  inp.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); finish(true); }
+    else if (e.key === "Escape") { e.preventDefault(); finish(false); }
+  });
+  inp.addEventListener("blur", () => finish(true));
+}
+
+function makeEditableSpan(text, title, onDblClick) {
+  const sp = document.createElement("span");
+  sp.className = "ci-editable";
+  sp.textContent = text;
+  if (isDesktopEditable()) sp.title = title;
+  sp.addEventListener("dblclick", (e) => {
+    if (!isDesktopEditable()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    onDblClick(sp);
+  });
+  return sp;
+}
+
+function renderCanvasAt(img, w, h, isPng) {
   const canvas = document.createElement("canvas");
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext("2d", { willReadFrequently: isPng });
   if (!ctx) throw new Error("canvas-unavailable");
-
   if (!isPng) {
     ctx.fillStyle = "#FFFFFF";
     ctx.fillRect(0, 0, w, h);
   }
   ctx.imageSmoothingEnabled = true;
   ctx.imageSmoothingQuality = "high";
-  ctx.drawImage(item.img, 0, 0, w, h);
+  ctx.drawImage(img, 0, 0, w, h);
+  return { canvas, ctx };
+}
+
+async function compressItemToTargetBytes(item, targetBytes, baseW, baseH, fmt) {
+  const isPng = fmt === "png";
+  const baseScale = Math.min(1, baseW / Math.max(1, item.origW));
+  const scaleFactors = [1, 0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.2];
+  let best = null;
+
+  for (const f of scaleFactors) {
+    const w = Math.max(16, Math.round(baseW * f));
+    const h = Math.max(16, Math.round(baseH * f));
+    const { canvas, ctx } = renderCanvasAt(item.img, w, h, isPng);
+
+    if (isPng) {
+      const nativeBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (nativeBlob && nativeBlob.size <= targetBytes) {
+        return { blob: nativeBlob, w, h, fmt, hit: true, matchedQ: 100 };
+      }
+      if (nativeBlob && (!best || nativeBlob.size < best.blob.size)) {
+        best = { blob: nativeBlob, w, h, fmt, hit: false, matchedQ: 100 };
+      }
+      const colorSteps = [256, 192, 128, 96, 64, 48, 32, 24, 16, 8, 4];
+      for (const colors of colorSteps) {
+        let b = null;
+        try { b = await encodeIndexedPngBlob(ctx, w, h, colors); } catch (_) {}
+        if (!b) continue;
+        if (!best || b.size < best.blob.size) {
+          const estQ = Math.max(5, Math.min(99, Math.round(5 + Math.pow((colors - 4) / 252, 1 / 1.35) * 94)));
+          best = { blob: b, w, h, fmt, hit: b.size <= targetBytes, matchedQ: estQ };
+        }
+        if (b.size <= targetBytes) {
+          const estQ = Math.max(5, Math.min(99, Math.round(5 + Math.pow((colors - 4) / 252, 1 / 1.35) * 94)));
+          return { blob: b, w, h, fmt, hit: true, matchedQ: estQ };
+        }
+      }
+    } else {
+      const hi = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.96));
+      if (hi && hi.size <= targetBytes) {
+        return { blob: hi, w, h, fmt, hit: true, matchedQ: 96 };
+      }
+      const lo = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.05));
+      if (!lo) continue;
+      if (!best || lo.size < best.blob.size) {
+        best = { blob: lo, w, h, fmt, hit: lo.size <= targetBytes, matchedQ: 5 };
+      }
+      if (lo.size > targetBytes) continue;
+      let minQ = 0.05;
+      let maxQ = 0.96;
+      let winBlob = lo;
+      let winQ = 0.05;
+      for (let i = 0; i < 7; i++) {
+        const midQ = (minQ + maxQ) / 2;
+        const b = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", midQ));
+        if (!b) break;
+        if (b.size <= targetBytes) {
+          winBlob = b;
+          winQ = midQ;
+          minQ = midQ;
+        } else {
+          maxQ = midQ;
+        }
+      }
+      return { blob: winBlob, w, h, fmt, hit: true, matchedQ: Math.max(5, Math.min(100, Math.round(winQ * 100))) };
+    }
+    if (baseScale * f < 0.15) break;
+  }
+  if (!best) throw new Error("encode-failed");
+  return best;
+}
+
+async function compressSingleItem(item, qVal, scalePct) {
+  const fmt = resolveFmtForFile(item.file);
+  const isPng = fmt === "png";
+  const s = scalePct / 100;
+  const w = item.customW ? item.customW : Math.max(1, Math.round(item.origW * s));
+  const h = item.customH ? item.customH : Math.max(1, Math.round(item.origH * s));
+
+  if (item.targetBytes && item.targetBytes > 0) {
+    return compressItemToTargetBytes(item, item.targetBytes, w, h, fmt);
+  }
+
+  const effectiveQ = item.customQ || qVal;
+  const { canvas, ctx } = renderCanvasAt(item.img, w, h, isPng);
 
   let blob = null;
   if (isPng) {
-    const colors = qualityToPngColors(qVal);
+    const colors = qualityToPngColors(effectiveQ);
     if (colors === 0) {
       blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
     } else {
@@ -754,11 +923,110 @@ async function compressSingleItem(item, qVal, scalePct) {
       }
     }
   } else {
-    const q = Math.max(0.05, Math.min(0.96, qVal / 100));
+    const q = Math.max(0.05, Math.min(0.96, effectiveQ / 100));
     blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", q));
   }
   if (!blob) throw new Error("encode-failed");
   return { blob, w, h, fmt };
+}
+
+async function recompressOneItem(item, msgAfter = "") {
+  if (!item) return;
+  const mySeq = ++ciSeq;
+  const qVal = Number(ciQuality.value) || 80;
+  const scalePct = Number(ciScale.value) || 100;
+  item.isLoading = true;
+  if (ciItems.length === 1 && ciLiveState) ciLiveState.textContent = "Updating...";
+  else renderBatchView();
+  try {
+    const res = await compressSingleItem(item, qVal, scalePct);
+    if (mySeq !== ciSeq) return;
+    const oldUrl = item.outUrl;
+    const nextUrl = URL.createObjectURL(res.blob);
+    item.outBlob = res.blob;
+    item.outW = res.w;
+    item.outH = res.h;
+    item.outFmt = res.fmt;
+    item.outUrl = nextUrl;
+    item.isLoading = false;
+    if (ciItems.length === 1) {
+      ciOutBlob = res.blob;
+      ciCompUrl = nextUrl;
+      if (ciCompImg) {
+        ciCompImg.onload = () => {
+          if (oldUrl && oldUrl.startsWith("blob:")) URL.revokeObjectURL(oldUrl);
+        };
+        ciCompImg.src = nextUrl;
+      }
+      updateSingleReadout(item);
+      if (res.matchedQ && item.targetBytes) {
+        ciStatusSet(`Target ${formatBytes(item.targetBytes)} → ${formatBytes(res.blob.size)} (${res.w}×${res.h})`, res.hit ? "success" : "error");
+      } else if (msgAfter) {
+        ciStatusSet(msgAfter, "success");
+      }
+    } else {
+      if (oldUrl && oldUrl.startsWith("blob:")) URL.revokeObjectURL(oldUrl);
+      renderBatchView();
+      if (res.matchedQ && item.targetBytes) {
+        ciStatusSet(`${getCleanBaseName(item.name)}: ${formatBytes(res.blob.size)} (${res.w}×${res.h})`, res.hit ? "success" : "error");
+      } else if (msgAfter) {
+        ciStatusSet(msgAfter, "success");
+      }
+    }
+  } catch (_) {
+    item.isLoading = false;
+    if (ciItems.length > 1) renderBatchView();
+    ciStatusSet("Could not apply custom setting.", "error");
+  }
+}
+
+function editItemDimensions(item, spanEl) {
+  openInlineEditor(spanEl, {
+    initialValue: `${item.outW || item.origW}x${item.outH || item.origH}`,
+    widthCh: 11,
+    placeholder: "e.g. 1280x720",
+    ariaLabel: "Edit output dimensions",
+    onCommit: (val) => {
+      const parsed = parseDimensionsInput(val, item.origW, item.origH);
+      if (!parsed) {
+        ciStatusSet("Enter dimensions like 1280x720 or a width like 1280.", "error");
+        return;
+      }
+      if (parsed.reset) {
+        item.customW = null;
+        item.customH = null;
+      } else {
+        item.customW = parsed.w;
+        item.customH = parsed.h;
+        item.targetBytes = null;
+      }
+      void recompressOneItem(item, parsed.reset ? "Dimensions reset to scale." : `Resized to ${parsed.w}×${parsed.h}.`);
+    }
+  });
+}
+
+function editItemTargetSize(item, spanEl) {
+  const curText = item.outBlob ? formatBytes(item.outBlob.size) : "";
+  openInlineEditor(spanEl, {
+    initialValue: curText,
+    widthCh: 9,
+    placeholder: "e.g. 500 KB",
+    ariaLabel: "Edit target file size",
+    onCommit: (val) => {
+      const parsed = parseTargetBytesInput(val);
+      if (!parsed) {
+        ciStatusSet("Enter a size like 500 KB or 1.2 MB.", "error");
+        return;
+      }
+      if (parsed.reset) {
+        item.targetBytes = null;
+        void recompressOneItem(item, "Target size cleared.");
+      } else {
+        item.targetBytes = parsed.bytes;
+        void recompressOneItem(item);
+      }
+    }
+  });
 }
 
 function downloadSingleItem(item) {
@@ -934,10 +1202,21 @@ function renderBatchView() {
     if (it.outBlob) {
       const diffPct = ((it.origSize - it.outBlob.size) / it.origSize) * 100;
       const fmtLabel = (it.outFmt || "jpg").toUpperCase();
-      const deltaSpan = diffPct >= 0
-        ? `<span class="cmp-saved">-${diffPct.toFixed(1)}%</span>`
-        : `<span class="cmp-larger">+${Math.abs(diffPct).toFixed(1)}%</span>`;
-      info.innerHTML = `<span>${fmtLabel} · ${it.outW}×${it.outH}</span><span>${formatBytes(it.origSize)} → ${formatBytes(it.outBlob.size)} ${deltaSpan}</span>`;
+      const line1 = document.createElement("span");
+      line1.appendChild(document.createTextNode(`${fmtLabel} · `));
+      line1.appendChild(makeEditableSpan(`${it.outW}×${it.outH}`, "Double-click to edit dimensions (e.g. 1280x720)", (sp) => editItemDimensions(it, sp)));
+
+      const line2 = document.createElement("span");
+      line2.appendChild(document.createTextNode(`${formatBytes(it.origSize)} → `));
+      line2.appendChild(makeEditableSpan(formatBytes(it.outBlob.size), "Double-click to set target size (e.g. 500 KB or 1.2 MB)", (sp) => editItemTargetSize(it, sp)));
+      line2.appendChild(document.createTextNode(" "));
+      const deltaSpan = document.createElement("span");
+      deltaSpan.className = diffPct >= 0 ? "cmp-saved" : "cmp-larger";
+      deltaSpan.textContent = diffPct >= 0 ? `-${diffPct.toFixed(1)}%` : `+${Math.abs(diffPct).toFixed(1)}%`;
+      line2.appendChild(deltaSpan);
+
+      info.appendChild(line1);
+      info.appendChild(line2);
     } else {
       info.textContent = it.isLoading ? "Compressing..." : `${it.origW}×${it.origH} · ${formatBytes(it.origSize)}`;
     }
@@ -1032,12 +1311,21 @@ function updateSingleReadout(it) {
   const origSize = it.origSize;
   const diffPct = ((origSize - it.outBlob.size) / origSize) * 100;
   if (ciOrigBadge) ciOrigBadge.textContent = `Original · ${formatBytes(origSize)}`;
-  if (ciCompBadge) ciCompBadge.textContent = `${fmt.toUpperCase()} · ${formatBytes(it.outBlob.size)}`;
+  if (ciCompBadge) {
+    ciCompBadge.textContent = "";
+    ciCompBadge.appendChild(document.createTextNode(`${fmt.toUpperCase()} · `));
+    ciCompBadge.appendChild(makeEditableSpan(formatBytes(it.outBlob.size), "Double-click to set target size (e.g. 500 KB or 1.2 MB)", (sp) => editItemTargetSize(it, sp)));
+  }
   if (ciStats) {
-    const deltaHtml = diffPct >= 0
-      ? `<span class="cmp-saved">Saved ${diffPct.toFixed(1)}%</span>`
-      : `<span class="cmp-larger">+${Math.abs(diffPct).toFixed(1)}% larger</span>`;
-    ciStats.innerHTML = `<span>${it.origW}×${it.origH} → ${it.outW}×${it.outH}</span>${deltaHtml}`;
+    ciStats.textContent = "";
+    const dimRow = document.createElement("span");
+    dimRow.appendChild(document.createTextNode(`${it.origW}×${it.origH} → `));
+    dimRow.appendChild(makeEditableSpan(`${it.outW}×${it.outH}`, "Double-click to edit dimensions (e.g. 1280x720)", (sp) => editItemDimensions(it, sp)));
+    const deltaEl = document.createElement("span");
+    deltaEl.className = diffPct >= 0 ? "cmp-saved" : "cmp-larger";
+    deltaEl.textContent = diffPct >= 0 ? `Saved ${diffPct.toFixed(1)}%` : `+${Math.abs(diffPct).toFixed(1)}% larger`;
+    ciStats.appendChild(dimRow);
+    ciStats.appendChild(deltaEl);
   }
   if (ciMeta) {
     ciMeta.textContent = `Output (${fmt.toUpperCase()}): ${it.outW}×${it.outH} | ${formatBytes(it.outBlob.size)} | ${diffPct >= 0 ? `Saved: ${diffPct.toFixed(1)}%` : `${Math.abs(diffPct).toFixed(1)}% larger`}`;
@@ -1146,13 +1434,61 @@ ciFmtBtns.forEach((btn) => {
 });
 
 ciQuality.addEventListener("input", () => {
+  ciItems.forEach((it) => { it.targetBytes = null; it.customQ = null; });
   syncQualityLabel();
   scheduleCompress();
 });
 ciScale.addEventListener("input", () => {
+  ciItems.forEach((it) => { it.customW = null; it.customH = null; });
   ciScaleText.textContent = `${ciScale.value}%`;
   scheduleCompress();
 });
+
+// Desktop-only double-click inline editing on Quality & Scale labels
+if (ciQualityText) {
+  ciQualityText.classList.add("ci-editable");
+  if (isDesktopEditable()) ciQualityText.title = "Double-click to type quality (5–100)";
+  ciQualityText.addEventListener("dblclick", (e) => {
+    if (!isDesktopEditable()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openInlineEditor(ciQualityText, {
+      initialValue: ciQuality.value,
+      widthCh: 5,
+      placeholder: "5–100",
+      ariaLabel: "Edit quality (5 to 100)",
+      onCommit: (val) => {
+        const num = parseInt(String(val || "").replace(/[^\d]/g, ""), 10);
+        if (!Number.isFinite(num)) { syncQualityLabel(); return; }
+        const clamped = Math.max(5, Math.min(100, num));
+        ciQuality.value = String(clamped);
+        ciQuality.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+  });
+}
+if (ciScaleText) {
+  ciScaleText.classList.add("ci-editable");
+  if (isDesktopEditable()) ciScaleText.title = "Double-click to type scale (20–100%)";
+  ciScaleText.addEventListener("dblclick", (e) => {
+    if (!isDesktopEditable()) return;
+    e.preventDefault();
+    e.stopPropagation();
+    openInlineEditor(ciScaleText, {
+      initialValue: ciScale.value,
+      widthCh: 5,
+      placeholder: "20–100",
+      ariaLabel: "Edit scale percentage (20 to 100)",
+      onCommit: (val) => {
+        const num = parseInt(String(val || "").replace(/[^\d]/g, ""), 10);
+        if (!Number.isFinite(num)) { ciScaleText.textContent = `${ciScale.value}%`; return; }
+        const clamped = Math.max(20, Math.min(100, num));
+        ciScale.value = String(clamped);
+        ciScale.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+  });
+}
 
 function clearAll() {
   ciSeq++;
