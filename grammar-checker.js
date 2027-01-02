@@ -3,7 +3,6 @@
 
     const inputEl = document.getElementById("gcInput");
     const highlightView = document.getElementById("gcHighlightView");
-    const autoToggle = document.getElementById("gcAutoToggle");
     const checkBtn = document.getElementById("gcCheckBtn");
     const fixAllBtn = document.getElementById("gcFixAllBtn");
     const copyBtn = document.getElementById("gcCopyBtn");
@@ -679,7 +678,6 @@
 
     function scheduleAutoCheck() {
         if (debounceTimer) clearTimeout(debounceTimer);
-        if (!autoToggle || !autoToggle.checked) return;
         if (!inputEl.value.trim()) return;
         debounceTimer = setTimeout(() => {
             runCheck(false);
@@ -710,13 +708,6 @@
         if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
             e.preventDefault();
             runCheck(true);
-        }
-    });
-
-    autoToggle?.addEventListener("change", () => {
-        savePrefs();
-        if (autoToggle.checked && inputEl.value.trim() && inputEl.value !== checkedTextSnapshot) {
-            runCheck(false);
         }
     });
 
@@ -785,13 +776,12 @@
     });
 
     // Init
-    loadPrefs();
     loadDraft();
     updateStats();
     renderIssues();
     renderHighlights();
     syncBackdropGeometry();
-    if (inputEl.value.trim() && autoToggle && autoToggle.checked) {
+    if (inputEl.value.trim()) {
         runCheck(false);
     }
 })();
