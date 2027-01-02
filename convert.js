@@ -417,17 +417,7 @@ function setBackendStatusUi(online) {
 }
 
 async function refreshBackendHealth() {
-    let online = false;
-    for (const endpoint of BACKEND_HEALTH_ENDPOINTS) {
-        try {
-            const res = await fetch(endpoint, { method: "GET", cache: "no-store" });
-            if (res.ok) {
-                online = true;
-                break;
-            }
-        } catch {}
-    }
-    setBackendStatusUi(online);
+    setBackendStatusUi(false);
 }
 
 function getExtFromMime(mimeType) {
