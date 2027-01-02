@@ -162,7 +162,7 @@
         const readLabel = readSec === 0 ? "0s" : (readSec < 60 ? `${readSec}s` : `${Math.ceil(readSec / 60)} min`);
 
         if (statsWords) statsWords.textContent = `${words} ${words === 1 ? "word" : "words"}`;
-        if (statsChars) statsChars.textContent = `${chars.toLocaleString()} / ${MAX_CHARS.toLocaleString()} chars`;
+        if (statsChars) statsChars.textContent = `${chars.toLocaleString()} / ${MAX_CHARS.toLocaleString()} characters`;
         if (statsSentences) statsSentences.textContent = `${sentences} ${sentences === 1 ? "sentence" : "sentences"}`;
         if (statsRead) statsRead.textContent = `${readLabel} read`;
 
