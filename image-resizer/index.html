@@ -24,6 +24,9 @@
         #irWorkspace #irFitRow.hidden,
         #irWorkspace #irQualityWrap.hidden,
         #irWorkspace #irUpscaleNote.hidden,
+        #irWorkspace #irCenterBtn.hidden,
+        #irWorkspace #irPreview.hidden,
+        #irWorkspace #irDragCanvas.hidden,
         .ir-hidden {
             display: none !important;
         }
@@ -224,7 +227,8 @@
         [data-theme="light"] .ir-preview-stage.is-checker {
             background: repeating-conic-gradient(#EAEAEA 0% 25%, #FFFFFF 0% 50%) 50% / 16px 16px;
         }
-        .ir-preview-stage img {
+        .ir-preview-stage img,
+        .ir-preview-stage canvas {
             max-width: 100%;
             max-height: 460px;
             width: auto;
@@ -233,7 +237,44 @@
             display: block;
             border-radius: 0;
             border: 0;
+            user-select: none;
+            -webkit-user-drag: none;
         }
+        .ir-preview-stage.is-draggable {
+            cursor: grab;
+            touch-action: none;
+        }
+        .ir-preview-stage.is-dragging {
+            cursor: grabbing;
+        }
+        .ir-preview-head-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        #irWorkspace button#irCenterBtn,
+        html[data-theme="dark"] #irWorkspace button#irCenterBtn {
+            height: 24px !important; min-height: 24px !important; margin: 0 !important; padding: 0 8px !important;
+            border-radius: 999px !important; border: 1px solid #303030 !important;
+            background: #1C1C1C !important; background-image: none !important;
+            color: #D4D4D4 !important; font-size: 0.69rem !important; font-weight: 600 !important;
+            box-shadow: none !important; cursor: pointer !important; white-space: nowrap !important;
+        }
+        #irWorkspace button#irCenterBtn:hover { background: #282828 !important; border-color: #525252 !important; color: #FFFFFF !important; }
+        html[data-theme="light"] #irWorkspace button#irCenterBtn { border-color: #D0D0D0 !important; background: #FFFFFF !important; color: #333333 !important; }
+        html[data-theme="light"] #irWorkspace button#irCenterBtn:hover { background: #EFEFEF !important; color: #111111 !important; }
+        .ir-pan-hint {
+            font-size: 0.69rem;
+            font-weight: 500;
+            color: #8A8A8A;
+            margin-left: 6px;
+            text-transform: none;
+            letter-spacing: 0;
+        }
+        .ir-pan-hint.hidden { display: none !important; }
+        [data-theme="light"] .ir-pan-hint { color: #666666; }
         .ir-stats-bar {
             display: flex;
             align-items: center;
@@ -408,11 +449,15 @@
 
                 <div class="ir-panel">
                     <div class="ir-panel-head">
-                        <span class="ir-panel-title">Live Preview</span>
-                        <span id="irLiveBadge" class="ir-live-badge">JPG</span>
+                        <span class="ir-panel-title">Live Preview<span id="irPanHint" class="ir-pan-hint hidden">· Drag to move</span></span>
+                        <div class="ir-preview-head-right">
+                            <button id="irCenterBtn" type="button" class="hidden" title="Reset position to center">Center</button>
+                            <span id="irLiveBadge" class="ir-live-badge">JPG</span>
+                        </div>
                     </div>
                     <div id="irPreviewStage" class="ir-preview-stage">
-                        <img id="irPreview" alt="Resized output preview">
+                        <img id="irPreview" alt="Resized output preview" draggable="false">
+                        <canvas id="irDragCanvas" class="hidden" aria-hidden="true"></canvas>
                     </div>
                     <div class="ir-stats-bar">
                         <div class="ir-stats-left">
@@ -487,6 +532,6 @@
 
     <script src="../tools-menu.js?v=73"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../image-resizer.js?v=3"></script>
+    <script src="../image-resizer.js?v=4"></script>
 </body>
 </html>

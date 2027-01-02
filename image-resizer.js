@@ -30,6 +30,9 @@
 
     const irPreviewStage = document.getElementById("irPreviewStage");
     const irPreview = document.getElementById("irPreview");
+    const irDragCanvas = document.getElementById("irDragCanvas");
+    const irCenterBtn = document.getElementById("irCenterBtn");
+    const irPanHint = document.getElementById("irPanHint");
     const irStatDims = document.getElementById("irStatDims");
     const irStatSize = document.getElementById("irStatSize");
     const irStatDelta = document.getElementById("irStatDelta");
@@ -64,6 +67,8 @@
         targetH: 0,
         lockRatio: true,
         fitMode: "cover", // "cover" | "contain" | "stretch"
+        panX: 0.5, // 0..1 normalized position inside crop (cover) or frame (contain)
+        panY: 0.5,
         format: "image/jpeg", // "image/png" | "image/jpeg" | "image/webp"
         quality: 90,
         activePreset: "orig",
@@ -74,6 +79,27 @@
     let renderToken = 0;
     let renderTimer = null;
     let statusTimer = null;
+    let dragState = null;
+    let dragRaf = 0;
+
+    function isPanAllowed() {
+        if (!state.img || !state.origW || !state.origH || !state.targetW || !state.targetH) return false;
+        const origRatio = state.origW / Math.max(1, state.origH);
+        const targetRatio = state.targetW / Math.max(1, state.targetH);
+        const ratioMismatch = Math.abs(origRatio - targetRatio) > 0.02;
+        return ratioMismatch && state.fitMode !== "stretch";
+    }
+
+    function isCentered() {
+        return Math.abs(state.panX - 0.5) < 0.005 && Math.abs(state.panY - 0.5) < 0.005;
+    }
+
+    function updatePanUi() {
+        const canPan = isPanAllowed();
+        irPreviewStage?.classList.toggle("is-draggable", canPan);
+        irPanHint?.classList.toggle("hidden", !canPan);
+        irCenterBtn?.classList.toggle("hidden", !canPan || isCentered());
+    }
 
     function isLightTheme() {
         return document.documentElement.getAttribute("data-theme") === "light";
@@ -238,6 +264,7 @@
         irUpscaleNote?.classList.toggle("hidden", !isUpscaled);
 
         irPreviewStage?.classList.toggle("is-checker", state.format === "image/png" || state.format === "image/webp");
+        updatePanUi();
     }
 
     function buildSteppedSource(img, targetW, targetH) {
@@ -274,6 +301,57 @@
         return current;
     }
 
+    function drawFrame(ctx, w, h, useStepped) {
+        if (state.format === "image/jpeg") {
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fillRect(0, 0, w, h);
+        } else {
+            ctx.clearRect(0, 0, w, h);
+        }
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+
+        const origRatio = state.origW / Math.max(1, state.origH);
+        const targetRatio = w / Math.max(1, h);
+        const ratioMismatch = Math.abs(origRatio - targetRatio) > 0.02;
+
+        if (!ratioMismatch || state.fitMode === "stretch") {
+            const src = useStepped ? buildSteppedSource(state.img, w, h) : state.img;
+            ctx.drawImage(src, 0, 0, w, h);
+        } else if (state.fitMode === "contain") {
+            const scale = Math.min(w / state.origW, h / state.origH);
+            const dw = Math.max(1, Math.round(state.origW * scale));
+            const dh = Math.max(1, Math.round(state.origH * scale));
+            const maxDx = Math.max(0, w - dw);
+            const maxDy = Math.max(0, h - dh);
+            const dx = Math.round(maxDx * state.panX);
+            const dy = Math.round(maxDy * state.panY);
+            const src = useStepped ? buildSteppedSource(state.img, dw, dh) : state.img;
+            ctx.drawImage(src, dx, dy, dw, dh);
+        } else {
+            // Cover (crop repositioned by panX / panY)
+            const scale = Math.max(w / state.origW, h / state.origH);
+            const cropW = Math.min(state.origW, w / scale);
+            const cropH = Math.min(state.origH, h / scale);
+            const maxSx = Math.max(0, state.origW - cropW);
+            const maxSy = Math.max(0, state.origH - cropH);
+            const sx = maxSx * state.panX;
+            const sy = maxSy * state.panY;
+            ctx.drawImage(state.img, sx, sy, cropW, cropH, 0, 0, w, h);
+        }
+    }
+
+    function drawDragFrame() {
+        dragRaf = 0;
+        if (!state.img || !irDragCanvas) return;
+        const dw = irDragCanvas.width;
+        const dh = irDragCanvas.height;
+        const dctx = irDragCanvas.getContext("2d");
+        if (!dctx || !dw || !dh) return;
+        drawFrame(dctx, dw, dh, false);
+    }
+
     function renderOutput() {
         if (!state.img) return;
         const w = Math.max(1, Math.min(8192, Math.floor(Number(state.targetW) || state.origW)));
@@ -291,40 +369,7 @@
             return;
         }
 
-        if (state.format === "image/jpeg") {
-            ctx.fillStyle = "#FFFFFF";
-            ctx.fillRect(0, 0, w, h);
-        } else {
-            ctx.clearRect(0, 0, w, h);
-        }
-
-        ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = "high";
-
-        const origRatio = state.origW / Math.max(1, state.origH);
-        const targetRatio = w / Math.max(1, h);
-        const ratioMismatch = Math.abs(origRatio - targetRatio) > 0.02;
-
-        if (!ratioMismatch || state.fitMode === "stretch") {
-            const src = buildSteppedSource(state.img, w, h);
-            ctx.drawImage(src, 0, 0, w, h);
-        } else if (state.fitMode === "contain") {
-            const scale = Math.min(w / state.origW, h / state.origH);
-            const dw = Math.max(1, Math.round(state.origW * scale));
-            const dh = Math.max(1, Math.round(state.origH * scale));
-            const dx = Math.round((w - dw) / 2);
-            const dy = Math.round((h - dh) / 2);
-            const src = buildSteppedSource(state.img, dw, dh);
-            ctx.drawImage(src, dx, dy, dw, dh);
-        } else {
-            // Cover (center crop cleanly without distortion)
-            const scale = Math.max(w / state.origW, h / state.origH);
-            const cropW = Math.min(state.origW, w / scale);
-            const cropH = Math.min(state.origH, h / scale);
-            const sx = (state.origW - cropW) / 2;
-            const sy = (state.origH - cropH) / 2;
-            ctx.drawImage(state.img, sx, sy, cropW, cropH, 0, 0, w, h);
-        }
+        drawFrame(ctx, w, h, true);
 
         const q = state.format === "image/png" ? undefined : Math.max(0.1, Math.min(1, state.quality / 100));
         canvas.toBlob((blob) => {
@@ -333,7 +378,18 @@
             state.outBlob = blob;
             state.outUrl = URL.createObjectURL(blob);
 
-            if (irPreview) irPreview.src = state.outUrl;
+            if (irPreview) {
+                const revealImg = () => {
+                    if (myToken !== renderToken || dragState) return;
+                    irPreview.classList.remove("hidden");
+                    irDragCanvas?.classList.add("hidden");
+                };
+                if (!irDragCanvas?.classList.contains("hidden")) {
+                    irPreview.onload = revealImg;
+                }
+                irPreview.src = state.outUrl;
+                if (irPreview.complete && !dragState) revealImg();
+            }
             if (irDownloadBtn) irDownloadBtn.disabled = false;
             if (irStatDims) irStatDims.textContent = `${state.origW}×${state.origH} → ${w}×${h}`;
             if (irStatSize) irStatSize.textContent = `${formatBytes(state.origBytes)} → ${formatBytes(blob.size)}`;
@@ -380,6 +436,10 @@
             state.origBytes = 0;
             state.origW = 0;
             state.origH = 0;
+            state.panX = 0.5;
+            state.panY = 0.5;
+            irPreview?.classList.remove("hidden");
+            irDragCanvas?.classList.add("hidden");
             setStatus("");
         }
     }
@@ -402,6 +462,8 @@
                 state.origUrl = dataUrl;
                 state.targetW = state.origW;
                 state.targetH = state.origH;
+                state.panX = 0.5;
+                state.panY = 0.5;
                 state.activePreset = "orig";
 
                 if (irSourceThumb) irSourceThumb.src = dataUrl;
@@ -547,6 +609,94 @@
         if (irQualityVal) irQualityVal.textContent = `${state.quality}%`;
         saveSettings();
         scheduleRender(70);
+    });
+
+    irCenterBtn?.addEventListener("click", () => {
+        state.panX = 0.5;
+        state.panY = 0.5;
+        updatePanUi();
+        renderOutput();
+    });
+
+    // Live drag-to-reposition on the preview image (Fill crop & Fit letterbox)
+    irPreviewStage?.addEventListener("pointerdown", (e) => {
+        if (!isPanAllowed() || e.button !== 0 || !irPreview || !irDragCanvas) return;
+        const rect = irPreview.getBoundingClientRect();
+        if (rect.width < 4 || rect.height < 4) return;
+
+        e.preventDefault();
+        const maxSide = 1280;
+        const k = Math.min(1, maxSide / Math.max(state.targetW, state.targetH));
+        irDragCanvas.width = Math.max(1, Math.round(state.targetW * k));
+        irDragCanvas.height = Math.max(1, Math.round(state.targetH * k));
+        irDragCanvas.style.width = `${rect.width}px`;
+        irDragCanvas.style.height = `${rect.height}px`;
+
+        dragState = {
+            pointerId: e.pointerId,
+            startX: e.clientX,
+            startY: e.clientY,
+            startPanX: state.panX,
+            startPanY: state.panY,
+            rectW: rect.width,
+            rectH: rect.height
+        };
+        irPreviewStage.classList.add("is-dragging");
+        try { irPreviewStage.setPointerCapture(e.pointerId); } catch {}
+        drawDragFrame();
+        irDragCanvas.classList.remove("hidden");
+        irPreview.classList.add("hidden");
+    });
+
+    irPreviewStage?.addEventListener("pointermove", (e) => {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        e.preventDefault();
+        const dxPx = e.clientX - dragState.startX;
+        const dyPx = e.clientY - dragState.startY;
+        const w = state.targetW;
+        const h = state.targetH;
+
+        if (state.fitMode === "contain") {
+            const scale = Math.min(w / state.origW, h / state.origH);
+            const dw = Math.max(1, Math.round(state.origW * scale));
+            const dh = Math.max(1, Math.round(state.origH * scale));
+            const maxDx = Math.max(0, w - dw);
+            const maxDy = Math.max(0, h - dh);
+            state.panX = maxDx > 0 ? Math.max(0, Math.min(1, dragState.startPanX + (dxPx / dragState.rectW) * (w / maxDx))) : 0.5;
+            state.panY = maxDy > 0 ? Math.max(0, Math.min(1, dragState.startPanY + (dyPx / dragState.rectH) * (h / maxDy))) : 0.5;
+        } else {
+            const scale = Math.max(w / state.origW, h / state.origH);
+            const cropW = Math.min(state.origW, w / scale);
+            const cropH = Math.min(state.origH, h / scale);
+            const maxSx = Math.max(0, state.origW - cropW);
+            const maxSy = Math.max(0, state.origH - cropH);
+            state.panX = maxSx > 0 ? Math.max(0, Math.min(1, dragState.startPanX - (dxPx / dragState.rectW) * (cropW / maxSx))) : 0.5;
+            state.panY = maxSy > 0 ? Math.max(0, Math.min(1, dragState.startPanY - (dyPx / dragState.rectH) * (cropH / maxSy))) : 0.5;
+        }
+
+        updatePanUi();
+        if (!dragRaf) dragRaf = requestAnimationFrame(drawDragFrame);
+    });
+
+    const endDrag = (e) => {
+        if (!dragState || (e && e.pointerId !== undefined && e.pointerId !== dragState.pointerId)) return;
+        const pid = dragState.pointerId;
+        dragState = null;
+        irPreviewStage?.classList.remove("is-dragging");
+        try { irPreviewStage?.releasePointerCapture(pid); } catch {}
+        if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
+        drawDragFrame();
+        updatePanUi();
+        renderOutput();
+    };
+    irPreviewStage?.addEventListener("pointerup", endDrag);
+    irPreviewStage?.addEventListener("pointercancel", endDrag);
+    irPreviewStage?.addEventListener("dblclick", () => {
+        if (!isPanAllowed()) return;
+        state.panX = 0.5;
+        state.panY = 0.5;
+        updatePanUi();
+        renderOutput();
     });
 
     irRunBtn?.addEventListener("click", () => {
