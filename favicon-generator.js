@@ -2231,6 +2231,25 @@
         }, msToNextMinute);
     }
 
+    document.addEventListener("keydown", (event) => {
+        if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+        const tag = event.target?.tagName?.toLowerCase() || "";
+        if (tag === "input" || tag === "textarea" || tag === "select" || event.target?.isContentEditable) return;
+        if (event.key.toLowerCase() === "t") {
+            event.preventDefault();
+            if (state.mode === "empty") {
+                enterTextMode();
+            } else if (state.mode === "text" && state.sourceImage) {
+                state.mode = "image";
+                syncControlButtons();
+                void generateFavicons(true);
+            } else {
+                enterTextMode();
+            }
+            fgTextInput?.focus();
+        }
+    });
+
     loadSettings();
     applyInputsFromState();
     syncControlButtons();
