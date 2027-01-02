@@ -1708,7 +1708,7 @@ function applySavedSettings() {
     syncSliderFill(ciQuality);
   }
   if (ciScale && Number.isFinite(Number(saved.scale))) {
-    const sc = Math.max(20, Math.min(100, Math.round(Number(saved.scale))));
+    const sc = Math.max(5, Math.min(100, Math.round(Number(saved.scale))));
     ciScale.value = String(sc);
     if (ciScaleText) ciScaleText.textContent = String(sc);
     syncSliderFill(ciScale);
@@ -1753,7 +1753,7 @@ function syncScaleFromPreset() {
     const p = CI_RES_PRESETS[ciResPreset];
     pct = Math.round(Math.min(p.w / ref.w, p.h / ref.h) * 100);
   }
-  const sliderVal = Math.max(20, Math.min(100, pct));
+  const sliderVal = Math.max(5, Math.min(100, pct));
   ciScale.value = String(sliderVal);
   if (ciScaleText) ciScaleText.textContent = String(Math.max(1, pct));
   syncSliderFill(ciScale);
@@ -1873,7 +1873,7 @@ if (ciQualityText) {
 }
 if (ciScaleText) {
   ciScaleText.classList.add("ci-editable");
-  if (isDesktopEditable()) ciScaleText.title = "Double-click to type scale (20–100%)";
+  if (isDesktopEditable()) ciScaleText.title = "Double-click to type scale (5–100%)";
   ciScaleText.addEventListener("dblclick", (e) => {
     if (!isDesktopEditable()) return;
     e.preventDefault();
@@ -1881,12 +1881,12 @@ if (ciScaleText) {
     openInlineEditor(ciScaleText, {
       initialValue: ciScale.value,
       widthCh: 5,
-      placeholder: "20–100",
-      ariaLabel: "Edit scale percentage (20 to 100)",
+      placeholder: "5–100",
+      ariaLabel: "Edit scale percentage (5 to 100)",
       onCommit: (val) => {
         const num = parseInt(String(val || "").replace(/[^\d]/g, ""), 10);
         if (!Number.isFinite(num)) { ciScaleText.textContent = String(ciScale.value); return; }
-        const clamped = Math.max(20, Math.min(100, num));
+        const clamped = Math.max(5, Math.min(100, num));
         ciScale.value = String(clamped);
         ciScale.dispatchEvent(new Event("input", { bubbles: true }));
       }
