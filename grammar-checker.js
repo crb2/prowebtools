@@ -26,7 +26,6 @@
     if (!inputEl || !issuesListEl) return;
 
     const DRAFT_KEY = "pwt_grammar_draft_v1";
-    const PREFS_KEY = "pwt_grammar_prefs_v1";
     const LT_ENDPOINT = "https://api.languagetool.org/v2/check";
     const MAX_CHARS = 20000;
     const SAMPLE_TEXT = "She go to school every day, and I has a good freind who live nearby. We was very very excited to see there new project! Their is alot of simple mistakes in this sentance that you can fix with one click.";
@@ -105,25 +104,6 @@
                 if (statusEl.textContent === message) setStatus("");
             }, 3000);
         }
-    }
-
-    function loadPrefs() {
-        try {
-            const p = JSON.parse(localStorage.getItem(PREFS_KEY) || "null");
-            if (p && typeof p === "object") {
-                if (typeof p.auto === "boolean" && autoToggle) {
-                    autoToggle.checked = p.auto;
-                }
-            }
-        } catch (_) {}
-    }
-
-    function savePrefs() {
-        try {
-            localStorage.setItem(PREFS_KEY, JSON.stringify({
-                auto: autoToggle ? autoToggle.checked : true
-            }));
-        } catch (_) {}
     }
 
     function saveDraft() {
