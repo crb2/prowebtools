@@ -92,10 +92,6 @@ const TOOL_LINKS = [
         "file":  "round-corners-image.html"
     },
     {
-        "label":  "AI Background Remover",
-        "file":  "ai-background-remover.html"
-    },
-    {
         "label":  "Favicon Generator",
         "file":  "favicon-generator.html"
     },
@@ -1199,16 +1195,6 @@ const FAQ_SHORTCUTS_BY_TOOL = {
 };
 
 const FAQ_CONTENT_BY_TOOL = {
-    "ai-background-remover.html": [
-        { q: "How do I remove the background from an image online for free?", a: "<p>Upload a JPG, PNG, or WebP photo using drag-and-drop or the file picker. The tool runs locally in your browser to detect the foreground subject and isolate it cleanly. Preview the cutout on a transparent checkerboard or solid background color, adjust any settings, and download a crisp transparent PNG with no watermark.</p>" },
-        { q: "Are my photos uploaded to a server or kept private?", a: "<p>Your images stay on your device. Background removal runs client-side inside your web browser, so sensitive portraits, ID photos, and unreleased product shots are never uploaded to third-party servers.</p>" },
-        { q: "Which image types work best with AI Background Remover?", a: "<p>Clear subjects with distinct edges, such as portraits, products, logos, cars, and pets, produce the cleanest cutouts. High-resolution images with good lighting and contrast between subject and background yield sharper hair, fur, and shadow boundaries than heavily compressed or dark photos.</p>" },
-        { q: "What output format do I get after removing the background?", a: "<p>Exports are saved as transparent <strong>PNG</strong> files, which preserve full alpha transparency for pasting onto YouTube thumbnails, e-commerce listings, slides, social media designs, or websites. You can also preview against custom solid backgrounds before exporting.</p>" },
-        { q: "Can I use this background remover for e-commerce product photos and thumbnails?", a: "<p>Yes. It is ideal for isolating products for Amazon, Shopify, Etsy, and Flipkart white-background listings, as well as cutting out faces and objects for YouTube thumbnails, profile pictures, and stickers.</p>" },
-        { q: "Why is part of the subject missing or the background still visible?", a: "<p>Subjects that blend closely into the background color, motion blur, or complex transparent objects (like glass or water) can confuse edge detection. Try a higher-resolution, brighter photo with stronger subject contrast, or crop closer to the main subject before running again.</p>" },
-        { q: "Does AI Background Remover work on mobile phones and tablets?", a: "<p>Yes. It works on modern iOS Safari and Android Chrome browsers. Because image processing uses device memory, very large photos finish faster on desktop or newer phones with extra free RAM.</p>" },
-        { q: "Is there a watermark, signup, or daily image limit?", a: "<p>No. You can remove backgrounds for free with no account required, no watermark added to exports, and no subscription paywall.</p>" }
-    ],
     "aspect-ratio-calculator.html": [
         { q: "How do I calculate an aspect ratio online?", a: "<p>Enter your original width and height (<code>W1</code> and <code>H1</code>), or pick a common preset like <code>16:9</code>, <code>9:16</code>, <code>4:3</code>, <code>1:1</code>, or <code>21:9</code>. Then enter either your target width (<code>W2</code>) or target height (<code>H2</code>) to instantly calculate the exact proportional dimension without stretching or cropping.</p>" },
         { q: "What are the most common aspect ratios for YouTube, Instagram, and TikTok?", a: "<ul><li><strong>16:9</strong> (1920×1080, 1280×720, 3840×2160): YouTube videos, thumbnails, TVs, and presentations.</li><li><strong>9:16</strong> (1080×1920): YouTube Shorts, Instagram Reels, TikTok, and Stories.</li><li><strong>4:5</strong> (1080×1350): Instagram portrait feed posts.</li><li><strong>1:1</strong> (1080×1080): Square posts, avatars, and album covers.</li><li><strong>4:3 / 3:2</strong>: Classic displays, tablets, and DSLR photography.</li></ul>" },
@@ -4091,14 +4077,6 @@ function initGlobalKeyboardShortcuts() {
     }
 
     const TOOL_SHORTCUT_DEFS = {
-        "ai-background-remover": {
-            title: "Background Remover",
-            actions: [
-                { key: "u", label: "Upload image", kbd: "U", sel: "#abrFile", type: "file" },
-                { key: "r", label: "Remove background", kbd: "R", sel: "#abrRunBtn" },
-                { key: "d", label: "Download PNG", kbd: "D", sel: "#abrDownloadBtn" }
-            ]
-        },
         "aspect-ratio-calculator": {
             title: "Aspect Ratio Calculator",
             actions: [
