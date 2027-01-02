@@ -1077,7 +1077,46 @@ async function compressSingleItem(item, qVal, scalePct) {
   const sameFmt = getOriginalFmt(item.file) === fmt;
   const sameDims = w === item.origW && h === item.origH;
   let keptOriginal = false;
-  if (sameFmt && sameDims && blob.size >= item.origSize) {
+  if (sameFmt && blob.size > item.origSize) {
+    if (sameDims) {
+      blob = item.file;
+      keptOriginal = true;
+    } else if (!isPng) {
+      // Auto-fit JPG quality at the exact requested resolution so output never exceeds original size
+      const maxQ = Math.max(0.05, Math.min(0.96, effectiveQ / 100));
+      let loQ = 0.05;
+      let hiQ = maxQ;
+      const loBlob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", loQ));
+      if (loBlob) {
+        let bestFit = loBlob;
+        if (loBlob.size <= item.origSize) {
+          for (let i = 0; i < 6; i++) {
+            const midQ = (loQ + hiQ) / 2;
+            const mb = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", midQ));
+            if (!mb) break;
+            if (mb.size <= item.origSize) {
+              bestFit = mb;
+              loQ = midQ;
+            } else {
+              hiQ = midQ;
+            }
+          }
+        }
+        blob = bestFit;
+      }
+    } else {
+      // Auto-step down PNG palette colors at the exact requested resolution so output never exceeds original size
+      const curColors = qualityToPngColors(effectiveQ) || 256;
+      const colorSteps = [256, 192, 128, 96, 64, 48, 32, 24, 16, 8, 4].filter((c) => c < curColors);
+      for (const c of colorSteps) {
+        let cb = null;
+        try { cb = await encodeIndexedPngBlob(ctx, w, h, c); } catch (_) {}
+        if (!cb) continue;
+        if (cb.size < blob.size) blob = cb;
+        if (blob.size <= item.origSize) break;
+      }
+    }
+  } else if (sameFmt && sameDims && blob.size === item.origSize) {
     blob = item.file;
     keptOriginal = true;
   }
