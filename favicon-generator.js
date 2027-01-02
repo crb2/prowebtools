@@ -1585,4 +1585,5 @@
     loadSettings();
     applyInputsFromState();
     syncControlButtons();
+    renderSnippet();
 })();
