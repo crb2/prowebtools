@@ -298,8 +298,17 @@
         html[data-theme="light"] #fgGrid button.fg-item-dl { background: #F5F5F5 !important; border-color: #D0D0D0 !important; color: #222222 !important; }
         html[data-theme="light"] #fgGrid button.fg-item-dl:hover { background: #E8E8E8 !important; border-color: #9A9A9A !important; color: #0F0F0F !important; }
 
-        /* Actions bar */
-        .fg-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+        /* Actions bar inside Download Sizes panel */
+        .fg-actions {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 7px;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #242424;
+        }
+        [data-theme="light"] .fg-actions { border-top-color: #DCDCDC; }
         #fgWorkspace button.fg-btn-primary,
         html[data-theme="dark"] #fgWorkspace button.fg-btn-primary {
             height: 36px !important; min-height: 36px !important; margin: 0 !important; padding: 0 15px !important;
@@ -1043,28 +1052,25 @@
                     <div class="fg-panel">
                         <div class="fg-panel-head">
                             <p class="fg-panel-title">Download Sizes</p>
-                            <span class="fg-panel-meta">ICO: 16 Â· 32 Â· 48 px</span>
+                            <span id="fgPackMeta" class="fg-panel-meta">ICO: 16 Â· 32 Â· 48 px</span>
                         </div>
                         <div id="fgGrid" class="fg-file-list"></div>
+                        <div class="fg-actions">
+                            <button id="fgDownloadZipBtn" type="button" class="fg-btn-primary" disabled>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                                <span>Download Pack (.zip)</span>
+                            </button>
+                            <button id="fgDownloadIcoBtn" type="button" class="fg-btn-secondary" disabled>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                <span>ICO</span>
+                            </button>
+                            <button id="fgDownloadSvgBtn" type="button" class="fg-btn-secondary" disabled>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                                <span>SVG</span>
+                            </button>
+                            <p id="fgStatus" class="fg-status" aria-live="polite"></p>
+                        </div>
                     </div>
-                </div>
-
-                <!-- ACTION BAR -->
-                <div class="fg-actions">
-                    <button id="fgDownloadZipBtn" type="button" class="fg-btn-primary" disabled>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                        <span>Download Pack (.zip)</span>
-                    </button>
-                    <button id="fgDownloadIcoBtn" type="button" class="fg-btn-secondary" disabled>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
-                        <span>Download ICO</span>
-                    </button>
-                    <button id="fgDownloadSvgBtn" type="button" class="fg-btn-secondary" disabled>
-                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                        <span>Download SVG</span>
-                    </button>
-                    <p id="fgStatus" class="fg-status" aria-live="polite"></p>
-                    <span id="fgPackMeta" class="fg-pack-meta"></span>
                 </div>
 
                 <!-- BOTTOM ROW: Full-width authentic Website UI & Android Phone Home Screen -->
