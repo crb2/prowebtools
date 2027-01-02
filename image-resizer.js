@@ -201,7 +201,7 @@
         irHeight.value = state.targetH ? String(state.targetH) : "";
 
         const pct = state.origW ? Math.round((state.targetW / state.origW) * 100) : 100;
-        const clampedPct = Math.max(10, Math.min(200, pct));
+        const clampedPct = Math.max(0, Math.min(100, pct));
         if (irScale) irScale.value = String(clampedPct);
         if (irScaleVal) irScaleVal.textContent = `${pct}%`;
 
@@ -514,7 +514,8 @@
 
     irScale?.addEventListener("input", () => {
         if (!state.img) return;
-        const pct = Math.max(10, Math.min(200, Number(irScale.value) || 100));
+        const raw = Number(irScale.value);
+        const pct = Math.max(0, Math.min(100, Number.isFinite(raw) ? raw : 100));
         state.lockRatio = true;
         state.activePreset = pct === 100 ? "orig" : (pct === 75 ? "p75" : (pct === 50 ? "p50" : (pct === 25 ? "p25" : "")));
         state.targetW = Math.max(1, Math.round((state.origW * pct) / 100));
