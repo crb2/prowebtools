@@ -9388,6 +9388,13 @@ main.app > section.card button:disabled {
 }
 
 /* --- Slim Monochrome Range Sliders --- */
+:root:not([data-theme="light"]) input[type="number"],
+[data-theme="dark"] input[type="number"] {
+    color-scheme: dark;
+}
+[data-theme="light"] input[type="number"] {
+    color-scheme: light;
+}
 main.app > section.card input[type="range"]:not(.rci-color-hue):not(.preview-seek):not(.preview-volume):not(.preview-bass) {
     -webkit-appearance: none;
     appearance: none;

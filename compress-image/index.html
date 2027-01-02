@@ -523,6 +523,13 @@ html body main.app section.card button.ci-res-btn.is-active {
     font-variant-numeric: tabular-nums !important;
     box-shadow: none !important;
     outline: none !important;
+    -moz-appearance: textfield !important;
+    appearance: textfield !important;
+}
+.ci-custom-res input::-webkit-outer-spin-button,
+.ci-custom-res input::-webkit-inner-spin-button {
+    -webkit-appearance: none !important;
+    margin: 0 !important;
 }
 .ci-custom-res input:focus {
     border-color: #9A9A9A !important;
