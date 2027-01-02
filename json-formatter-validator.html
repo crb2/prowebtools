@@ -155,22 +155,22 @@
             background:#FEE2E2!important;background-color:#FEE2E2!important;
             border-color:#FCA5A5!important;color:#991B1B!important
         }
-        @media (max-width:640px){
+        @media (max-width:900px){
             .jf-actions{flex-direction:row!important;flex-wrap:nowrap!important;gap:6px!important;width:100%!important}
-            html[data-theme="dark"] body button#jsonBeautify,
-            html[data-theme="dark"] body button#jsonMinify,
-            html[data-theme="dark"] body button#jsonValidate,
-            html[data-theme="light"] body button#jsonBeautify,
-            html[data-theme="light"] body button#jsonMinify,
-            html[data-theme="light"] body button#jsonValidate,
+            html[data-theme="dark"] body main.app button#jsonBeautify,
+            html[data-theme="dark"] body main.app button#jsonMinify,
+            html[data-theme="dark"] body main.app button#jsonValidate,
+            html[data-theme="light"] body main.app button#jsonBeautify,
+            html[data-theme="light"] body main.app button#jsonMinify,
+            html[data-theme="light"] body main.app button#jsonValidate,
             body .jf-actions button{
                 flex:1 1 0!important;width:auto!important;min-width:0!important;
-                height:35px!important;min-height:35px!important;
-                padding:0 8px!important;gap:5px!important;font-size:0.78rem!important
+                height:36px!important;min-height:36px!important;
+                padding:0 10px!important;gap:5px!important;font-size:0.8rem!important
             }
             .jf-actions button svg{width:13px!important;height:13px!important;flex:0 0 auto!important}
+            .tool-grid{grid-template-columns:1fr}
         }
-        @media (max-width:900px){.tool-grid{grid-template-columns:1fr}}
     </style>
     <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I format and validate JSON online?","acceptedAnswer":{"@type":"Answer","text":"Paste raw or minified JSON into the editor to beautify (pretty-print with indentation), minify into a compact single line, or validate syntax. Any syntax error is flagged with its location so you can fix it immediately."}},{"@type":"Question","name":"What are the most common JSON syntax errors?","acceptedAnswer":{"@type":"Answer","text":"Trailing commas after the last item in an object or array. Using single quotes ( 'key' ) instead of double quotes ( \"key\" ). Missing quotes around object keys. Unescaped line breaks or quotes inside strings. Comments ( // or /* */ ), which standard JSON does not allow."}},{"@type":"Question","name":"When should I minify JSON vs beautify JSON?","acceptedAnswer":{"@type":"Answer","text":"Beautify JSON for human reading, debugging API responses, and reviewing config files. Minify JSON to strip whitespace for production payloads, network transfers, and storage size reduction."}},{"@type":"Question","name":"Is my sensitive API response or config JSON uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No. Parsing, validation, formatting, and minifying execute purely in your browser tab. Still, avoid pasting live production API keys or secrets into any shared browser window."}},{"@type":"Question","name":"Can it validate large nested JSON files?","acceptedAnswer":{"@type":"Answer","text":"Yes. Modern browser JSON engines parse multi-megabyte API responses and nested arrays quickly with clean indentation and fast copy output."}},{"@type":"Question","name":"Why does JSON reject JavaScript objects?","acceptedAnswer":{"@type":"Answer","text":"JavaScript object syntax is looser than strict RFC 8259 JSON. Keys must always be wrapped in double quotes, strings cannot use single quotes, and values like undefined or trailing commas are invalid in JSON."}},{"@type":"Question","name":"Does JSON Formatter work on mobile?","acceptedAnswer":{"@type":"Answer","text":"Yes. You can inspect, format, and copy API snippets comfortably from tablets and phones as well as desktops."}}]}</script>
     <meta name="robots" content="index,follow,max-image-preview:large">
