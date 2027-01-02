@@ -248,8 +248,6 @@
     }
 
     function updateStats() {
-        // Make sure current typed text is recorded before applying fix
-        pushHistory();
         const text = inputEl.value;
         const trimmed = text.trim();
         const words = trimmed ? trimmed.split(/\s+/).length : 0;
@@ -440,8 +438,6 @@
     }
 
     function getVisibleMatches() {
-        // Make sure current typed text is recorded before applying fix
-        pushHistory();
         const text = inputEl.value;
         return currentMatches.filter((m) => {
             if (ignoredKeys.has(makeIssueKey(m, checkedTextSnapshot || text))) return false;
@@ -451,8 +447,6 @@
     }
 
     function getAllActiveMatches() {
-        // Make sure current typed text is recorded before applying fix
-        pushHistory();
         const text = inputEl.value;
         return currentMatches.filter((m) => !ignoredKeys.has(makeIssueKey(m, checkedTextSnapshot || text)));
     }
@@ -490,8 +484,6 @@
     function renderHighlights() {
         if (!highlightView) return;
         highlightView.innerHTML = "";
-        // Make sure current typed text is recorded before applying fix
-        pushHistory();
         const text = inputEl.value;
         if (!text || text !== checkedTextSnapshot) {
             syncBackdropGeometry();
@@ -543,8 +535,6 @@
             setStatus("Text changed. Re-check grammar to apply fixes.", "error");
             return;
         }
-        // Make sure current typed text is recorded before applying fix
-        pushHistory();
         const text = inputEl.value;
         const before = text.slice(0, match.offset);
         const after = text.slice(match.offset + match.length);
@@ -743,8 +733,6 @@
     }
 
     async function runCheck(manual = false) {
-        // Make sure current typed text is recorded before applying fix
-        pushHistory();
         const text = inputEl.value;
         if (!text.trim()) {
             currentMatches = [];
@@ -853,8 +841,6 @@
     fixAllBtn?.addEventListener("click", fixAllIssues);
 
     copyBtn?.addEventListener("click", async () => {
-        // Make sure current typed text is recorded before applying fix
-        pushHistory();
         const text = inputEl.value;
         if (!text) return;
         try {
@@ -866,8 +852,6 @@
     });
 
     downloadBtn?.addEventListener("click", () => {
-        // Make sure current typed text is recorded before applying fix
-        pushHistory();
         const text = inputEl.value;
         if (!text) return;
         const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
