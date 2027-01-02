@@ -575,12 +575,11 @@
             position: relative;
             width: 100%;
             aspect-ratio: 1 / 1;
-            max-height: 72vh;
             height: auto;
             padding: 0;
             box-sizing: border-box;
             border: 1px solid #242424;
-            border-radius: 0;
+            border-radius: 12px;
             background: #0A0A0A;
             display: flex;
             align-items: center;
@@ -1212,11 +1211,6 @@
                 margin: 0;
             }
 
-            #arCard .ar-preview-stage {
-                aspect-ratio: auto;
-                max-height: none;
-            }
-
             #arCard .ar-example-wrap {
                 width: 100%;
                 display: flex;
@@ -1380,7 +1374,7 @@
             }
 
             #arCard .ar-preview-stage {
-                aspect-ratio: auto;
+                aspect-ratio: 1 / 1;
                 height: auto;
             }
 
@@ -1614,7 +1608,7 @@
 
     <script src="tools-menu.js?v=64"></script>
     <script src="theme.js?v=2"></script>
-    <script src="aspect-ratio-calculator.js?v=28"></script>
+    <script src="aspect-ratio-calculator.js?v=29"></script>
 </body>
 </html>
 

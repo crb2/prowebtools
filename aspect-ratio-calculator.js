@@ -688,10 +688,7 @@ function updateExampleBoxSize(pair) {
     } else {
         const stage = arExampleBox.closest(".ar-preview-stage");
         const stageW = stage ? Math.max(140, stage.clientWidth) : 440;
-        const isStacked = window.innerWidth <= 1120;
-        const stageH = isStacked
-            ? Math.max(140, Math.round(window.innerHeight * 0.72))
-            : (stage ? Math.max(140, stage.clientHeight) : 248);
+        const stageH = stage ? Math.max(140, stage.clientHeight) : 248;
         maxW = stageW;
         maxH = stageH;
     }
