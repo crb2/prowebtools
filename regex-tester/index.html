@@ -21,8 +21,9 @@
         
         
         
-        .rt-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-        .rt-grid textarea{min-height:220px;resize:vertical}
+        .rt-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;align-items:stretch}
+        .rt-grid > div{display:flex;flex-direction:column;min-width:0}
+        .rt-grid textarea{min-height:220px;resize:vertical;flex:1 1 auto}
         .rt-matchlist{margin-top:10px;max-height:180px;overflow:auto;border:1px solid #2A2A2A;border-radius:10px;padding:12px;background:#0A0A0A;color:#D4D4D4;font-size:0.88rem;line-height:1.5}
         [data-theme="light"] .rt-matchlist{background:#F8F8F8;border-color:#D0D0D0;color:#1A1A1A}
         @media (max-width:900px){.rt-grid{grid-template-columns:1fr}}
@@ -134,7 +135,7 @@
         <p><strong>Helpful Tip &amp; Privacy:</strong> All pattern testing runs privately inside your browser, nothing you paste is uploaded anywhere, so you can safely test real notes or sample text.</p>
     </section>
 </main>
-<script src="../tools-menu.js?v=61"></script>
+<script src="../tools-menu.js?v=62"></script>
 <script src="../theme.js?v=2"></script>
 <script src="../regex-tester.js"></script>
 </body>
