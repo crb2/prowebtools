@@ -603,6 +603,32 @@
             font-size: 0.59rem; font-weight: 500; text-align: center; opacity: 0.9;
             white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 58px;
         }
+        .fg-app-slot--ours,
+        .fg-dock-icon--ours-wrap {
+            cursor: grab;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .fg-app-slot--ours:active,
+        .fg-dock-icon--ours-wrap:active { cursor: grabbing; }
+        .fg-is-dragging-src { opacity: 0.25; }
+        .fg-drop-target {
+            transform: scale(0.92);
+            outline: 2px dashed rgba(255,255,255,0.55);
+            outline-offset: 2px;
+            border-radius: 14px;
+        }
+        .fg-phone-frame.is-light .fg-drop-target {
+            outline-color: rgba(17,17,17,0.45);
+        }
+        .fg-drag-ghost {
+            position: fixed;
+            z-index: 13000;
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(1.14);
+            opacity: 0.94;
+        }
         .fg-app-label--ours { font-weight: 700; opacity: 1; }
 
         .fg-phone-search {
@@ -1320,7 +1346,7 @@
                                         <span class="fg-app-label">Chrome</span>
                                     </div>
                                     <!-- YOUR APP -->
-                                    <div class="fg-app-slot">
+                                    <div id="fgAppSlotOurs" class="fg-app-slot fg-app-slot--ours" title="Drag to reorder in home screen">
                                         <div class="fg-app-icon fg-app-icon--ours">
                                             <canvas id="fgPrevAndroidMain" width="128" height="128"></canvas>
                                         </div>
@@ -1346,7 +1372,7 @@
                                     <!-- Messages -->
                                     <div class="fg-dock-icon" style="background:#1A73E8;"><svg viewBox="0 0 48 48"><path fill="#fff" d="M12 16a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v12a4 4 0 0 1-4 4H20l-6 5a1 1 0 0 1-2-.7V16z"/></svg></div>
                                     <!-- YOUR APP in Dock -->
-                                    <div class="fg-dock-icon fg-app-icon--ours">
+                                    <div id="fgDockSlotOurs" class="fg-dock-icon fg-app-icon--ours fg-dock-icon--ours-wrap" title="Drag to reorder in dock">
                                         <canvas id="fgPrevAndroidDock" width="96" height="96"></canvas>
                                     </div>
                                     <!-- Chrome -->
@@ -1500,6 +1526,6 @@
 
     <script src="tools-menu.js?v=72"></script>
     <script src="theme.js?v=2"></script>
-    <script src="favicon-generator.js?v=19"></script>
+    <script src="favicon-generator.js?v=20"></script>
 </body>
 </html>
