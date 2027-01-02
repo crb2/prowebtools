@@ -440,8 +440,8 @@
             margin: 0;
             text-decoration-line: underline;
             text-decoration-style: wavy;
-            text-decoration-thickness: 1.8px;
-            text-underline-offset: 3px;
+            text-decoration-thickness: 1.6px;
+            text-underline-offset: 2px;
         }
         #gcAppCard mark.gc-hl.is-spelling {
             text-decoration-color: #EF4444;
@@ -493,7 +493,7 @@
             background: transparent !important;
             background-color: transparent !important;
             background-image: none !important;
-            color: #C8C8C8 !important;
+            color: #E5E5E5 !important;
             display: inline-flex !important;
             align-items: center !important;
             justify-content: center !important;
@@ -992,13 +992,50 @@
         }
         @media (max-width: 640px) {
             #gcAppCard {
-                padding: 14px !important;
+                padding: 12px !important;
+                gap: 10px !important;
             }
             #gcAppCard textarea#gcInput,
             #gcAppCard #gcHighlightView {
-                min-height: 210px !important;
+                min-height: 100px !important;
                 padding: 12px 14px !important;
                 font-size: 0.92rem !important;
+            }
+            #gcAppCard .gc-stats-bar {
+                padding: 8px 10px !important;
+                gap: 8px !important;
+            }
+            #gcAppCard .gc-stats-items {
+                font-size: 0.74rem !important;
+                gap: 4px 6px !important;
+            }
+            #gcAppCard .gc-stats-actions {
+                width: 100% !important;
+                justify-content: flex-end !important;
+                padding-top: 6px !important;
+                border-top: 1px solid #1C1C1C !important;
+            }
+            [data-theme="light"] #gcAppCard .gc-stats-actions {
+                border-top-color: #E6E6E6 !important;
+            }
+            #gcAppCard .gc-issues-pill {
+                display: none !important;
+            }
+            #gcAppCard .gc-filters {
+                flex-wrap: nowrap !important;
+                overflow-x: auto !important;
+                width: 100% !important;
+                scrollbar-width: none !important;
+            }
+            #gcAppCard .gc-filters::-webkit-scrollbar {
+                display: none !important;
+            }
+            html[data-theme="dark"] body #gcAppCard button.gc-filter,
+            html[data-theme="light"] body #gcAppCard button.gc-filter,
+            body #gcAppCard button.gc-filter {
+                padding: 0 8px !important;
+                flex: 0 0 auto !important;
+                white-space: nowrap !important;
             }
             #gcAppCard .gc-toolbar-left,
             #gcAppCard .gc-toolbar-right {
@@ -1166,6 +1203,6 @@
 </main>
 <script src="tools-menu.js?v=62"></script>
 <script src="theme.js?v=2"></script>
-<script src="grammar-checker.js?v=9"></script>
+<script src="grammar-checker.js?v=10"></script>
 </body>
 </html>
