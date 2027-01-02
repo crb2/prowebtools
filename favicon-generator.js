@@ -1592,11 +1592,13 @@
         let timeText = "";
         try {
             const parts = new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" }).formatToParts(now);
-            timeText = parts.filter((p) => p.type === "hour" || p.type === "literal" || p.type === "minute")
-                .map((p) => p.value)
-                .join("")
-                .trim();
+            const hr = parts.find((p) => p.type === "hour")?.value;
+            const mn = parts.find((p) => p.type === "minute")?.value;
+            timeText = hr && mn ? `${hr}:${mn}` : "";
         } catch {
+            timeText = "";
+        }
+        if (!timeText) {
             const h = now.getHours() % 12 || 12;
             const m = String(now.getMinutes()).padStart(2, "0");
             timeText = `${h}:${m}`;
