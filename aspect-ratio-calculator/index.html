@@ -516,43 +516,7 @@
         }
 
         #arCard .ar-checkbox-row input[type="checkbox"] {
-            -webkit-appearance: none !important;
-            appearance: none !important;
-            width: 18px !important;
-            height: 18px !important;
-            min-width: 18px !important;
-            min-height: 18px !important;
-            margin: 0 !important;
-            padding: 0 !important;
-            border: 1.5px solid #4A4A4A !important;
-            border-radius: 5px !important;
-            background: #0A0A0A !important;
-            background-image: none !important;
-            box-shadow: none !important;
-            cursor: pointer;
-            display: inline-grid !important;
-            place-content: center;
-            flex: 0 0 18px;
-            transition: background-color 0.12s ease, border-color 0.12s ease;
-        }
-
-        #arCard .ar-checkbox-row input[type="checkbox"]::before {
-            content: "";
-            width: 10px;
-            height: 10px;
-            transform: scale(0);
-            transition: transform 0.12s ease;
-            background-color: #0F0F0F;
-            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
-        }
-
-        #arCard .ar-checkbox-row input[type="checkbox"]:checked {
-            background: #F1F1F1 !important;
-            border-color: #F1F1F1 !important;
-        }
-
-        #arCard .ar-checkbox-row input[type="checkbox"]:checked::before {
-            transform: scale(1);
+            flex: 0 0 14px;
         }
 
         #arCard .ar-inline-label {
@@ -1184,20 +1148,6 @@
         [data-theme="light"] #arCard .ar-preset-list .ar-preset-item.is-active {
             background: #EFEFEF !important;
             color: #000000 !important;
-        }
-
-        [data-theme="light"] #arCard .ar-checkbox-row input[type="checkbox"] {
-            background: #FFFFFF !important;
-            border-color: #A6A6A6 !important;
-        }
-
-        [data-theme="light"] #arCard .ar-checkbox-row input[type="checkbox"]:checked {
-            background: #0F0F0F !important;
-            border-color: #0F0F0F !important;
-        }
-
-        [data-theme="light"] #arCard .ar-checkbox-row input[type="checkbox"]::before {
-            background-color: #FFFFFF;
         }
 
         [data-theme="light"] #arCard .ar-summary {
