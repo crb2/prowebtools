@@ -564,12 +564,34 @@
             color: #1F2328;
         }
         .fg-phone-status {
-            display: flex; align-items: center; justify-content: space-between;
-            font-size: 0.67rem; font-weight: 700; padding: 0 6px; opacity: 0.92;
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            font-size: 0.64rem;
+            font-weight: 700;
+            padding: 0 3px;
+            opacity: 0.92;
         }
-        .fg-phone-camera { width: 11px; height: 11px; border-radius: 50%; background: #050505; border: 1.5px solid #2D2D2D; }
+        #fgPhoneStatusTime { justify-self: start; font-variant-numeric: tabular-nums; }
+        .fg-phone-camera { width: 10px; height: 10px; border-radius: 50%; background: #050505; border: 1.5px solid #2D2D2D; justify-self: center; }
         .fg-phone-frame.is-light .fg-phone-camera { background: #262930; border-color: #9AA0A6; }
-        .fg-phone-status-icons { display: inline-flex; align-items: center; gap: 4px; }
+        .fg-phone-status-icons { display: inline-flex; align-items: center; gap: 3px; justify-self: end; white-space: nowrap; }
+        .fg-status-net {
+            font-size: 0.5rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1;
+            opacity: 0.92;
+        }
+        .fg-status-batt-pct {
+            font-size: 0.56rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+            margin-left: 1px;
+        }
+        .fg-phone-status-icons svg { display: block; flex: 0 0 auto; }
 
         .fg-android-grid {
             display: grid;
@@ -1274,9 +1296,30 @@
                                         <span id="fgPhoneStatusTime">9:41</span>
                                         <span class="fg-phone-camera" aria-hidden="true"></span>
                                         <span class="fg-phone-status-icons" aria-hidden="true">
-                                            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M2 20h20V2L2 20z"/></svg>
-                                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></svg>
-                                            <svg width="13" height="10" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="2" width="19" height="10" rx="2"/><rect x="3" y="4" width="14" height="6" rx="1" fill="currentColor" stroke="none"/><rect x="21" y="5" width="2" height="4" rx="1" fill="currentColor" stroke="none"/></svg>
+                                            <!-- Bluetooth -->
+                                            <svg width="8" height="10" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 4.5 9 10.5 6 13.5 6 2.5 9 5.5 3 11.5"/></svg>
+                                            <!-- VoLTE / 5G -->
+                                            <span id="fgPhoneNetBadge" class="fg-status-net">5G</span>
+                                            <!-- Dual SIM cell towers -->
+                                            <svg width="11" height="10" viewBox="0 0 16 14" fill="currentColor">
+                                                <rect x="0.5" y="4.5" width="2.2" height="3.2" rx="0.6"/>
+                                                <rect x="4" y="3" width="2.2" height="4.7" rx="0.6"/>
+                                                <rect x="7.5" y="1.5" width="2.2" height="6.2" rx="0.6"/>
+                                                <rect x="11" y="0.2" width="2.2" height="7.5" rx="0.6" opacity="0.9"/>
+                                                <rect x="0.5" y="10.2" width="2.2" height="3.2" rx="0.6"/>
+                                                <rect x="4" y="9.4" width="2.2" height="4" rx="0.6"/>
+                                                <rect x="7.5" y="8.8" width="2.2" height="4.6" rx="0.6"/>
+                                                <rect x="11" y="8.4" width="2.2" height="5" rx="0.6" opacity="0.35"/>
+                                            </svg>
+                                            <!-- Wi-Fi -->
+                                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19.2" r="1.2" fill="currentColor"/></svg>
+                                            <!-- Battery % + Icon -->
+                                            <span id="fgPhoneBattPct" class="fg-status-batt-pct">86%</span>
+                                            <svg width="15" height="10" viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.9">
+                                                <rect x="1" y="2" width="21" height="10" rx="2.2"/>
+                                                <rect id="fgPhoneBattFill" x="3.2" y="4.2" width="14.2" height="5.6" rx="1" fill="currentColor" stroke="none"/>
+                                                <rect x="23" y="4.8" width="2" height="4.4" rx="0.8" fill="currentColor" stroke="none"/>
+                                            </svg>
                                         </span>
                                     </div>
 
@@ -1526,6 +1569,6 @@
 
     <script src="tools-menu.js?v=72"></script>
     <script src="theme.js?v=2"></script>
-    <script src="favicon-generator.js?v=20"></script>
+    <script src="favicon-generator.js?v=21"></script>
 </body>
 </html>
