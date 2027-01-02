@@ -175,7 +175,7 @@
             if (typeof s.text === "string") state.text = s.text.slice(0, 4);
             if (["sans", "serif", "mono"].includes(s.font)) state.font = s.font;
             if (typeof s.textColor === "string" && /^#[0-9a-f]{6}$/i.test(s.textColor)) state.textColor = s.textColor.toUpperCase();
-            if (Number.isFinite(Number(s.textScale))) state.textScale = Math.max(45, Math.min(100, Number(s.textScale)));
+            if (Number.isFinite(Number(s.textScale))) state.textScale = Math.max(30, Math.min(180, Number(s.textScale)));
             if (typeof s.siteName === "string") state.siteName = s.siteName.slice(0, 40);
             if (typeof s.basePath === "string") state.basePath = s.basePath;
             if (typeof s.cacheBust === "boolean") state.cacheBust = s.cacheBust;
@@ -683,7 +683,7 @@
             if (ctx) {
                 const txt = (state.text || "P").trim() || "P";
                 const fam = FONT_STACKS[state.font] || FONT_STACKS.sans;
-                const scaleFactor = Math.max(0.4, Math.min(1.05, (state.textScale || 72) / 100));
+                const scaleFactor = Math.max(0.3, Math.min(1.8, (state.textScale || 72) / 100));
                 const baseFont = txt.length <= 1 ? 390 : txt.length === 2 ? 280 : txt.length === 3 ? 210 : 165;
                 ctx.font = `700 ${Math.round(baseFont * scaleFactor)}px ${fam}`;
                 ctx.textAlign = "center";
@@ -798,7 +798,7 @@
         if (state.mode === "text") {
             const txt = escapeXml((state.text || "P").trim() || "P");
             const fam = FONT_STACKS[state.font] || FONT_STACKS.sans;
-            const scaleFactor = Math.max(0.4, Math.min(1.05, (state.textScale || 72) / 100));
+            const scaleFactor = Math.max(0.3, Math.min(1.8, (state.textScale || 72) / 100));
             const padScale = Math.max(0.3, (100 - state.padding * 2) / 100);
             const baseFont = txt.length <= 1 ? 390 : txt.length === 2 ? 280 : txt.length === 3 ? 210 : 165;
             const fontSize = Math.round(baseFont * scaleFactor * padScale);
