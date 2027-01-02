@@ -999,10 +999,13 @@
             }
         }
         @media (max-width: 640px) {
+            html[data-theme="dark"] body #gcAppCard,
+            html[data-theme="light"] body #gcAppCard,
             #gcAppCard {
                 padding: 0 !important;
                 border: 0 !important;
                 background: transparent !important;
+                background-color: transparent !important;
                 gap: 10px !important;
             }
             #gcAppCard textarea#gcInput,
