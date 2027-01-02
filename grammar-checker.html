@@ -735,6 +735,8 @@
         #gcAppCard .gc-issues-list {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            align-content: start;
+            align-items: stretch;
             gap: 6px;
             overflow-y: auto;
             padding-right: 2px;
@@ -742,6 +744,9 @@
             flex: 0 0 auto;
             scrollbar-width: auto !important;
             scrollbar-color: auto !important;
+        }
+        #gcAppCard .gc-issues-list > .gc-empty {
+            min-height: 100%;
         }
         #gcAppCard .gc-panel > .pwt-resize-handle {
             margin-top: -2px;
