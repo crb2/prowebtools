@@ -23,12 +23,22 @@ const ciCompBadge = document.getElementById("ciCompBadge");
 const ciHandle = document.getElementById("ciHandle");
 const ciLiveState = document.getElementById("ciLiveState");
 const ciStats = document.getElementById("ciStats");
+const ciZoomBar = document.getElementById("ciZoomBar");
+const ciZoomOut = document.getElementById("ciZoomOut");
+const ciZoomIn = document.getElementById("ciZoomIn");
+const ciZoomReset = document.getElementById("ciZoomReset");
 
 let ciImage = null;
 let ciFileObj = null;
 let ciOutBlob = null;
 let ciCompUrl = "";
 let ciSplit = 50;
+let ciZoom = 1;
+let ciPanX = 0;
+let ciPanY = 0;
+const CI_ZOOM_MIN = 1;
+const CI_ZOOM_MAX = 8;
+const CI_ZOOM_STEPS = [1, 1.5, 2, 3, 4, 6, 8];
 let ciTimer = null;
 let ciSeq = 0;
 let ciFormatPref = "auto"; // "auto" | "jpg" | "png"
@@ -371,10 +381,69 @@ function ciStatusSet(msg, mode = "loading") {
   else ciStatus.style.color = document.documentElement.getAttribute("data-theme") === "light" ? "#2A2A2A" : "#D4D4D4";
 }
 
+function clampPan() {
+  if (!ciInner) return;
+  const w = ciInner.clientWidth || 0;
+  const h = ciInner.clientHeight || 0;
+  if (ciZoom <= 1 || !w || !h) {
+    ciPanX = 0;
+    ciPanY = 0;
+    return;
+  }
+  const minX = w - w * ciZoom;
+  const minY = h - h * ciZoom;
+  ciPanX = Math.max(minX, Math.min(0, ciPanX));
+  ciPanY = Math.max(minY, Math.min(0, ciPanY));
+}
+
+function applyTransform() {
+  clampPan();
+  if (ciStage) {
+    ciStage.style.setProperty("--split", `${ciSplit}%`);
+    ciStage.classList.toggle("is-zoomed", ciZoom > 1.001);
+    ciStage.style.touchAction = ciZoom > 1.001 ? "none" : "pan-y";
+  }
+  if (ciInner) {
+    const w = ciInner.clientWidth || 1;
+    const splitScreenX = (ciSplit / 100) * w;
+    const localSplitX = Math.max(0, Math.min(w, (splitScreenX - ciPanX) / ciZoom));
+    ciInner.style.setProperty("--zoom", String(ciZoom));
+    ciInner.style.setProperty("--pan-x", `${ciPanX.toFixed(2)}px`);
+    ciInner.style.setProperty("--pan-y", `${ciPanY.toFixed(2)}px`);
+    ciInner.style.setProperty("--split-local", `${localSplitX.toFixed(2)}px`);
+  }
+  if (ciHandle) ciHandle.setAttribute("aria-valuenow", String(Math.round(ciSplit)));
+  if (ciZoomReset) ciZoomReset.textContent = `${Math.round(ciZoom * 100)}%`;
+  if (ciZoomOut) ciZoomOut.disabled = ciZoom <= CI_ZOOM_MIN + 0.001;
+  if (ciZoomIn) ciZoomIn.disabled = ciZoom >= CI_ZOOM_MAX - 0.001;
+}
+
 function applySplit(pct) {
   ciSplit = Math.max(0, Math.min(100, pct));
-  if (ciStage) ciStage.style.setProperty("--split", `${ciSplit}%`);
-  if (ciHandle) ciHandle.setAttribute("aria-valuenow", String(Math.round(ciSplit)));
+  applyTransform();
+}
+
+function setZoomAt(nextZoom, anchorX = null, anchorY = null) {
+  if (!ciInner) return;
+  const clamped = Math.max(CI_ZOOM_MIN, Math.min(CI_ZOOM_MAX, nextZoom));
+  const w = ciInner.clientWidth || 1;
+  const h = ciInner.clientHeight || 1;
+  const ax = anchorX === null ? w / 2 : anchorX;
+  const ay = anchorY === null ? h / 2 : anchorY;
+
+  const imgX = (ax - ciPanX) / ciZoom;
+  const imgY = (ay - ciPanY) / ciZoom;
+  ciZoom = clamped;
+  ciPanX = ax - imgX * ciZoom;
+  ciPanY = ay - imgY * ciZoom;
+  applyTransform();
+}
+
+function resetZoom() {
+  ciZoom = 1;
+  ciPanX = 0;
+  ciPanY = 0;
+  applyTransform();
 }
 
 function sizeStageToImage() {
@@ -387,47 +456,194 @@ function sizeStageToImage() {
   ciInner.style.width = `${Math.round(w)}px`;
   ciInner.style.height = `${Math.round(h)}px`;
   ciStage.style.height = `${Math.round(h)}px`;
+  applyTransform();
 }
 
 function initSplitDrag() {
   if (!ciStage || !ciHandle) return;
-  let dragging = false;
-  let activeId = null;
+  const activePointers = new Map();
+  let mode = null; // "split" | "pan" | "pinch"
+  let primaryId = null;
+  let panStartX = 0;
+  let panStartY = 0;
+  let panOriginX = 0;
+  let panOriginY = 0;
+  let pinchStartDist = 0;
+  let pinchStartZoom = 1;
+  let pinchCenterImgX = 0;
+  let pinchCenterImgY = 0;
+  let lastTapTime = 0;
+  let lastTapX = 0;
+  let lastTapY = 0;
 
-  const updateFromClientX = (clientX) => {
+  if (ciZoomBar) {
+    ciZoomBar.addEventListener("pointerdown", (e) => e.stopPropagation());
+    ciZoomBar.addEventListener("dblclick", (e) => e.stopPropagation());
+  }
+  if (ciZoomIn) {
+    ciZoomIn.addEventListener("click", () => {
+      const next = CI_ZOOM_STEPS.find((s) => s > ciZoom + 0.05) || CI_ZOOM_MAX;
+      setZoomAt(next);
+    });
+  }
+  if (ciZoomOut) {
+    ciZoomOut.addEventListener("click", () => {
+      const prev = [...CI_ZOOM_STEPS].reverse().find((s) => s < ciZoom - 0.05) || CI_ZOOM_MIN;
+      setZoomAt(prev);
+    });
+  }
+  if (ciZoomReset) {
+    ciZoomReset.addEventListener("click", resetZoom);
+  }
+
+  const updateSplitFromClientX = (clientX) => {
     const r = (ciInner || ciStage).getBoundingClientRect();
     if (!r.width) return;
     applySplit(((clientX - r.left) / r.width) * 100);
   };
 
+  const beginPinch = () => {
+    const pts = Array.from(activePointers.values());
+    if (pts.length < 2) return;
+    const r = (ciInner || ciStage).getBoundingClientRect();
+    const dx = pts[1].x - pts[0].x;
+    const dy = pts[1].y - pts[0].y;
+    pinchStartDist = Math.max(10, Math.hypot(dx, dy));
+    pinchStartZoom = ciZoom;
+    const mx = (pts[0].x + pts[1].x) / 2 - r.left;
+    const my = (pts[0].y + pts[1].y) / 2 - r.top;
+    pinchCenterImgX = (mx - ciPanX) / ciZoom;
+    pinchCenterImgY = (my - ciPanY) / ciZoom;
+    mode = "pinch";
+    ciStage.classList.remove("is-panning");
+  };
+
   ciStage.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
-    dragging = true;
-    activeId = e.pointerId;
-    try { ciStage.setPointerCapture(activeId); } catch (_) {}
-    updateFromClientX(e.clientX);
+    if (ciZoomBar && ciZoomBar.contains(e.target)) return;
+
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    try { ciStage.setPointerCapture(e.pointerId); } catch (_) {}
+
+    if (activePointers.size === 2) {
+      beginPinch();
+      e.preventDefault();
+      return;
+    }
+
+    const r = (ciInner || ciStage).getBoundingClientRect();
+    const splitX = r.left + (ciSplit / 100) * r.width;
+    const nearDivider = e.target === ciHandle || ciHandle.contains(e.target) || Math.abs(e.clientX - splitX) <= 18;
+
+    if (nearDivider || ciZoom <= 1.001) {
+      mode = "split";
+      primaryId = e.pointerId;
+      updateSplitFromClientX(e.clientX);
+    } else {
+      mode = "pan";
+      primaryId = e.pointerId;
+      panStartX = e.clientX;
+      panStartY = e.clientY;
+      panOriginX = ciPanX;
+      panOriginY = ciPanY;
+      ciStage.classList.add("is-panning");
+    }
     e.preventDefault();
   });
 
   ciStage.addEventListener("pointermove", (e) => {
-    if (!dragging || e.pointerId !== activeId) return;
-    updateFromClientX(e.clientX);
+    if (!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (mode === "pinch" && activePointers.size >= 2) {
+      const pts = Array.from(activePointers.values());
+      const r = (ciInner || ciStage).getBoundingClientRect();
+      const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+      const nextZoom = Math.max(CI_ZOOM_MIN, Math.min(CI_ZOOM_MAX, pinchStartZoom * (dist / pinchStartDist)));
+      const mx = (pts[0].x + pts[1].x) / 2 - r.left;
+      const my = (pts[0].y + pts[1].y) / 2 - r.top;
+      ciZoom = nextZoom;
+      ciPanX = mx - pinchCenterImgX * ciZoom;
+      ciPanY = my - pinchCenterImgY * ciZoom;
+      applyTransform();
+      return;
+    }
+
+    if (e.pointerId !== primaryId) return;
+    if (mode === "split") {
+      updateSplitFromClientX(e.clientX);
+    } else if (mode === "pan") {
+      ciPanX = panOriginX + (e.clientX - panStartX);
+      ciPanY = panOriginY + (e.clientY - panStartY);
+      applyTransform();
+    }
   });
 
   const end = (e) => {
-    if (!dragging || (e && e.pointerId !== activeId)) return;
-    dragging = false;
-    try { if (activeId !== null) ciStage.releasePointerCapture(activeId); } catch (_) {}
-    activeId = null;
+    activePointers.delete(e.pointerId);
+    try { ciStage.releasePointerCapture(e.pointerId); } catch (_) {}
+    if (activePointers.size === 0) {
+      mode = null;
+      primaryId = null;
+      ciStage.classList.remove("is-panning");
+    } else if (activePointers.size === 1 && mode === "pinch") {
+      const [id, pt] = activePointers.entries().next().value;
+      primaryId = id;
+      mode = ciZoom > 1.001 ? "pan" : "split";
+      panStartX = pt.x;
+      panStartY = pt.y;
+      panOriginX = ciPanX;
+      panOriginY = ciPanY;
+    }
   };
   ciStage.addEventListener("pointerup", end);
   ciStage.addEventListener("pointercancel", end);
+
+  // Wheel zoom centered on cursor
+  ciStage.addEventListener("wheel", (e) => {
+    if (!ciImage) return;
+    e.preventDefault();
+    const r = (ciInner || ciStage).getBoundingClientRect();
+    const factor = e.deltaY < 0 ? 1.18 : 1 / 1.18;
+    const target = Math.abs(ciZoom * factor - 1) < 0.04 ? 1 : ciZoom * factor;
+    setZoomAt(target, e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+
+  // Double-click / double-tap toggle zoom (1x <-> 2.5x)
+  ciStage.addEventListener("dblclick", (e) => {
+    if (!ciImage || (ciZoomBar && ciZoomBar.contains(e.target))) return;
+    const r = (ciInner || ciStage).getBoundingClientRect();
+    if (ciZoom > 1.05) resetZoom();
+    else setZoomAt(2.5, e.clientX - r.left, e.clientY - r.top);
+  });
+
+  ciStage.addEventListener("touchend", (e) => {
+    if (!ciImage || e.touches.length > 0 || (ciZoomBar && ciZoomBar.contains(e.target))) return;
+    const now = Date.now();
+    const touch = e.changedTouches[0];
+    if (!touch) return;
+    const dt = now - lastTapTime;
+    const dist = Math.hypot(touch.clientX - lastTapX, touch.clientY - lastTapY);
+    if (dt < 280 && dist < 24) {
+      const r = (ciInner || ciStage).getBoundingClientRect();
+      if (ciZoom > 1.05) resetZoom();
+      else setZoomAt(2.5, touch.clientX - r.left, touch.clientY - r.top);
+      lastTapTime = 0;
+    } else {
+      lastTapTime = now;
+      lastTapX = touch.clientX;
+      lastTapY = touch.clientY;
+    }
+  }, { passive: true });
 
   ciHandle.addEventListener("keydown", (e) => {
     if (e.key === "ArrowLeft") { e.preventDefault(); applySplit(ciSplit - 2); }
     else if (e.key === "ArrowRight") { e.preventDefault(); applySplit(ciSplit + 2); }
     else if (e.key === "Home") { e.preventDefault(); applySplit(0); }
     else if (e.key === "End") { e.preventDefault(); applySplit(100); }
+    else if (e.key === "+" || e.key === "=") { e.preventDefault(); setZoomAt(ciZoom * 1.25); }
+    else if (e.key === "-") { e.preventDefault(); setZoomAt(ciZoom / 1.25); }
+    else if (e.key === "0") { e.preventDefault(); resetZoom(); }
   });
 }
 
@@ -564,6 +780,7 @@ function clearAll() {
   if (ciStats) ciStats.innerHTML = "";
   if (ciMeta) ciMeta.textContent = "";
   ciStatusSet("");
+  resetZoom();
   syncLoadedVisibility(false);
   syncFormatUI();
 }
@@ -589,6 +806,9 @@ function setFile(file) {
       if (ciOrigBadge) ciOrigBadge.textContent = `Original · ${formatBytes(file.size)}`;
       if (ciCompBadge) ciCompBadge.textContent = "Compressed";
       syncLoadedVisibility(true);
+      ciZoom = 1;
+      ciPanX = 0;
+      ciPanY = 0;
       applySplit(50);
       sizeStageToImage();
       const cleanName = window.pwtCleanFileName
