@@ -3597,6 +3597,7 @@ function initPersistentResizeHandles() {
             if (mode === "maxHeight") {
                 target.style.maxHeight = `${clamped}px`;
             } else {
+                if (options.clearMaxHeight) target.style.maxHeight = "none";
                 target.style.height = `${clamped}px`;
             }
             return clamped;
@@ -3735,6 +3736,18 @@ function initPersistentResizeHandles() {
     const uuidList = document.getElementById("uuidList");
     if (uuidList) {
         attachHandle(uuidList, { mode: "maxHeight", minHeight: 88, fallbackKey: "uuidList" });
+    }
+
+    // 1c. Grammar Checker suggestions panel
+    const gcIssuesList = document.getElementById("gcIssuesList");
+    if (gcIssuesList) {
+        attachHandle(gcIssuesList, {
+            mode: "height",
+            minHeight: 100,
+            maxHeight: Math.max(900, Math.round((window.innerHeight || 800) * 1.4)),
+            clearMaxHeight: true,
+            fallbackKey: "gcIssuesList"
+        });
     }
 
     // 2. Vertically resizable textareas across text & developer tools
