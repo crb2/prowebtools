@@ -1121,8 +1121,34 @@ async function compressItemToTargetBytes(item, targetBytes, fmt) {
 async function compressSingleItem(item, qVal, scalePct) {
   const fmt = resolveFmtForFile(item.file);
   const isPng = fmt === "png";
+  const sameFmt = getOriginalFmt(item.file) === fmt;
   if (item.targetBytes && item.targetBytes > 0) {
-    return compressItemToTargetBytes(item, item.targetBytes, fmt);
+    const effectiveTarget = item.origSize > 0
+      ? Math.min(item.targetBytes, item.origSize)
+      : item.targetBytes;
+    if (sameFmt && item.origSize > 0 && item.targetBytes >= item.origSize) {
+      return {
+        blob: item.file,
+        w: item.origW,
+        h: item.origH,
+        fmt,
+        hit: true,
+        matchedQ: Math.min(100, Math.max(5, Math.round(qVal || 80))),
+        matchedScale: 100,
+        keptOriginal: true
+      };
+    }
+    const res = await compressItemToTargetBytes(item, effectiveTarget, fmt);
+    if (sameFmt && item.origSize > 0 && res.blob.size >= item.origSize) {
+      return {
+        ...res,
+        blob: item.file,
+        w: item.origW,
+        h: item.origH,
+        keptOriginal: true
+      };
+    }
+    return res;
   }
   const { w, h } = resolveTargetDims(item, scalePct);
 
@@ -1146,7 +1172,6 @@ async function compressSingleItem(item, qVal, scalePct) {
     blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", q));
   }
   if (!blob) throw new Error("encode-failed");
-  const sameFmt = getOriginalFmt(item.file) === fmt;
   const sameDims = w === item.origW && h === item.origH;
   let keptOriginal = false;
   if (sameFmt && blob.size > item.origSize) {
@@ -1256,7 +1281,9 @@ async function recompressOneItem(item, msgAfter = "") {
         ciCompImg.src = nextUrl;
       }
       updateSingleReadout(item);
-      if (res.matchedQ && item.targetBytes) {
+      if (res.keptOriginal && item.targetBytes) {
+        ciStatusSet(msgAfter || `Max size is original (${formatBytes(item.origSize)})`, "loading");
+      } else if (res.matchedQ && item.targetBytes) {
         const pct = res.matchedScale || Math.round((res.w / Math.max(1, item.origW)) * 100);
         ciStatusSet(
           res.hit
@@ -1384,9 +1411,11 @@ function editItemTargetSize(item, unit, spanEl) {
       const num = parseFloat(m[1]);
       if (!Number.isFinite(num) || num <= 0) return;
       const mult = isMB ? 1024 * 1024 : 1024;
-      item.targetBytes = Math.max(1024, Math.round(num * mult));
+      const requested = Math.max(1024, Math.round(num * mult));
+      const capped = item.origSize > 0 && requested >= item.origSize;
+      item.targetBytes = capped ? item.origSize : requested;
       void idbPutItem(item);
-      void recompressOneItem(item);
+      void recompressOneItem(item, capped ? `Max size is original (${formatBytes(item.origSize)})` : "");
     }
   });
 }
