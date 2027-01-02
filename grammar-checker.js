@@ -3,8 +3,6 @@
 
     const inputEl = document.getElementById("gcInput");
     const highlightView = document.getElementById("gcHighlightView");
-    const modeEditBtn = document.getElementById("gcModeEdit");
-    const modeReviewBtn = document.getElementById("gcModeReview");
     const langSelect = document.getElementById("gcLang");
     const autoToggle = document.getElementById("gcAutoToggle");
     const checkBtn = document.getElementById("gcCheckBtn");
@@ -35,7 +33,6 @@
     const MAX_CHARS = 20000;
     const SAMPLE_TEXT = "She go to school every day, and I has a good freind who live nearby. We was very very excited to see there new project! Their is alot of simple mistakes in this sentance that you can fix with one click.";
 
-    let viewMode = "edit"; // "edit" | "review"
     let activeFilter = "all"; // "all" | "grammar" | "spelling" | "style"
     let activeIssueId = null;
     let currentMatches = [];
@@ -376,34 +373,20 @@
         }
     }
 
-    function setViewMode(mode) {
-        viewMode = mode === "review" ? "review" : "edit";
-        const isReview = viewMode === "review";
-        inputEl.hidden = isReview;
-        highlightView.hidden = !isReview;
-        if (modeEditBtn) {
-            modeEditBtn.classList.toggle("is-active", !isReview);
-            modeEditBtn.setAttribute("aria-pressed", String(!isReview));
-        }
-        if (modeReviewBtn) {
-            modeReviewBtn.classList.toggle("is-active", isReview);
-            modeReviewBtn.setAttribute("aria-pressed", String(isReview));
-        }
-        if (isReview) renderHighlights();
+    function syncBackdropGeometry() {
+        if (!highlightView || !inputEl) return;
+        const h = inputEl.offsetHeight;
+        if (h > 0) highlightView.style.height = `${h}px`;
+        highlightView.scrollTop = inputEl.scrollTop;
+        highlightView.scrollLeft = inputEl.scrollLeft;
     }
 
     function renderHighlights() {
+        if (!highlightView) return;
         highlightView.innerHTML = "";
         const text = inputEl.value;
-        if (!text) {
-            const empty = document.createElement("span");
-            empty.className = "gc-hl-empty";
-            empty.textContent = "Write or paste text in Edit mode to review highlights here.";
-            highlightView.appendChild(empty);
-            return;
-        }
-        if (text !== checkedTextSnapshot) {
-            highlightView.textContent = text;
+        if (!text || text !== checkedTextSnapshot) {
+            syncBackdropGeometry();
             return;
         }
         const active = getAllActiveMatches().slice().sort((a, b) => a.offset - b.offset);
@@ -417,22 +400,34 @@
             const mark = document.createElement("mark");
             mark.className = `gc-hl is-${m.category}` + (activeIssueId === m.id ? " is-selected" : "");
             mark.textContent = text.slice(m.offset, m.offset + m.length);
-            mark.title = m.shortMessage || m.message;
-            mark.setAttribute("data-gc-id", m.id);
-            mark.addEventListener("click", () => {
-                activeIssueId = m.id;
-                renderHighlights();
-                renderIssues();
-                const card = issuesListEl.querySelector(`[data-gc-card="${m.id}"]`);
-                if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
-            });
             frag.appendChild(mark);
             cursor = m.offset + m.length;
         });
         if (cursor < text.length) {
             frag.appendChild(document.createTextNode(text.slice(cursor)));
         }
+        // Trailing newline ensures final empty line wraps identically to textarea
+        if (text.endsWith("\n")) {
+            frag.appendChild(document.createTextNode("\n"));
+        }
         highlightView.appendChild(frag);
+        syncBackdropGeometry();
+    }
+
+    function selectIssueAtCaret() {
+        if (!checkedTextSnapshot || inputEl.value !== checkedTextSnapshot) return;
+        const pos = typeof inputEl.selectionStart === "number" ? inputEl.selectionStart : -1;
+        if (pos < 0) return;
+        const hit = getAllActiveMatches().find((m) => pos >= m.offset && pos <= m.offset + m.length);
+        const nextId = hit ? hit.id : null;
+        if (nextId === activeIssueId) return;
+        activeIssueId = nextId;
+        renderHighlights();
+        renderIssues();
+        if (nextId) {
+            const card = issuesListEl.querySelector(`[data-gc-card="${nextId}"]`);
+            if (card) card.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
     }
 
     function applyReplacement(match, replacement) {
@@ -457,7 +452,7 @@
 
         if (activeIssueId === match.id) activeIssueId = null;
         renderIssues();
-        if (viewMode === "review") renderHighlights();
+        renderHighlights();
         setStatus(`Applied "${replacement}".`, "success");
     }
 
@@ -497,7 +492,7 @@
         saveDraft();
         updateStats();
         renderIssues();
-        if (viewMode === "review") renderHighlights();
+        renderHighlights();
         setStatus(`Fixed ${applied} ${applied === 1 ? "issue" : "issues"}.`, "success");
     }
 
@@ -558,7 +553,7 @@
                 ignoredKeys.add(makeIssueKey(m, checkedTextSnapshot));
                 if (activeIssueId === m.id) activeIssueId = null;
                 renderIssues();
-                if (viewMode === "review") renderHighlights();
+                renderHighlights();
             });
             head.appendChild(badge);
             head.appendChild(ignoreBtn);
@@ -607,14 +602,10 @@
             card.addEventListener("click", () => {
                 activeIssueId = m.id;
                 renderIssues();
-                if (viewMode === "review") {
-                    renderHighlights();
-                    const mark = highlightView.querySelector(`[data-gc-id="${m.id}"]`);
-                    if (mark) mark.scrollIntoView({ behavior: "smooth", block: "center" });
-                } else {
-                    inputEl.focus();
-                    try { inputEl.setSelectionRange(m.offset, m.offset + m.length); } catch (_) {}
-                }
+                renderHighlights();
+                inputEl.focus();
+                try { inputEl.setSelectionRange(m.offset, m.offset + m.length); } catch (_) {}
+                syncBackdropGeometry();
             });
 
             frag.appendChild(card);
@@ -643,7 +634,7 @@
             updateEngineBadge("");
             setStatus("");
             renderIssues();
-            if (viewMode === "review") renderHighlights();
+            renderHighlights();
             return;
         }
 
@@ -669,9 +660,7 @@
             checkedTextSnapshot = text;
             updateEngineBadge("api");
             renderIssues();
-            if (manual || viewMode === "review") {
-                setViewMode("review");
-            }
+            renderHighlights();
             const activeCount = getAllActiveMatches().length;
             setStatus(activeCount === 0 ? "No issues found." : `Found ${activeCount} ${activeCount === 1 ? "issue" : "issues"}.`, activeCount === 0 ? "success" : "");
         } catch (err) {
@@ -682,9 +671,7 @@
             checkedTextSnapshot = text;
             updateEngineBadge("local");
             renderIssues();
-            if (manual || viewMode === "review") {
-                setViewMode("review");
-            }
+            renderHighlights();
             setStatus("Checked with offline rules (online engine temporarily busy).", "");
         } finally {
             if (mySeq === requestSeq && checkBtn) {
@@ -707,21 +694,24 @@
         saveDraft();
         updateStats();
         updateCounts();
+        renderHighlights();
         scheduleAutoCheck();
     });
+
+    inputEl.addEventListener("scroll", syncBackdropGeometry, { passive: true });
+    inputEl.addEventListener("click", selectIssueAtCaret);
+    inputEl.addEventListener("keyup", selectIssueAtCaret);
+
+    if (typeof ResizeObserver === "function") {
+        const ro = new ResizeObserver(syncBackdropGeometry);
+        ro.observe(inputEl);
+    }
+    window.addEventListener("resize", syncBackdropGeometry);
 
     inputEl.addEventListener("keydown", (e) => {
         if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
             e.preventDefault();
             runCheck(true);
-        }
-    });
-
-    modeEditBtn?.addEventListener("click", () => setViewMode("edit"));
-    modeReviewBtn?.addEventListener("click", () => {
-        setViewMode("review");
-        if (inputEl.value.trim() && inputEl.value !== checkedTextSnapshot) {
-            runCheck(false);
         }
     });
 
@@ -787,8 +777,8 @@
         updateEngineBadge("");
         updateStats();
         setStatus("");
-        setViewMode("edit");
         renderIssues();
+        renderHighlights();
         inputEl.focus();
     });
 
@@ -805,6 +795,8 @@
     loadDraft();
     updateStats();
     renderIssues();
+    renderHighlights();
+    syncBackdropGeometry();
     if (inputEl.value.trim() && autoToggle && autoToggle.checked) {
         runCheck(false);
     }
