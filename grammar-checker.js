@@ -5,6 +5,8 @@
     const highlightView = document.getElementById("gcHighlightView");
     const checkBtn = document.getElementById("gcCheckBtn");
     const fixAllBtn = document.getElementById("gcFixAllBtn");
+    const undoBtn = document.getElementById("gcUndoBtn");
+    const redoBtn = document.getElementById("gcRedoBtn");
     const copyBtn = document.getElementById("gcCopyBtn");
     const downloadBtn = document.getElementById("gcDownloadBtn");
     const sampleBtn = document.getElementById("gcSampleBtn");
@@ -41,6 +43,99 @@
     let fetchController = null;
     let lastCheckedEngine = "";
     let requestSeq = 0;
+    const MAX_HISTORY = 80;
+    let historyStack = [];
+    let historyIndex = -1;
+    let historyTimer = null;
+
+    function cloneMatches(list) {
+        return Array.isArray(list) ? list.map((m) => ({ ...m, replacements: Array.isArray(m.replacements) ? m.replacements.slice() : [] })) : [];
+    }
+
+    function captureSnapshot() {
+        return {
+            text: inputEl.value,
+            checkedTextSnapshot,
+            matches: cloneMatches(currentMatches),
+            ignored: Array.from(ignoredKeys),
+            engine: lastCheckedEngine || ""
+        };
+    }
+
+    function updateHistoryButtons() {
+        if (undoBtn) undoBtn.disabled = historyIndex <= 0;
+        if (redoBtn) redoBtn.disabled = historyIndex < 0 || historyIndex >= historyStack.length - 1;
+    }
+
+    function pushHistory(force = false) {
+        if (historyTimer) {
+            clearTimeout(historyTimer);
+            historyTimer = null;
+        }
+        const snap = captureSnapshot();
+        const cur = historyStack[historyIndex];
+        if (!force && cur && cur.text === snap.text && cur.checkedTextSnapshot === snap.checkedTextSnapshot && cur.matches.length === snap.matches.length && cur.ignored.length === snap.ignored.length) {
+            updateHistoryButtons();
+            return;
+        }
+        if (historyIndex < historyStack.length - 1) {
+            historyStack = historyStack.slice(0, historyIndex + 1);
+        }
+        historyStack.push(snap);
+        if (historyStack.length > MAX_HISTORY) {
+            historyStack.shift();
+        }
+        historyIndex = historyStack.length - 1;
+        updateHistoryButtons();
+    }
+
+    function scheduleHistoryPush() {
+        if (historyTimer) clearTimeout(historyTimer);
+        historyTimer = setTimeout(() => {
+            historyTimer = null;
+            pushHistory();
+        }, 400);
+    }
+
+    function applySnapshot(snap) {
+        if (!snap) return;
+        if (fetchController) {
+            try { fetchController.abort(); } catch (_) {}
+        }
+        inputEl.value = snap.text;
+        checkedTextSnapshot = snap.checkedTextSnapshot || "";
+        currentMatches = cloneMatches(snap.matches);
+        ignoredKeys = new Set(Array.isArray(snap.ignored) ? snap.ignored : []);
+        lastCheckedEngine = snap.engine || "";
+        activeIssueId = null;
+
+        saveDraft();
+        saveCheckState();
+        updateEngineBadge(lastCheckedEngine);
+        checkBtn?.classList.toggle("is-checked", Boolean(checkedTextSnapshot) && inputEl.value === checkedTextSnapshot);
+        updateStats();
+        renderIssues();
+        renderHighlights();
+        syncBackdropGeometry();
+        updateHistoryButtons();
+    }
+
+    function doUndo() {
+        if (historyTimer) {
+            clearTimeout(historyTimer);
+            historyTimer = null;
+            pushHistory();
+        }
+        if (historyIndex <= 0) return;
+        historyIndex -= 1;
+        applySnapshot(historyStack[historyIndex]);
+    }
+
+    function doRedo() {
+        if (historyIndex < 0 || historyIndex >= historyStack.length - 1) return;
+        historyIndex += 1;
+        applySnapshot(historyStack[historyIndex]);
+    }
 
     // Built-in offline fallback dictionary & grammar rules
     const COMMON_TYPOS = {
@@ -153,6 +248,8 @@
     }
 
     function updateStats() {
+        // Make sure current typed text is recorded before applying fix
+        pushHistory();
         const text = inputEl.value;
         const trimmed = text.trim();
         const words = trimmed ? trimmed.split(/\s+/).length : 0;
@@ -343,6 +440,8 @@
     }
 
     function getVisibleMatches() {
+        // Make sure current typed text is recorded before applying fix
+        pushHistory();
         const text = inputEl.value;
         return currentMatches.filter((m) => {
             if (ignoredKeys.has(makeIssueKey(m, checkedTextSnapshot || text))) return false;
@@ -352,6 +451,8 @@
     }
 
     function getAllActiveMatches() {
+        // Make sure current typed text is recorded before applying fix
+        pushHistory();
         const text = inputEl.value;
         return currentMatches.filter((m) => !ignoredKeys.has(makeIssueKey(m, checkedTextSnapshot || text)));
     }
@@ -389,6 +490,8 @@
     function renderHighlights() {
         if (!highlightView) return;
         highlightView.innerHTML = "";
+        // Make sure current typed text is recorded before applying fix
+        pushHistory();
         const text = inputEl.value;
         if (!text || text !== checkedTextSnapshot) {
             syncBackdropGeometry();
@@ -440,6 +543,8 @@
             setStatus("Text changed. Re-check grammar to apply fixes.", "error");
             return;
         }
+        // Make sure current typed text is recorded before applying fix
+        pushHistory();
         const text = inputEl.value;
         const before = text.slice(0, match.offset);
         const after = text.slice(match.offset + match.length);
@@ -457,6 +562,7 @@
 
         if (activeIssueId === match.id) activeIssueId = null;
         saveCheckState();
+        pushHistory(true);
         renderIssues();
         renderHighlights();
         setStatus(`Applied "${replacement}".`, "success");
@@ -472,6 +578,8 @@
             .sort((a, b) => a.offset - b.offset);
         if (!active.length) return;
 
+        // Make sure pre-Fix-All text is saved for instant Undo
+        pushHistory();
         let text = inputEl.value;
         const nonOverlapping = [];
         let lastEnd = -1;
@@ -497,6 +605,7 @@
         activeIssueId = null;
         saveDraft();
         saveCheckState();
+        pushHistory(true);
         updateStats();
         renderIssues();
         renderHighlights();
@@ -634,6 +743,8 @@
     }
 
     async function runCheck(manual = false) {
+        // Make sure current typed text is recorded before applying fix
+        pushHistory();
         const text = inputEl.value;
         if (!text.trim()) {
             currentMatches = [];
@@ -707,6 +818,7 @@
         updateStats();
         updateCounts();
         renderHighlights();
+        scheduleHistoryPush();
         scheduleAutoCheck();
     });
 
@@ -721,16 +833,28 @@
     window.addEventListener("resize", syncBackdropGeometry);
 
     inputEl.addEventListener("keydown", (e) => {
-        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+        const mod = e.ctrlKey || e.metaKey;
+        if (mod && e.key === "Enter") {
             e.preventDefault();
             runCheck(true);
+        } else if (mod && !e.shiftKey && e.key.toLowerCase() === "z") {
+            e.preventDefault();
+            doUndo();
+        } else if ((mod && e.shiftKey && e.key.toLowerCase() === "z") || (mod && e.key.toLowerCase() === "y")) {
+            e.preventDefault();
+            doRedo();
         }
     });
+
+    undoBtn?.addEventListener("click", doUndo);
+    redoBtn?.addEventListener("click", doRedo);
 
     checkBtn?.addEventListener("click", () => runCheck(true));
     fixAllBtn?.addEventListener("click", fixAllIssues);
 
     copyBtn?.addEventListener("click", async () => {
+        // Make sure current typed text is recorded before applying fix
+        pushHistory();
         const text = inputEl.value;
         if (!text) return;
         try {
@@ -742,6 +866,8 @@
     });
 
     downloadBtn?.addEventListener("click", () => {
+        // Make sure current typed text is recorded before applying fix
+        pushHistory();
         const text = inputEl.value;
         if (!text) return;
         const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
@@ -768,6 +894,8 @@
         if (fetchController) {
             try { fetchController.abort(); } catch (_) {}
         }
+        // Save pre-clear state so Clear itself can be undone
+        if (inputEl.value) pushHistory();
         ignoredKeys.clear();
         activeIssueId = null;
         currentMatches = [];
@@ -775,6 +903,7 @@
         inputEl.value = "";
         saveDraft();
         saveCheckState();
+        pushHistory(true);
         updateEngineBadge("");
         checkBtn?.classList.remove("is-checked");
         updateStats();
@@ -803,6 +932,7 @@
     renderIssues();
     renderHighlights();
     syncBackdropGeometry();
+    pushHistory(true);
     if (hasCachedCheck) {
         const activeCount = getAllActiveMatches().length;
         setStatus(activeCount === 0 ? "No issues found." : `Found ${activeCount} ${activeCount === 1 ? "issue" : "issues"}.`, activeCount === 0 ? "success" : "");

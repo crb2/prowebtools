@@ -471,6 +471,15 @@
             gap: 6px;
             flex: 0 0 auto;
         }
+        #gcAppCard .gc-stats-divider {
+            width: 1px;
+            height: 16px;
+            background: #262626;
+            margin: 0 2px;
+        }
+        [data-theme="light"] #gcAppCard .gc-stats-divider {
+            background: #DCDCDC;
+        }
         html[data-theme="dark"] body #gcAppCard button.gc-icon-btn,
         body #gcAppCard button.gc-icon-btn {
             width: 28px !important;
@@ -1054,6 +1063,13 @@
                             <span id="gcStatSentences">0 sentences</span>
                         </div>
                         <div class="gc-stats-actions">
+                            <button id="gcUndoBtn" type="button" class="gc-icon-btn" title="Undo (Ctrl+Z)" aria-label="Undo" disabled>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+                            </button>
+                            <button id="gcRedoBtn" type="button" class="gc-icon-btn" title="Redo (Ctrl+Y)" aria-label="Redo" disabled>
+                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>
+                            </button>
+                            <span class="gc-stats-divider" aria-hidden="true"></span>
                             <button id="gcCopyBtn" type="button" class="gc-icon-btn" title="Copy text" aria-label="Copy text" disabled>
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
                             </button>
@@ -1150,6 +1166,6 @@
 </main>
 <script src="tools-menu.js?v=62"></script>
 <script src="theme.js?v=2"></script>
-<script src="grammar-checker.js?v=7"></script>
+<script src="grammar-checker.js?v=8"></script>
 </body>
 </html>
