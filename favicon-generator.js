@@ -1,76 +1,128 @@
 ﻿(() => {
     const fgFile = document.getElementById("fgFile");
     const fgDrop = document.getElementById("fgDrop");
+    const fgStartTextBtn = document.getElementById("fgStartTextBtn");
     const fgWorkspace = document.getElementById("fgWorkspace");
     const fgToolbar = document.getElementById("fgToolbar");
     const fgSourceThumb = document.getElementById("fgSourceThumb");
+    const fgSourceBadge = document.getElementById("fgSourceBadge");
     const fgSourceName = document.getElementById("fgSourceName");
     const fgSourceMeta = document.getElementById("fgSourceMeta");
     const fgRatioBadge = document.getElementById("fgRatioBadge");
+    const fgAutoTrimBtn = document.getElementById("fgAutoTrimBtn");
+    const fgModeTextBtn = document.getElementById("fgModeTextBtn");
     const fgChangeBtn = document.getElementById("fgChangeBtn");
     const fgClearBtn = document.getElementById("fgClearBtn");
     const fgGenerateBtn = document.getElementById("fgGenerateBtn");
 
+    const fgTextPanel = document.getElementById("fgTextPanel");
+    const fgTextInput = document.getElementById("fgTextInput");
+    const fgFontGroup = document.getElementById("fgFontGroup");
+    const fgTextColor = document.getElementById("fgTextColor");
+    const fgTextColorBtn = document.getElementById("fgTextColorBtn");
+    const fgTextScale = document.getElementById("fgTextScale");
+    const fgTextScaleVal = document.getElementById("fgTextScaleVal");
+
+    const fgFitRow = document.getElementById("fgFitRow");
     const fgFitGroup = document.getElementById("fgFitGroup");
     const fgShapeGroup = document.getElementById("fgShapeGroup");
     const fgPadding = document.getElementById("fgPadding");
     const fgPaddingVal = document.getElementById("fgPaddingVal");
     const fgBgGroup = document.getElementById("fgBgGroup");
+    const fgDominantSwatches = document.getElementById("fgDominantSwatches");
     const fgBgColor = document.getElementById("fgBgColor");
     const fgBgCustomBtn = document.getElementById("fgBgCustomBtn");
+    const fgAdaptiveSvg = document.getElementById("fgAdaptiveSvg");
     const fgIosNote = document.getElementById("fgIosNote");
 
+    const fgSiteNameInput = document.getElementById("fgSiteName");
     const fgPrevTabDark = document.getElementById("fgPrevTabDark");
     const fgPrevTabLight = document.getElementById("fgPrevTabLight");
     const fgPrevGoogle = document.getElementById("fgPrevGoogle");
     const fgPrevMobile = document.getElementById("fgPrevMobile");
     const fgPrevBookmark1 = document.getElementById("fgPrevBookmark1");
     const fgPrevBookmark2 = document.getElementById("fgPrevBookmark2");
-    const fgSiteNameInput = document.getElementById("fgSiteName");
-    const fgPackMeta = document.getElementById("fgPackMeta");
 
     const fgDownloadZipBtn = document.getElementById("fgDownloadZipBtn");
     const fgDownloadIcoBtn = document.getElementById("fgDownloadIcoBtn");
+    const fgDownloadSvgBtn = document.getElementById("fgDownloadSvgBtn");
     const fgStatus = document.getElementById("fgStatus");
+    const fgPackMeta = document.getElementById("fgPackMeta");
     const fgGrid = document.getElementById("fgGrid");
 
     const fgTabHtml = document.getElementById("fgTabHtml");
+    const fgTabNext = document.getElementById("fgTabNext");
+    const fgTabAstro = document.getElementById("fgTabAstro");
     const fgTabManifest = document.getElementById("fgTabManifest");
+    const fgPathInput = document.getElementById("fgPathInput");
+    const fgCacheBustBtn = document.getElementById("fgCacheBustBtn");
+    const fgManifestOpts = document.getElementById("fgManifestOpts");
+    const fgThemeColor = document.getElementById("fgThemeColor");
+    const fgManifestBg = document.getElementById("fgManifestBg");
+    const fgDisplaySelect = document.getElementById("fgDisplaySelect");
     const fgCopyCodeBtn = document.getElementById("fgCopyCodeBtn");
-    const fgCopyLabel = document.getElementById("fgCopyLabel");
     const fgCode = document.getElementById("fgCode");
 
     if (!fgFile || !fgDrop || !fgGrid) return;
 
     const SIZES = [
-        { size: 16, fileName: "favicon-16x16.png", label: "Browser tab", pixelated: true },
-        { size: 32, fileName: "favicon-32x32.png", label: "Retina tab", pixelated: true },
-        { size: 48, fileName: "favicon-48x48.png", label: "Google / ICO", pixelated: false },
-        { size: 64, fileName: "favicon-64x64.png", label: "Desktop shortcut", pixelated: false },
-        { size: 128, fileName: "favicon-128x128.png", label: "Web app", pixelated: false },
-        { size: 180, fileName: "apple-touch-icon.png", label: "iOS home screen", pixelated: false },
-        { size: 192, fileName: "android-chrome-192x192.png", label: "Android Chrome", pixelated: false },
-        { size: 512, fileName: "android-chrome-512x512.png", label: "PWA splash", pixelated: false }
+        { size: 16, fileName: "favicon-16x16.png", label: "Browser tab" },
+        { size: 32, fileName: "favicon-32x32.png", label: "Retina tab" },
+        { size: 48, fileName: "favicon-48x48.png", label: "Google / ICO" },
+        { size: 64, fileName: "favicon-64x64.png", label: "Desktop shortcut" },
+        { size: 128, fileName: "favicon-128x128.png", label: "Web app" },
+        { size: 180, fileName: "apple-touch-icon.png", label: "iOS home screen" },
+        { size: 192, fileName: "android-chrome-192x192.png", label: "Android Chrome" },
+        { size: 512, fileName: "android-chrome-512x512.png", label: "PWA splash" }
     ];
     const ICO_SIZES = [16, 32, 48];
 
+    const FONT_STACKS = {
+        sans: 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif',
+        serif: 'Georgia, "Times New Roman", serif',
+        mono: 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace'
+    };
+
     const state = {
+        mode: "empty", // "empty" | "image" | "text"
         sourceImage: null,
+        sourceMime: "",
         sourceName: "",
         sourceWidth: 0,
         sourceHeight: 0,
         sourceUrl: "",
+        trimmedBounds: null,
+        dominantColors: [],
+
         fit: "contain",
+        autoTrim: false,
         shape: "square",
         padding: 0,
-        bgMode: "transparent",
-        customColor: "#181818",
-        snippetTab: "html",
-        siteName: "Your Website"
+        bgMode: "transparent", // "transparent" | "white" | "black" | "dominant" | "custom"
+        customColor: "#2563EB",
+        adaptiveSvg: false,
+
+        text: "P",
+        font: "sans",
+        textColor: "#FFFFFF",
+        textScale: 72,
+
+        siteName: "Your Website",
+        basePath: "/",
+        cacheBust: false,
+        snippetTab: "html", // "html" | "next" | "astro" | "manifest"
+        manifestThemeColor: "#181818",
+        manifestBgColor: "#181818",
+        manifestThemeManual: false,
+        manifestBgManual: false,
+        display: "standalone"
     };
 
     let outputMap = new Map();
     let icoBlob = null;
+    let svgBlob = null;
+    let svgText = "";
+    let maskableEntry = null;
     let renderToken = 0;
     let statusTimer = null;
     let copyTimer = null;
@@ -130,23 +182,32 @@
         setTimeout(() => URL.revokeObjectURL(url), 4000);
     }
 
+    function normalizePath(raw) {
+        let p = String(raw || "/").trim().replace(/\\/g, "/");
+        if (!p || p === "/") return "/";
+        if (!p.startsWith("/")) p = "/" + p;
+        if (!p.endsWith("/")) p += "/";
+        return p.replace(/\/{2,}/g, "/");
+    }
+
+    function assetUrl(file) {
+        const q = state.cacheBust ? "?v=2" : "";
+        return `${normalizePath(state.basePath)}${file}${q}`;
+    }
+
     function getBackgroundHex() {
         if (state.bgMode === "white") return "#FFFFFF";
         if (state.bgMode === "black") return "#000000";
-        if (state.bgMode === "custom") return state.customColor || "#181818";
+        if (state.bgMode === "custom" || state.bgMode === "dominant") return state.customColor || "#2563EB";
         return null;
     }
 
-    function getHtmlSnippet() {
-        const themeHex = getBackgroundHex() || "#181818";
-        return [
-            '<link rel="icon" href="/favicon.ico" sizes="48x48">',
-            '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">',
-            '<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">',
-            '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">',
-            '<link rel="manifest" href="/site.webmanifest">',
-            `<meta name="theme-color" content="${themeHex}">`
-        ].join("\n");
+    function getEffectiveManifestColors() {
+        const bg = getBackgroundHex() || "#181818";
+        return {
+            themeColor: state.manifestThemeManual ? state.manifestThemeColor : bg,
+            bgColor: state.manifestBgManual ? state.manifestBgColor : bg
+        };
     }
 
     function getSafeSiteName() {
@@ -164,6 +225,10 @@
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
             .replace(/"/g, "&quot;");
+    }
+
+    function escapeXml(str) {
+        return escapeHtml(str).replace(/'/g, "&apos;");
     }
 
     function highlightHtml(code) {
@@ -188,30 +253,116 @@
         );
     }
 
+    function highlightTs(code) {
+        return escapeHtml(code)
+            .replace(/(\/\/[^\n]*)/g, '<span class="fg-tok-comment">$1</span>')
+            .replace(/(&#x27;[^&#]*?&#x27;|&#39;[^&#]*?&#39;|&quot;[^&]*?&quot;|'[^']*?')/g, '<span class="fg-tok-str">$1</span>')
+            .replace(/\b(export|const|type|import|from)\b/g, '<span class="fg-tok-tag">$1</span>')
+            .replace(/\b(metadata|icons|icon|shortcut|apple|url|sizes|type|manifest|themeColor)\b(?=\s*:)/g, '<span class="fg-tok-key">$1</span>');
+    }
+
+    function getHtmlSnippet() {
+        const { themeColor } = getEffectiveManifestColors();
+        return [
+            `<link rel="icon" href="${assetUrl("favicon.ico")}" sizes="48x48">`,
+            `<link rel="icon" type="image/svg+xml" href="${assetUrl("favicon.svg")}">`,
+            `<link rel="icon" type="image/png" sizes="32x32" href="${assetUrl("favicon-32x32.png")}">`,
+            `<link rel="icon" type="image/png" sizes="16x16" href="${assetUrl("favicon-16x16.png")}">`,
+            `<link rel="apple-touch-icon" sizes="180x180" href="${assetUrl("apple-touch-icon.png")}">`,
+            `<link rel="manifest" href="${assetUrl("site.webmanifest")}">`,
+            `<meta name="theme-color" content="${themeColor}">`
+        ].join("\n");
+    }
+
+    function getNextSnippet() {
+        const { themeColor } = getEffectiveManifestColors();
+        return [
+            "// app/layout.tsx (Next.js App Router)",
+            "export const metadata = {",
+            "  icons: {",
+            "    icon: [",
+            `      { url: '${assetUrl("favicon.ico")}', sizes: '48x48' },`,
+            `      { url: '${assetUrl("favicon.svg")}', type: 'image/svg+xml' },`,
+            `      { url: '${assetUrl("favicon-32x32.png")}', sizes: '32x32', type: 'image/png' },`,
+            "    ],",
+            `    apple: '${assetUrl("apple-touch-icon.png")}',`,
+            "  },",
+            `  manifest: '${assetUrl("site.webmanifest")}',`,
+            "};",
+            `export const viewport = { themeColor: '${themeColor}' };`
+        ].join("\n");
+    }
+
+    function getAstroSnippet() {
+        const { themeColor } = getEffectiveManifestColors();
+        return [
+            "---",
+            "// src/layouts/Layout.astro <head>",
+            "---",
+            `<link rel="icon" href="${assetUrl("favicon.ico")}" sizes="48x48" />`,
+            `<link rel="icon" type="image/svg+xml" href="${assetUrl("favicon.svg")}" />`,
+            `<link rel="apple-touch-icon" sizes="180x180" href="${assetUrl("apple-touch-icon.png")}" />`,
+            `<link rel="manifest" href="${assetUrl("site.webmanifest")}" />`,
+            `<meta name="theme-color" content="${themeColor}" />`
+        ].join("\n");
+    }
+
     function getManifestSnippet() {
-        const bgHex = getBackgroundHex() || "#181818";
+        const { themeColor, bgColor } = getEffectiveManifestColors();
+        const p = normalizePath(state.basePath);
         return JSON.stringify({
             name: getSafeSiteName(),
             short_name: getShortSiteName(),
             icons: [
-                { src: "/android-chrome-192x192.png", sizes: "192x192", type: "image/png" },
-                { src: "/android-chrome-512x512.png", sizes: "512x512", type: "image/png" }
+                { src: `${p}android-chrome-192x192.png`, sizes: "192x192", type: "image/png" },
+                { src: `${p}android-chrome-512x512.png`, sizes: "512x512", type: "image/png" },
+                { src: `${p}maskable-icon-512x512.png`, sizes: "512x512", type: "image/png", purpose: "maskable" }
             ],
-            theme_color: bgHex,
-            background_color: bgHex,
-            display: "standalone"
+            theme_color: themeColor,
+            background_color: bgColor,
+            display: state.display || "standalone"
         }, null, 2);
     }
 
     function renderSnippet() {
         if (!fgCode) return;
-        const raw = state.snippetTab === "manifest" ? getManifestSnippet() : getHtmlSnippet();
+        let raw = "";
+        let html = "";
+        if (state.snippetTab === "manifest") {
+            raw = getManifestSnippet();
+            html = highlightJson(raw);
+        } else if (state.snippetTab === "next") {
+            raw = getNextSnippet();
+            html = highlightTs(raw);
+        } else if (state.snippetTab === "astro") {
+            raw = getAstroSnippet();
+            html = highlightHtml(raw);
+        } else {
+            raw = getHtmlSnippet();
+            html = highlightHtml(raw);
+        }
         fgCode.dataset.raw = raw;
-        fgCode.innerHTML = state.snippetTab === "manifest" ? highlightJson(raw) : highlightHtml(raw);
-        fgTabHtml?.classList.toggle("is-active", state.snippetTab === "html");
-        fgTabHtml?.setAttribute("aria-selected", String(state.snippetTab === "html"));
-        fgTabManifest?.classList.toggle("is-active", state.snippetTab === "manifest");
-        fgTabManifest?.setAttribute("aria-selected", String(state.snippetTab === "manifest"));
+        fgCode.innerHTML = html;
+
+        const mapTabs = [
+            [fgTabHtml, "html"],
+            [fgTabNext, "next"],
+            [fgTabAstro, "astro"],
+            [fgTabManifest, "manifest"]
+        ];
+        mapTabs.forEach(([el, key]) => {
+            el?.classList.toggle("is-active", state.snippetTab === key);
+            el?.setAttribute("aria-selected", String(state.snippetTab === key));
+        });
+
+        fgManifestOpts?.classList.toggle("hidden", state.snippetTab !== "manifest");
+        fgCacheBustBtn?.classList.toggle("is-active", state.cacheBust);
+        fgCacheBustBtn?.classList.toggle("hidden", state.snippetTab === "manifest");
+
+        const { themeColor, bgColor } = getEffectiveManifestColors();
+        if (fgThemeColor && document.activeElement !== fgThemeColor) fgThemeColor.value = themeColor;
+        if (fgManifestBg && document.activeElement !== fgManifestBg) fgManifestBg.value = bgColor;
+        if (fgDisplaySelect) fgDisplaySelect.value = state.display;
     }
 
     function roundedRectPath(ctx, x, y, w, h, r) {
@@ -225,26 +376,191 @@
         ctx.closePath();
     }
 
-    function buildResizedSource(img, targetW, targetH) {
+    function rgbToHex(r, g, b) {
+        const h = (n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, "0");
+        return `#${h(r)}${h(g)}${h(b)}`.toUpperCase();
+    }
+
+    function hexLuminance(hex) {
+        const m = String(hex || "").match(/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i);
+        if (!m) return 0.5;
+        const r = parseInt(m[1], 16) / 255;
+        const g = parseInt(m[2], 16) / 255;
+        const b = parseInt(m[3], 16) / 255;
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+
+    function extractDominantColors(img) {
+        const sz = 48;
+        const c = document.createElement("canvas");
+        c.width = sz;
+        c.height = sz;
+        const ctx = c.getContext("2d");
+        if (!ctx) return [];
+        ctx.drawImage(img, 0, 0, sz, sz);
+        let data;
+        try {
+            data = ctx.getImageData(0, 0, sz, sz).data;
+        } catch {
+            return [];
+        }
+
+        const buckets = new Map();
+        for (let i = 0; i < data.length; i += 4) {
+            const a = data[i + 3];
+            if (a < 180) continue;
+            const r = data[i], g = data[i + 1], b = data[i + 2];
+            // Skip near-pure white / near-pure black since those already have preset swatches
+            if (r > 242 && g > 242 && b > 242) continue;
+            if (r < 18 && g < 18 && b < 18) continue;
+            const qr = Math.round(r / 24) * 24;
+            const qg = Math.round(g / 24) * 24;
+            const qb = Math.round(b / 24) * 24;
+            const key = `${qr},${qg},${qb}`;
+            const cur = buckets.get(key) || { count: 0, r: 0, g: 0, b: 0 };
+            cur.count++;
+            cur.r += r;
+            cur.g += g;
+            cur.b += b;
+            buckets.set(key, cur);
+        }
+
+        const sorted = [...buckets.values()].sort((a, b) => b.count - a.count);
+        const picked = [];
+        for (const b of sorted) {
+            const ar = b.r / b.count;
+            const ag = b.g / b.count;
+            const ab = b.b / b.count;
+            const tooClose = picked.some((p) => {
+                const dr = p.r - ar, dg = p.g - ag, db = p.b - ab;
+                return Math.sqrt(dr * dr + dg * dg + db * db) < 52;
+            });
+            if (!tooClose) {
+                picked.push({ r: ar, g: ag, b: ab, hex: rgbToHex(ar, ag, ab) });
+                if (picked.length >= 3) break;
+            }
+        }
+        return picked.map((p) => p.hex);
+    }
+
+    function detectTrimBounds(img) {
+        const natW = img.naturalWidth || 1;
+        const natH = img.naturalHeight || 1;
+        const maxSample = 256;
+        const scale = Math.min(1, maxSample / Math.max(natW, natH));
+        const sw = Math.max(1, Math.round(natW * scale));
+        const sh = Math.max(1, Math.round(natH * scale));
+        const c = document.createElement("canvas");
+        c.width = sw;
+        c.height = sh;
+        const ctx = c.getContext("2d");
+        if (!ctx) return { x: 0, y: 0, w: natW, h: natH };
+        ctx.drawImage(img, 0, 0, sw, sh);
+        let data;
+        try {
+            data = ctx.getImageData(0, 0, sw, sh).data;
+        } catch {
+            return { x: 0, y: 0, w: natW, h: natH };
+        }
+
+        const px = (x, y) => {
+            const i = (y * sw + x) * 4;
+            return [data[i], data[i + 1], data[i + 2], data[i + 3]];
+        };
+        const corners = [px(0, 0), px(sw - 1, 0), px(0, sh - 1), px(sw - 1, sh - 1)];
+        const alphaBg = corners.every((k) => k[3] < 24);
+        const ref = corners[0];
+        const solidOuter = !alphaBg && corners.every((k) =>
+            k[3] > 230 &&
+            Math.abs(k[0] - ref[0]) < 16 &&
+            Math.abs(k[1] - ref[1]) < 16 &&
+            Math.abs(k[2] - ref[2]) < 16
+        );
+
+        if (!alphaBg && !solidOuter) {
+            return { x: 0, y: 0, w: natW, h: natH };
+        }
+
+        let minX = sw, minY = sh, maxX = -1, maxY = -1;
+        for (let y = 0; y < sh; y++) {
+            for (let x = 0; x < sw; x++) {
+                const i = (y * sw + x) * 4;
+                let content = false;
+                if (alphaBg) {
+                    content = data[i + 3] > 18;
+                } else {
+                    const diff =
+                        Math.abs(data[i] - ref[0]) +
+                        Math.abs(data[i + 1] - ref[1]) +
+                        Math.abs(data[i + 2] - ref[2]);
+                    content = diff > 36 || data[i + 3] < 220;
+                }
+                if (content) {
+                    if (x < minX) minX = x;
+                    if (y < minY) minY = y;
+                    if (x > maxX) maxX = x;
+                    if (y > maxY) maxY = y;
+                }
+            }
+        }
+
+        if (maxX < minX || maxY < minY) {
+            return { x: 0, y: 0, w: natW, h: natH };
+        }
+
+        const bw = (maxX - minX + 1) / scale;
+        const bh = (maxY - minY + 1) / scale;
+        const pad = Math.max(bw, bh) * 0.02;
+        const tx = Math.max(0, Math.floor(minX / scale - pad));
+        const ty = Math.max(0, Math.floor(minY / scale - pad));
+        const tw = Math.min(natW - tx, Math.ceil(bw + pad * 2));
+        const th = Math.min(natH - ty, Math.ceil(bh + pad * 2));
+        return { x: tx, y: ty, w: Math.max(1, tw), h: Math.max(1, th) };
+    }
+
+    function renderDominantSwatches() {
+        if (!fgDominantSwatches) return;
+        fgDominantSwatches.innerHTML = "";
+        if (state.mode !== "image" || !state.dominantColors.length) return;
+        state.dominantColors.forEach((hex) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "fg-swatch fg-swatch--dominant";
+            if (state.bgMode === "dominant" && state.customColor.toUpperCase() === hex.toUpperCase()) {
+                btn.classList.add("is-active");
+            }
+            btn.style.setProperty("--fg-dom-color", hex);
+            btn.dataset.domColor = hex;
+            btn.title = `Match logo (${hex})`;
+            btn.setAttribute("aria-label", `Use logo color ${hex}`);
+            btn.addEventListener("click", () => {
+                state.bgMode = "dominant";
+                state.customColor = hex;
+                syncControlButtons();
+                void generateFavicons(true);
+            });
+            fgDominantSwatches.appendChild(btn);
+        });
+    }
+
+    function buildResizedSource(src, targetW, targetH) {
         const w = Math.max(1, Math.round(targetW));
         const h = Math.max(1, Math.round(targetH));
-        const curW = img.naturalWidth || img.width || w;
-        const curH = img.naturalHeight || img.height || h;
+        const curW = src.naturalWidth || src.width || w;
+        const curH = src.naturalHeight || src.height || h;
 
-        if (curW <= w * 2 && curH <= h * 2) {
-            return img;
-        }
+        if (curW <= w * 2 && curH <= h * 2) return src;
 
         let current = document.createElement("canvas");
         let stepW = Math.max(w, Math.floor(curW / 2));
         let stepH = Math.max(h, Math.floor(curH / 2));
         current.width = stepW;
         current.height = stepH;
-        let ctx = current.getContext("2d");
-        if (!ctx) return img;
+        const ctx = current.getContext("2d");
+        if (!ctx) return src;
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
-        ctx.drawImage(img, 0, 0, stepW, stepH);
+        ctx.drawImage(src, 0, 0, stepW, stepH);
 
         while (stepW > w * 2 || stepH > h * 2) {
             const nextW = Math.max(w, Math.floor(stepW / 2));
@@ -264,62 +580,108 @@
         return current;
     }
 
-    function renderIconCanvas(img, size) {
+    function getActiveSourceCanvasOrImage() {
+        if (state.mode === "text") {
+            const sz = 512;
+            const c = document.createElement("canvas");
+            c.width = sz;
+            c.height = sz;
+            const ctx = c.getContext("2d");
+            if (ctx) {
+                const txt = (state.text || "P").trim() || "P";
+                const fam = FONT_STACKS[state.font] || FONT_STACKS.sans;
+                const scaleFactor = Math.max(0.4, Math.min(1.05, (state.textScale || 72) / 100));
+                const baseFont = txt.length <= 1 ? 390 : txt.length === 2 ? 280 : txt.length === 3 ? 210 : 165;
+                ctx.font = `700 ${Math.round(baseFont * scaleFactor)}px ${fam}`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillStyle = state.textColor || "#FFFFFF";
+                ctx.fillText(txt, sz / 2, sz / 2 + sz * 0.03);
+            }
+            return { drawable: c, w: sz, h: sz };
+        }
+
+        const img = state.sourceImage;
+        if (!img) return null;
+        if (state.autoTrim && state.trimmedBounds) {
+            const b = state.trimmedBounds;
+            const c = document.createElement("canvas");
+            c.width = b.w;
+            c.height = b.h;
+            const ctx = c.getContext("2d");
+            if (ctx) {
+                ctx.imageSmoothingEnabled = true;
+                ctx.imageSmoothingQuality = "high";
+                ctx.drawImage(img, b.x, b.y, b.w, b.h, 0, 0, b.w, b.h);
+                return { drawable: c, w: b.w, h: b.h };
+            }
+        }
+        return { drawable: img, w: state.sourceWidth || img.naturalWidth || 1, h: state.sourceHeight || img.naturalHeight || 1 };
+    }
+
+    function renderIconCanvas(size, opts = {}) {
         const canvas = document.createElement("canvas");
         canvas.width = size;
         canvas.height = size;
         const ctx = canvas.getContext("2d");
         if (!ctx) return canvas;
 
+        const srcObj = getActiveSourceCanvasOrImage();
+        if (!srcObj) return canvas;
+
+        const forceSquare = Boolean(opts.forceSquare);
+        const padPct = opts.paddingOverride != null ? opts.paddingOverride : state.padding;
+        const bg = opts.bgOverride !== undefined ? opts.bgOverride : getBackgroundHex();
+
         ctx.clearRect(0, 0, size, size);
         ctx.save();
 
-        if (state.shape === "rounded") {
-            roundedRectPath(ctx, 0, 0, size, size, size * 0.22);
-            ctx.clip();
-        } else if (state.shape === "circle") {
-            ctx.beginPath();
-            ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
-            ctx.closePath();
-            ctx.clip();
+        if (!forceSquare) {
+            if (state.shape === "rounded") {
+                roundedRectPath(ctx, 0, 0, size, size, size * 0.22);
+                ctx.clip();
+            } else if (state.shape === "circle") {
+                ctx.beginPath();
+                ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+                ctx.closePath();
+                ctx.clip();
+            }
         }
 
-        const bg = getBackgroundHex();
         if (bg) {
             ctx.fillStyle = bg;
             ctx.fillRect(0, 0, size, size);
         }
 
-        const padPx = (size * Math.max(0, Math.min(35, state.padding))) / 100;
+        const padPx = (size * Math.max(0, Math.min(35, padPct))) / 100;
         const inner = Math.max(1, size - padPx * 2);
-        const natW = img.naturalWidth || 1;
-        const natH = img.naturalHeight || 1;
+        const natW = srcObj.w;
+        const natH = srcObj.h;
+        const drawable = srcObj.drawable;
 
         ctx.imageSmoothingEnabled = true;
         ctx.imageSmoothingQuality = "high";
 
-        if (state.fit === "cover") {
+        if (state.mode === "image" && state.fit === "cover" && !opts.forceContain) {
             const scale = Math.max(inner / natW, inner / natH);
             const cropW = Math.min(natW, inner / scale);
             const cropH = Math.min(natH, inner / scale);
             const sx = (natW - cropW) / 2;
             const sy = (natH - cropH) / 2;
             const temp = document.createElement("canvas");
-            const cropIntW = Math.max(1, Math.round(cropW));
-            const cropIntH = Math.max(1, Math.round(cropH));
-            temp.width = cropIntW;
-            temp.height = cropIntH;
+            const cw = Math.max(1, Math.round(cropW));
+            const ch = Math.max(1, Math.round(cropH));
+            temp.width = cw;
+            temp.height = ch;
             const tctx = temp.getContext("2d");
             if (tctx) {
                 tctx.imageSmoothingEnabled = true;
                 tctx.imageSmoothingQuality = "high";
-                tctx.drawImage(img, sx, sy, cropW, cropH, 0, 0, cropIntW, cropIntH);
-                const stepped = cropIntW > inner * 2 || cropIntH > inner * 2
-                    ? buildResizedSource(temp, inner, inner)
-                    : temp;
+                tctx.drawImage(drawable, sx, sy, cropW, cropH, 0, 0, cw, ch);
+                const stepped = cw > inner * 2 || ch > inner * 2 ? buildResizedSource(temp, inner, inner) : temp;
                 ctx.drawImage(stepped, padPx, padPx, inner, inner);
             } else {
-                ctx.drawImage(img, sx, sy, cropW, cropH, padPx, padPx, inner, inner);
+                ctx.drawImage(drawable, sx, sy, cropW, cropH, padPx, padPx, inner, inner);
             }
         } else {
             const scale = Math.min(inner / natW, inner / natH);
@@ -327,12 +689,42 @@
             const drawH = Math.max(1, natH * scale);
             const dx = padPx + (inner - drawW) / 2;
             const dy = padPx + (inner - drawH) / 2;
-            const src = buildResizedSource(img, drawW, drawH);
-            ctx.drawImage(src, dx, dy, drawW, drawH);
+            const stepped = buildResizedSource(drawable, drawW, drawH);
+            ctx.drawImage(stepped, dx, dy, drawW, drawH);
         }
 
         ctx.restore();
         return canvas;
+    }
+
+    function buildSvgString(canvasForRaster) {
+        const bg = getBackgroundHex();
+        const radius = state.shape === "circle" ? 256 : state.shape === "rounded" ? 112 : 0;
+        const adaptive = Boolean(state.adaptiveSvg);
+
+        if (state.mode === "text") {
+            const txt = escapeXml((state.text || "P").trim() || "P");
+            const fam = FONT_STACKS[state.font] || FONT_STACKS.sans;
+            const scaleFactor = Math.max(0.4, Math.min(1.05, (state.textScale || 72) / 100));
+            const padScale = Math.max(0.3, (100 - state.padding * 2) / 100);
+            const baseFont = txt.length <= 1 ? 390 : txt.length === 2 ? 280 : txt.length === 3 ? 210 : 165;
+            const fontSize = Math.round(baseFont * scaleFactor * padScale);
+            const fillColor = state.textColor || "#FFFFFF";
+            const lightBg = bg || "none";
+            const styleBlock = adaptive
+                ? `<style>\n  .fg-bg { fill: ${bg || "#FFFFFF"}; }\n  .fg-txt { fill: ${bg ? fillColor : "#111111"}; }\n  @media (prefers-color-scheme: dark) {\n    .fg-bg { fill: ${bg ? (hexLuminance(bg) > 0.65 ? "#141414" : bg) : "#141414"}; }\n    .fg-txt { fill: ${bg ? (hexLuminance(bg) > 0.65 ? "#FFFFFF" : fillColor) : "#FFFFFF"}; }\n  }\n</style>\n`
+                : "";
+            const bgEl = (bg || adaptive)
+                ? `  <rect class="fg-bg" width="512" height="512" rx="${radius}" fill="${adaptive ? (bg || "#FFFFFF") : lightBg}"/>\n`
+                : "";
+            return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">\n${styleBlock}${bgEl}  <text class="fg-txt" x="50%" y="53%" dominant-baseline="middle" text-anchor="middle" font-family='${escapeXml(fam)}' font-weight="700" font-size="${fontSize}" fill="${fillColor}">${txt}</text>\n</svg>\n`;
+        }
+
+        const dataUrl = canvasForRaster.toDataURL("image/png");
+        const styleBlock = adaptive
+            ? `<style>\n  @media (prefers-color-scheme: dark) { image { filter: invert(1) hue-rotate(180deg); } }\n</style>\n`
+            : "";
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">\n${styleBlock}  <image href="${dataUrl}" width="512" height="512"/>\n</svg>\n`;
     }
 
     function buildMultiSizeIco(entries) {
@@ -369,9 +761,7 @@
         const table = new Uint32Array(256);
         for (let i = 0; i < 256; i++) {
             let c = i;
-            for (let k = 0; k < 8; k++) {
-                c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
-            }
+            for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
             table[i] = c >>> 0;
         }
         return table;
@@ -379,9 +769,7 @@
 
     function crc32(bytes) {
         let c = 0xFFFFFFFF;
-        for (let i = 0; i < bytes.length; i++) {
-            c = CRC32_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
-        }
+        for (let i = 0; i < bytes.length; i++) c = CRC32_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
         return (c ^ 0xFFFFFFFF) >>> 0;
     }
 
@@ -486,18 +874,46 @@
     }
 
     function updateSourceBanner() {
-        if (!state.sourceImage) return;
-        const w = state.sourceWidth;
-        const h = state.sourceHeight;
-        if (fgSourceThumb && state.sourceUrl) fgSourceThumb.src = state.sourceUrl;
+        if (state.mode === "text") {
+            if (fgSourceThumb) fgSourceThumb.classList.add("hidden");
+            if (fgSourceBadge) {
+                fgSourceBadge.textContent = (state.text || "P").trim().slice(0, 2) || "P";
+                fgSourceBadge.style.background = getBackgroundHex() || "#2563EB";
+                fgSourceBadge.style.color = state.textColor || "#FFFFFF";
+                fgSourceBadge.classList.remove("hidden");
+            }
+            if (fgSourceName) fgSourceName.textContent = "Text / Emoji";
+            if (fgSourceMeta) fgSourceMeta.textContent = "Vector SVG";
+            fgRatioBadge?.classList.add("hidden");
+            fgAutoTrimBtn?.classList.add("hidden");
+            fgTextPanel?.classList.remove("hidden");
+            fgFitRow?.classList.add("hidden");
+            if (fgModeTextBtn) fgModeTextBtn.classList.add("is-active");
+            return;
+        }
+
+        if (state.mode !== "image" || !state.sourceImage) return;
+        if (fgSourceBadge) fgSourceBadge.classList.add("hidden");
+        if (fgSourceThumb && state.sourceUrl) {
+            fgSourceThumb.src = state.sourceUrl;
+            fgSourceThumb.classList.remove("hidden");
+        }
+        const w = state.autoTrim && state.trimmedBounds ? state.trimmedBounds.w : state.sourceWidth;
+        const h = state.autoTrim && state.trimmedBounds ? state.trimmedBounds.h : state.sourceHeight;
         if (fgSourceName) fgSourceName.textContent = state.sourceName || "logo";
         if (fgSourceMeta) fgSourceMeta.textContent = `${w}×${h}px`;
+
+        fgTextPanel?.classList.add("hidden");
+        fgFitRow?.classList.remove("hidden");
+        fgAutoTrimBtn?.classList.remove("hidden");
+        fgAutoTrimBtn?.classList.toggle("is-active", state.autoTrim);
+        if (fgModeTextBtn) fgModeTextBtn.classList.remove("is-active");
 
         if (fgRatioBadge) {
             const ratio = w / Math.max(1, h);
             if (Math.abs(ratio - 1) > 0.08) {
                 fgRatioBadge.textContent = "Non-square";
-                fgRatioBadge.title = `Source is ${w}×${h}. Using ${state.fit === "contain" ? "Contain keeps the full logo" : "Cover crops to square"}.`;
+                fgRatioBadge.title = `Source is ${w}×${h}. Contain keeps the full logo; Cover crops to square.`;
                 fgRatioBadge.classList.remove("hidden");
             } else if (Math.min(w, h) < 512) {
                 fgRatioBadge.textContent = Math.max(w, h) < 180 ? "Low res" : "< 512px";
@@ -509,85 +925,162 @@
         }
     }
 
-    function setActiveView(hasImage) {
-        fgDrop.classList.toggle("hidden", hasImage);
-        fgToolbar?.classList.toggle("hidden", !hasImage);
-        fgWorkspace?.classList.toggle("hidden", !hasImage);
-        if (!hasImage) {
+    function setActiveView(active) {
+        fgDrop.classList.toggle("hidden", active);
+        fgToolbar?.classList.toggle("hidden", !active);
+        fgWorkspace?.classList.toggle("hidden", !active);
+        if (!active) {
             fgGrid.innerHTML = "";
             outputMap = new Map();
             icoBlob = null;
+            svgBlob = null;
+            svgText = "";
+            maskableEntry = null;
             setStatus("");
         }
     }
 
+    function buildSizeCard({ canvas, sizeLabel, bytesLabel, roleLabel, badgeText, badgeTitle, badgeClass, dlLabel, onDownload, isSvg }) {
+        const card = document.createElement("div");
+        card.className = "fg-item";
+
+        const well = document.createElement("div");
+        well.className = "fg-item-well";
+        if (isSvg) {
+            const img = document.createElement("img");
+            img.src = URL.createObjectURL(svgBlob);
+            img.alt = "favicon.svg preview";
+            img.style.width = "64px";
+            img.style.height = "64px";
+            img.style.objectFit = "contain";
+            img.onload = () => setTimeout(() => URL.revokeObjectURL(img.src), 1000);
+            well.appendChild(img);
+        } else {
+            const preview = document.createElement("canvas");
+            preview.width = canvas.width;
+            preview.height = canvas.height;
+            const dSize = canvas.width <= 32 ? 40 : canvas.width <= 48 ? 50 : canvas.width <= 64 ? 58 : 64;
+            preview.style.width = `${dSize}px`;
+            preview.style.height = `${dSize}px`;
+            preview.getContext("2d")?.drawImage(canvas, 0, 0, canvas.width, canvas.height);
+            well.appendChild(preview);
+        }
+
+        if (badgeText) {
+            const badge = document.createElement("span");
+            badge.className = `fg-up-badge ${badgeClass || ""}`.trim();
+            badge.textContent = badgeText;
+            if (badgeTitle) badge.title = badgeTitle;
+            well.appendChild(badge);
+        }
+
+        const head = document.createElement("div");
+        head.className = "fg-item-head";
+        const dimEl = document.createElement("span");
+        dimEl.className = "fg-item-dim";
+        dimEl.textContent = sizeLabel;
+        const sizeEl = document.createElement("span");
+        sizeEl.className = "fg-item-bytes";
+        sizeEl.textContent = bytesLabel;
+        head.append(dimEl, sizeEl);
+
+        const roleEl = document.createElement("div");
+        roleEl.className = "fg-item-role";
+        roleEl.textContent = roleLabel;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "fg-item-dl";
+        btn.innerHTML = `${ICON_DOWNLOAD}<span>${dlLabel}</span>`;
+        btn.addEventListener("click", onDownload);
+
+        card.append(well, head, roleEl, btn);
+        return card;
+    }
+
     async function generateFavicons(quiet = false) {
-        if (!state.sourceImage) return;
+        if (state.mode === "empty") return;
+        if (state.mode === "image" && !state.sourceImage) return;
+
         const myToken = ++renderToken;
         const nextMap = new Map();
         const fragment = document.createDocumentFragment();
 
         for (const spec of SIZES) {
-            const canvas = renderIconCanvas(state.sourceImage, spec.size);
+            const canvas = renderIconCanvas(spec.size);
             const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"));
             if (myToken !== renderToken) return;
             if (!blob) continue;
 
             nextMap.set(spec.size, { blob, fileName: spec.fileName, canvas, size: spec.size });
+            const srcMax = state.mode === "image" ? Math.max(state.sourceWidth, state.sourceHeight) : 9999;
+            const isUpscaled = state.mode === "image" && srcMax < spec.size && spec.size >= 180;
 
-            const card = document.createElement("div");
-            card.className = "fg-item";
-
-            const well = document.createElement("div");
-            well.className = "fg-item-well";
-
-            const preview = document.createElement("canvas");
-            preview.width = spec.size;
-            preview.height = spec.size;
-            const displaySize = spec.size <= 32 ? 40 : spec.size <= 48 ? 50 : spec.size <= 64 ? 58 : 68;
-            preview.style.width = `${displaySize}px`;
-            preview.style.height = `${displaySize}px`;
-            preview.getContext("2d")?.drawImage(canvas, 0, 0, spec.size, spec.size);
-            well.appendChild(preview);
-
-            const isUpscaled = Math.max(state.sourceWidth, state.sourceHeight) < spec.size;
-            if (isUpscaled && spec.size >= 180) {
-                const upBadge = document.createElement("span");
-                upBadge.className = "fg-up-badge";
-                upBadge.textContent = "Upscaled";
-                upBadge.title = `Source (${state.sourceWidth}×${state.sourceHeight}) is smaller than ${spec.size}×${spec.size}.`;
-                well.appendChild(upBadge);
-            }
-
-            const head = document.createElement("div");
-            head.className = "fg-item-head";
-            const dimEl = document.createElement("span");
-            dimEl.className = "fg-item-dim";
-            dimEl.textContent = `${spec.size}×${spec.size}`;
-            const sizeEl = document.createElement("span");
-            sizeEl.className = "fg-item-bytes";
-            sizeEl.textContent = formatBytes(blob.size);
-            head.append(dimEl, sizeEl);
-
-            const roleEl = document.createElement("div");
-            roleEl.className = "fg-item-role";
-            roleEl.textContent = spec.label;
-
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "fg-item-dl";
-            btn.setAttribute("aria-label", `Download ${spec.fileName}`);
-            btn.title = spec.fileName;
-            btn.innerHTML = `${ICON_DOWNLOAD}<span>PNG</span>`;
-            btn.addEventListener("click", () => {
-                downloadBlob(blob, spec.fileName);
-                setStatus(`Downloaded ${spec.fileName}.`, "success", 3500);
-            });
-
-            card.append(well, head, roleEl, btn);
-            fragment.appendChild(card);
+            fragment.appendChild(buildSizeCard({
+                canvas,
+                sizeLabel: `${spec.size}×${spec.size}`,
+                bytesLabel: formatBytes(blob.size),
+                roleLabel: spec.label,
+                badgeText: isUpscaled ? "Upscaled" : "",
+                badgeTitle: isUpscaled ? `Source (${state.sourceWidth}×${state.sourceHeight}) is smaller than ${spec.size}×${spec.size}.` : "",
+                dlLabel: "PNG",
+                onDownload: () => {
+                    downloadBlob(blob, spec.fileName);
+                    setStatus(`Downloaded ${spec.fileName}.`, "success", 3500);
+                }
+            }));
         }
 
+        // Maskable Android 512x512 (edge-to-edge solid background + safe-zone padding)
+        const { bgColor } = getEffectiveManifestColors();
+        const maskableCanvas = renderIconCanvas(512, {
+            forceSquare: true,
+            forceContain: true,
+            paddingOverride: Math.max(12, state.padding),
+            bgOverride: getBackgroundHex() || bgColor || "#181818"
+        });
+        const maskableBlob = await new Promise((resolve) => maskableCanvas.toBlob(resolve, "image/png"));
+        if (myToken !== renderToken) return;
+        maskableEntry = maskableBlob ? { blob: maskableBlob, fileName: "maskable-icon-512x512.png", canvas: maskableCanvas } : null;
+        if (maskableEntry) {
+            fragment.appendChild(buildSizeCard({
+                canvas: maskableCanvas,
+                sizeLabel: "512×512",
+                bytesLabel: formatBytes(maskableBlob.size),
+                roleLabel: "Android maskable",
+                badgeText: "Safe zone",
+                badgeClass: "fg-up-badge--info",
+                badgeTitle: "Extra safe-zone margin for Android adaptive icons.",
+                dlLabel: "PNG",
+                onDownload: () => {
+                    downloadBlob(maskableBlob, "maskable-icon-512x512.png");
+                    setStatus("Downloaded maskable-icon-512x512.png.", "success", 3500);
+                }
+            }));
+        }
+
+        // Adaptive SVG favicon
+        const c512 = nextMap.get(512)?.canvas;
+        if (c512) {
+            svgText = buildSvgString(c512);
+            svgBlob = new Blob([svgText], { type: "image/svg+xml" });
+            fragment.appendChild(buildSizeCard({
+                isSvg: true,
+                sizeLabel: "SVG",
+                bytesLabel: formatBytes(svgBlob.size),
+                roleLabel: state.adaptiveSvg ? "Adaptive dark/light" : "Vector wrapper",
+                badgeText: state.adaptiveSvg ? "Adaptive" : (state.mode === "text" ? "Vector" : ""),
+                badgeClass: "fg-up-badge--info",
+                badgeTitle: state.adaptiveSvg ? "Includes prefers-color-scheme: dark rule." : "Modern scalable favicon.svg",
+                dlLabel: "SVG",
+                onDownload: () => {
+                    downloadBlob(svgBlob, "favicon.svg");
+                    setStatus("Downloaded favicon.svg.", "success", 3500);
+                }
+            }));
+        }
+
+        // Multi-size ICO (16, 32, 48)
         const icoEntries = [];
         for (const icoSize of ICO_SIZES) {
             const entry = nextMap.get(icoSize);
@@ -605,13 +1098,14 @@
 
         if (fgDownloadZipBtn) fgDownloadZipBtn.disabled = outputMap.size === 0;
         if (fgDownloadIcoBtn) fgDownloadIcoBtn.disabled = !icoBlob;
+        if (fgDownloadSvgBtn) fgDownloadSvgBtn.disabled = !svgBlob;
         if (fgCopyCodeBtn) fgCopyCodeBtn.disabled = outputMap.size === 0;
 
         if (fgPackMeta) {
-            let totalBytes = icoBlob ? icoBlob.size : 0;
+            let totalBytes = (icoBlob?.size || 0) + (svgBlob?.size || 0) + (maskableEntry?.blob?.size || 0);
             outputMap.forEach((entry) => { totalBytes += entry.blob.size; });
             totalBytes += new TextEncoder().encode(getManifestSnippet() + "\n").byteLength;
-            const fileCount = outputMap.size + (icoBlob ? 1 : 0) + 1;
+            const fileCount = outputMap.size + (maskableEntry ? 1 : 0) + (svgBlob ? 1 : 0) + (icoBlob ? 1 : 0) + 1;
             fgPackMeta.textContent = `${fileCount} files · ${formatBytes(totalBytes)} total`;
         }
 
@@ -620,7 +1114,7 @@
         renderSnippet();
 
         if (!quiet) {
-            setStatus(`Ready — ${outputMap.size} PNGs + multi-size ICO (${ICO_SIZES.join("/")}).`, "success", 4000);
+            setStatus(`Ready — ${outputMap.size + (maskableEntry ? 1 : 0)} PNGs, SVG & multi-size ICO.`, "success", 4000);
         }
     }
 
@@ -631,12 +1125,35 @@
         fgShapeGroup?.querySelectorAll("button[data-shape]").forEach((btn) => {
             btn.classList.toggle("is-active", btn.dataset.shape === state.shape);
         });
+        fgFontGroup?.querySelectorAll("button[data-font]").forEach((btn) => {
+            btn.classList.toggle("is-active", btn.dataset.font === state.font);
+        });
         fgBgGroup?.querySelectorAll("button[data-bg]").forEach((btn) => {
             btn.classList.toggle("is-active", btn.dataset.bg === state.bgMode);
         });
         if (fgPadding) fgPadding.value = String(state.padding);
         if (fgPaddingVal) fgPaddingVal.textContent = `${state.padding}%`;
+        if (fgTextScale) fgTextScale.value = String(state.textScale);
+        if (fgTextScaleVal) fgTextScaleVal.textContent = `${state.textScale}%`;
         if (fgBgCustomBtn) fgBgCustomBtn.style.setProperty("--fg-custom-color", state.customColor);
+        if (fgTextColorBtn) fgTextColorBtn.style.setProperty("--fg-txt-color", state.textColor);
+        if (fgAdaptiveSvg) fgAdaptiveSvg.checked = state.adaptiveSvg;
+        fgAutoTrimBtn?.classList.toggle("is-active", state.autoTrim);
+        renderDominantSwatches();
+    }
+
+    function enterTextMode() {
+        state.mode = "text";
+        if (state.bgMode === "transparent") {
+            state.bgMode = "custom";
+            state.customColor = "#2563EB";
+            state.shape = "rounded";
+            state.textColor = "#FFFFFF";
+        }
+        if (fgTextInput) fgTextInput.value = state.text;
+        syncControlButtons();
+        setActiveView(true);
+        void generateFavicons(false);
     }
 
     function loadImage(file) {
@@ -649,11 +1166,17 @@
             const dataUrl = String(reader.result || "");
             const img = new Image();
             img.onload = () => {
+                state.mode = "image";
                 state.sourceImage = img;
+                state.sourceMime = file.type;
                 state.sourceUrl = dataUrl;
                 state.sourceName = cleanBaseName(file.name);
                 state.sourceWidth = img.naturalWidth || 512;
                 state.sourceHeight = img.naturalHeight || 512;
+                state.trimmedBounds = detectTrimBounds(img);
+                state.dominantColors = extractDominantColors(img);
+                state.autoTrim = false;
+                if (state.bgMode === "dominant") state.bgMode = "transparent";
                 syncControlButtons();
                 setActiveView(true);
                 void generateFavicons(false);
@@ -665,37 +1188,58 @@
         reader.readAsDataURL(file);
     }
 
-    function clearImage() {
+    function clearAll() {
+        state.mode = "empty";
         state.sourceImage = null;
         state.sourceUrl = "";
         state.sourceName = "";
         state.sourceWidth = 0;
         state.sourceHeight = 0;
+        state.trimmedBounds = null;
+        state.dominantColors = [];
+        state.autoTrim = false;
         renderToken++;
         fgFile.value = "";
         setActiveView(false);
     }
 
+    // Drag & drop
     ["dragenter", "dragover"].forEach((name) => {
         fgDrop.addEventListener(name, (event) => {
             event.preventDefault();
             fgDrop.classList.add("is-dragover");
         });
     });
-
     ["dragleave", "dragend", "drop"].forEach((name) => {
         fgDrop.addEventListener(name, (event) => {
             event.preventDefault();
             fgDrop.classList.remove("is-dragover");
         });
     });
-
     fgDrop.addEventListener("drop", (event) => loadImage(event.dataTransfer?.files?.[0] || null));
-    fgDrop.addEventListener("click", () => fgFile.click());
+    fgDrop.addEventListener("click", (event) => {
+        if (event.target.closest("#fgStartTextBtn")) return;
+        fgFile.click();
+    });
     fgDrop.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") {
+            if (event.target.closest("#fgStartTextBtn")) return;
             event.preventDefault();
             fgFile.click();
+        }
+    });
+
+    fgStartTextBtn?.addEventListener("click", (event) => {
+        event.stopPropagation();
+        enterTextMode();
+    });
+    fgModeTextBtn?.addEventListener("click", () => {
+        if (state.mode === "text" && state.sourceImage) {
+            state.mode = "image";
+            syncControlButtons();
+            void generateFavicons(true);
+        } else {
+            enterTextMode();
         }
     });
 
@@ -706,37 +1250,71 @@
     });
 
     fgChangeBtn?.addEventListener("click", () => fgFile.click());
-    fgClearBtn?.addEventListener("click", clearImage);
+    fgClearBtn?.addEventListener("click", clearAll);
     fgGenerateBtn?.addEventListener("click", () => void generateFavicons(false));
 
+    fgAutoTrimBtn?.addEventListener("click", () => {
+        if (state.mode !== "image") return;
+        state.autoTrim = !state.autoTrim;
+        syncControlButtons();
+        void generateFavicons(true);
+        setStatus(state.autoTrim ? "Auto-trimmed empty margins." : "Showing full image frame.", "success", 2500);
+    });
+
+    // Text mode controls
+    let textTimer = null;
+    const scheduleGen = () => {
+        if (textTimer) cancelAnimationFrame(textTimer);
+        textTimer = requestAnimationFrame(() => {
+            textTimer = null;
+            void generateFavicons(true);
+        });
+    };
+
+    fgTextInput?.addEventListener("input", () => {
+        state.text = fgTextInput.value.slice(0, 4);
+        scheduleGen();
+    });
+    fgFontGroup?.addEventListener("click", (event) => {
+        const btn = event.target.closest("button[data-font]");
+        if (!btn) return;
+        state.font = btn.dataset.font || "sans";
+        syncControlButtons();
+        scheduleGen();
+    });
+    fgTextColorBtn?.addEventListener("click", () => fgTextColor?.click());
+    fgTextColor?.addEventListener("input", () => {
+        state.textColor = fgTextColor.value || "#FFFFFF";
+        syncControlButtons();
+        scheduleGen();
+    });
+    fgTextScale?.addEventListener("input", () => {
+        state.textScale = Number(fgTextScale.value) || 72;
+        if (fgTextScaleVal) fgTextScaleVal.textContent = `${state.textScale}%`;
+        scheduleGen();
+    });
+
+    // Common icon controls
     fgFitGroup?.addEventListener("click", (event) => {
         const btn = event.target.closest("button[data-fit]");
         if (!btn) return;
         state.fit = btn.dataset.fit === "cover" ? "cover" : "contain";
         syncControlButtons();
-        void generateFavicons(true);
+        scheduleGen();
     });
-
     fgShapeGroup?.addEventListener("click", (event) => {
         const btn = event.target.closest("button[data-shape]");
         if (!btn) return;
         const val = btn.dataset.shape;
         state.shape = val === "rounded" || val === "circle" ? val : "square";
         syncControlButtons();
-        void generateFavicons(true);
+        scheduleGen();
     });
-
-    let padRaf = null;
     fgPadding?.addEventListener("input", () => {
         state.padding = Number(fgPadding.value) || 0;
         if (fgPaddingVal) fgPaddingVal.textContent = `${state.padding}%`;
-        if (padRaf) cancelAnimationFrame(padRaf);
-        padRaf = requestAnimationFrame(() => {
-            padRaf = null;
-            void generateFavicons(true);
-        });
+        scheduleGen();
     });
-
     fgBgGroup?.addEventListener("click", (event) => {
         const btn = event.target.closest("button[data-bg]");
         if (!btn) return;
@@ -745,61 +1323,102 @@
             state.bgMode = "custom";
             syncControlButtons();
             fgBgColor?.click();
-            void generateFavicons(true);
+            scheduleGen();
             return;
         }
         state.bgMode = mode === "white" || mode === "black" ? mode : "transparent";
+        if (state.mode === "text" && state.bgMode === "white" && state.textColor.toUpperCase() === "#FFFFFF") {
+            state.textColor = "#111111";
+        } else if (state.mode === "text" && state.bgMode === "black" && state.textColor.toUpperCase() === "#111111") {
+            state.textColor = "#FFFFFF";
+        }
         syncControlButtons();
-        void generateFavicons(true);
+        scheduleGen();
     });
-
     fgBgColor?.addEventListener("input", () => {
-        state.customColor = fgBgColor.value || "#181818";
+        state.customColor = fgBgColor.value || "#2563EB";
         state.bgMode = "custom";
         syncControlButtons();
-        void generateFavicons(true);
+        scheduleGen();
+    });
+    fgAdaptiveSvg?.addEventListener("change", () => {
+        state.adaptiveSvg = Boolean(fgAdaptiveSvg.checked);
+        scheduleGen();
     });
 
-    fgTabHtml?.addEventListener("click", () => {
-        state.snippetTab = "html";
-        renderSnippet();
-    });
-
-    fgTabManifest?.addEventListener("click", () => {
-        state.snippetTab = "manifest";
-        renderSnippet();
-    });
-
+    // Live preview / snippet options
     fgSiteNameInput?.addEventListener("input", () => {
         state.siteName = fgSiteNameInput.value;
         updatePreviews();
         renderSnippet();
     });
+    fgPathInput?.addEventListener("input", () => {
+        state.basePath = fgPathInput.value;
+        renderSnippet();
+    });
+    fgCacheBustBtn?.addEventListener("click", () => {
+        state.cacheBust = !state.cacheBust;
+        renderSnippet();
+    });
+    fgThemeColor?.addEventListener("input", () => {
+        state.manifestThemeManual = true;
+        state.manifestThemeColor = fgThemeColor.value;
+        renderSnippet();
+    });
+    fgManifestBg?.addEventListener("input", () => {
+        state.manifestBgManual = true;
+        state.manifestBgColor = fgManifestBg.value;
+        scheduleGen();
+    });
+    fgDisplaySelect?.addEventListener("change", () => {
+        state.display = fgDisplaySelect.value || "standalone";
+        renderSnippet();
+    });
 
+    [
+        [fgTabHtml, "html"],
+        [fgTabNext, "next"],
+        [fgTabAstro, "astro"],
+        [fgTabManifest, "manifest"]
+    ].forEach(([el, key]) => {
+        el?.addEventListener("click", () => {
+            state.snippetTab = key;
+            renderSnippet();
+        });
+    });
+
+    // Downloads & copy
     fgDownloadIcoBtn?.addEventListener("click", () => {
         if (!icoBlob) return;
         downloadBlob(icoBlob, "favicon.ico");
         setStatus(`Downloaded favicon.ico (${formatBytes(icoBlob.size)}).`, "success", 3800);
     });
-
+    fgDownloadSvgBtn?.addEventListener("click", () => {
+        if (!svgBlob) return;
+        downloadBlob(svgBlob, "favicon.svg");
+        setStatus(`Downloaded favicon.svg (${formatBytes(svgBlob.size)}).`, "success", 3800);
+    });
     fgDownloadZipBtn?.addEventListener("click", async () => {
         if (!outputMap.size) return;
         fgDownloadZipBtn.disabled = true;
         setStatus("Building ZIP pack...");
         try {
             const entries = [];
-            if (icoBlob) {
-                entries.push({ name: "favicon.ico", data: new Uint8Array(await icoBlob.arrayBuffer()) });
-            }
+            if (icoBlob) entries.push({ name: "favicon.ico", data: new Uint8Array(await icoBlob.arrayBuffer()) });
+            if (svgBlob) entries.push({ name: "favicon.svg", data: new Uint8Array(await svgBlob.arrayBuffer()) });
             for (const spec of SIZES) {
                 const entry = outputMap.get(spec.size);
                 if (!entry) continue;
                 entries.push({ name: spec.fileName, data: new Uint8Array(await entry.blob.arrayBuffer()) });
             }
-            const enc = new TextEncoder();
-            entries.push({ name: "site.webmanifest", data: enc.encode(getManifestSnippet() + "\n") });
+            if (maskableEntry) {
+                entries.push({ name: maskableEntry.fileName, data: new Uint8Array(await maskableEntry.blob.arrayBuffer()) });
+            }
+            entries.push({ name: "site.webmanifest", data: new TextEncoder().encode(getManifestSnippet() + "\n") });
             const zip = buildZipBlob(entries);
-            downloadBlob(zip, `${(state.sourceName || "favicon").replace(/[^a-z0-9-_]+/gi, "-").toLowerCase()}-favicons.zip`);
+            const prefix = (state.mode === "text" ? (state.text || "favicon") : (state.sourceName || "favicon"))
+                .replace(/[^a-z0-9-_]+/gi, "-").toLowerCase() || "favicon";
+            downloadBlob(zip, `${prefix}-favicons.zip`);
             setStatus(`Downloaded ZIP pack (${entries.length} files · ${formatBytes(zip.size)}).`, "success", 4500);
         } catch {
             setStatus("Failed to create ZIP pack.", "error");
@@ -826,7 +1445,7 @@
         fgCopyCodeBtn.innerHTML = `${ICON_CHECK}<span>Copied</span>`;
         copyTimer = setTimeout(() => {
             fgCopyCodeBtn.classList.remove("is-copied");
-            fgCopyCodeBtn.innerHTML = `${ICON_COPY}<span id="fgCopyLabel">Copy</span>`;
+            fgCopyCodeBtn.innerHTML = `${ICON_COPY}<span>Copy</span>`;
         }, 1800);
     });
 
