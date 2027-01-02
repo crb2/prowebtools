@@ -36,10 +36,23 @@ const PANEL_FIELDS = {
     }
 };
 
+let ipStatusTimer = null;
+
 function setIpStatus(message, mode = "loading") {
+    if (ipStatusTimer) {
+        clearTimeout(ipStatusTimer);
+        ipStatusTimer = null;
+    }
     ipStatus.textContent = message;
     if (mode === "success") {
         ipStatus.style.color = "#22c55e";
+        if (message) {
+            ipStatusTimer = setTimeout(() => {
+                ipStatus.textContent = "";
+                ipStatus.style.color = "";
+                ipStatusTimer = null;
+            }, 3500);
+        }
         return;
     }
     if (mode === "error") {
