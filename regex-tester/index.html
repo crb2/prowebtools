@@ -672,14 +672,21 @@
                 width: 100%;
                 justify-content: flex-start;
             }
+            html[data-theme="dark"] body #rtAppCard textarea#rtInput,
+            html[data-theme="light"] body #rtAppCard textarea#rtInput,
+            html[data-theme="dark"] body #rtAppCard textarea#rtOutput,
+            html[data-theme="light"] body #rtAppCard textarea#rtOutput,
             #rtAppCard textarea#rtInput,
             #rtAppCard textarea#rtOutput,
             #rtAppCard #rtHighlightView {
                 padding: 12px 14px !important;
                 font-size: 0.84rem !important;
+                line-height: 1.6 !important;
                 scrollbar-width: thin !important;
                 scrollbar-color: #3A3A3A transparent !important;
             }
+            html[data-theme="light"] body #rtAppCard textarea#rtInput,
+            html[data-theme="light"] body #rtAppCard textarea#rtOutput,
             [data-theme="light"] #rtAppCard textarea#rtInput,
             [data-theme="light"] #rtAppCard textarea#rtOutput {
                 scrollbar-color: #C4C4C4 transparent !important;
@@ -847,7 +854,7 @@
 </main>
 <script src="../tools-menu.js?v=63"></script>
 <script src="../theme.js?v=2"></script>
-<script src="../regex-tester.js?v=2"></script>
+<script src="../regex-tester.js?v=2?v=2"></script>
 </body>
 </html>
 
