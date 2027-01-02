@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-2FYPXXL7J8"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  try{var _c=JSON.parse(localStorage.getItem('pwt-cookie-consent-v1')||'null');gtag('consent','default',{analytics_storage:_c&&_c.analytics==='granted'?'granted':'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',functionality_storage:'granted',security_storage:'granted',wait_for_update:500});}catch(e){gtag('consent','default',{analytics_storage:'denied',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',functionality_storage:'granted',security_storage:'granted'});}
+  gtag('config', 'G-2FYPXXL7J8', { page_path: '/compress-image/', page_location: location.origin + '/compress-image/' + location.search });
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Compress JPG &amp; PNG Online Free | Pro Web Tools</title>
+<meta name="description" content="Compress JPG and PNG images in real time with a live before/after comparison slider, quality and scale controls, and transparency support.">
+<link rel="icon" type="image/svg+xml" href="favicon-compress-image.svg?v=1">
+<link rel="stylesheet" href="style-win7.css?v=62">
+<style>
+.ci-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-top: 12px;
+}
+.ci-fmt-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.ci-fmt-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #9A9A9A;
+    margin-right: 4px;
+}
+[data-theme="light"] .ci-fmt-label { color: #666666; }
+button.ci-fmt-btn {
+    height: 34px !important;
+    min-height: 34px !important;
+    margin: 0 !important;
+    padding: 0 12px !important;
+    border-radius: 9px !important;
+    border: 1px solid #2A2A2A !important;
+    background: #141414 !important;
+    background-image: none !important;
+    color: #B0B0B0 !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    cursor: pointer !important;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease !important;
+}
+button.ci-fmt-btn:hover {
+    background: #1F1F1F !important;
+    border-color: #444444 !important;
+    color: #FFFFFF !important;
+}
+button.ci-fmt-btn.is-active {
+    background: #2C2C2C !important;
+    border-color: #525252 !important;
+    color: #FFFFFF !important;
+}
+[data-theme="light"] button.ci-fmt-btn {
+    background: #F7F7F7 !important;
+    border-color: #D4D4D4 !important;
+    color: #4A4A4A !important;
+}
+[data-theme="light"] button.ci-fmt-btn:hover {
+    background: #ECECEC !important;
+    border-color: #999999 !important;
+    color: #0F0F0F !important;
+}
+[data-theme="light"] button.ci-fmt-btn.is-active {
+    background: #E2E2E2 !important;
+    border-color: #888888 !important;
+    color: #0F0F0F !important;
+}
+#ciQualityWrap.is-disabled {
+    opacity: 0.45;
+}
+#ciQualityWrap.is-disabled input {
+    cursor: not-allowed;
+}
+
+.cmp-wrap.hidden { display: none !important; }
+.cmp-wrap {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.cmp-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #9A9A9A;
+    font-variant-numeric: tabular-nums;
+}
+[data-theme="light"] .cmp-head { color: #595959; }
+.cmp-stage {
+    position: relative;
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    overflow: hidden;
+    border: 1px solid #2A2A2A;
+    border-radius: 10px;
+    background: #0A0A0A;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: pan-y;
+    cursor: ew-resize;
+    --split: 50%;
+}
+.cmp-stage.is-checker {
+    background: repeating-conic-gradient(#171717 0% 25%, #222222 0% 50%) 50% / 16px 16px;
+}
+[data-theme="light"] .cmp-stage { border-color: #D0D0D0; background: #F2F2F2; }
+[data-theme="light"] .cmp-stage.is-checker {
+    background: repeating-conic-gradient(#ECECEC 0% 25%, #FFFFFF 0% 50%) 50% / 16px 16px;
+}
+.cmp-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    margin: 0 auto;
+    overflow: hidden;
+}
+.cmp-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: fill;
+    display: block;
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+.cmp-after {
+    clip-path: inset(0 0 0 var(--split));
+    z-index: 2;
+}
+.cmp-badge {
+    position: absolute;
+    top: 10px;
+    z-index: 4;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(12, 12, 12, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: #F5F5F5;
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.01em;
+    pointer-events: none;
+    white-space: nowrap;
+}
+.cmp-badge-left { left: 10px; }
+.cmp-badge-right { right: 10px; }
+.cmp-divider {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--split);
+    width: 1.5px;
+    transform: translateX(-50%);
+    background: rgba(255, 255, 255, 0.85);
+    z-index: 5;
+    pointer-events: none;
+}
+.cmp-handle {
+    position: absolute;
+    top: 50%;
+    left: var(--split);
+    transform: translate(-50%, -50%);
+    z-index: 6;
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    background: #141414;
+    border: 1.5px solid rgba(255, 255, 255, 0.28);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: none;
+    cursor: ew-resize;
+    touch-action: none;
+    outline: none;
+}
+.cmp-handle:focus-visible { border-color: #FFFFFF; }
+[data-theme="light"] .cmp-handle {
+    background: #FFFFFF;
+    border-color: #1F1F1F;
+    color: #0F0F0F;
+}
+.cmp-stats {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #D4D4D4;
+    font-variant-numeric: tabular-nums;
+}
+[data-theme="light"] .cmp-stats { color: #262626; }
+.cmp-saved { color: #22C55E; font-weight: 700; }
+.cmp-larger { color: #F59E0B; font-weight: 700; }
+[data-theme="light"] .cmp-saved { color: #16A34A; }
+[data-theme="light"] .cmp-larger { color: #B45309; }
+@media (max-width: 900px) {
+    main.app > section.card .convert-actions {
+        flex-direction: row !important;
+        flex-wrap: wrap !important;
+    }
+    main.app > section.card .convert-actions button {
+        width: auto !important;
+        flex: 1 1 140px;
+    }
+}
+</style>
+    <script type="application/ld+json" id="pwt-faq-jsonld">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I compress a JPG or PNG image online for free?","acceptedAnswer":{"@type":"Answer","text":"Upload your JPG, JPEG, or PNG image, leave Output Format on Auto (or switch between JPG and PNG), drag Quality or Scale sliders to preview compression in real time with the split comparison slider, and download your smaller image instantly."}},{"@type":"Question","name":"Does compressing PNG preserve transparent backgrounds?","acceptedAnswer":{"@type":"Answer","text":"Yes. When output format is PNG (or Auto with a PNG upload), full alpha transparency is preserved and displayed over a checkerboard preview. Switching output format to JPG fills transparent areas with clean white."}},{"@type":"Question","name":"What is the best JPG quality setting for websites and SEO?","acceptedAnswer":{"@type":"Answer","text":"For web pages and Core Web Vitals, 75–82 quality typically cuts file size by 50–75% with almost no visible difference. Use the draggable split slider to inspect sharpness side-by-side before downloading."}},{"@type":"Question","name":"Why can a re-encoded PNG be larger than the original file?","acceptedAnswer":{"@type":"Answer","text":"PNG is lossless, so photos or gradients with millions of colors naturally stay large in PNG format. Switch output format to JPG or lower the Scale slider to reduce file size dramatically."}},{"@type":"Question","name":"Are my images uploaded to a server?","acceptedAnswer":{"@type":"Answer","text":"No. All compression and preview rendering run 100% locally inside your browser on your own device with zero uploads and zero watermarks."}}]}</script>
+    <meta name="robots" content="index,follow,max-image-preview:large">
+    <link rel="canonical" href="https://prowebtools.in/compress-image/">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="ProwebTools">
+    <meta property="og:title" content="Compress JPG &amp; PNG Online Free | Pro Web Tools">
+    <meta property="og:description" content="Compress JPG and PNG images in real time with a live before/after comparison slider, quality and scale controls, and transparency support.">
+    <meta property="og:url" content="https://prowebtools.in/compress-image/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Compress JPG &amp; PNG Online Free | Pro Web Tools">
+    <meta name="twitter:description" content="Compress JPG and PNG images in real time with a live before/after comparison slider, quality and scale controls, and transparency support.">
+    <meta name="theme-color" content="#181818">
+    <script type="application/ld+json" id="pwt-webapp-jsonld">{"@context":"https://schema.org","@type":"WebApplication","name":"Compress JPG & PNG","url":"https://prowebtools.in/compress-image/","description":"Compress JPG and PNG images in real time with a live before/after comparison slider, quality and scale controls, and transparency support.","applicationCategory":"DesignApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript and a modern web browser","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@type":"Organization","name":"ProwebTools","url":"https://prowebtools.in/"}}</script>
+</head>
+<body>
+<main class="app">
+<div class="headline-bar"><div class="tools-group"><button type="button" class="theme-switch" data-theme-toggle aria-label="Toggle theme"><span class="theme-icon sun" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="theme-track" aria-hidden="true"><span class="theme-thumb"></span></span><span class="theme-icon moon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button><details class="tools-menu"><summary class="tools-menu-trigger">All Tools</summary><div class="tools-menu-panel"></div></details></div></div>
+<h1>Compress JPG &amp; PNG</h1>
+<p class="subtitle">Compress JPG and PNG images in real time with a live before/after slider and transparency support.</p>
+<section class="card">
+<input id="ciFile" class="sr-only-input" type="file" accept="image/jpeg,image/jpg,image/png,image/*">
+<div id="ciDrop" class="drop-zone" role="button" tabindex="0"><p class="drop-title">Drag and drop JPG or PNG image here</p><p class="drop-subtitle">or click to choose file</p></div>
+<div class="ci-toolbar">
+    <div class="ci-fmt-group" role="group" aria-label="Output format">
+        <span class="ci-fmt-label">Output</span>
+        <button type="button" class="ci-fmt-btn is-active" data-ci-fmt="auto" aria-pressed="true">Auto</button>
+        <button type="button" class="ci-fmt-btn" data-ci-fmt="jpg" aria-pressed="false">JPG</button>
+        <button type="button" class="ci-fmt-btn" data-ci-fmt="png" aria-pressed="false">PNG</button>
+    </div>
+</div>
+<div class="convert-grid fixed-two-col" style="margin-top:12px;">
+    <div id="ciQualityWrap"><label for="ciQuality">Quality: <span id="ciQualityText">80</span></label><input id="ciQuality" type="range" min="30" max="95" step="1" value="80"></div>
+    <div><label for="ciScale">Scale: <span id="ciScaleText">100%</span></label><input id="ciScale" type="range" min="20" max="100" step="1" value="100"></div>
+</div>
+<div id="ciPreviewWrap" class="cmp-wrap hidden">
+    <div class="cmp-head">
+        <span>Drag slider to compare Original vs Compressed</span>
+        <span id="ciLiveState">Live preview</span>
+    </div>
+    <div id="ciStage" class="cmp-stage">
+        <div id="ciInner" class="cmp-inner">
+            <img id="ciOrigImg" class="cmp-img" alt="Original image">
+            <img id="ciCompImg" class="cmp-img cmp-after" alt="Compressed image">
+            <span id="ciOrigBadge" class="cmp-badge cmp-badge-left">Original</span>
+            <span id="ciCompBadge" class="cmp-badge cmp-badge-right">Compressed</span>
+            <div class="cmp-divider" aria-hidden="true"></div>
+            <div id="ciHandle" class="cmp-handle" role="slider" tabindex="0" aria-label="Compare original and compressed image" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18-6-6 6-6"/><path d="m15 6 6 6-6 6"/></svg>
+            </div>
+        </div>
+    </div>
+    <div id="ciStats" class="cmp-stats"></div>
+</div>
+<div class="convert-actions" style="margin-top:12px;">
+    <button id="ciRunBtn" type="button">Compress JPG</button>
+    <button id="ciDownloadBtn" type="button" class="download-btn hidden">Download JPG</button>
+</div>
+<p id="ciMeta" class="note"></p>
+<p id="ciStatus" class="status" aria-live="polite"></p>
+</section>
+<section class="faq-section faq-section--collapsible" data-static-faq="1">
+    <details class="faq-accordion">
+        <summary class="faq-accordion-summary">
+            <span>FAQ</span>
+            <svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+        </summary>
+        <div class="faq-list">
+        <details class="faq-item">
+            <summary><span>How do I compress a JPG or PNG image online for free?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <p>Upload your JPG, JPEG, or PNG image, leave Output on <strong>Auto</strong> (or switch between <strong>JPG</strong> and <strong>PNG</strong>), adjust Quality and Scale while inspecting the live split slider, and download your smaller image instantly.</p>
+        </details>
+        <details class="faq-item">
+            <summary><span>Does compressing PNG preserve transparent backgrounds?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <p>Yes. When output format is PNG (or Auto with a PNG upload), full alpha transparency is preserved and previewed over a checkerboard. Converting to JPG fills transparent pixels with clean white.</p>
+        </details>
+        <details class="faq-item">
+            <summary><span>What is the best JPG quality setting for websites and SEO?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <p>For web pages and Core Web Vitals, <strong>75–82 quality</strong> typically cuts file size by 50–75% with almost no visible difference. Drag the split slider to inspect detail side-by-side before downloading.</p>
+        </details>
+        <details class="faq-item">
+            <summary><span>Why can a re-encoded PNG be larger than the original file?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <p>PNG is lossless, so photos or gradients with millions of colors naturally stay large in PNG format. Switch output format to <strong>JPG</strong> or lower the <strong>Scale</strong> slider to shrink the file dramatically.</p>
+        </details>
+        <details class="faq-item">
+            <summary><span>Are my images uploaded to a server?</span><svg class="faq-chevron" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+            <p>No. Everything runs locally inside your browser on your own device with zero uploads and zero watermarks.</p>
+        </details>
+        </div>
+    </details>
+</section>
+<section class="pwt-mobile-about" aria-label="About Compress JPG &amp; PNG">
+    <h2>About Compress JPG &amp; PNG</h2>
+    <p>Shrink heavy JPG, JPEG, and PNG images right in your browser with instant visual comparison. Drag the before/after slider to inspect clarity side-by-side as you tweak quality or scale, and download lighter images ready for websites, email, or messaging apps.</p>
+    <h3>Key Features</h3>
+    <ul>
+        <li><strong>Real-Time Comparison Slider:</strong> Compare original and compressed pixels side-by-side immediately as you adjust settings.</li>
+        <li><strong>Auto, JPG, or PNG Output:</strong> Keep original format automatically, convert heavy PNG photos to compact JPG, or preserve lossless PNG transparency.</li>
+        <li><strong>100% Private &amp; Local:</strong> Images never leave your device, with zero uploads, accounts, or watermarks.</li>
+    </ul>
+</section>
+</main>
+<script src="tools-menu.js?v=67"></script>
+<script src="theme.js?v=2"></script>
+<script src="compress-image.js?v=1"></script>
+</body>
+</html>
