@@ -560,6 +560,13 @@
             display: flex; align-items: center; justify-content: space-between; padding: 2px 4px 0;
         }
         .fg-dock-icon { width: 42px; height: 42px; overflow: hidden; background: #FFFFFF; display: flex; align-items: center; justify-content: center; transition: border-radius 0.16s ease; }
+        .fg-app-icon.fg-app-icon--ours,
+        .fg-dock-icon.fg-app-icon--ours,
+        .fg-phone-frame.is-light .fg-app-icon.fg-app-icon--ours,
+        .fg-phone-frame.is-light .fg-dock-icon.fg-app-icon--ours {
+            background: transparent !important;
+            outline: none !important;
+        }
         .fg-phone-pill { width: 88px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.45); margin: 4px auto 0; }
         .fg-phone-frame.is-light .fg-phone-pill { background: rgba(0,0,0,0.3); }
 
