@@ -990,8 +990,10 @@ async function compressItemToTargetBytes(item, targetBytes, fmt) {
   const isPng = fmt === "png";
   const baseW = item.origW;
   const baseH = item.origH;
-  // Balanced scale ladder from full resolution down to 10%
-  const scaleFactors = [1, 0.92, 0.85, 0.78, 0.72, 0.65, 0.58, 0.52, 0.46, 0.4, 0.34, 0.28, 0.22, 0.16, 0.1];
+  // Balanced scale ladder from full resolution down to 12%
+  const scaleFactors = isPng
+    ? [1, 0.82, 0.68, 0.55, 0.44, 0.34, 0.24, 0.15]
+    : [1, 0.88, 0.78, 0.68, 0.58, 0.48, 0.38, 0.28, 0.2, 0.12];
   let bestHit = null;
   let bestScore = -1;
   let smallestAny = null;
@@ -1046,7 +1048,7 @@ async function compressItemToTargetBytes(item, targetBytes, fmt) {
           continue;
         }
       }
-      const colorSteps = [256, 192, 128, 96, 64, 48, 32, 24, 16, 8, 4];
+      const colorSteps = [256, 128, 64, 32, 16, 8, 4];
       for (const colors of colorSteps) {
         let b = null;
         try { b = await encodeIndexedPngBlob(ctx, w, h, colors); } catch (_) {}
@@ -1079,7 +1081,7 @@ async function compressItemToTargetBytes(item, targetBytes, fmt) {
       let maxQ = 0.96;
       let winBlob = lo;
       let winQ = 0.05;
-      for (let i = 0; i < 7; i++) {
+      for (let i = 0; i < 6; i++) {
         const midQ = (minQ + maxQ) / 2;
         const b = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", midQ));
         if (!b) break;
