@@ -24,6 +24,10 @@
     const fgPrevTabLight = document.getElementById("fgPrevTabLight");
     const fgPrevGoogle = document.getElementById("fgPrevGoogle");
     const fgPrevMobile = document.getElementById("fgPrevMobile");
+    const fgPrevBookmark1 = document.getElementById("fgPrevBookmark1");
+    const fgPrevBookmark2 = document.getElementById("fgPrevBookmark2");
+    const fgSiteNameInput = document.getElementById("fgSiteName");
+    const fgPackMeta = document.getElementById("fgPackMeta");
 
     const fgDownloadZipBtn = document.getElementById("fgDownloadZipBtn");
     const fgDownloadIcoBtn = document.getElementById("fgDownloadIcoBtn");
@@ -61,7 +65,8 @@
         padding: 0,
         bgMode: "transparent",
         customColor: "#181818",
-        snippetTab: "html"
+        snippetTab: "html",
+        siteName: "Your Website"
     };
 
     let outputMap = new Map();
@@ -144,11 +149,50 @@
         ].join("\n");
     }
 
+    function getSafeSiteName() {
+        return (state.siteName || "").trim() || "Your Website";
+    }
+
+    function getShortSiteName() {
+        const full = getSafeSiteName();
+        return full.length <= 12 ? full : (full.split(/\s+/)[0].slice(0, 12) || full.slice(0, 12));
+    }
+
+    function escapeHtml(str) {
+        return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+    }
+
+    function highlightHtml(code) {
+        return escapeHtml(code).replace(
+            /(&lt;\/?[a-z0-9-]+)([\s\S]*?)(\/?&gt;)/gi,
+            (_, open, attrs, close) => {
+                const coloredAttrs = attrs.replace(
+                    /([a-z-]+)(=)(&quot;.*?&quot;)/gi,
+                    '<span class="fg-tok-attr">$1</span><span class="fg-tok-punct">$2</span><span class="fg-tok-str">$3</span>'
+                );
+                return `<span class="fg-tok-tag">${open}</span>${coloredAttrs}<span class="fg-tok-tag">${close}</span>`;
+            }
+        );
+    }
+
+    function highlightJson(code) {
+        return escapeHtml(code).replace(
+            /(&quot;(?:\\.|[^&]|&(?!quot;))*?&quot;)(\s*:)?/g,
+            (match, str, colon) => colon
+                ? `<span class="fg-tok-key">${str}</span><span class="fg-tok-punct">${colon}</span>`
+                : `<span class="fg-tok-str">${str}</span>`
+        );
+    }
+
     function getManifestSnippet() {
         const bgHex = getBackgroundHex() || "#181818";
         return JSON.stringify({
-            name: "Your Website",
-            short_name: "Site",
+            name: getSafeSiteName(),
+            short_name: getShortSiteName(),
             icons: [
                 { src: "/android-chrome-192x192.png", sizes: "192x192", type: "image/png" },
                 { src: "/android-chrome-512x512.png", sizes: "512x512", type: "image/png" }
@@ -161,7 +205,9 @@
 
     function renderSnippet() {
         if (!fgCode) return;
-        fgCode.textContent = state.snippetTab === "manifest" ? getManifestSnippet() : getHtmlSnippet();
+        const raw = state.snippetTab === "manifest" ? getManifestSnippet() : getHtmlSnippet();
+        fgCode.dataset.raw = raw;
+        fgCode.innerHTML = state.snippetTab === "manifest" ? highlightJson(raw) : highlightHtml(raw);
         fgTabHtml?.classList.toggle("is-active", state.snippetTab === "html");
         fgTabHtml?.setAttribute("aria-selected", String(state.snippetTab === "html"));
         fgTabManifest?.classList.toggle("is-active", state.snippetTab === "manifest");
@@ -423,6 +469,16 @@
         paintTarget(fgPrevTabLight, c16);
         paintTarget(fgPrevGoogle, c48);
         paintTarget(fgPrevMobile, c180);
+        paintTarget(fgPrevBookmark1, c16);
+        paintTarget(fgPrevBookmark2, c16);
+
+        const site = getSafeSiteName();
+        const shortName = getShortSiteName();
+        const slug = site.toLowerCase().replace(/[^a-z0-9]+/g, "") || "example";
+        document.querySelectorAll("[data-fg-site]").forEach((el) => { el.textContent = site; });
+        document.querySelectorAll("[data-fg-short]").forEach((el) => { el.textContent = shortName; });
+        document.querySelectorAll("[data-fg-url]").forEach((el) => { el.textContent = `https://${slug}.com`; });
+        document.querySelectorAll("[data-fg-serp-title]").forEach((el) => { el.textContent = `${site} — Home`; });
 
         if (fgIosNote) {
             fgIosNote.classList.toggle("hidden", state.bgMode !== "transparent");
@@ -443,9 +499,9 @@
                 fgRatioBadge.textContent = "Non-square";
                 fgRatioBadge.title = `Source is ${w}×${h}. Using ${state.fit === "contain" ? "Contain keeps the full logo" : "Cover crops to square"}.`;
                 fgRatioBadge.classList.remove("hidden");
-            } else if (Math.max(w, h) < 180) {
-                fgRatioBadge.textContent = "Low res";
-                fgRatioBadge.title = "For sharpest results, upload at least 512×512px.";
+            } else if (Math.min(w, h) < 512) {
+                fgRatioBadge.textContent = Math.max(w, h) < 180 ? "Low res" : "< 512px";
+                fgRatioBadge.title = "Source is smaller than 512×512px. Larger PWA icons will be upscaled.";
                 fgRatioBadge.classList.remove("hidden");
             } else {
                 fgRatioBadge.classList.add("hidden");
@@ -491,9 +547,17 @@
             const displaySize = spec.size <= 32 ? 40 : spec.size <= 48 ? 50 : spec.size <= 64 ? 58 : 68;
             preview.style.width = `${displaySize}px`;
             preview.style.height = `${displaySize}px`;
-            if (spec.pixelated) preview.classList.add("is-pixelated");
             preview.getContext("2d")?.drawImage(canvas, 0, 0, spec.size, spec.size);
             well.appendChild(preview);
+
+            const isUpscaled = Math.max(state.sourceWidth, state.sourceHeight) < spec.size;
+            if (isUpscaled && spec.size >= 180) {
+                const upBadge = document.createElement("span");
+                upBadge.className = "fg-up-badge";
+                upBadge.textContent = "Upscaled";
+                upBadge.title = `Source (${state.sourceWidth}×${state.sourceHeight}) is smaller than ${spec.size}×${spec.size}.`;
+                well.appendChild(upBadge);
+            }
 
             const head = document.createElement("div");
             head.className = "fg-item-head";
@@ -542,6 +606,14 @@
         if (fgDownloadZipBtn) fgDownloadZipBtn.disabled = outputMap.size === 0;
         if (fgDownloadIcoBtn) fgDownloadIcoBtn.disabled = !icoBlob;
         if (fgCopyCodeBtn) fgCopyCodeBtn.disabled = outputMap.size === 0;
+
+        if (fgPackMeta) {
+            let totalBytes = icoBlob ? icoBlob.size : 0;
+            outputMap.forEach((entry) => { totalBytes += entry.blob.size; });
+            totalBytes += new TextEncoder().encode(getManifestSnippet() + "\n").byteLength;
+            const fileCount = outputMap.size + (icoBlob ? 1 : 0) + 1;
+            fgPackMeta.textContent = `${fileCount} files · ${formatBytes(totalBytes)} total`;
+        }
 
         updateSourceBanner();
         updatePreviews();
@@ -698,6 +770,12 @@
         renderSnippet();
     });
 
+    fgSiteNameInput?.addEventListener("input", () => {
+        state.siteName = fgSiteNameInput.value;
+        updatePreviews();
+        renderSnippet();
+    });
+
     fgDownloadIcoBtn?.addEventListener("click", () => {
         if (!icoBlob) return;
         downloadBlob(icoBlob, "favicon.ico");
@@ -731,7 +809,7 @@
     });
 
     fgCopyCodeBtn?.addEventListener("click", async () => {
-        const text = fgCode?.textContent || "";
+        const text = fgCode?.dataset.raw || fgCode?.textContent || "";
         if (!text) return;
         try {
             await navigator.clipboard.writeText(text);
