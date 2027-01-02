@@ -7,7 +7,10 @@ function setStatus(message, mode = "loading") {
     statusEl.textContent = message;
     if (mode === "error") statusEl.style.color = "#ef4444";
     else if (mode === "success") statusEl.style.color = "#22c55e";
-    else statusEl.style.color = document.body.classList.contains("dark-mode") ? "#fbfbfb" : "#2A2A2A";
+    else {
+        const theme = document.documentElement.getAttribute("data-theme") || document.body.getAttribute("data-theme");
+        statusEl.style.color = theme === "light" ? "#2A2A2A" : "#fbfbfb";
+    }
 }
 
 function countKeys(value) {
@@ -49,11 +52,21 @@ function updateMeta(parsed, rawText) {
 
 function safeErrorMessage(err, raw) {
     const text = String(err?.message || "Invalid JSON.");
+    // Modern V8/Chrome already includes "(line X column Y)" — avoid duplicating it
+    if (/\(line\s+\d+\s+column\s+\d+\)/i.test(text)) {
+        return text;
+    }
     const match = text.match(/position\s(\d+)/i);
     if (!match) return text;
     const pos = Number(match[1]);
-    const lc = indexToLineCol(raw, pos);
+    const trimmed = raw.trim();
+    const lc = indexToLineCol(trimmed, pos);
     return `${text} (line ${lc.line}, col ${lc.col})`;
+}
+
+function clearOutputAndMeta() {
+    output.value = "";
+    metaEl.textContent = "Keys: -- | Size: --";
 }
 
 document.getElementById("jsonBeautify").addEventListener("click", () => {
@@ -65,6 +78,7 @@ document.getElementById("jsonBeautify").addEventListener("click", () => {
         updateMeta(parsed, pretty);
         setStatus("JSON beautified.", "success");
     } catch (err) {
+        clearOutputAndMeta();
         setStatus(safeErrorMessage(err, raw), "error");
     }
 });
@@ -78,6 +92,7 @@ document.getElementById("jsonMinify").addEventListener("click", () => {
         updateMeta(parsed, minified);
         setStatus("JSON minified.", "success");
     } catch (err) {
+        clearOutputAndMeta();
         setStatus(safeErrorMessage(err, raw), "error");
     }
 });
@@ -89,6 +104,7 @@ document.getElementById("jsonValidate").addEventListener("click", () => {
         updateMeta(parsed, raw);
         setStatus("Valid JSON.", "success");
     } catch (err) {
+        clearOutputAndMeta();
         setStatus(safeErrorMessage(err, raw), "error");
     }
 });
