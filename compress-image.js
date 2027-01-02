@@ -1420,9 +1420,58 @@ function scheduleCompress() {
   ciTimer = setTimeout(() => runCompress(false), delay);
 }
 
+const CI_SETTINGS_KEY = "pwt_ci_settings_v1";
+
+function loadCiSettings() {
+  try {
+    const raw = localStorage.getItem(CI_SETTINGS_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (_) {
+    return {};
+  }
+}
+
+function saveCiSettings(patch) {
+  try {
+    const cur = loadCiSettings();
+    Object.assign(cur, patch);
+    localStorage.setItem(CI_SETTINGS_KEY, JSON.stringify(cur));
+  } catch (_) {}
+}
+
+function syncSliderFill(el) {
+  if (!el) return;
+  const min = Number(el.min) || 0;
+  const max = Number(el.max) || 100;
+  const val = Number(el.value) || min;
+  const pct = max > min ? Math.max(0, Math.min(100, ((val - min) / (max - min)) * 100)) : 0;
+  el.style.setProperty("--progress", `${pct}%`);
+}
+
+function applySavedSettings() {
+  const saved = loadCiSettings();
+  if (saved.format === "auto" || saved.format === "jpg" || saved.format === "png") {
+    ciFormatPref = saved.format;
+  }
+  if (ciQuality && Number.isFinite(Number(saved.quality))) {
+    const q = Math.max(5, Math.min(100, Math.round(Number(saved.quality))));
+    ciQuality.value = String(q);
+    syncSliderFill(ciQuality);
+  }
+  if (ciScale && Number.isFinite(Number(saved.scale))) {
+    const sc = Math.max(20, Math.min(100, Math.round(Number(saved.scale))));
+    ciScale.value = String(sc);
+    if (ciScaleText) ciScaleText.textContent = `${sc}%`;
+    syncSliderFill(ciScale);
+  }
+}
+
 ciFmtBtns.forEach((btn) => {
   btn.addEventListener("click", () => {
     ciFormatPref = btn.dataset.ciFmt || "auto";
+    saveCiSettings({ format: ciFormatPref });
     syncFormatUI();
     scheduleCompress();
   });
@@ -1430,11 +1479,13 @@ ciFmtBtns.forEach((btn) => {
 
 ciQuality.addEventListener("input", () => {
   ciItems.forEach((it) => { it.targetBytes = null; it.customQ = null; });
+  saveCiSettings({ quality: Number(ciQuality.value) || 80 });
   syncQualityLabel();
   scheduleCompress();
 });
 ciScale.addEventListener("input", () => {
   ciItems.forEach((it) => { it.customW = null; it.customH = null; });
+  saveCiSettings({ scale: Number(ciScale.value) || 100 });
   ciScaleText.textContent = `${ciScale.value}%`;
   scheduleCompress();
 });
@@ -1608,6 +1659,7 @@ if (ciDownloadZipBtn) {
 }
 
 window.addEventListener("resize", sizeStageToImage);
+applySavedSettings();
 syncLoadedVisibility(false);
 syncFormatUI();
 initSplitDrag();
