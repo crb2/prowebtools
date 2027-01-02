@@ -5419,8 +5419,8 @@ html {
     display: flex;
     align-items: center;
     justify-content: flex-start;
-    gap: 10px;
-    padding: 8px 12px;
+    gap: 8px;
+    padding: 8px 10px;
     border-radius: 8px;
     text-decoration: none;
     font-size: 0.85rem;
@@ -5432,9 +5432,9 @@ html {
 }
 
 .nav-drawer-tool-icon {
-    width: 20px;
-    height: 20px;
-    flex: 0 0 20px;
+    width: 19px;
+    height: 19px;
+    flex: 0 0 19px;
     border-radius: 5px;
     display: block;
     object-fit: contain;
@@ -5443,9 +5443,7 @@ html {
 
 .nav-drawer-tool-label {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    line-height: 1.25;
 }
 
 .nav-drawer-tool-link:hover {
