@@ -33,6 +33,31 @@
             display: none !important;
         }
 
+        #fgStartTextBtn .fg-kbd {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 18px;
+            height: 17px;
+            padding: 0 4px;
+            border-radius: 4px;
+            border: 1px solid #3A3A3A;
+            background: #242424;
+            color: #BDBDBD;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.64rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-left: 2px;
+        }
+        html[data-theme="light"] #fgStartTextBtn .fg-kbd {
+            border-color: #C8C8C8;
+            background: #EFEFEF;
+            color: #444444;
+        }
+        @media (hover: none), (pointer: coarse) {
+            #fgStartTextBtn .fg-kbd { display: none; }
+        }
         .fg-drop-hint { margin: 6px 0 0; font-size: 0.74rem; color: #777777; }
         [data-theme="light"] .fg-drop-hint { color: #6B6B6B; }
         #fgDrop button#fgStartTextBtn,
@@ -1059,9 +1084,10 @@
                 <p class="drop-title">Drag and drop image here</p>
                 <p class="drop-subtitle">or click to choose file</p>
                 <p class="fg-drop-hint">PNG, JPG, WebP, or SVG · Best with 512×512+ square logo</p>
-                <button id="fgStartTextBtn" type="button">
+                <button id="fgStartTextBtn" type="button" title="Text / Emoji mode (T)">
                     <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg>
                     <span>Or create from Text / Emoji</span>
+                    <kbd class="fg-kbd">T</kbd>
                 </button>
             </div>
 
@@ -1605,8 +1631,8 @@
         </div>
     </div>
 
-    <script src="../tools-menu.js?v=72"></script>
+    <script src="../tools-menu.js?v=73"></script>
     <script src="../theme.js?v=2"></script>
-    <script src="../favicon-generator.js?v=24"></script>
+    <script src="../favicon-generator.js?v=25"></script>
 </body>
 </html>

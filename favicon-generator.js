@@ -1623,7 +1623,26 @@
         closePicker();
     });
     document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closePicker();
+        if (e.key === "Escape") {
+            closePicker();
+            return;
+        }
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        const target = e.target;
+        const tag = target && target.tagName ? target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select" || target?.isContentEditable) return;
+        if (e.key.toLowerCase() === "t") {
+            e.preventDefault();
+            if (state.mode === "empty") {
+                enterTextMode();
+            } else if (state.mode === "text" && state.sourceImage) {
+                state.mode = "image";
+                syncControlButtons();
+                void generateFavicons(true);
+            } else {
+                enterTextMode();
+            }
+        }
     });
     window.addEventListener("resize", () => {
         if (!fgPicker?.classList.contains("hidden") && pickerState.anchor) positionPicker(pickerState.anchor);
