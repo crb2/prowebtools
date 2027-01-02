@@ -1183,6 +1183,34 @@ async function compressSingleItem(item, qVal, scalePct) {
   return { blob, w, h, fmt, keptOriginal };
 }
 
+function syncUiToTargetMatch(item, res) {
+  if (!res || !res.matchedQ || !item || !item.targetBytes) return;
+  if (ciQuality) {
+    ciQuality.value = String(res.matchedQ);
+    syncSliderFill(ciQuality);
+  }
+  const optScale = res.matchedScale || Math.max(5, Math.min(100, Math.round((res.w / Math.max(1, item.origW)) * 100)));
+  if (ciScale) {
+    ciScale.value = String(optScale);
+    if (ciScaleText) ciScaleText.textContent = String(optScale);
+    syncSliderFill(ciScale);
+  }
+  ciResPreset = matchPresetForScale(optScale);
+  ciCustomResW = res.w;
+  ciCustomResH = res.h;
+  if (ciCustomW) ciCustomW.value = String(res.w);
+  if (ciCustomH) ciCustomH.value = String(res.h);
+  syncResUI();
+  syncQualityLabel();
+  saveCiSettings({
+    quality: res.matchedQ,
+    scale: optScale,
+    resPreset: ciResPreset,
+    customResW: res.w,
+    customResH: res.h
+  });
+}
+
 async function recompressOneItem(item, msgAfter = "") {
   if (!item) return;
   const mySeq = ++ciSeq;
@@ -1207,31 +1235,7 @@ async function recompressOneItem(item, msgAfter = "") {
       ciOutBlob = res.blob;
       ciCompUrl = nextUrl;
       if (res.matchedQ && item.targetBytes) {
-        // Sync sliders & resolution UI to the optimal Quality + Scale combo found
-        if (ciQuality) {
-          ciQuality.value = String(res.matchedQ);
-          syncSliderFill(ciQuality);
-        }
-        const optScale = res.matchedScale || Math.max(5, Math.min(100, Math.round((res.w / Math.max(1, item.origW)) * 100)));
-        if (ciScale) {
-          ciScale.value = String(optScale);
-          if (ciScaleText) ciScaleText.textContent = String(optScale);
-          syncSliderFill(ciScale);
-        }
-        ciResPreset = matchPresetForScale(optScale);
-        ciCustomResW = res.w;
-        ciCustomResH = res.h;
-        if (ciCustomW) ciCustomW.value = String(res.w);
-        if (ciCustomH) ciCustomH.value = String(res.h);
-        syncResUI();
-        syncQualityLabel();
-        saveCiSettings({
-          quality: res.matchedQ,
-          scale: optScale,
-          resPreset: ciResPreset,
-          customResW: res.w,
-          customResH: res.h
-        });
+        syncUiToTargetMatch(item, res);
       }
       if (ciCompImg) {
         ciCompImg.onload = () => {
@@ -1701,6 +1705,9 @@ async function runCompress(showSuccessMsg = false) {
       it.isLoading = false;
       ciOutBlob = res.blob;
       ciCompUrl = nextUrl;
+      if (res.matchedQ && it.targetBytes) {
+        syncUiToTargetMatch(it, res);
+      }
       if (ciActions) ciActions.classList.remove("hidden");
       if (ciDownloadBtn) {
         ciDownloadBtn.disabled = false;
@@ -1713,7 +1720,15 @@ async function runCompress(showSuccessMsg = false) {
         ciCompImg.src = nextUrl;
       }
       updateSingleReadout(it);
-      if (showSuccessMsg) ciStatusSet(`${res.fmt.toUpperCase()} compression complete.`, "success");
+      if (res.matchedQ && it.targetBytes) {
+        const pct = res.matchedScale || Math.round((res.w / Math.max(1, it.origW)) * 100);
+        ciStatusSet(
+          `Best match for ${formatBytes(it.targetBytes)}: ${formatBytes(res.blob.size)} (Quality ${res.matchedQ} · Scale ${pct}% · ${res.w}×${res.h})`,
+          res.hit ? "success" : "error"
+        );
+      } else if (showSuccessMsg) {
+        ciStatusSet(`${res.fmt.toUpperCase()} compression complete.`, "success");
+      }
     } catch (_) {
       if (mySeq !== ciSeq) return;
       if (ciLiveState) ciLiveState.textContent = "Error";
