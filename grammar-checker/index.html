@@ -322,12 +322,12 @@
             cursor: not-allowed !important;
         }
 
-        /* Split workspace */
+        /* Stacked workspace (editor top, suggestions below) */
         #gcAppCard .gc-workspace {
             display: grid;
-            grid-template-columns: minmax(0, 1.45fr) minmax(270px, 0.9fr);
+            grid-template-columns: minmax(0, 1fr);
             gap: 14px;
-            align-items: start;
+            align-items: stretch;
         }
         #gcAppCard .gc-editor-col {
             display: flex;
@@ -553,11 +553,12 @@
             flex-direction: column;
             gap: 10px;
             min-width: 0;
+            width: 100%;
+            box-sizing: border-box;
             border: 1px solid #262626;
             border-radius: 12px;
             background: #0A0A0A;
             padding: 12px;
-            max-height: 440px;
         }
         [data-theme="light"] #gcAppCard .gc-panel {
             background: #FAFAFA;
@@ -657,14 +658,18 @@
         }
 
         #gcAppCard .gc-issues-list {
-            display: flex;
-            flex-direction: column;
-            gap: 8px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 10px;
             overflow-y: auto;
             padding-right: 4px;
+            max-height: 460px;
             flex: 1 1 auto;
             scrollbar-width: auto !important;
             scrollbar-color: auto !important;
+        }
+        #gcAppCard .gc-issues-list > .gc-empty {
+            grid-column: 1 / -1;
         }
         #gcAppCard #gcHighlightView {
             scrollbar-width: auto !important;
