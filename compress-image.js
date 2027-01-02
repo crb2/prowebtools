@@ -617,12 +617,24 @@ function syncLoadedVisibility(hasFile) {
   if (ciDownloadZipBtn) ciDownloadZipBtn.classList.toggle("hidden", !isBatch);
 }
 
+let ciStatusHideTimer = 0;
+
 function ciStatusSet(msg, mode = "loading") {
   if (!ciStatus) return;
+  if (ciStatusHideTimer) {
+    clearTimeout(ciStatusHideTimer);
+    ciStatusHideTimer = 0;
+  }
   ciStatus.textContent = msg;
+  if (!msg) return;
   if (mode === "error") ciStatus.style.color = "#ef4444";
-  else if (mode === "success") ciStatus.style.color = "#22c55e";
-  else ciStatus.style.color = document.documentElement.getAttribute("data-theme") === "light" ? "#2A2A2A" : "#D4D4D4";
+  else if (mode === "success") {
+    ciStatus.style.color = "#22c55e";
+    ciStatusHideTimer = setTimeout(() => {
+      if (ciStatus) ciStatus.textContent = "";
+      ciStatusHideTimer = 0;
+    }, 4500);
+  } else ciStatus.style.color = document.documentElement.getAttribute("data-theme") === "light" ? "#2A2A2A" : "#D4D4D4";
 }
 
 function clampPan() {
@@ -1247,7 +1259,9 @@ async function recompressOneItem(item, msgAfter = "") {
       if (res.matchedQ && item.targetBytes) {
         const pct = res.matchedScale || Math.round((res.w / Math.max(1, item.origW)) * 100);
         ciStatusSet(
-          `Best match for ${formatBytes(item.targetBytes)}: ${formatBytes(res.blob.size)} (Quality ${res.matchedQ} · Scale ${pct}% · ${res.w}×${res.h})`,
+          res.hit
+            ? `Fitted to ${formatBytes(item.targetBytes)} · Q${res.matchedQ} · ${pct}%`
+            : `Closest to ${formatBytes(item.targetBytes)}: ${formatBytes(res.blob.size)}`,
           res.hit ? "success" : "error"
         );
       } else if (msgAfter) {
@@ -1259,7 +1273,7 @@ async function recompressOneItem(item, msgAfter = "") {
       if (res.matchedQ && item.targetBytes) {
         const pct = res.matchedScale || Math.round((res.w / Math.max(1, item.origW)) * 100);
         ciStatusSet(
-          `${getCleanBaseName(item.name)}: ${formatBytes(res.blob.size)} (Q${res.matchedQ} · ${pct}% · ${res.w}×${res.h})`,
+          `${getCleanBaseName(item.name)}: ${formatBytes(res.blob.size)} · Q${res.matchedQ} · ${pct}%`,
           res.hit ? "success" : "error"
         );
       } else if (msgAfter) {
@@ -1647,12 +1661,19 @@ function updateSingleReadout(it) {
   if (ciStats) {
     ciStats.textContent = "";
     const dimRow = document.createElement("span");
-    dimRow.appendChild(document.createTextNode(`${it.origW}×${it.origH} → `));
+    const origDim = document.createElement("span");
+    origDim.className = "cmp-dim-orig";
+    origDim.textContent = `${it.origW}×${it.origH}`;
+    const arrow = document.createElement("span");
+    arrow.className = "cmp-dim-arrow";
+    arrow.textContent = "→";
+    dimRow.appendChild(origDim);
+    dimRow.appendChild(arrow);
     appendEditableDims(dimRow, it);
     const deltaEl = document.createElement("span");
     if (it.keptOriginal) {
       deltaEl.className = "cmp-kept";
-      deltaEl.textContent = "Already optimized · original kept";
+      deltaEl.textContent = "Original kept";
     } else {
       deltaEl.className = diffPct >= 0 ? "cmp-saved" : "cmp-larger";
       deltaEl.textContent = diffPct >= 0 ? `Saved ${diffPct.toFixed(1)}%` : `+${Math.abs(diffPct).toFixed(1)}% larger`;
@@ -1661,18 +1682,16 @@ function updateSingleReadout(it) {
     ciStats.appendChild(deltaEl);
   }
   if (ciMeta) {
-    ciMeta.textContent = it.keptOriginal
-      ? `Output (${fmt.toUpperCase()}): ${it.outW}×${it.outH} | ${formatBytes(it.outBlob.size)} | Already optimized (original kept)`
-      : `Output (${fmt.toUpperCase()}): ${it.outW}×${it.outH} | ${formatBytes(it.outBlob.size)} | ${diffPct >= 0 ? `Saved: ${diffPct.toFixed(1)}%` : `${Math.abs(diffPct).toFixed(1)}% larger`}`;
+    ciMeta.textContent = "";
   }
   if (ciLiveState) {
     if (isPng) {
       const colors = qualityToPngColors(qVal);
       ciLiveState.textContent = colors === 0
-        ? `PNG (Lossless) · Scale ${ciScale.value}%`
-        : `PNG (${colors} colors) · Scale ${ciScale.value}%`;
+        ? `PNG · Lossless · ${ciScaleText?.textContent || ciScale.value}%`
+        : `PNG · ${colors} colors · ${ciScaleText?.textContent || ciScale.value}%`;
     } else {
-      ciLiveState.textContent = `JPG · Quality ${qVal} · Scale ${ciScale.value}%`;
+      ciLiveState.textContent = `JPG · Q${qVal} · ${ciScaleText?.textContent || ciScale.value}%`;
     }
   }
 }
@@ -1723,7 +1742,9 @@ async function runCompress(showSuccessMsg = false) {
       if (res.matchedQ && it.targetBytes) {
         const pct = res.matchedScale || Math.round((res.w / Math.max(1, it.origW)) * 100);
         ciStatusSet(
-          `Best match for ${formatBytes(it.targetBytes)}: ${formatBytes(res.blob.size)} (Quality ${res.matchedQ} · Scale ${pct}% · ${res.w}×${res.h})`,
+          res.hit
+            ? `Fitted to ${formatBytes(it.targetBytes)} · Q${res.matchedQ} · ${pct}%`
+            : `Closest to ${formatBytes(it.targetBytes)}: ${formatBytes(res.blob.size)}`,
           res.hit ? "success" : "error"
         );
       } else if (showSuccessMsg) {
@@ -2083,7 +2104,7 @@ async function addFiles(fileList, append = false) {
   if (ciItems.length === 1) {
     const it = ciItems[0];
     enterSingleMode(it);
-    ciStatusSet(`Loaded: ${getCleanBaseName(it.name)}`);
+    ciStatusSet("");
   } else {
     ciStatusSet(failed ? `Loaded ${ciItems.length} images (${failed} skipped).` : `Compressing ${ciItems.length} images...`);
     renderBatchView();

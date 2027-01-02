@@ -182,6 +182,21 @@ html[data-theme="light"] body main.app section.card button.ci-fmt-btn.is-active 
     font-variant-numeric: tabular-nums;
 }
 [data-theme="light"] .cmp-head { color: #595959; }
+#ciLiveState {
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid #2A2A2A;
+    background: #141414;
+    color: #D4D4D4;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+}
+[data-theme="light"] #ciLiveState {
+    background: #F4F4F4;
+    border-color: #DADADA;
+    color: #333333;
+}
 .cmp-stage {
     position: relative;
     width: 100%;
@@ -365,19 +380,65 @@ button.ci-zoom-readout {
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 6px 14px;
-    font-size: 0.84rem;
+    gap: 8px 14px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1px solid #242424;
+    background: #141414;
+    font-size: 0.82rem;
     font-weight: 600;
-    color: #D4D4D4;
+    color: #E5E5E5;
     font-variant-numeric: tabular-nums;
 }
-[data-theme="light"] .cmp-stats { color: #262626; }
+[data-theme="light"] .cmp-stats {
+    background: #F7F7F7;
+    border-color: #E0E0E0;
+    color: #1A1A1A;
+}
+.cmp-dim-orig { color: #8A8A8A; font-weight: 500; }
+[data-theme="light"] .cmp-dim-orig { color: #666666; }
+.cmp-dim-arrow { color: #5E5E5E; margin: 0 5px; }
+[data-theme="light"] .cmp-dim-arrow { color: #999999; }
 .cmp-saved { color: #22C55E; font-weight: 700; }
 .cmp-larger { color: #F59E0B; font-weight: 700; }
 .cmp-kept { color: #9A9A9A; font-weight: 600; }
-[data-theme="light"] .cmp-saved { color: #16A34A; }
+.cmp-stats .cmp-saved,
+.cmp-stats .cmp-larger,
+.cmp-stats .cmp-kept {
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    line-height: 1.25;
+}
+.cmp-stats .cmp-saved {
+    background: rgba(34, 197, 94, 0.12);
+    border: 1px solid rgba(34, 197, 94, 0.28);
+}
+.cmp-stats .cmp-larger {
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.28);
+}
+.cmp-stats .cmp-kept {
+    background: rgba(160, 160, 160, 0.1);
+    border: 1px solid rgba(160, 160, 160, 0.22);
+}
+[data-theme="light"] .cmp-saved { color: #15803D; }
 [data-theme="light"] .cmp-larger { color: #B45309; }
 [data-theme="light"] .cmp-kept { color: #555555; }
+#ciActions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 12px;
+}
+#ciStatus {
+    margin: 0 !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    line-height: 1.3;
+    min-height: 0 !important;
+}
+#ciStatus:empty { display: none !important; }
 /* Desktop-only double-click inline editing */
 .ci-editable {
     border-radius: 4px;
@@ -921,7 +982,7 @@ button.ci-zip-btn:disabled { opacity: 0.45 !important; cursor: not-allowed !impo
 </div>
 <div id="ciPreviewWrap" class="cmp-wrap hidden">
     <div class="cmp-head">
-        <span>Drag slider to compare Original vs Compressed</span>
+        <span>Original vs Compressed</span>
         <span id="ciLiveState">Live preview</span>
     </div>
     <div id="ciStage" class="cmp-stage">
@@ -956,9 +1017,9 @@ button.ci-zip-btn:disabled { opacity: 0.45 !important; cursor: not-allowed !impo
     <button id="ciRunBtn" type="button" class="hidden">Compress JPG</button>
     <button id="ciDownloadBtn" type="button" class="download-btn hidden">Download JPG</button>
     <button id="ciDownloadZipBtn" type="button" class="ci-zip-btn hidden">Download ZIP</button>
+    <p id="ciStatus" class="status" aria-live="polite"></p>
 </div>
 <p id="ciMeta" class="note"></p>
-<p id="ciStatus" class="status" aria-live="polite"></p>
 </section>
 <section class="faq-section faq-section--collapsible" data-static-faq="1">
     <details class="faq-accordion">
@@ -1006,6 +1067,6 @@ button.ci-zip-btn:disabled { opacity: 0.45 !important; cursor: not-allowed !impo
 </main>
 <script src="tools-menu.js?v=71"></script>
 <script src="theme.js?v=2"></script>
-<script src="compress-image.js?v=23"></script>
+<script src="compress-image.js?v=24"></script>
 </body>
 </html>
