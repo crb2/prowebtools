@@ -353,6 +353,16 @@
         .fg-device-controls { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
         .fg-device-sub { font-size: 0.68rem; color: #757575; }
 
+        #fgWorkspace button.fg-mini-pill--icon,
+        html[data-theme="dark"] #fgWorkspace button.fg-mini-pill--icon,
+        html[data-theme="light"] #fgWorkspace button.fg-mini-pill--icon {
+            width: 24px !important;
+            min-width: 24px !important;
+            padding: 0 !important;
+            display: inline-flex !important;
+            align-items: center !important;
+            justify-content: center !important;
+        }
         #fgWorkspace button.fg-mini-pill,
         html[data-theme="dark"] #fgWorkspace button.fg-mini-pill {
             height: 23px !important; min-height: 23px !important; margin: 0 !important; padding: 0 8px !important;
@@ -976,8 +986,12 @@
                                     <button type="button" class="fg-mini-pill" data-phone-shape="rounded">Rounded</button>
                                 </div>
                                 <div role="group" aria-label="Phone wallpaper" style="display:inline-flex;gap:3px;">
-                                    <button id="fgPhoneDarkBtn" type="button" class="fg-mini-pill is-active">Dark</button>
-                                    <button id="fgPhoneLightBtn" type="button" class="fg-mini-pill">Light</button>
+                                    <button id="fgPhoneDarkBtn" type="button" class="fg-mini-pill fg-mini-pill--icon is-active" title="Dark wallpaper" aria-label="Dark wallpaper">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+                                    </button>
+                                    <button id="fgPhoneLightBtn" type="button" class="fg-mini-pill fg-mini-pill--icon" title="Light wallpaper" aria-label="Light wallpaper">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+                                    </button>
                                 </div>
                             </div>
                         </div>
