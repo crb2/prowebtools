@@ -9,7 +9,6 @@
     const fgSourceName = document.getElementById("fgSourceName");
     const fgSourceMeta = document.getElementById("fgSourceMeta");
     const fgRatioBadge = document.getElementById("fgRatioBadge");
-    const fgAutoTrimBtn = document.getElementById("fgAutoTrimBtn");
     const fgModeTextBtn = document.getElementById("fgModeTextBtn");
     const fgChangeBtn = document.getElementById("fgChangeBtn");
     const fgClearBtn = document.getElementById("fgClearBtn");
@@ -981,7 +980,6 @@
             if (fgSourceName) fgSourceName.textContent = "Text / Emoji";
             if (fgSourceMeta) fgSourceMeta.textContent = "Vector SVG";
             fgRatioBadge?.classList.add("hidden");
-            fgAutoTrimBtn?.classList.add("hidden");
             fgTextPanel?.classList.remove("hidden");
             fgFitRow?.classList.add("hidden");
             if (fgModeTextBtn) fgModeTextBtn.classList.add("is-active");
@@ -1001,8 +999,6 @@
 
         fgTextPanel?.classList.add("hidden");
         fgFitRow?.classList.remove("hidden");
-        fgAutoTrimBtn?.classList.remove("hidden");
-        fgAutoTrimBtn?.classList.toggle("is-active", state.autoTrim);
         if (fgModeTextBtn) fgModeTextBtn.classList.remove("is-active");
 
         if (fgRatioBadge) {
@@ -1228,7 +1224,6 @@
         }
         if (fgTextColorBtn) fgTextColorBtn.style.setProperty("--fg-txt-color", state.textColor);
         if (fgAdaptiveSvg) fgAdaptiveSvg.checked = state.adaptiveSvg;
-        fgAutoTrimBtn?.classList.toggle("is-active", state.autoTrim);
         renderDominantSwatches();
     }
 
@@ -1342,14 +1337,6 @@
     fgChangeBtn?.addEventListener("click", () => fgFile.click());
     fgClearBtn?.addEventListener("click", clearAll);
     fgGenerateBtn?.addEventListener("click", () => void generateFavicons(false));
-
-    fgAutoTrimBtn?.addEventListener("click", () => {
-        if (state.mode !== "image") return;
-        state.autoTrim = !state.autoTrim;
-        syncControlButtons();
-        void generateFavicons(true);
-        setStatus(state.autoTrim ? "Auto-trimmed empty margins." : "Showing full image frame.", "success", 2500);
-    });
 
     // Text mode controls
     let textTimer = null;
