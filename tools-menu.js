@@ -4162,10 +4162,10 @@ function initGlobalKeyboardShortcuts() {
             title: "Favicon Generator",
             actions: [
                 { key: "u", label: "Upload logo", kbd: "U", sel: "#fgFile", type: "file" },
-                { key: "t", label: "Text / Emoji mode", kbd: "T", sel: "#fgStartTextBtn, #fgModeTextBtn" },
-                { key: "d", label: "Download ZIP pack", kbd: "D", sel: "#fgDownloadZipBtn" },
+                { key: "g", label: "Generate favicons", kbd: "G", sel: "#fgGenerateBtn" },
+                { key: "d", label: "Download all PNG", kbd: "D", sel: "#fgDownloadAllBtn" },
                 { key: "i", label: "Download ICO", kbd: "I", sel: "#fgDownloadIcoBtn" },
-                { key: "c", label: "Copy code snippet", kbd: "C", sel: "#fgCopyCodeBtn" }
+                { key: "c", label: "Copy HTML tags", kbd: "C", sel: "#fgCopyCodeBtn" }
             ]
         },
         "find-replace-text": {
