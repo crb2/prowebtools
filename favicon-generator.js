@@ -1698,17 +1698,25 @@
         saveSettings();
         renderSnippet();
     });
-    fgThemeColor?.addEventListener("input", () => {
-        state.manifestThemeManual = true;
-        state.manifestThemeColor = fgThemeColor.value.toUpperCase();
-        saveSettings();
-        renderSnippet();
+    fgThemeColor?.addEventListener("click", (e) => {
+        e.preventDefault();
+        openPicker(fgThemeColor, getEffectiveManifestColors().themeColor, (hex) => {
+            state.manifestThemeManual = true;
+            state.manifestThemeColor = hex;
+            fgThemeColor.value = hex;
+            saveSettings();
+            renderSnippet();
+        });
     });
-    fgManifestBg?.addEventListener("input", () => {
-        state.manifestBgManual = true;
-        state.manifestBgColor = fgManifestBg.value.toUpperCase();
-        saveSettings();
-        scheduleGen();
+    fgManifestBg?.addEventListener("click", (e) => {
+        e.preventDefault();
+        openPicker(fgManifestBg, getEffectiveManifestColors().bgColor, (hex) => {
+            state.manifestBgManual = true;
+            state.manifestBgColor = hex;
+            fgManifestBg.value = hex;
+            saveSettings();
+            scheduleGen();
+        });
     });
     fgDisplaySelect?.addEventListener("change", () => {
         state.display = fgDisplaySelect.value || "standalone";
