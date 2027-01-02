@@ -5369,6 +5369,96 @@ function initToolComments() {
     document.body.appendChild(script);
 }
 
+function initMobileDropzoneLabels() {
+    if (window.__pwtMobileDropInit) return;
+    window.__pwtMobileDropInit = true;
+
+    const mqWidth = window.matchMedia("(max-width: 768px)");
+    const mqTouch = window.matchMedia("(hover: none) and (pointer: coarse)");
+
+    function isMobileMode() {
+        return mqWidth.matches || mqTouch.matches;
+    }
+
+    function toMobileTitle(orig) {
+        let m = orig.match(/^drag\s+and\s+drop\s+(.+?)\s+here[.,!]*$/i);
+        if (m) return `Click to select ${m[1]}`;
+        m = orig.match(/^drag\s+(?:and|&)\s+drop\s+or\s+upload\s+(.+)$/i);
+        if (m) return `Click to select ${m[1]}`;
+        m = orig.match(/^drag\s+(?:and|&)\s+drop\s+(.+?)\s*,?\s*or\s+(?:click|tap)\s+to\s+(?:choose|select).*$/i);
+        if (m) return `Click to select ${m[1]}`;
+        return orig.replace(/drag\s+(?:and|&)\s+drop/i, "Click to select");
+    }
+
+    function toMobileSubtitle(orig) {
+        if (/^or\s+(?:click|tap)\s+to\s+(?:choose|select)\s+(?:a\s+)?files?\.?$/i.test(orig)) {
+            return "";
+        }
+        const stripped = orig.replace(/^or\s+(?:click|tap)\s+to\s+/i, "");
+        if (stripped !== orig) {
+            return stripped.charAt(0).toUpperCase() + stripped.slice(1);
+        }
+        return orig;
+    }
+
+    function applyToRoot(root) {
+        const mobile = isMobileMode();
+        const scope = root && root.querySelectorAll ? root : document;
+
+        scope.querySelectorAll(".drop-title, .ar-placeholder-sub, .tvp-thumb-hint-pill > span").forEach((el) => {
+            if (el.querySelector(".a2p-drop-mob, .c2-drop-mob, .a2p-drop-desk, .c2-drop-desk")) return;
+            if (!el.dataset.pwtDeskText) {
+                const raw = (el.textContent || "").trim();
+                if (!/drag\s+(?:and|&)\s+drop/i.test(raw)) return;
+                el.dataset.pwtDeskText = raw;
+            }
+            const next = mobile ? toMobileTitle(el.dataset.pwtDeskText) : el.dataset.pwtDeskText;
+            if (el.textContent !== next) el.textContent = next;
+        });
+
+        scope.querySelectorAll(".drop-subtitle").forEach((el) => {
+            if (el.querySelector(".a2p-drop-mob, .c2-drop-mob, .a2p-drop-desk, .c2-drop-desk")) return;
+            if (!el.dataset.pwtDeskText) {
+                const raw = (el.textContent || "").trim();
+                if (!raw) return;
+                el.dataset.pwtDeskText = raw;
+            }
+            if (mobile) {
+                const next = toMobileSubtitle(el.dataset.pwtDeskText);
+                if (next === "") {
+                    el.style.display = "none";
+                } else {
+                    el.style.display = "";
+                    if (el.textContent !== next) el.textContent = next;
+                }
+            } else {
+                el.style.display = "";
+                if (el.textContent !== el.dataset.pwtDeskText) el.textContent = el.dataset.pwtDeskText;
+            }
+        });
+    }
+
+    applyToRoot(document);
+    if (typeof mqWidth.addEventListener === "function") {
+        mqWidth.addEventListener("change", () => applyToRoot(document));
+        mqTouch.addEventListener("change", () => applyToRoot(document));
+    } else {
+        window.addEventListener("resize", () => applyToRoot(document));
+    }
+
+    if (typeof MutationObserver === "function" && document.body) {
+        let moTimer = null;
+        const mo = new MutationObserver(() => {
+            if (moTimer) return;
+            moTimer = setTimeout(() => {
+                moTimer = null;
+                applyToRoot(document);
+            }, 120);
+        });
+        mo.observe(document.body, { childList: true, subtree: true });
+    }
+}
+
 function initAnalyticsTracking() {
     if (window.__pwtAnalyticsInit) return;
     window.__pwtAnalyticsInit = true;
@@ -5527,6 +5617,7 @@ function initToolsPage() {
     initModernSelects();
     initEmailDomainAutocomplete();
     initGlobalDropOverlay();
+    initMobileDropzoneLabels();
     initPersistentResizeHandles();
     initGlobalRangeSliders();
     initGlobalKeyboardShortcuts();
