@@ -26,6 +26,7 @@
     if (!inputEl || !issuesListEl) return;
 
     const DRAFT_KEY = "pwt_grammar_draft_v1";
+    const CACHE_KEY = "pwt_grammar_cache_v1";
     const LT_ENDPOINT = "https://api.languagetool.org/v2/check";
     const MAX_CHARS = 20000;
     const SAMPLE_TEXT = "She go to school every day, and I has a good freind who live nearby. We was very very excited to see there new project! Their is alot of simple mistakes in this sentance that you can fix with one click.";
@@ -119,6 +120,36 @@
             const val = localStorage.getItem(DRAFT_KEY);
             if (val) inputEl.value = val;
         } catch (_) {}
+    }
+
+    function saveCheckState() {
+        try {
+            if (!checkedTextSnapshot) {
+                localStorage.removeItem(CACHE_KEY);
+                return;
+            }
+            localStorage.setItem(CACHE_KEY, JSON.stringify({
+                text: checkedTextSnapshot,
+                matches: currentMatches,
+                ignored: Array.from(ignoredKeys),
+                engine: lastCheckedEngine || ""
+            }));
+        } catch (_) {}
+    }
+
+    function loadCheckState() {
+        try {
+            const raw = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+            if (!raw || typeof raw !== "object" || !raw.text || raw.text !== inputEl.value) return false;
+            if (!Array.isArray(raw.matches)) return false;
+            checkedTextSnapshot = raw.text;
+            currentMatches = raw.matches;
+            ignoredKeys = new Set(Array.isArray(raw.ignored) ? raw.ignored : []);
+            lastCheckedEngine = typeof raw.engine === "string" ? raw.engine : "";
+            return true;
+        } catch (_) {
+            return false;
+        }
     }
 
     function updateStats() {
@@ -425,6 +456,7 @@
             .map((m) => m.offset >= match.offset + match.length ? { ...m, offset: m.offset + delta } : m);
 
         if (activeIssueId === match.id) activeIssueId = null;
+        saveCheckState();
         renderIssues();
         renderHighlights();
         setStatus(`Applied "${replacement}".`, "success");
@@ -464,6 +496,7 @@
         currentMatches = currentMatches.filter((m) => !fixedIds.has(m.id));
         activeIssueId = null;
         saveDraft();
+        saveCheckState();
         updateStats();
         renderIssues();
         renderHighlights();
@@ -526,6 +559,7 @@
                 e.stopPropagation();
                 ignoredKeys.add(makeIssueKey(m, checkedTextSnapshot));
                 if (activeIssueId === m.id) activeIssueId = null;
+                saveCheckState();
                 renderIssues();
                 renderHighlights();
             });
@@ -634,6 +668,7 @@
             checkedTextSnapshot = text;
             updateEngineBadge("api");
             checkBtn?.classList.add("is-checked");
+            saveCheckState();
             renderIssues();
             renderHighlights();
             const activeCount = getAllActiveMatches().length;
@@ -646,6 +681,7 @@
             checkedTextSnapshot = text;
             updateEngineBadge("local");
             checkBtn?.classList.add("is-checked");
+            saveCheckState();
             renderIssues();
             renderHighlights();
             setStatus("Checked with offline rules (online engine temporarily busy).", "");
@@ -738,6 +774,7 @@
         checkedTextSnapshot = "";
         inputEl.value = "";
         saveDraft();
+        saveCheckState();
         updateEngineBadge("");
         checkBtn?.classList.remove("is-checked");
         updateStats();
@@ -757,11 +794,19 @@
 
     // Init
     loadDraft();
+    const hasCachedCheck = loadCheckState();
     updateStats();
+    if (hasCachedCheck) {
+        updateEngineBadge(lastCheckedEngine);
+        checkBtn?.classList.add("is-checked");
+    }
     renderIssues();
     renderHighlights();
     syncBackdropGeometry();
-    if (inputEl.value.trim()) {
+    if (hasCachedCheck) {
+        const activeCount = getAllActiveMatches().length;
+        setStatus(activeCount === 0 ? "No issues found." : `Found ${activeCount} ${activeCount === 1 ? "issue" : "issues"}.`, activeCount === 0 ? "success" : "");
+    } else if (inputEl.value.trim()) {
         runCheck(false);
     }
 })();
