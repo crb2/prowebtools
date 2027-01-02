@@ -3580,8 +3580,10 @@ function initPersistentResizeHandles() {
         } catch (_) {}
     }
 
+    const handleRegistry = new Map(); // element -> { applyHeight, reset, getHeight, getStorageKey, handle }
+
     function attachHandle(target, options = {}) {
-        if (!target || target.dataset.pwtResizable === "1") return;
+        if (!target || target.dataset.pwtResizable === "1") return null;
         target.dataset.pwtResizable = "1";
 
         const idPart = target.id || options.fallbackKey || `el_${Math.random().toString(36).slice(2, 6)}`;
@@ -3619,9 +3621,27 @@ function initPersistentResizeHandles() {
 
         target.parentNode.insertBefore(handle, target.nextSibling);
 
+        const entry = {
+            target,
+            handle,
+            storageKey,
+            minH,
+            maxH,
+            applyHeight,
+            reset() {
+                target.style.height = "";
+                target.style.maxHeight = "";
+                delete handle.dataset.lastHeight;
+                saveHeight(storageKey, 0);
+            },
+            getPeers: () => []
+        };
+        handleRegistry.set(target, entry);
+
         let dragging = false;
         let startY = 0;
         let startH = 0;
+        let peerStarts = [];
 
         handle.addEventListener("pointerdown", (e) => {
             if (e.button !== 0 && e.pointerType === "mouse") return;
@@ -3629,7 +3649,21 @@ function initPersistentResizeHandles() {
             dragging = true;
             startY = e.clientY;
             startH = target.getBoundingClientRect().height || minH;
+            const peers = entry.getPeers();
+            const myRect = target.getBoundingClientRect();
+            peerStarts = peers.map((p) => {
+                const pRect = p.target.getBoundingClientRect();
+                const isSideBySide = Math.abs(pRect.left - myRect.left) > 40;
+                return {
+                    peer: p,
+                    startH: pRect.height || p.minH,
+                    isSideBySide
+                };
+            });
             handle.classList.add("is-dragging");
+            peerStarts.forEach(({ peer, isSideBySide }) => {
+                if (isSideBySide) peer.handle.classList.add("is-dragging");
+            });
             document.body.style.cursor = "ns-resize";
             document.body.style.userSelect = "none";
             try { handle.setPointerCapture(e.pointerId); } catch (_) {}
@@ -3637,14 +3671,22 @@ function initPersistentResizeHandles() {
 
         handle.addEventListener("pointermove", (e) => {
             if (!dragging) return;
-            const nextH = applyHeight(startH + (e.clientY - startY));
+            const deltaY = e.clientY - startY;
+            const nextH = applyHeight(startH + deltaY);
             handle.dataset.lastHeight = String(nextH);
+            const appliedDelta = nextH - startH;
+            peerStarts.forEach(({ peer, startH: pStartH, isSideBySide }) => {
+                if (!isSideBySide) return;
+                const pNext = peer.applyHeight(pStartH + appliedDelta);
+                peer.handle.dataset.lastHeight = String(pNext);
+            });
         });
 
         const endDrag = (e) => {
             if (!dragging) return;
             dragging = false;
             handle.classList.remove("is-dragging");
+            peerStarts.forEach(({ peer }) => peer.handle.classList.remove("is-dragging"));
             document.body.style.cursor = "";
             document.body.style.userSelect = "";
             if (e && e.pointerId != null) {
@@ -3652,16 +3694,34 @@ function initPersistentResizeHandles() {
             }
             const finalH = Number(handle.dataset.lastHeight) || Math.round(target.getBoundingClientRect().height);
             saveHeight(storageKey, finalH);
+            peerStarts.forEach(({ peer, isSideBySide }) => {
+                if (!isSideBySide) return;
+                const pf = Number(peer.handle.dataset.lastHeight) || Math.round(peer.target.getBoundingClientRect().height);
+                saveHeight(peer.storageKey, pf);
+            });
+            peerStarts = [];
         };
 
         handle.addEventListener("pointerup", endDrag);
         handle.addEventListener("pointercancel", endDrag);
 
         handle.addEventListener("dblclick", () => {
-            target.style.height = "";
-            target.style.maxHeight = "";
-            delete handle.dataset.lastHeight;
-            saveHeight(storageKey, 0);
+            const myRect = target.getBoundingClientRect();
+            entry.reset();
+            entry.getPeers().forEach((peer) => {
+                const pRect = peer.target.getBoundingClientRect();
+                if (Math.abs(pRect.left - myRect.left) > 40) peer.reset();
+            });
+        });
+
+        return entry;
+    }
+
+    function linkResizePeers(elements) {
+        const entries = elements.map((el) => handleRegistry.get(el)).filter(Boolean);
+        if (entries.length < 2) return;
+        entries.forEach((entry) => {
+            entry.getPeers = () => entries.filter((other) => other !== entry);
         });
     }
 
@@ -3691,6 +3751,12 @@ function initPersistentResizeHandles() {
                 : (cssMin > 0 ? Math.max(48, Math.min(100, Math.round(cssMin))) : 68);
             attachHandle(ta, { mode: "height", minHeight: taMinH, fallbackKey: `textarea_${idx}` });
         }
+    });
+
+    // 3. Link side-by-side textarea resize handles inside shared grids (.b64-grid, .tool-grid, .rt-grid, etc.)
+    document.querySelectorAll(".b64-grid, .tool-grid, .rt-grid").forEach((grid) => {
+        const tas = Array.from(grid.querySelectorAll("textarea")).filter((el) => handleRegistry.has(el));
+        if (tas.length >= 2) linkResizePeers(tas);
     });
 }
 
