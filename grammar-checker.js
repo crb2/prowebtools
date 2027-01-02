@@ -431,6 +431,24 @@
             }
         });
 
+        // 8. Common confused possessives/contractions (your/you're, its/it's)
+        const yourRe = /\b(you're)\s+(work|name|email|phone|friend|friends|book|books|project|team|file|files|text|message|idea|home|house|car|dog|cat|time|turn|fault|choice|job|life|day|week|year|plan|room|bag|code|page|site|post)\b/gi;
+        let ym;
+        while ((ym = yourRe.exec(text)) !== null) {
+            add(ym.index, ym[1].length, "grammar", `Did you mean "${matchCase(ym[1], "your")}" instead of "${ym[1]}"?`, "Confused word", [matchCase(ym[1], "your")], "LOCAL_YOUR");
+        }
+        const itsRe = /\b(its)\s+(really|very|not|a|an|the|so|too|hard|easy|important|good|great|bad|nice|fine|okay|ok|time|always|never|still|just|also)\b/gi;
+        let im;
+        while ((im = itsRe.exec(text)) !== null) {
+            add(im.index, im[1].length, "grammar", `Missing apostrophe: did you mean "${matchCase(im[1], "it's")}"?`, "Apostrophe", [matchCase(im[1], "it's")], "LOCAL_ITS");
+        }
+        const pluralHasRe = /\b(books|things|people|friends|days|cars|items|files|words|kids|students|teachers)\s+(?:still\s+|always\s+|also\s+|never\s+)?(has)\b/gi;
+        let phm;
+        while ((phm = pluralHasRe.exec(text)) !== null) {
+            const verbOffset = phm.index + phm[0].length - phm[2].length;
+            add(verbOffset, phm[2].length, "grammar", 'Use "have" with plural subjects.', "Agreement", ["have"], "LOCAL_PLURAL_HAVE");
+        }
+
         return matches.sort((a, b) => a.offset - b.offset);
     }
 
